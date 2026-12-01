@@ -4,7 +4,7 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
 
 ## 1. State
 
-- **Hydration logging (`next/hydration-logging`, prepared).** Water events (mL positive integers, stable ids, local-day keys) in a new registered optional collection `hydrationEntries`, beside the food diary, not a second nutrition subsystem. Quick-add/custom amounts, daily total, the person's own optional goal, delete/undo; sync/merge/reset/isolation via the existing contract. Module + API contract + component tests; 4 new strings in all 25 packs (machine-translated, native review pending). No fluid targets or medical advice.
+- **Hydration logging (`next/hydration-logging`, prepared).** Water events (mL positive integers, stable ids, local-day keys) in a new registered optional collection `hydrationEntries`, beside the food diary, not a second nutrition subsystem. Quick-add/custom amounts, daily total, the person's own optional goal, delete/undo; sync/merge/reset/isolation via the existing contract. Module + API contract + component tests; 4 new strings in all 25 packs (machine-translated, native review pending). No fluid targets or medical advice. Review follow-ups: water joins the diary in every account transition (data presence, the adoption question, the pending-adoption split) and offline deletes count as owed (`useStore.hydration.test.jsx`); unreadable or undated rows render as unsupported/undated instead of as quantities; out-of-range input is refused with the field's own validity message. **Tier A (store/sync): blocked on the owner's manual phone + desktop journey.**
 
 - **Web image startup (prepared).** The nginx entrypoint can run outside Railway when its environment marker is unset. The ordinary Docker image smoke test covers this case.
 

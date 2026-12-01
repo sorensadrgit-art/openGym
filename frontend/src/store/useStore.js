@@ -385,7 +385,7 @@ const readGuestProfile = () => {
 // weigh-ins and custom exercises. A custom exercise is all a new guest may have made — with its
 // photo or video, which the server counts as unreferenced until the state that names it lands —
 // so a profile created from such a copy takes it at once, like one holding a workout.
-const hasData = st => !!((st.workouts || []).length || (st.routines || []).length || (st.bodyweight || []).length || (st.customEx || []).length || (st.measurements || []).length || (st.nutritionEntries || []).length || Object.keys(st.deleted?.nutritionEntries || {}).length || Object.values(st.exAliases || {}).some(v => Array.isArray(v) && v.length))
+const hasData = st => !!((st.workouts || []).length || (st.routines || []).length || (st.bodyweight || []).length || (st.customEx || []).length || (st.measurements || []).length || (st.nutritionEntries || []).length || Object.keys(st.deleted?.nutritionEntries || {}).length || (st.hydrationEntries || []).length || Object.keys(st.deleted?.hydrationEntries || {}).length || Object.values(st.exAliases || {}).some(v => Array.isArray(v) && v.length))
 
 // Decide whether a pulled account state may replace the local saved state. A local active workout
 // is deliberately carried forward: the server stores completed/saved state, while the in-progress
@@ -1382,7 +1382,7 @@ export const useStore = create((set, get) => {
     reached()
     let asked = false
     const askAbout = async extras => {
-      if (!(extras.workouts || extras.bodyweight || extras.customEx || extras.routines || extras.setup || extras.nutritionEntries) || typeof ask !== 'function') return false
+      if (!(extras.workouts || extras.bodyweight || extras.customEx || extras.routines || extras.setup || extras.nutritionEntries || extras.hydrationEntries) || typeof ask !== 'function') return false
       asked = true
       return !!(await ask(extras))
     }
@@ -1490,22 +1490,25 @@ export const useStore = create((set, get) => {
   // A copy's workouts, weigh-ins and custom exercises split by the names a sign-in recorded when it
   // began (`pre`, see setUser): `before` holds what was there then, `later` — null when nothing
   // is — what was logged since, with the custom exercises its workouts use, in this copy's unit.
-  const ADOPT_FIELDS = ['workouts', 'bodyweight', 'customEx', 'nutritionEntries']
+  const ADOPT_FIELDS = ['workouts', 'bodyweight', 'customEx', 'nutritionEntries', 'hydrationEntries']
+  // The diary's optional collections: keyed by id, absent until used, each with its own deletion map.
+  const DIARY = new Set(['nutritionEntries', 'hydrationEntries'])
   const splitByPre = (S, pre) => {
     const before = { ...S }
     const later = { _ts: S._ts, unit: S.unit, ...(S.unitSet ? { unitSet: S.unitSet } : {}) }
     let any = false
     for (const f of ADOPT_FIELDS) {
-      if (f === 'nutritionEntries' && !Array.isArray(S[f])) continue
+      if (DIARY.has(f) && !Array.isArray(S[f])) continue
       const had = new Set(Array.isArray(pre?.[f]) ? pre[f] : [])
       const xs = Array.isArray(S[f]) ? S[f].filter(x => x != null) : []
-      const key = x => f === 'nutritionEntries' ? x.id : entryKey(f, x)
+      const key = x => DIARY.has(f) ? x.id : entryKey(f, x)
       before[f] = xs.filter(x => had.has(key(x)))
       later[f] = xs.filter(x => !had.has(key(x)))
       if (later[f].length) any = true
-      if (f === 'nutritionEntries' && later[f].length && S.deleted?.[f]) {
+      if (DIARY.has(f) && later[f].length && S.deleted?.[f]) {
         const ids = new Set(later[f].map(e => e.id))
-        later.deleted = { [f]: Object.fromEntries(Object.entries(S.deleted[f]).filter(([id]) => ids.has(id))) }
+        // Each collection adds its own map: water's must not replace the food diary's.
+        later.deleted = { ...later.deleted, [f]: Object.fromEntries(Object.entries(S.deleted[f]).filter(([id]) => ids.has(id))) }
       }
     }
     if (!any) return { before, later: null }

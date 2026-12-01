@@ -120,17 +120,29 @@ describe('offline merge (the existing optional-collection contract)', () => {
     expect(mergeDeletions(a.deleted, b.deleted).hydrationEntries[e.id]).toBeGreaterThan(0)
   })
   it('an undo (negative stamp) wins an equal-time tie and re-adds the event', () => {
+    // The tie itself, written directly: undoWater always stamps past every copy it is given, so it
+    // cannot produce equal absolute times; the merge rule still has to settle them for the undo.
+    const a = {}, b = {}
+    const e = water(250)
+    addWater(a, e); addWater(b, e)
+    a.deleted = { hydrationEntries: { [e.id]: 5001 } }
+    b.deleted = { hydrationEntries: { [e.id]: -5001 } }
+    expect(mergeDeletions(a.deleted, b.deleted).hydrationEntries[e.id]).toBe(-5001)
+    expect(mergeDeletions(b.deleted, a.deleted).hydrationEntries[e.id]).toBe(-5001)
+    const out = { deleted: mergeDeletions(a.deleted, b.deleted) }
+    mergeOptionalCollections(a, b, out)
+    expect(dailyWater(out, DAY).ml).toBe(250)
+  })
+  it('undoWater stamps past every copy it is given, so the undo is the newest evidence', () => {
     const spy = vi.spyOn(Date, 'now').mockReturnValue(5000)
     try {
       const a = {}, b = {}
       const e = water(250)
       addWater(a, e); addWater(b, e)
-      deleteWater(a, e.id)                       // a records +5001
+      deleteWater(a, e.id)                        // a records +5001
       b.deleted = mergeDeletions(a.deleted, null) // b learns the deletion
-      undoWater(b, e.id, [a])                    // b records -5001, equal absolute time
-      const out = {}
-      mergeOptionalCollections(a, b, out)
-      expect(dailyWater(out, DAY).ml).toBe(250)
+      undoWater(b, e.id, [a])
+      expect(b.deleted.hydrationEntries[e.id]).toBeLessThan(-5001)
     } finally { spy.mockRestore() }
   })
 })
