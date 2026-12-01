@@ -38,12 +38,28 @@ beforeEach(() => {
 afterEach(() => {
   if (unsubscribe) { unsubscribe(); unsubscribe = null }
   vi.restoreAllMocks()
+  // As the sibling store tests do (useStore.sync.test.jsx): without this the next case inherits
+  // `user`/`ready` and the module-level `offlineChanges`/`toldTooLarge` of the one before it.
+  localStorage.clear()
+  useStore.setState({ S: clone(DEF), user: null, ready: false, sync: { ...fresh } })
 })
 
 describe('a push whose failure handling throws', () => {
   it('keeps the never-throws contract and leaves the copy owed', async () => {
     await expect(useStore.getState().pushState()).resolves.toBeUndefined()
     expect(api).toHaveBeenCalledWith('/api/data', expect.objectContaining({ method: 'PUT' }))
+    expect(localStorage.getItem('gym_dirty')).toBe('1')
+  })
+
+  it('marks the copy owed when doPush throws before its own handling (the boundary catch)', async () => {
+    // syncBody and JSON.stringify run before doPush's try, so a throw there never reaches its own
+    // catch: pushState's boundary `.catch` is what keeps the contract and marks this session's
+    // copy owed. A circular copy is the simplest stand-in for that throw.
+    const circular = clone(DEF)
+    circular.self = circular
+    useStore.setState({ S: circular })
+    await expect(useStore.getState().pushState()).resolves.toBeUndefined()
+    expect(api).not.toHaveBeenCalled()
     expect(localStorage.getItem('gym_dirty')).toBe('1')
   })
 
@@ -60,6 +76,9 @@ describe('a push whose failure handling throws', () => {
     api.mockReset()
     api.mockImplementationOnce(() => Promise.reject(cancelled()))
     api.mockImplementationOnce(() => Promise.reject(Object.assign(new Error('server error'), { status: 500 })))
+    let failFollowUp
+    const followUp = new Promise((_, reject) => { failFollowUp = reject })
+    api.mockImplementationOnce(() => followUp)
     const leaked = []
     const onLeak = e => leaked.push(e)
     process.on('unhandledRejection', onLeak)
@@ -69,6 +88,13 @@ describe('a push whose failure handling throws', () => {
       // The coalesced caller gets the follow-up push's own outcome; neither promise rejects.
       // Neither promise rejects (the coalesced one may settle with the follow-up's slot already
       // cleared; what matters is that it settles).
+      let secondSettled = false
+      const second = useStore.getState().pushState().finally(() => { secondSettled = true })
+      await first
+      expect(api).toHaveBeenCalledTimes(2)
+      await new Promise(r => setTimeout(r, 0))
+      expect(secondSettled).toBe(false)
+      failFollowUp(Object.assign(new Error('server error'), { status: 500 }))
       const settled = await Promise.all([first, second])
       expect(settled.every(v => v == null)).toBe(true)
       await new Promise(r => setTimeout(r, 0))
@@ -77,6 +103,9 @@ describe('a push whose failure handling throws', () => {
       const puts = api.mock.calls.filter(([url, o]) => url === '/api/data' && o?.method === 'PUT')
       expect(puts).toHaveLength(2)
       expect(throws).toBe(2)
+      // At least one throw per failure: the exact count is setSync's business (a status write it
+      // adds later must not turn a correct change red), the two PUTs above are the contract.
+      expect(throws).toBeGreaterThanOrEqual(2)
       expect(leaked).toEqual([])
       expect(localStorage.getItem('gym_dirty')).toBe('1')
     } finally {
@@ -94,6 +123,25 @@ describe('a push whose failure handling throws', () => {
     await new Promise(r => setTimeout(r, 0))
     await new Promise(r => setTimeout(r, 0))
     expect(api).toHaveBeenCalledWith('/api/data', expect.objectContaining({ method: 'PUT' }))
+  it('the pagehide flush asks for a push and leaks no rejection', async () => {
+    // happy-dom does not forward Node promise rejections to window's unhandledrejection event, so
+    // the leak is watched on the process, as in the follow-up test above. The flush is the caller
+    // that dropped this promise in the guest-10 E2E: nothing awaits it, so a rejection here is an
+    // unhandled one. What it could not send stays owed.
+    useStore.getState().update(s => { s.unit = 'lb' })
+    const leaked = []
+    const onLeak = e => leaked.push(e)
+    process.on('unhandledRejection', onLeak)
+    try {
+      window.dispatchEvent(new Event('pagehide'))
+      await new Promise(r => setTimeout(r, 0))
+      await new Promise(r => setTimeout(r, 0))
+      expect(api).toHaveBeenCalledWith('/api/data', expect.objectContaining({ method: 'PUT' }))
+      expect(leaked).toEqual([])
+      expect(localStorage.getItem('gym_dirty')).toBe('1')
+    } finally {
+      process.off('unhandledRejection', onLeak)
+    }
   })
 })
 
@@ -105,5 +153,30 @@ describe('a pull whose failure handling throws', () => {
     await expect(useStore.getState().pullState()).resolves.toBeUndefined()
     expect(api).toHaveBeenCalledWith('/api/data')
     expect(useStore.getState().sync.offline).toBe(true)
+  })
+})
+
+describe('a status update whose subscriber throws', () => {
+  it('does not leak from the revision check the online event drops (setSync guard)', async () => {
+    // checkRev is the caller with no boundary catch of its own: the `online` listener drops its
+    // promise. Without the guard in setSync the throwing subscriber makes failed() throw, checkRev
+    // rejects, and the dropped promise becomes an unhandled rejection. A marker with nothing owed
+    // takes checkRev past its pull branch to the revision GET.
+    localStorage.setItem('gym_sync', JSON.stringify({ rev: 1, ts: 0 }))
+    api.mockReset()
+    api.mockImplementation(() => Promise.reject(cancelled()))
+    const leaked = []
+    const onLeak = e => leaked.push(e)
+    process.on('unhandledRejection', onLeak)
+    try {
+      window.dispatchEvent(new Event('online'))   // checkRev(true), dropped by the listener
+      await new Promise(r => setTimeout(r, 0))
+      await new Promise(r => setTimeout(r, 0))
+      expect(api).toHaveBeenCalledWith('/api/data/rev')
+      expect(useStore.getState().sync.offline).toBe(true)
+      expect(leaked).toEqual([])
+    } finally {
+      process.off('unhandledRejection', onLeak)
+    }
   })
 })
