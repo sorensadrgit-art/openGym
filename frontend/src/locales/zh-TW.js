@@ -6529,4 +6529,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "你的資料超出帳號同步上限，在變小之前，變更只會保存在此裝置上。",
   "Could not read this OpenNutriTracker export.": "無法讀取這個 OpenNutriTracker 匯出檔。",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "已新增：{0}。已更新：{1}。未變更：{2}。",
+  "Water": "水",
+  "Add water": "加水",
+  "No water logged for this day.": "這一天沒有記錄飲水。",
+  "Water deleted": "水已刪除",
 }

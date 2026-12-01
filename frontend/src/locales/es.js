@@ -6536,4 +6536,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "Tus datos superan el límite de sincronización de la cuenta, así que los cambios se quedan en este dispositivo hasta que sean más pequeños.",
   "Could not read this OpenNutriTracker export.": "No se pudo leer este archivo exportado de OpenNutriTracker.",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "Añadidas: {0}. Actualizadas: {1}. Sin cambios: {2}.",
+  "Water": "Agua",
+  "Add water": "Añadir agua",
+  "No water logged for this day.": "No hay agua registrada este día.",
+  "Water deleted": "Agua eliminada",
 }

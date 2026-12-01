@@ -6501,4 +6501,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "Data Anda melebihi batas sinkronisasi akun, jadi perubahan tetap di perangkat ini sampai ukurannya lebih kecil.",
   "Could not read this OpenNutriTracker export.": "Hasil ekspor OpenNutriTracker ini tidak dapat dibaca.",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "Ditambahkan: {0}. Diperbarui: {1}. Tidak berubah: {2}.",
+  "Water": "Air",
+  "Add water": "Tambah air",
+  "No water logged for this day.": "Tidak ada air yang dicatat untuk hari ini.",
+  "Water deleted": "Air dihapus",
 };

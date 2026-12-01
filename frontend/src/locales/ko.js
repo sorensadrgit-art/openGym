@@ -6536,4 +6536,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "데이터가 계정 동기화 한도를 넘었습니다. 크기가 줄어들 때까지 변경 사항은 이 기기에만 남습니다.",
   "Could not read this OpenNutriTracker export.": "이 OpenNutriTracker 내보내기 파일을 읽을 수 없습니다.",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "추가: {0}개. 업데이트: {1}개. 변경 없음: {2}개.",
+  "Water": "물",
+  "Add water": "물 추가",
+  "No water logged for this day.": "이 날에 기록된 물이 없습니다.",
+  "Water deleted": "물 삭제됨",
 }

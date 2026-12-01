@@ -6532,4 +6532,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "Jūsų duomenys viršija paskyros sinchronizavimo ribą, todėl pakeitimai lieka šiame įrenginyje, kol duomenų sumažės.",
   "Could not read this OpenNutriTracker export.": "Nepavyko perskaityti šio iš „OpenNutriTracker“ eksportuoto failo.",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "Pridėta: {0}. Atnaujinta: {1}. Nepakeista: {2}.",
+  "Water": "Vanduo",
+  "Add water": "Pridėti vandens",
+  "No water logged for this day.": "Šiai dienai vanduo neužregistruotas.",
+  "Water deleted": "Vanduo ištrintas",
 }

@@ -6540,4 +6540,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "Ваши данные превышают лимит синхронизации аккаунта, поэтому изменения останутся на этом устройстве, пока объём не уменьшится.",
   "Could not read this OpenNutriTracker export.": "Не удалось прочитать этот файл экспорта OpenNutriTracker.",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "Добавлено: {0}. Обновлено: {1}. Без изменений: {2}.",
+  "Water": "Вода",
+  "Add water": "Добавить воду",
+  "No water logged for this day.": "За этот день вода не записана.",
+  "Water deleted": "Вода удалена",
 }

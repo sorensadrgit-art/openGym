@@ -6502,4 +6502,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "داده‌های شما از حد همگام‌سازی حساب بیشتر است، پس تغییرات تا کوچک‌تر شدن روی همین دستگاه می‌مانند.",
   "Could not read this OpenNutriTracker export.": "فایل خروجی OpenNutriTracker خوانده نشد.",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "افزوده‌شده: {0}. به‌روزشده: {1}. بدون تغییر: {2}.",
+  "Water": "آب",
+  "Add water": "افزودن آب",
+  "No water logged for this day.": "برای این روز آبی ثبت نشده است.",
+  "Water deleted": "آب حذف شد",
 }

@@ -6615,4 +6615,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "আপনার ডেটা অ্যাকাউন্টের সিঙ্ক সীমা ছাড়িয়েছে, তাই ছোট না হওয়া পর্যন্ত পরিবর্তনগুলো এই ডিভাইসেই থাকবে।",
   "Could not read this OpenNutriTracker export.": "OpenNutriTracker থেকে রপ্তানি করা এই ফাইলটি পড়া যায়নি।",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "যোগ হয়েছে: {0}। আপডেট হয়েছে: {1}। অপরিবর্তিত: {2}।",
+  "Water": "জল",
+  "Add water": "জল যোগ করুন",
+  "No water logged for this day.": "এই দিনের জন্য কোনো জল লিপিবদ্ধ নেই।",
+  "Water deleted": "জল মুছে ফেলা হয়েছে",
 }
