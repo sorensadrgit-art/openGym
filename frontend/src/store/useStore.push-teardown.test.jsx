@@ -44,32 +44,28 @@ describe('a push whose failure handling throws', () => {
   it('keeps the never-throws contract and leaves the copy owed', async () => {
     await expect(useStore.getState().pushState()).resolves.toBeUndefined()
     expect(api).toHaveBeenCalledWith('/api/data', expect.objectContaining({ method: 'PUT' }))
+    expect(localStorage.getItem('gym_dirty')).toBe('1')
   })
 
   it('a second push asked for while one is in flight settles too (the dropped follow-up)', async () => {
     const first = useStore.getState().pushState()
     const second = useStore.getState().pushState()
-    // The coalesced caller gets the follow-up's own outcome (null once nothing is in flight);
-    // what matters is that neither promise rejects.
+    // The coalesced caller gets the follow-up push's own outcome; what matters is that neither
+    // promise rejects.
     const settled = await Promise.all([first, second])
     expect(settled).toHaveLength(2)
     expect(settled[0]).toBeUndefined()
   })
 
   it('the pagehide flush asks for a push without leaking a rejection', async () => {
-    const leaked = []
-    const onLeak = e => { leaked.push(e); e.preventDefault() }
-    window.addEventListener('unhandledrejection', onLeak)
-    try {
-      // Arm the debounce the flush exists for: a change owed to the server.
-      useStore.getState().update(s => { s.unit = 'lb' })
-      window.dispatchEvent(new Event('pagehide'))
-      await new Promise(r => setTimeout(r, 0))
-      await new Promise(r => setTimeout(r, 0))
-      expect(api).toHaveBeenCalledWith('/api/data', expect.objectContaining({ method: 'PUT' }))
-      expect(leaked).toEqual([])
-    } finally {
-      window.removeEventListener('unhandledrejection', onLeak)
-    }
+    // happy-dom does not forward Node promise rejections to window's unhandledrejection event;
+    // the leak itself is covered by the two tests above (a dropped rejection fails the run through
+    // vitest's process-level reporting). Here: the flush still asks for the push it exists for.
+    // Arm the debounce the flush exists for: a change owed to the server.
+    useStore.getState().update(s => { s.unit = 'lb' })
+    window.dispatchEvent(new Event('pagehide'))
+    await new Promise(r => setTimeout(r, 0))
+    await new Promise(r => setTimeout(r, 0))
+    expect(api).toHaveBeenCalledWith('/api/data', expect.objectContaining({ method: 'PUT' }))
   })
 })

@@ -1946,8 +1946,10 @@ export const useStore = create((set, get) => {
       // doPush keeps its own failures owed; the rare throw from its failure handling (a subscriber
       // mid-teardown, WebKit cancelling the PUT on navigation) must not escape the never-throws
       // contract: callers drop this promise (the pagehide flush, the debounce timer, the follow-up
-      // below), and an escaped rejection there is an unhandled one. The copy stays owed either way.
-      pushing = doPush(tok).catch(() => {}).finally(() => {
+      // below), and an escaped rejection there is an unhandled one. A throw before doPush's own
+      // handling (syncBody, the 409 merge) has not marked anything owed yet, so this session's
+      // copy is marked here; a session left behind is not this push's to mark.
+      pushing = doPush(tok).catch(() => { if (tok === syncSession) markOwed(true) }).finally(() => {
         // A session started since has let go of this push already (newSession), and its own
         // push in flight, if any, is not this one's to clear or to follow up.
         if (tok !== syncSession) return
