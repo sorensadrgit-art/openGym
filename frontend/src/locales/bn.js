@@ -6615,4 +6615,13 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "আপনার ডেটা অ্যাকাউন্টের সিঙ্ক সীমা ছাড়িয়েছে, তাই ছোট না হওয়া পর্যন্ত পরিবর্তনগুলো এই ডিভাইসেই থাকবে।",
   "Could not read this OpenNutriTracker export.": "OpenNutriTracker থেকে রপ্তানি করা এই ফাইলটি পড়া যায়নি।",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "যোগ হয়েছে: {0}। আপডেট হয়েছে: {1}। অপরিবর্তিত: {2}।",
+  "Add to history": "ইতিহাসে যোগ করুন",
+  "Added to history.": "ইতিহাসে যোগ করা হয়েছে।",
+  "Already in your history.": "ইতিমধ্যে ইতিহাসে আছে।",
+  "The file stays on your device. Confirm to add it as an activity in your history.": "ফাইলটি আপনার ডিভাইসে থাকে। ইতিহাসে কার্যকলাপ হিসেবে যোগ করতে নিশ্চিত করুন।",
+  "{0} activities found. Only the first one is added to your history.": "{0}টি কার্যকলাপ পাওয়া গেছে। শুধু প্রথমটি আপনার ইতিহাসে যোগ করা হয়।",
+  "Water": "জল",
+  "Add water": "জল যোগ করুন",
+  "No water logged for this day.": "এই দিনের জন্য কোনো জল লিপিবদ্ধ নেই।",
+  "Water deleted": "জল মুছে ফেলা হয়েছে",
 }

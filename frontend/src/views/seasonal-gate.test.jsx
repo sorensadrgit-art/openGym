@@ -74,6 +74,16 @@ beforeEach(() => {
 })
 afterEach(() => { act(() => root.unmount()); host.remove(); vi.useRealTimers() })
 const mount = page => act(() => root.render(<Settings page={page} key={page} />))
+const adventHit = () => {
+  mount(null)
+  const input = host.querySelector('[aria-label="Search settings"]')
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+  act(() => {
+    set.call(input, 'advent')
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  return [...host.querySelectorAll('.lrow-t')].find(el => el.textContent === 'Advent calendar')
+}
 
 describe.each([['the last minute of November 2026', NOV], ['New Year\'s Day 2027', new Date(2027, 0, 1, 0, 0)], ['November 2027', new Date(2027, 10, 20, 12)]])('%s', (_, when) => {
   beforeEach(() => vi.setSystemTime(when))
@@ -154,6 +164,7 @@ describe('1 December 2026, one minute past midnight', () => {
     const showing = { ...guestWeb, advent: true }
     expect(searchSettings('advent calendar', showing, s => s).map(h => h.title)).toContain('Advent calendar')
     expect(searchSettings('advent', showing, s => s).map(h => h.title)).toContain('Advent calendar')
+    expect(adventHit()).toBeTruthy()
     mount('themes')
     expect(host.textContent).toContain('Advent calendar')
   })
@@ -169,10 +180,12 @@ describe('1 December 2026, one minute past midnight', () => {
       act(() => root.unmount()); root = createRoot(host); mount('themes')
       expect(host.textContent, JSON.stringify(seasonal)).not.toContain('Advent calendar')
       expect(adventHit(), JSON.stringify(seasonal)).not.toContain('Advent calendar')
+      expect(adventHit(), JSON.stringify(seasonal)).toBeUndefined()
     }
     mocks.S.seasonal = { christmas: 'auto', halloween: 'auto' }
     act(() => root.unmount()); root = createRoot(host); mount('themes')
     expect(host.textContent).toContain('Advent calendar')
     expect(adventHit()).toContain('Advent calendar')
+    expect(adventHit()).toBeTruthy()
   })
 })
