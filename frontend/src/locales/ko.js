@@ -6507,7 +6507,7 @@ export default {
   "Movement demo": "동작 데모",
   "Motion is off on this device, so the key position is shown instead.": "이 기기에서는 동작이 꺼져 있어 대신 주요 자세를 보여 줍니다.",
   "This device cannot show the 3D movement, so the key position is shown instead.": "이 기기에서는 3D 동작을 표시할 수 없어 대신 주요 자세를 보여 줍니다.",
-  "Standing tall, feet about shoulder width apart.": "어깨너비로 발을 모으고 똑바로 서세요.",
+  "Standing tall, feet about shoulder width apart.": "발을 어깨너비로 벌리고 똑바로 서세요.",
   "Knees and hips bend together as you sit down.": "앉을 때 무릎과 골반이 함께 굽혀집니다.",
   "Movement pattern example": "동작 패턴 예시",
   "One foot is forward and the rear heel is raised.": "한 발이 앞에 있고 뒤쪽 발의 뒤꿈치는 들려 있습니다.",
