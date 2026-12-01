@@ -4,6 +4,9 @@
 import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
+  // Hydration: pt-PT uses registada/eliminada (European); Brazilian wording is overridden here.
+  "No water logged for this day.": "Nenhuma água registrada neste dia.",
+  "Water deleted": "Água excluída",
   "Rep": "Repetição",
   "One complete movement of an exercise: down and up once in a squat is one rep.": "Um movimento completo de um exercício: descer e subir uma vez em um agachamento é uma repetição.",
   "Set": "Série",
