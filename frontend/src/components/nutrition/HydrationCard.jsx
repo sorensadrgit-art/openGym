@@ -17,8 +17,8 @@ export default function HydrationCard({ day }) {
   const rows = waterDays(S)[day] || []
   const goalMl = Number.isInteger(S.waterGoalMl) && S.waterGoalMl > 0 ? S.waterGoalMl : null
   const add = ml => useStore.getState().update(s => addWater(s, createWater({ day, ml })))
-  const addCustom = () => { const ml = Number(custom); if (Number.isInteger(ml) && ml > 0) { add(ml); setCustom('') } }
-  const saveGoal = () => { const ml = Number(goal); useStore.getState().update(s => { if (Number.isInteger(ml) && ml > 0) s.waterGoalMl = ml; else delete s.waterGoalMl }); setGoal('') }
+  const addCustom = () => { const ml = Number(custom); if (Number.isInteger(ml) && ml > 0 && ml <= 100000) { add(ml); setCustom('') } }
+  const saveGoal = () => { const ml = Number(goal); useStore.getState().update(s => { if (Number.isInteger(ml) && ml > 0 && ml <= 100000) s.waterGoalMl = ml; else delete s.waterGoalMl }); setGoal('') }
   const remove = id => { useStore.getState().update(s => deleteWater(s, id)); setRemoved(id) }
   return <section className="card">
     <h2>{t('Water')}</h2>
@@ -34,7 +34,7 @@ export default function HydrationCard({ day }) {
     <label className="nutrition-field"><span>{t('Goal')}</span>
       <input type="number" min="1" step="1" inputMode="numeric" name="waterGoal" value={goal} onChange={e => setGoal(e.target.value)} placeholder={goalMl ? String(goalMl) : ''} />
     </label>
-    <button className="btn" onClick={saveGoal}>{t('Goal')}</button>
+    <button className="btn" onClick={saveGoal}>{t('Save')}</button>
     {removed && <div role="status" className="nutrition-header card"><span>{t('Water deleted')}</span>
       <button className="btn" onClick={() => { useStore.getState().update(s => undoWater(s, removed)); setRemoved(null) }}>{t('Undo')}</button></div>}
     {!rows.length && <p className="card muted">{t('No water logged for this day.')}</p>}

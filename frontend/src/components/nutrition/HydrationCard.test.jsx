@@ -47,7 +47,7 @@ test('a custom amount adds once and clears the field', async () => {
 
 test('a nonpositive or fractional custom amount is ignored', async () => {
   await render()
-  for (const v of ['0', '-5', '1.5', 'abc']) {
+  for (const v of ['0', '-5', '1.5', 'abc', '100001']) {
     await input('waterAmount', v)
     await click('Add water')
   }
@@ -67,10 +67,10 @@ test('delete hides the event and undo brings it back', async () => {
 test('the person can set and clear their own goal', async () => {
   await render()
   await input('waterGoal', '2000')
-  await click('Goal')
+  await click('Save')
   expect(useStore.getState().S.waterGoalMl).toBe(2000)
   expect(host.textContent).toContain('2,000 mL')
   await input('waterGoal', '0')
-  await click('Goal')
+  await click('Save')
   expect(useStore.getState().S.waterGoalMl).toBeUndefined()
 })
