@@ -4,7 +4,7 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
 
 ## 1. State
 
-- **FIT/GPX/TCX activity import (`next/fit-activity-import`, prepared).** The on-device activity preview now offers an explicit Add to history: a cardio activity is saved into `S.activities` through the existing `mergeImportedActivities` path (ADR 0001/0002), never `S.workouts`, never a parallel store. Stable id (day|start|sport|minutes) so re-import never duplicates; a removed activity is not revived; unknown sport is 'other', shown honestly. The file never uploads. Module + UI tests; 4 new strings in all 25 packs (native review pending). Strength sets/reps are not converted.
+- **FIT/GPX/TCX activity import (`next/fit-activity-import`, prepared).** The on-device activity preview now offers an explicit Add to history: a cardio activity is saved into `S.activities` through the existing `mergeImportedActivities` path (ADR 0001/0002), never `S.workouts`, never a parallel store. Stable id from the source only (recorded start + duration, else the file's own fingerprint; never the local day), so re-import never duplicates across days or time zones; a removed activity is not revived; unknown sport is 'other', shown honestly. The file never uploads. Module + UI tests; 4 new strings in all 25 packs (native review pending). Strength sets/reps are not converted. Review follow-ups: start and sport come from sports-lib's `startDate`/`type` properties (asserted against the real GPX importer); a multi-activity file says only the first is added (one new string, 25 packs, native review pending).
 
 - **Web image startup (prepared).** The nginx entrypoint can run outside Railway when its environment marker is unset. The ordinary Docker image smoke test covers this case.
 

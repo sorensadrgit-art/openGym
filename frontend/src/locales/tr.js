@@ -6540,4 +6540,5 @@ export default {
   "Added to history.": "Geçmişe eklendi.",
   "Already in your history.": "Zaten geçmişinizde.",
   "The file stays on your device. Confirm to add it as an activity in your history.": "Dosya cihazınızda kalır. Geçmişinize bir aktivite olarak eklemek için onaylayın.",
+  "{0} activities found. Only the first one is added to your history.": "{0} aktivite bulundu. Geçmişinize yalnızca ilki eklenir.",
 }

@@ -149,6 +149,7 @@ export function ActivityPreview() {
         <Metric label={t('Duration')} value={result.durationMinutes} unit="min" />
         <Metric label={t('Sport')} value={t(SPORT_LABEL[result.sport] || 'Other sport')} unit="" />
       </div>
+      {result.activityCount > 1 && <p className="ss" data-activity-count>{t('{0} activities found. Only the first one is added to your history.', result.activityCount)}</p>}
       {record && <button className="btn primary" onClick={addToHistory}>{t('Add to history')}</button>}
       {saved && <p role="status">{saved}</p>}
     </div>}

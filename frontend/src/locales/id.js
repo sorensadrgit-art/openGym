@@ -6505,4 +6505,5 @@ export default {
   "Added to history.": "Ditambahkan ke riwayat.",
   "Already in your history.": "Sudah ada di riwayat Anda.",
   "The file stays on your device. Confirm to add it as an activity in your history.": "File tetap di perangkat Anda. Konfirmasi untuk menambahkannya sebagai aktivitas ke riwayat.",
+  "{0} activities found. Only the first one is added to your history.": "{0} aktivitas ditemukan. Hanya yang pertama ditambahkan ke riwayat Anda.",
 };

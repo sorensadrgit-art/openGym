@@ -6537,4 +6537,5 @@ export default {
   "Added to history.": "Додано до історії.",
   "Already in your history.": "Вже у вашій історії.",
   "The file stays on your device. Confirm to add it as an activity in your history.": "Файл залишається на вашому пристрої. Підтвердьте, щоб додати його як активність до історії.",
+  "{0} activities found. Only the first one is added to your history.": "Знайдено активностей: {0}. До історії додається лише перша.",
 }

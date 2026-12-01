@@ -6543,4 +6543,5 @@ export default {
   "Added to history.": "Hozzáadva az előzményekhez.",
   "Already in your history.": "Már szerepel az előzményekben.",
   "The file stays on your device. Confirm to add it as an activity in your history.": "A fájl az eszközön marad. Erősítsd meg, hogy aktivitásként hozzáadd az előzményekhez.",
+  "{0} activities found. Only the first one is added to your history.": "{0} aktivitás található. Csak az első kerül az előzményeid közé.",
 }

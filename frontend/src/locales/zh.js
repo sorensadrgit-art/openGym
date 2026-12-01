@@ -6540,4 +6540,5 @@ export default {
   "Added to history.": "已添加到历史。",
   "Already in your history.": "已在历史中。",
   "The file stays on your device. Confirm to add it as an activity in your history.": "文件保留在你的设备上。确认以将其作为活动添加到历史。",
+  "{0} activities found. Only the first one is added to your history.": "找到 {0} 个活动。只有第一个会添加到你的历史。",
 }

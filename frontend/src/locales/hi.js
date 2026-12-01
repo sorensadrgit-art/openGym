@@ -6540,4 +6540,5 @@ export default {
   "Added to history.": "इतिहास में जोड़ा गया।",
   "Already in your history.": "पहले से इतिहास में है।",
   "The file stays on your device. Confirm to add it as an activity in your history.": "फ़ाइल आपके डिवाइस पर रहती है। इसे इतिहास में गतिविधि के रूप में जोड़ने के लिए पुष्टि करें।",
+  "{0} activities found. Only the first one is added to your history.": "{0} गतिविधियाँ मिलीं। केवल पहली आपके इतिहास में जोड़ी जाती है।",
 }

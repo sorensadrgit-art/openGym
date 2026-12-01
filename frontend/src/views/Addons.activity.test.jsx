@@ -64,4 +64,13 @@ describe('ActivityPreview import', () => {
     await pickFile()
     expect([...host.querySelectorAll('button')].some(b => b.textContent === 'Add to history')).toBe(false)
   })
+  it('a file with several activities says only the first is added', async () => {
+    mocks.preview = { ...mocks.preview, activityCount: 3 }
+    await mount()
+    await pickFile()
+    expect(host.querySelector('[data-activity-count]').textContent).toBe('3 activities found. Only the first one is added to your history.')
+    mocks.preview = { ...mocks.preview, activityCount: 1 }
+    await pickFile()
+    expect(host.querySelector('[data-activity-count]')).toBeNull()
+  })
 })

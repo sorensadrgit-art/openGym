@@ -6506,4 +6506,5 @@ export default {
   "Added to history.": "Přidáno do historie.",
   "Already in your history.": "Již v historii.",
   "The file stays on your device. Confirm to add it as an activity in your history.": "Soubor zůstává ve vašem zařízení. Potvrďte pro přidání jako aktivity do historie.",
+  "{0} activities found. Only the first one is added to your history.": "Nalezeno aktivit: {0}. Do historie se přidá jen první.",
 }

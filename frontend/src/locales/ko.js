@@ -6540,4 +6540,5 @@ export default {
   "Added to history.": "기록에 추가됨.",
   "Already in your history.": "이미 기록에 있습니다.",
   "The file stays on your device. Confirm to add it as an activity in your history.": "파일이 기기에 남아 있습니다. 기록에 활동으로 추가하려면 확인하세요.",
+  "{0} activities found. Only the first one is added to your history.": "활동 {0}개를 찾았습니다. 첫 번째만 기록에 추가됩니다.",
 }

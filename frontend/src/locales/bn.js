@@ -6619,4 +6619,5 @@ export default {
   "Added to history.": "ইতিহাসে যোগ করা হয়েছে।",
   "Already in your history.": "ইতিমধ্যে ইতিহাসে আছে।",
   "The file stays on your device. Confirm to add it as an activity in your history.": "ফাইলটি আপনার ডিভাইসে থাকে। ইতিহাসে কার্যকলাপ হিসেবে যোগ করতে নিশ্চিত করুন।",
+  "{0} activities found. Only the first one is added to your history.": "{0}টি কার্যকলাপ পাওয়া গেছে। শুধু প্রথমটি আপনার ইতিহাসে যোগ করা হয়।",
 }

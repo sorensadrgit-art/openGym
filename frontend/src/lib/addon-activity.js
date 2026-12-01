@@ -43,26 +43,50 @@ const SPORT_MAP = {
   boxing: 'fight', fight: 'fight', martial_arts: 'fight',
   yoga: 'yoga', pilates: 'yoga',
   dancing: 'dance', dance: 'dance',
+  // sports-lib's canonical ActivityTypes values (activity.type), normalized the same way.
+  road_running: 'run', track_running: 'run', indoor_running: 'run', indoor_track_running: 'run', virtual_running: 'run',
+  ultra_running: 'run', crosscountry_running: 'run', treadmill: 'run',
+  road_cycling: 'ride', indoor_cycling: 'ride', virtual_cycling: 'ride', track_cycling: 'ride', cyclocross: 'ride',
+  downhill_cycling: 'ride', recumbent_cycling: 'ride', e_biking: 'ride', e_mountain_biking: 'ride',
+  virtual_rowing: 'row',
+  crosscountry_skiing: 'ski', classic_crosscountry_skiing: 'ski', nordic_skiing: 'ski', backcountry_skiing: 'ski',
+  skate_skiing: 'ski', ski_touring: 'ski', telemark_skiing: 'ski', backcountry_snowboarding: 'ski',
+  trekking: 'hike', mountaineering: 'hike',
+  padel: 'racket', pickleball: 'racket', racket_sport: 'racket', racquet_ball: 'racket', beach_tennis: 'racket',
+  beach_volleyball: 'ball', indoor_climbing: 'climb', bouldering: 'climb',
+  kickboxing: 'fight', mixed_martial_arts: 'fight', judo: 'fight', taekwondo: 'fight',
 }
 const sportOf = raw => {
   const k = String(raw || '').toLowerCase().replace(/[\s-]+/g, '_').trim()
   return SPORT_MAP[k] || (SPORTS.includes(k) ? k : 'other')
 }
+// sports-lib exposes the recorded start as the `startDate` property (a Date) and the sport as the
+// `type` property (an ActivityTypes string, e.g. "Running"); there are no getters for either.
 const startDateOf = activity => {
   try {
-    const sd = activity?.getStartDate?.()
-    const value = sd instanceof Date ? sd : (sd?.getValue?.() ?? sd)
-    const ms = value instanceof Date ? value.getTime() : new Date(value).getTime()
+    const sd = activity?.startDate
+    const ms = sd instanceof Date ? sd.getTime() : sd == null ? NaN : new Date(sd).getTime()
     return Number.isFinite(ms) && ms > 0 ? ms : null
   } catch { return null }
 }
-// sports-lib's GPX/TCX activities carry no getStartDate; the earliest trackpoint timestamp is the
-// activity's start. Read it straight from the XML text (GPX <time>, TCX <Time>), chronological.
+// A fallback only, for an XML file whose parsed activity carries no startDate: the first
+// <time>/<Time> in the text (GPX, TCX), as the earliest timestamp the file records.
 const firstXmlTime = text => {
   const m = String(text).match(/<(?:time|Time)>\s*([^<]+?)\s*<\/(?:time|Time)>/)
   if (!m) return null
   const ms = new Date(m[1].trim()).getTime()
   return Number.isFinite(ms) && ms > 0 ? ms : null
+}
+const sportRawOf = activity => {
+  try { return typeof activity?.type === 'string' ? activity.type : '' } catch { return '' }
+}
+// FNV-1a over the file's own bytes (or text): the identity of an undated activity, the same on
+// every device, day and time zone, so re-importing it is recognised and a removal holds.
+const fingerprint = data => {
+  let h = 0x811c9dc5
+  if (typeof data === 'string') for (let i = 0; i < data.length; i++) { h ^= data.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 }
+  else for (const b of new Uint8Array(data)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0 }
+  return h.toString(36) + ':' + (typeof data === 'string' ? data.length : data.byteLength)
 }
 
 export async function previewActivityFile(file, {
@@ -74,33 +98,37 @@ export async function previewActivityFile(file, {
   if (!DOMParserCtor) throw new Error('XML parser unavailable on this device')
   const { SportsLib } = await loadLibrary()
   const kind = file.name.split('.').pop().toUpperCase()
-  let event, text = null
-  if (kind === 'GPX') { text = await file.text(); event = await SportsLib.importFromGPX(text, DOMParserCtor) }
+  let event, source
+  if (kind === 'GPX') { source = await file.text(); event = await SportsLib.importFromGPX(source, DOMParserCtor) }
   else if (kind === 'TCX') {
-    text = await file.text()
-    const doc = new DOMParserCtor().parseFromString(text, 'application/xml')
+    source = await file.text()
+    const doc = new DOMParserCtor().parseFromString(source, 'application/xml')
     if (doc.querySelector?.('parsererror')) throw new Error('Invalid activity XML')
     event = await SportsLib.importFromTCX(doc)
-  } else event = await SportsLib.importFromFit(await file.arrayBuffer())
+  } else { source = await file.arrayBuffer(); event = await SportsLib.importFromFit(source) }
   const activity = event?.getFirstActivity?.()
   if (!activity) throw new Error('No completed activity found in this file')
+  let activityCount = 1
+  try { const all = event.getActivities?.(); if (Array.isArray(all) && all.length > 1) activityCount = all.length } catch { /* one */ }
   const distanceM = amount(activity, 'getDistance')
   const seconds = amount(activity, 'getDuration')
   if (distanceM == null && seconds == null) throw new Error('No usable distance or duration in this activity')
-  let sportRaw = ''
-  try { const sp = activity.getSport?.(); sportRaw = String(sp?.getValue?.() ?? sp ?? '') } catch { /* sport stays other */ }
   return {
     kind, filename: String(file.name).slice(0, 120),
     distanceKm: round(distanceM == null ? null : distanceM / 1000, 2),
     durationMinutes: round(seconds == null ? null : seconds / 60, 1),
-    distanceM, durationS: seconds, startedAt: startDateOf(activity) ?? (text ? firstXmlTime(text) : null), sport: sportOf(sportRaw),
+    distanceM, durationS: seconds, startedAt: startDateOf(activity) ?? (typeof source === 'string' ? firstXmlTime(source) : null), sport: sportOf(sportRawOf(activity)),
+    fileKey: fingerprint(source), activityCount,
     localOnly: true
   }
 }
 
 // A previewed activity as a stored S.activities candidate, or null when it has no usable duration.
-// The id is stable (day|start|sport|minutes) so re-importing the same file never makes a second one;
-// mergeImportedActivities also skips an id already present or removed. readActivity validates it.
+// The id comes from the source alone, never from the local day or the import date: the recorded
+// start (UTC ms) and duration when the file has a start, else the file's own fingerprint. The same
+// file therefore gets the same id on any device, day or time zone, so re-importing it never makes
+// a second one and a removal (mergeImportedActivities skips removed ids) holds. Two different
+// undated files never share one. readActivity validates the record.
 export function activityFromPreview(result, { now = new Date(), timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone } = {}) {
   if (!result || !(result.durationS > 0)) return null
   const at = result.startedAt > 0 ? result.startedAt : null
@@ -116,5 +144,7 @@ export function activityFromPreview(result, { now = new Date(), timeZone = Intl.
   }
   const clean = readActivity(candidate)
   if (!clean) return null
-  return { id: 'i' + hashId(`${d}|${at || ''}|${sport}|${clean.min}`), ...clean }
+  const identity = at ? `t|${at}|${Math.round(result.durationS)}` : result.fileKey ? `f|${result.fileKey}` : null
+  if (!identity) return null   // neither a start nor a file to know it by: it could not be recognised again
+  return { id: 'i' + hashId(identity), ...clean }
 }

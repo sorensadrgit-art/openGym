@@ -6587,4 +6587,5 @@ export default {
   "Added to history.": "Tillagd i historik.",
   "Already in your history.": "Redan i din historik.",
   "The file stays on your device. Confirm to add it as an activity in your history.": "Filen stannar på din enhet. Bekräfta för att lägga till den som en aktivitet i din historik.",
+  "{0} activities found. Only the first one is added to your history.": "{0} aktiviteter hittades. Bara den första läggs till i din historik.",
 }

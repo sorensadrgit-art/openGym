@@ -25,11 +25,18 @@ describe('local activity preview', () => {
     expect(result.durationMinutes).toBe(10)
     expect(result.filename).toBe('morning.gpx')
     expect(result.localOnly).toBe(true)
-    // sports-lib GPX has no getStartDate; the first trackpoint time is the start.
+    // The real parser's start, not the import date (sports-lib: the startDate property).
     expect(result.startedAt).toBe(Date.parse('2026-11-10T10:00:00Z'))
-    const rec = activityFromPreview(result, { timeZone: 'UTC' })
-    expect(rec.d).toBe('2026-11-10')
-    expect(rec.at).toBe(Date.parse('2026-11-10T10:00:00Z'))
+    const record = activityFromPreview(result, { now: new Date('2026-12-01T12:00:00Z'), timeZone: 'UTC' })
+    expect(record).toMatchObject({ d: '2026-11-10', at: Date.parse('2026-11-10T10:00:00Z') })
+  })
+
+  it('reads the sport the real parser recognised (sports-lib: the type property)', async () => {
+    const run = gpx.replace('<trk><name>Walk</name>', '<trk><name>Run</name><type>running</type>')
+    const result = await previewActivityFile({ name: 'run.gpx', size: run.length, text: async () => run }, {
+      loadLibrary: async () => ({ SportsLib }), DOMParserCtor: (new Window()).DOMParser
+    })
+    expect(result.sport).toBe('run')
   })
 
   it('passes TCX and FIT to their appropriate library importers', async () => {
@@ -52,11 +59,12 @@ describe('importing a previewed activity into S.activities (ADR 0001/0002)', () 
   const preview = over => ({ kind: 'FIT', filename: 'watch.fit', distanceM: 5000, durationS: 1800, startedAt: Date.parse('2026-11-10T10:00:00Z'), sport: 'run', distanceKm: 5, durationMinutes: 30, localOnly: true, ...over })
 
   it('extracts sport and start date from the library activity', async () => {
+    // The shape sports-lib's Activity really has: properties, not getters.
     const event = { getFirstActivity: () => ({
       getDistance: () => ({ getValue: () => 5000 }),
       getDuration: () => ({ getValue: () => 1800 }),
-      getSport: () => 'Running',
-      getStartDate: () => new Date('2026-11-10T10:00:00Z'),
+      type: 'Road Running',
+      startDate: new Date('2026-11-10T10:00:00Z'),
     }) }
     const opts = { loadLibrary: async () => ({ SportsLib: { importFromFit: async () => event } }), DOMParserCtor: (new Window()).DOMParser }
     const r = await previewActivityFile({ name: 'watch.fit', size: 10, arrayBuffer: async () => new ArrayBuffer(10) }, opts)
@@ -98,7 +106,7 @@ describe('importing a previewed activity into S.activities (ADR 0001/0002)', () 
     const event = { getFirstActivity: () => ({
       getDistance: () => ({ getValue: () => 1000 }),
       getDuration: () => ({ getValue: () => 1800 }),
-      getSport: () => 'Walking',
+      type: 'Walking',
     }) }
     const opts = { loadLibrary: async () => ({ SportsLib: { importFromFit: async () => event } }), DOMParserCtor: (new Window()).DOMParser }
     const r = await previewActivityFile({ name: 'walk.fit', size: 10, arrayBuffer: async () => new ArrayBuffer(10) }, opts)
@@ -112,5 +120,38 @@ describe('importing a previewed activity into S.activities (ADR 0001/0002)', () 
     S.activities[a.id] = { _ts: Date.now() }   // a stamped removal, the way History deletes
     expect(mergeImportedActivities(S, [a])).toBe(0)
     expect(activitiesOf(S)).toHaveLength(0)
+  })
+
+  it('the id does not depend on the time zone or the import day', () => {
+    const tokyo = activityFromPreview(preview({ startedAt: Date.parse('2026-11-10T20:00:00Z') }), { timeZone: 'Asia/Tokyo', now: new Date('2026-11-11T00:00:00Z') })
+    const ny = activityFromPreview(preview({ startedAt: Date.parse('2026-11-10T20:00:00Z') }), { timeZone: 'America/New_York', now: new Date('2026-12-01T00:00:00Z') })
+    expect(tokyo.d).not.toBe(ny.d)   // filed on each device's own local day
+    expect(tokyo.id).toBe(ny.id)     // but the same activity
+  })
+
+  it('an undated file keeps one id across days, and two different undated files never share one', () => {
+    const undated = over => preview({ startedAt: null, fileKey: 'abc:10', ...over })
+    const monday = activityFromPreview(undated(), { timeZone: 'UTC', now: new Date('2026-11-09T12:00:00Z') })
+    const friday = activityFromPreview(undated(), { timeZone: 'UTC', now: new Date('2026-11-13T12:00:00Z') })
+    expect(monday.id).toBe(friday.id)
+    const S = {}
+    mergeImportedActivities(S, [monday])
+    S.activities[monday.id] = { _ts: Date.now() }   // removed
+    expect(mergeImportedActivities(S, [friday])).toBe(0)
+    const ride = activityFromPreview(undated({ fileKey: 'def:12', sport: 'ride' }), { timeZone: 'UTC', now: new Date('2026-11-09T12:00:00Z') })
+    expect(ride.id).not.toBe(monday.id)
+    // Neither a start nor a fingerprint: it could never be recognised again, so it is not offered.
+    expect(activityFromPreview(preview({ startedAt: null }), { timeZone: 'UTC' })).toBe(null)
+  })
+
+  it('fingerprints the file and counts every activity it holds', async () => {
+    const one = { getDistance: () => ({ getValue: () => 1000 }), getDuration: () => ({ getValue: () => 600 }) }
+    const event = { getFirstActivity: () => one, getActivities: () => [one, one, one] }
+    const opts = { loadLibrary: async () => ({ SportsLib: { importFromTCX: async () => event } }), DOMParserCtor: (new Window()).DOMParser }
+    const a = await previewActivityFile({ name: 'a.tcx', size: 20, text: async () => '<TrainingCenterDatabase>a</TrainingCenterDatabase>' }, opts)
+    const b = await previewActivityFile({ name: 'b.tcx', size: 20, text: async () => '<TrainingCenterDatabase>b</TrainingCenterDatabase>' }, opts)
+    expect(a.activityCount).toBe(3)
+    expect(a.fileKey).toBeTruthy()
+    expect(a.fileKey).not.toBe(b.fileKey)
   })
 })

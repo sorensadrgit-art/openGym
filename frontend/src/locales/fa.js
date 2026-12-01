@@ -6506,4 +6506,5 @@ export default {
   "Added to history.": "به تاریخچه افزوده شد.",
   "Already in your history.": "از پیش در تاریخچه است.",
   "The file stays on your device. Confirm to add it as an activity in your history.": "فایل روی دستگاه شما می‌ماند. برای افزودن آن به‌عنوان یک فعالیت به تاریخچه تأیید کنید.",
+  "{0} activities found. Only the first one is added to your history.": "{0} فعالیت پیدا شد. فقط اولین مورد به تاریخچه شما اضافه می‌شود.",
 }

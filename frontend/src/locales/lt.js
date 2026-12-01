@@ -6536,4 +6536,5 @@ export default {
   "Added to history.": "Pridėta į istoriją.",
   "Already in your history.": "Jau yra istorijoje.",
   "The file stays on your device. Confirm to add it as an activity in your history.": "Failas lieka įrenginyje. Patvirtinkite, kad pridėtumėte jį kaip veiklą į istoriją.",
+  "{0} activities found. Only the first one is added to your history.": "Rasta veiklų: {0}. Į istoriją pridedama tik pirmoji.",
 }

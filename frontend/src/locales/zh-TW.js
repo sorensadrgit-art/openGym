@@ -6533,4 +6533,5 @@ export default {
   "Added to history.": "已加入歷史。",
   "Already in your history.": "已在歷史中。",
   "The file stays on your device. Confirm to add it as an activity in your history.": "檔案保留在你的裝置上。確認以將其作為活動加入歷史。",
+  "{0} activities found. Only the first one is added to your history.": "找到 {0} 個活動。只有第一個會加入你的歷史。",
 }

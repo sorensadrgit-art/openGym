@@ -6540,4 +6540,5 @@ export default {
   "Added to history.": "Ajouté à l'historique.",
   "Already in your history.": "Déjà dans votre historique.",
   "The file stays on your device. Confirm to add it as an activity in your history.": "Le fichier reste sur votre appareil. Confirmez pour l'ajouter comme activité à votre historique.",
+  "{0} activities found. Only the first one is added to your history.": "{0} activités trouvées. Seule la première est ajoutée à votre historique.",
 }

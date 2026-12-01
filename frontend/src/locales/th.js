@@ -6551,4 +6551,5 @@ export default {
   "Added to history.": "เพิ่มลงในประวัติแล้ว",
   "Already in your history.": "มีอยู่ในประวัติแล้ว",
   "The file stays on your device. Confirm to add it as an activity in your history.": "ไฟล์ยังคงอยู่ในอุปกรณ์ของคุณ ยืนยันเพื่อเพิ่มเป็นกิจกรรมในประวัติ",
+  "{0} activities found. Only the first one is added to your history.": "พบ {0} กิจกรรม เพิ่มเฉพาะกิจกรรมแรกลงในประวัติของคุณ",
 }

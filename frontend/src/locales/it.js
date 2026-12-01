@@ -6550,4 +6550,5 @@ export default {
   "Added to history.": "Aggiunto alla cronologia.",
   "Already in your history.": "Già nella cronologia.",
   "The file stays on your device. Confirm to add it as an activity in your history.": "Il file resta sul tuo dispositivo. Conferma per aggiungerlo come attività alla cronologia.",
+  "{0} activities found. Only the first one is added to your history.": "Trovate {0} attività. Solo la prima viene aggiunta alla cronologia.",
 }
