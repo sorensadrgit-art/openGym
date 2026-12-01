@@ -6536,4 +6536,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "आपका डेटा खाते की सिंक सीमा से अधिक है, इसलिए छोटा होने तक बदलाव इसी डिवाइस पर रहेंगे।",
   "Could not read this OpenNutriTracker export.": "OpenNutriTracker से निर्यात की गई यह फ़ाइल पढ़ी नहीं जा सकी।",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "जोड़ी गईं: {0}। अपडेट की गईं: {1}। अपरिवर्तित: {2}।",
+  "Add to history": "इतिहास में जोड़ें",
+  "Added to history.": "इतिहास में जोड़ा गया।",
+  "Already in your history.": "पहले से इतिहास में है।",
+  "The file stays on your device. Confirm to add it as an activity in your history.": "फ़ाइल आपके डिवाइस पर रहती है। इसे इतिहास में गतिविधि के रूप में जोड़ने के लिए पुष्टि करें।",
 }

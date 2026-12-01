@@ -6529,4 +6529,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "你的資料超出帳號同步上限，在變小之前，變更只會保存在此裝置上。",
   "Could not read this OpenNutriTracker export.": "無法讀取這個 OpenNutriTracker 匯出檔。",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "已新增：{0}。已更新：{1}。未變更：{2}。",
+  "Add to history": "加入歷史",
+  "Added to history.": "已加入歷史。",
+  "Already in your history.": "已在歷史中。",
+  "The file stays on your device. Confirm to add it as an activity in your history.": "檔案保留在你的裝置上。確認以將其作為活動加入歷史。",
 }

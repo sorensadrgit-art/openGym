@@ -6536,4 +6536,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "Tus datos superan el límite de sincronización de la cuenta, así que los cambios se quedan en este dispositivo hasta que sean más pequeños.",
   "Could not read this OpenNutriTracker export.": "No se pudo leer este archivo exportado de OpenNutriTracker.",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "Añadidas: {0}. Actualizadas: {1}. Sin cambios: {2}.",
+  "Add to history": "Añadir al historial",
+  "Added to history.": "Añadido al historial.",
+  "Already in your history.": "Ya está en tu historial.",
+  "The file stays on your device. Confirm to add it as an activity in your history.": "El archivo permanece en tu dispositivo. Confirma para añadirlo como actividad a tu historial.",
 }

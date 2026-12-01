@@ -4,6 +4,8 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
 
 ## 1. State
 
+- **FIT/GPX/TCX activity import (`next/fit-activity-import`, prepared).** The on-device activity preview now offers an explicit Add to history: a cardio activity is saved into `S.activities` through the existing `mergeImportedActivities` path (ADR 0001/0002), never `S.workouts`, never a parallel store. Stable id (day|start|sport|minutes) so re-import never duplicates; a removed activity is not revived; unknown sport is 'other', shown honestly. The file never uploads. Module + UI tests; 4 new strings in all 25 packs (native review pending). Strength sets/reps are not converted.
+
 - **Web image startup (prepared).** The nginx entrypoint can run outside Railway when its environment marker is unset. The ordinary Docker image smoke test covers this case.
 
 - **Glossary locale review (06.03).** The coverage test checks glossary label presence in the active dictionary. Deleting the French bracing label triggered a failing test, and restoring it passed.

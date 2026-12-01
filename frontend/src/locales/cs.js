@@ -6502,4 +6502,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "Vaše data překračují limit synchronizace účtu, takže změny zůstanou v tomto zařízení, dokud se nezmenší.",
   "Could not read this OpenNutriTracker export.": "Tento export z OpenNutriTrackeru se nepodařilo přečíst.",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "Přidáno: {0}. Aktualizováno: {1}. Beze změny: {2}.",
+  "Add to history": "Přidat do historie",
+  "Added to history.": "Přidáno do historie.",
+  "Already in your history.": "Již v historii.",
+  "The file stays on your device. Confirm to add it as an activity in your history.": "Soubor zůstává ve vašem zařízení. Potvrďte pro přidání jako aktivity do historie.",
 }

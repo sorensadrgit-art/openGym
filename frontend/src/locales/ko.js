@@ -6536,4 +6536,8 @@ export default {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "데이터가 계정 동기화 한도를 넘었습니다. 크기가 줄어들 때까지 변경 사항은 이 기기에만 남습니다.",
   "Could not read this OpenNutriTracker export.": "이 OpenNutriTracker 내보내기 파일을 읽을 수 없습니다.",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "추가: {0}개. 업데이트: {1}개. 변경 없음: {2}개.",
+  "Add to history": "기록에 추가",
+  "Added to history.": "기록에 추가됨.",
+  "Already in your history.": "이미 기록에 있습니다.",
+  "The file stays on your device. Confirm to add it as an activity in your history.": "파일이 기기에 남아 있습니다. 기록에 활동으로 추가하려면 확인하세요.",
 }
