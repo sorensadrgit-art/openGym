@@ -1943,7 +1943,11 @@ export const useStore = create((set, get) => {
       if (adoptHold) return   // the sign-in has not decided what this copy is yet (adoptProfile)
       const tok = currentSession()   // before `pushing`: one for an account left behind is not waited on
       if (pushing) { pushAgain = true; return pushing.then(() => pushing) }
-      pushing = doPush(tok).finally(() => {
+      // doPush keeps its own failures owed; the rare throw from its failure handling (a subscriber
+      // mid-teardown, WebKit cancelling the PUT on navigation) must not escape the never-throws
+      // contract: callers drop this promise (the pagehide flush, the debounce timer, the follow-up
+      // below), and an escaped rejection there is an unhandled one. The copy stays owed either way.
+      pushing = doPush(tok).catch(() => {}).finally(() => {
         // A session started since has let go of this push already (newSession), and its own
         // push in flight, if any, is not this one's to clear or to follow up.
         if (tok !== syncSession) return

@@ -4,6 +4,8 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
 
 ## 1. State
 
+- **Push teardown rejection (`next/push-flush-catch`, prepared).** A push whose failure handling threw mid-teardown (WebKit cancelling the PUT on navigation) leaked an unhandled rejection through the dropped push promises (pagehide flush, debounce timer, the follow-up in `.finally`). The push boundary now keeps its never-throws contract; the copy stays owed. Found by the cloud-webkit guest-10 E2E during the 2026-11-30 baseline acceptance on `d06537760`; regression `useStore.push-teardown.test.jsx`, and that E2E passes with the change.
+
 - **Web image startup (prepared).** The nginx entrypoint can run outside Railway when its environment marker is unset. The ordinary Docker image smoke test covers this case.
 
 - **Glossary locale review (06.03).** The coverage test checks glossary label presence in the active dictionary. Deleting the French bracing label triggered a failing test, and restoring it passed.
