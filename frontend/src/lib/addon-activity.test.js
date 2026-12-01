@@ -25,6 +25,11 @@ describe('local activity preview', () => {
     expect(result.durationMinutes).toBe(10)
     expect(result.filename).toBe('morning.gpx')
     expect(result.localOnly).toBe(true)
+    // sports-lib GPX has no getStartDate; the first trackpoint time is the start.
+    expect(result.startedAt).toBe(Date.parse('2026-11-10T10:00:00Z'))
+    const rec = activityFromPreview(result, { timeZone: 'UTC' })
+    expect(rec.d).toBe('2026-11-10')
+    expect(rec.at).toBe(Date.parse('2026-11-10T10:00:00Z'))
   })
 
   it('passes TCX and FIT to their appropriate library importers', async () => {

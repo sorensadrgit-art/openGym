@@ -56,6 +56,14 @@ const startDateOf = activity => {
     return Number.isFinite(ms) && ms > 0 ? ms : null
   } catch { return null }
 }
+// sports-lib's GPX/TCX activities carry no getStartDate; the earliest trackpoint timestamp is the
+// activity's start. Read it straight from the XML text (GPX <time>, TCX <Time>), chronological.
+const firstXmlTime = text => {
+  const m = String(text).match(/<(?:time|Time)>\s*([^<]+?)\s*<\/(?:time|Time)>/)
+  if (!m) return null
+  const ms = new Date(m[1].trim()).getTime()
+  return Number.isFinite(ms) && ms > 0 ? ms : null
+}
 
 export async function previewActivityFile(file, {
   loadLibrary = () => import('@sports-alliance/sports-lib'),
@@ -66,10 +74,11 @@ export async function previewActivityFile(file, {
   if (!DOMParserCtor) throw new Error('XML parser unavailable on this device')
   const { SportsLib } = await loadLibrary()
   const kind = file.name.split('.').pop().toUpperCase()
-  let event
-  if (kind === 'GPX') event = await SportsLib.importFromGPX(await file.text(), DOMParserCtor)
+  let event, text = null
+  if (kind === 'GPX') { text = await file.text(); event = await SportsLib.importFromGPX(text, DOMParserCtor) }
   else if (kind === 'TCX') {
-    const doc = new DOMParserCtor().parseFromString(await file.text(), 'application/xml')
+    text = await file.text()
+    const doc = new DOMParserCtor().parseFromString(text, 'application/xml')
     if (doc.querySelector?.('parsererror')) throw new Error('Invalid activity XML')
     event = await SportsLib.importFromTCX(doc)
   } else event = await SportsLib.importFromFit(await file.arrayBuffer())
@@ -84,7 +93,7 @@ export async function previewActivityFile(file, {
     kind, filename: String(file.name).slice(0, 120),
     distanceKm: round(distanceM == null ? null : distanceM / 1000, 2),
     durationMinutes: round(seconds == null ? null : seconds / 60, 1),
-    distanceM, durationS: seconds, startedAt: startDateOf(activity), sport: sportOf(sportRaw),
+    distanceM, durationS: seconds, startedAt: startDateOf(activity) ?? (text ? firstXmlTime(text) : null), sport: sportOf(sportRaw),
     localOnly: true
   }
 }
