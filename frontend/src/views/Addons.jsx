@@ -130,6 +130,7 @@ export function ActivityPreview() {
     useStore.getState().update(s => { added = mergeImportedActivities(s, [record]) })
     setSaved(added ? t('Added to history.') : t('Already in your history.'))
   }
+  const record = result ? activityFromPreview(result) : null
   return <section className="addon-card" aria-labelledby="addon-activity-title">
     <div className="addon-headline">
       <div><span className="addon-kicker">{t('Training · on this device')}</span><h2 id="addon-activity-title">{t('Activity file preview')}</h2></div>
@@ -148,7 +149,7 @@ export function ActivityPreview() {
         <Metric label={t('Duration')} value={result.durationMinutes} unit="min" />
         <Metric label={t('Sport')} value={t(SPORT_LABEL[result.sport] || 'Other sport')} unit="" />
       </div>
-      {result.durationMinutes > 0 && <button className="btn primary" onClick={addToHistory}>{t('Add to history')}</button>}
+      {record && <button className="btn primary" onClick={addToHistory}>{t('Add to history')}</button>}
       {saved && <p role="status">{saved}</p>}
     </div>}
     <p className="addon-footnote">{t('The file stays on your device. Confirm to add it as an activity in your history.')}</p>

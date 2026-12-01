@@ -58,4 +58,10 @@ describe('ActivityPreview import', () => {
     expect(activitiesOf(mocks.S)).toHaveLength(1)
     expect(host.textContent).toContain('Already in your history.')
   })
+  it('a sub-minute activity shows no Add to history button', async () => {
+    mocks.preview = { ...mocks.preview, durationS: 20, durationMinutes: 0.3 }
+    await mount()
+    await pickFile()
+    expect([...host.querySelectorAll('button')].some(b => b.textContent === 'Add to history')).toBe(false)
+  })
 })

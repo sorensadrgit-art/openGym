@@ -33,7 +33,7 @@ const SPORT_MAP = {
   running: 'run', run: 'run', jogging: 'run', trail_running: 'run',
   cycling: 'ride', ride: 'ride', bike: 'ride', biking: 'ride', mountain_biking: 'ride', gravel_cycling: 'ride',
   swimming: 'swim', swim: 'swim', open_water_swimming: 'swim',
-  hiking: 'hike', hike: 'hike', walking: 'hike', walk: 'hike',
+  hiking: 'hike', hike: 'hike',   // walking maps to 'other': the health import path drops walks, so we do not guess it into hike
   rowing: 'row', row: 'row', indoor_rowing: 'row',
   skiing: 'ski', ski: 'ski', alpine_skiing: 'ski', cross_country_skiing: 'ski', snowboarding: 'ski',
   football: 'football', soccer: 'football', american_football: 'football',

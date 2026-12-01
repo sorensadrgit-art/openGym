@@ -86,6 +86,18 @@ describe('importing a previewed activity into S.activities (ADR 0001/0002)', () 
   it('no usable duration means no record', () => {
     expect(activityFromPreview(preview({ durationS: 0 }), { timeZone: 'UTC' })).toBe(null)
     expect(activityFromPreview(null)).toBe(null)
+    expect(activityFromPreview(preview({ durationS: 20 }), { timeZone: 'UTC' })).toBe(null)   // rounds to 0 min
+  })
+
+  it('walking is other, not a guessed hike', async () => {
+    const event = { getFirstActivity: () => ({
+      getDistance: () => ({ getValue: () => 1000 }),
+      getDuration: () => ({ getValue: () => 1800 }),
+      getSport: () => 'Walking',
+    }) }
+    const opts = { loadLibrary: async () => ({ SportsLib: { importFromFit: async () => event } }), DOMParserCtor: (new Window()).DOMParser }
+    const r = await previewActivityFile({ name: 'walk.fit', size: 10, arrayBuffer: async () => new ArrayBuffer(10) }, opts)
+    expect(r.sport).toBe('other')
   })
 
   it('a removed activity is not brought back by re-import', () => {
