@@ -3,6 +3,7 @@ import { Window } from 'happy-dom'
 import { SportsLib } from '@sports-alliance/sports-lib'
 import { fileProblem, previewActivityFile, activityFromPreview } from './addon-activity.js'
 import { mergeImportedActivities, activitiesOf } from './activities.js'
+import { workoutFit } from './fit-export.js'
 
 const gpx = '<?xml version="1.0"?><gpx version="1.1" creator="test" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Walk</name><trkseg><trkpt lat="40.0" lon="-74.0"><time>2026-11-10T10:00:00Z</time></trkpt><trkpt lat="40.005" lon="-74.0"><time>2026-11-10T10:10:00Z</time></trkpt></trkseg></trk></gpx>'
 
@@ -153,5 +154,47 @@ describe('importing a previewed activity into S.activities (ADR 0001/0002)', () 
     expect(a.activityCount).toBe(3)
     expect(a.fileKey).toBeTruthy()
     expect(a.fileKey).not.toBe(b.fileKey)
+  })
+})
+
+describe('FIT round-trip with fit-export.js (pack 3.2: where representable)', () => {
+  const T0 = Date.parse('2026-11-10T10:00:00Z')
+  // A cardio-only run: the one workout shape fit-export writes as a run/ride lap session that a
+  // FIT reader can hand back as a single activity with a sport, a duration and a distance.
+  const runWorkout = {
+    id: 'rt1', d: '2026-11-10', start: T0, end: T0 + 30 * 60000,
+    entries: [{ id: 'run', target: { mode: 'cardio' }, sets: [{ min: 30, km: 5, done: true, at: T0 + 30 * 60000 }] }],
+  }
+  const fitOpts = { loadLibrary: async () => ({ SportsLib }), DOMParserCtor: (new Window()).DOMParser }
+  const fitFile = bytes => ({ name: 'roundtrip.fit', size: bytes.length, arrayBuffer: async () => bytes.buffer })
+
+  it('a workout exported to FIT imports back as the same run, duration, distance and day', async () => {
+    const bytes = workoutFit(runWorkout, { unit: 'kg', version: '1.4.0', exOf: () => ({ n: 'Outdoor Run', bp: 'cardio', eq: '' }) })
+    const result = await previewActivityFile(fitFile(bytes), fitOpts)
+    expect(result.kind).toBe('FIT')
+    expect(result.sport).toBe('run')
+    expect(result.durationMinutes).toBe(30)
+    expect(result.distanceKm).toBeCloseTo(5, 1)
+    expect(result.startedAt).toBe(T0)
+    const record = activityFromPreview(result, { now: new Date('2026-12-01T12:00:00Z'), timeZone: 'UTC' })
+    expect(record).toMatchObject({ d: '2026-11-10', sport: 'run', min: 30, src: 'import', at: T0 })
+    expect(record.km).toBeCloseTo(5, 1)
+    // Re-importing the exported file is recognised, never a second activity.
+    const S = {}
+    expect(mergeImportedActivities(S, [record])).toBe(1)
+    const again = activityFromPreview(await previewActivityFile(fitFile(bytes), fitOpts), { timeZone: 'UTC' })
+    expect(again.id).toBe(record.id)
+    expect(mergeImportedActivities(S, [again])).toBe(0)
+  })
+
+  it('a corrupt FIT (right extension, garbage bytes) is refused, not crashed on', async () => {
+    const garbage = new Uint8Array([0x0e, 0x10, 0xd4, 0x08, 0xff, 0xff, 0xff, 0xff, 0x2e, 0x46, 0x49, 0x54, 0x00, 0x00, 1, 2, 3, 4])
+    await expect(previewActivityFile(fitFile(garbage), fitOpts)).rejects.toThrow()
+  })
+
+  it('a truncated FIT (header cut short) is refused, not crashed on', async () => {
+    const bytes = workoutFit(runWorkout, { exOf: () => ({ n: 'Outdoor Run', bp: 'cardio' }) })
+    const cut = bytes.slice(0, 6)   // half a header: no complete .FIT container
+    await expect(previewActivityFile({ name: 'cut.fit', size: cut.length, arrayBuffer: async () => cut.buffer }, fitOpts)).rejects.toThrow()
   })
 })
