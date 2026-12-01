@@ -535,7 +535,12 @@ export const useStore = create((set, get) => {
     const cur = get().sync
     const next = { ...cur, ...patch }
     next.status = statusOf(next, get().user)
-    if (Object.keys(next).some(k => (k === 'lastError' ? !sameError(next[k], cur[k]) : next[k] !== cur[k]))) set({ sync: next })
+    if (Object.keys(next).some(k => (k === 'lastError' ? !sameError(next[k], cur[k]) : next[k] !== cur[k]))) {
+      // The state is set before subscribers are notified; a listener throwing mid-teardown (WebKit
+      // cancelling a sync fetch on navigation) must not turn a caught sync failure into an uncaught
+      // rejection of the dropped push/pull/check promise. The status update itself still lands.
+      try { set({ sync: next }) } catch { /* subscriber mid-teardown */ }
+    }
   }
   const isNetworkError = e => e && e.status == null   // fetch itself failed, or gave up: no response at all
   const refused = e => e?.status === 401 || e?.code === 'not-paired'
@@ -2019,7 +2024,7 @@ export const useStore = create((set, get) => {
           await get().pushState()
         } catch (e) { if (isCurrent(tok)) failed(e) /* keep local; the poll retries */ }
         finally { if (tok === syncSession) pulling = null }
-      })()
+      })().catch(() => {})   // a dropped pull promise must not leak a teardown rejection (as pushState)
       return pulling
     },
 

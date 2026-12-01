@@ -96,3 +96,14 @@ describe('a push whose failure handling throws', () => {
     expect(api).toHaveBeenCalledWith('/api/data', expect.objectContaining({ method: 'PUT' }))
   })
 })
+
+describe('a pull whose failure handling throws', () => {
+  it('keeps the never-throws contract (setSync survives a subscriber mid-teardown)', async () => {
+    // The same subscriber throws when failed() marks the device offline; pullState's catch calls
+    // failed() -> setSync(). The status notification must not turn the caught fetch failure into a
+    // rejection of the dropped pull promise.
+    await expect(useStore.getState().pullState()).resolves.toBeUndefined()
+    expect(api).toHaveBeenCalledWith('/api/data')
+    expect(useStore.getState().sync.offline).toBe(true)
+  })
+})
