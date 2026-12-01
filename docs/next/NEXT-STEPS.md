@@ -4,7 +4,7 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
 
 ## 1. State
 
-- **Push teardown rejection (`next/push-flush-catch`, prepared).** A push whose failure handling threw mid-teardown (WebKit cancelling the PUT on navigation) leaked an unhandled rejection through the dropped push promises (pagehide flush, debounce timer, the follow-up in `.finally`). The push boundary now keeps its never-throws contract; the copy stays owed. Found by the cloud-webkit guest-10 E2E during the 2026-11-30 baseline acceptance on `d06537760`; regression `useStore.push-teardown.test.jsx`, and that E2E passes with the change.
+- **Push teardown rejection (`next/push-flush-catch`, prepared).** A push whose failure handling threw mid-teardown (WebKit cancelling the PUT on navigation) leaked an unhandled rejection through the dropped push promises (pagehide flush, debounce timer, the follow-up in `.finally`). The push boundary now keeps its never-throws contract; the copy stays owed. Found by the cloud-webkit guest-10 E2E during the 2026-11-30 baseline acceptance on `d06537760`; regression `useStore.push-teardown.test.jsx` (the queued follow-up PUT also throws in its failure handling and must settle), and that E2E passes with the change under Playwright WebKit emulation. **Tier A, blocked on the owner's manual journey:** Soren's phone and desktop sync check (START-HERE evidence tiers) is not done yet; emulation does not count for it.
 
 - **Web image startup (prepared).** The nginx entrypoint can run outside Railway when its environment marker is unset. The ordinary Docker image smoke test covers this case.
 

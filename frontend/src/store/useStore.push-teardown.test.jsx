@@ -48,13 +48,40 @@ describe('a push whose failure handling throws', () => {
   })
 
   it('a second push asked for while one is in flight settles too (the dropped follow-up)', async () => {
-    const first = useStore.getState().pushState()
-    const second = useStore.getState().pushState()
-    // The coalesced caller gets the follow-up push's own outcome; what matters is that neither
-    // promise rejects.
-    const settled = await Promise.all([first, second])
-    expect(settled).toHaveLength(2)
-    expect(settled[0]).toBeUndefined()
+    // This listener throws on every failure the pushes record, not only the first offline
+    // transition, so the queued follow-up PUT hits the teardown throw as well.
+    unsubscribe(); let throws = 0
+    unsubscribe = useStore.subscribe((s, prev) => {
+      if (s.sync !== prev.sync && s.sync?.lastError) { throws++; throw new Error('subscriber mid-teardown') }
+    })
+    // The follow-up fails differently (a server error after the cancelled fetch), so its failure
+    // handling changes the sync state and the listener throws again; an identical failure would
+    // be a no-op set (setSync skips unchanged state) and never reach the listener.
+    api.mockReset()
+    api.mockImplementationOnce(() => Promise.reject(cancelled()))
+    api.mockImplementationOnce(() => Promise.reject(Object.assign(new Error('server error'), { status: 500 })))
+    const leaked = []
+    const onLeak = e => leaked.push(e)
+    process.on('unhandledRejection', onLeak)
+    try {
+      const first = useStore.getState().pushState()
+      const second = useStore.getState().pushState()
+      // The coalesced caller gets the follow-up push's own outcome; neither promise rejects.
+      // Neither promise rejects (the coalesced one may settle with the follow-up's slot already
+      // cleared; what matters is that it settles).
+      const settled = await Promise.all([first, second])
+      expect(settled.every(v => v == null)).toBe(true)
+      await new Promise(r => setTimeout(r, 0))
+      // Two PUTs: the first, and the follow-up the queued call asked for. Each one's failure
+      // handling threw, and neither throw escaped.
+      const puts = api.mock.calls.filter(([url, o]) => url === '/api/data' && o?.method === 'PUT')
+      expect(puts).toHaveLength(2)
+      expect(throws).toBe(2)
+      expect(leaked).toEqual([])
+      expect(localStorage.getItem('gym_dirty')).toBe('1')
+    } finally {
+      process.off('unhandledRejection', onLeak)
+    }
   })
 
   it('the pagehide flush asks for a push without leaking a rejection', async () => {
