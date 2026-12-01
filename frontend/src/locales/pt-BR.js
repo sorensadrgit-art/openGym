@@ -4,6 +4,9 @@
 import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
+  // Activity import: pt-PT uses ficheiro/Desporto (European); Brazilian wording is overridden here.
+  "The file stays on your device. Confirm to add it as an activity in your history.": "O arquivo permanece no seu dispositivo. Confirme para adicioná-lo como atividade ao seu histórico.",
+  "Sport": "Esporte",
   "Rep": "Repetição",
   "One complete movement of an exercise: down and up once in a squat is one rep.": "Um movimento completo de um exercício: descer e subir uma vez em um agachamento é uma repetição.",
   "Set": "Série",
