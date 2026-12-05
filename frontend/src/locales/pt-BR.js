@@ -1172,6 +1172,7 @@ export const PT_BR_OVERRIDES = {
   'Save & start workout': 'Salvar e iniciar treino',
   'Start without weighing in': 'Iniciar sem se pesar',
   'Choose a different workout': 'Escolher outro treino',
+  'Choose a workout': 'Escolher um treino',
   'Recent weigh-ins': 'Pesagens recentes',
   'Delete weigh-in?': 'Excluir pesagem?',
   'Enter a valid weight': 'Informe um peso válido',
@@ -3582,6 +3583,7 @@ export const PT_BR_OVERRIDES = {
   "Unsupported entry": "Registro não compatível",
   "Your foods": "Seus alimentos",
   "{0} entries unknown": "{0} registros desconhecidos",
+  "{0} entry unknown": "{0} registro desconhecido",
   'Lengths in': 'Comprimentos em',
   'Removes the field and every reading logged in it. The other measurements stay.': 'Remove o campo e todos os valores registrados nele. As outras medidas ficam.',
   "Screen orientation": "Orientação da tela",
@@ -4644,6 +4646,7 @@ export const PT_BR_OVERRIDES = {
   "Measured in {0}: only g or mL can go into the diary.": "Medido em {0}: só g ou mL podem ir para o diário.",
   "Model: Z-Anatomy (CC BY-SA 4.0), from BodyParts3D © The Database Center for Life Science (CC BY-SA 2.1 Japan); simplified for this app. Not a diagnostic tool.": "Modelo: Z-Anatomy (CC BY-SA 4.0), a partir de BodyParts3D © The Database Center for Life Science (CC BY-SA 2.1 Japão); simplificado para este app. Não é uma ferramenta de diagnóstico.",
   "More ways to train.": "Mais formas de treinar.",
+  "More ways to train": "Mais formas de treinar",
   "Movement lab": "Laboratório de movimento",
   "Movement · on this device": "Movimento · neste dispositivo",
   "Muscles and how much this window trained them": "Músculos e quanto este período os treinou",
@@ -4951,5 +4954,9 @@ export const PT_BR_OVERRIDES = {
   "Your data is over the account sync limit, so changes stay on this device until it is smaller.": "Seus dados excedem o limite de sincronização da conta, então as alterações ficam neste dispositivo até ficarem menores.",
   "Could not read this OpenNutriTracker export.": "Não foi possível ler este arquivo exportado do OpenNutriTracker.",
   "Added: {0}. Updated: {1}. Unchanged: {2}.": "Adicionados: {0}. Atualizados: {1}. Sem alterações: {2}.",
+  'Freestyle workouts count like any other: pick the exercises as you go.': 'Os treinos livres contam como qualquer outro: escolha os exercícios conforme avança.',
+  'A routine is your repeatable session, ready every week.': 'Uma rotina é a sua sessão repetível, pronta toda semana.',
+  'Measurements show how your body changes between workouts.': 'As medições mostram como o seu corpo muda entre os treinos.',
+  'Back to programmes': 'Voltar aos programas',
 }
 export default { ...pt, ...PT_BR_OVERRIDES }
