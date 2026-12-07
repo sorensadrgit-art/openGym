@@ -141,6 +141,11 @@ jobs:
               - 'frontend/src/instr/**'
               - 'frontend/src/exercise-names/**'
               - 'frontend/src/exercise-desc/**'
+              # Read by seed-level.test.mjs: a new form guide changes the seeded levels.
+              - 'frontend/src/content/exercise-guides.js'
+              - 'frontend/src/content/exercise-levels.js'
+              # Read by replaced-by.test.mjs.
+              - 'scripts/routines/lib.mjs'
             # The Node-RED receiver example and the signing contract it verifies.
             nodered:
               - '.github/workflows/test.yml'
@@ -452,6 +457,10 @@ jobs:
         run: node --test scripts/catalogue/exercise-demos.test.mjs
       - name: Web builds never stage the app-size animations
         run: node --test scripts/catalogue/stage-media.test.mjs
+      - name: Retired exercise ids (replacedBy) keep resolving
+        run: node --test scripts/catalogue/replaced-by.test.mjs
+      - name: Exercise levels are seeded from the catalogue and the guides (content/exercise-levels.js)
+        run: node --test scripts/catalogue/seed-level.test.mjs
 
   # The community routines (opengym.ch/routines): every file checked the way the submit service
   # checks a submission, the site built once, and the tests of the build, filters and service.

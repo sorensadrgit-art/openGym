@@ -66,6 +66,12 @@ Open `exercises/<id>.json` (the browse pages link straight to it) and press the 
 - **muscleMap** (optional): a more precise muscle-map drawing with the body map's own muscle names
   and weights from 0 to 1. Only needed when target and secondaryMuscles don't draw it right.
 - **femaleVariant / variantOf**: links the same exercise drawn on a female figure. Leave as is.
+- **replacedBy**: retires an exercise, for instance a duplicate, in favour of another. The file
+  then holds only `{ "id": "2071", "replacedBy": "4792" }`: the id leaves the library, search and
+  translations (delete its rows in `catalogue/i18n/`), but every workout, routine, plan file and
+  import that names it still finds the replacement. The replacement must be an exercise of its
+  own, and nothing else may point at the retired id. A retired id is never reused. History logged
+  under the old id stays under it; someone who wants it joined uses Merge (#656) in the app.
 - **textSource: "exercisedb"**: the original 1,324 entries. Their text came under MIT (see NOTICE.md).
   You can still improve them.
 
