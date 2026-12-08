@@ -9,6 +9,9 @@
     "front delts"
   ],
   "category": "calisthenics",
+  "needs": [
+    "pull-up bar"
+  ],
   "description": "A rep-based version of the front lever, pulling the body in a horizontal line from a bar. It trains the lats, upper back and core.",
   "instructions": [
     "Hang from a bar with an overhand grip, shoulder-width apart.",
