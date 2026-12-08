@@ -111,6 +111,25 @@ test('week follows the placed days', () => {
   assert.ok(training.every(day => [1, 2, 4, 6].includes(day)));
 });
 
+test('a gym that lists its machines still keeps to the equipment answer', () => {
+  // The machine list says which machines the gym has; the Coach's equipment answer can be narrower
+  // ("today, dumbbells only"). The validator holds a draft to both, so the draft must too.
+  const S = { equipFilterOn: true, activeEquipId: 'g', equipProfiles: [{ id: 'g', equipment: ['barbell', 'dumbbell', 'cable', 'leverage machine'], machines: ['calf-raise', 'leg-press', 'leg-extension', 'leg-curl', 'chest-press', 'lat-pulldown'] }] };
+  for (const goal of ['strength', 'muscle', 'general', 'fatloss'])
+    for (const equipment of [['dumbbell'], ['barbell'], ['dumbbell', 'cable'], ['body weight']])
+      for (const daysPerWeek of [2, 3, 5]) {
+        const d = draftForCoach(S, { ...base, goal, daysPerWeek, equipment });
+        const label = JSON.stringify({ goal, equipment, daysPerWeek });
+        if (!d) continue;
+        const { errors = [] } = validatePlan(d.plan, { customIds: [], equipment, offered: new Set(), noDumbbells: false, machines: S.equipProfiles[0].machines, daysPerWeek: d.covers.days });
+        assert.deepEqual(errors, [], label);
+      }
+  // The case from review: dumbbells only, a calf-raise machine on the list.
+  const d = draftForCoach(S, { ...base, equipment: ['dumbbell'] });
+  assert.ok(d);
+  assert.equal(ids(d).includes('0605'), false);
+});
+
 test('the grid: a draft passes the Coach validator, or there is none', () => {
   const kits = [[], ['body weight'], ['barbell', 'dumbbell', 'cable', 'leverage machine']];
   const states = [{}, { dumbbells: { none: { on: true } } }, { bench: 'flat' }];

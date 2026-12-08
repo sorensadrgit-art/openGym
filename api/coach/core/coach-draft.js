@@ -7,7 +7,7 @@ import { buildInput, targetsOf, MAX_DAYS } from './plan-input.js';
 import { generatePlan } from './plan-generator.js';
 import { toCoachPlan } from './plan-coach.js';
 import { POOL } from './plan-pool-data.js';
-import { gymMachines, ownsNoDumbbells, benchKind } from './library.js';
+import { gymMachines, ownsNoDumbbells, benchKind, equipmentAllows, machineAllows } from './library.js';
 
 const GOALS = new Set(['strength', 'muscle', 'general', 'fatloss']);
 const EXPERIENCE = { new: 'never', returning: 'some', regular: 'regular' };
@@ -110,9 +110,14 @@ export function draftForCoach(S, profile) {
     if (!minutes) return null;
     const caution = typeof profile.limitations === 'string' && profile.limitations.trim() !== '';
     const a = { goal: profile.goal, days: Math.min(asked, 5), minutes, equipment: 'gym', experience };
-    const input = buildInput(a, caution, { kit: kitFor(S, profile.equipment), machines: gymMachines(S), targets: targetsOf(S) }, false);
+    const machines = gymMachines(S);
+    const input = buildInput(a, caution, { kit: kitFor(S, profile.equipment), machines, targets: targetsOf(S) }, false);
     if (!input) return null;
-    const gen = generatePlan(input, POOL);
+    // kitFits lets a machine on the gym's list stand in for its equipment value, as the app does for
+    // a gym; the Coach's equipment answer can be narrower than that gym, and its validator
+    // (validate.js offEquipment) holds a plan to the answer and the machine list both.
+    const pool = POOL.filter(e => equipmentAllows(profile.equipment, e.id) && machineAllows(machines, e.id));
+    const gen = generatePlan(input, pool);
     const days = placeDays(gen.sessions.map(s => s.day), profile.preferredDays);
     const placed = { ...gen, sessions: gen.sessions.map((s, i) => ({ ...s, day: days[i] })) };
     // The name, summary and basis are the Coach's to write, in the person's language; the draft's
