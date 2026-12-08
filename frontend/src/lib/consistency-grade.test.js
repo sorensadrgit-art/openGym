@@ -14,6 +14,13 @@ describe('weeklyTarget', () => {
   it('is the number of days the week plan trains, counting only routines that exist', () => {
     expect(weeklyTarget({ routines, week: { 1: ['a'], 3: ['b'], 5: ['c', 'a'], 6: ['gone'] } })).toEqual({ n: 3, from: 'plan' })
   })
+  it('counts a rotation by its sessions a week, not by the weekdays its routines used to have', () => {
+    // 'a' sat on five weekdays before it moved into a one-session rotation; 'c' keeps Saturday.
+    const queue = { ids: ['a'], since: 1, startsOn: '2026-03-02' }
+    expect(weeklyTarget({ routines, week: { 1: ['a'], 2: ['a'], 3: ['a'], 4: ['a'], 5: ['a'] }, queue })).toEqual({ n: 1, from: 'plan' })
+    expect(weeklyTarget({ routines, week: { 1: ['a'], 6: ['c'] }, queue: { ...queue, ids: ['a', 'b'] } })).toEqual({ n: 3, from: 'plan' })
+    expect(weeklyTarget({ routines, week: {}, queue })).toEqual({ n: 1, from: 'plan' })
+  })
   it('is one workout a week without a plan, the way the streak counts', () => {
     expect(weeklyTarget({ routines, week: {} })).toEqual({ n: 1, from: 'default' })
     expect(weeklyTarget({})).toEqual({ n: 1, from: 'default' })
