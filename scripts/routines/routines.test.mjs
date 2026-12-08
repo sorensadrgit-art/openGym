@@ -167,6 +167,7 @@ test('kit: the site reads the same accessories as the app, exercise for exercise
   assert.deepEqual(kitOf(cat.get('3184')), ['barbell'], 'the hanging band technique hangs weights off the barbell')
   assert.deepEqual(kitOf(cat.get('1430')), ['dip bars'], 'a dip on a dip-pull-up cage uses the dip bars')
   assert.deepEqual(kitOf(cat.get('3550')), [], 'a pull-up between chairs uses a broomstick')
+  assert.deepEqual(kitOf(cat.get('2400')).sort(), ['bench', 'cable'], 'a leg curl on a pulldown station needs its cable and seat')
 })
 
 test('the index entry is one the app reads', () => {
