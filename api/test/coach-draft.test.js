@@ -125,19 +125,38 @@ test('the draft fits the time with the rest the person will take', () => {
 });
 
 test('the rest into the next exercise and long timers count too', () => {
-  // Settings has a rest before the next exercise (S.nextRestSec, absent or 0 like the work sets)
-  // that replaces an exercise's last rest, and the timer goes to 15 minutes. A draft either fits
+  // Settings has a rest before the next exercise (S.nextRestSec: absent is like the work sets, 0 no
+  // timer, as supersetFlow.js transitionRestFor reads it) that replaces an exercise's last rest, and the timer goes to 15 minutes. A draft either fits
   // with them, or says it runs over.
   const lines = r => r.ex.map(e => (e.mode === 'time' ? [e.id, e.sets, e.sec, 'time'] : [e.id, e.sets, e.reps]));
   for (const goal of ['strength', 'muscle', 'fatloss'])
     for (const sessionMin of [30, 45, 60])
-      for (const [S, rest, next] of [[{ restSec: 60, nextRestSec: 180 }, 60, 180], [{ restSec: 90, nextRestSec: 0 }, 90, 90], [{ restSec: 840 }, 840, 840], [{ restSec: 60, nextRestSec: 900 }, 60, 900]]) {
+      for (const [S, rest, next] of [[{ restSec: 60, nextRestSec: 180 }, 60, 180], [{ restSec: 90, nextRestSec: 0 }, 90, 0], [{ restSec: 300, nextRestSec: 0 }, 300, 0], [{ restSec: 840 }, 840, 840], [{ restSec: 60, nextRestSec: 900 }, 60, 900]]) {
         const d = draftForCoach(S, { ...base, goal, sessionMin });
         const over = d.plan.routines.map(r => [r.id, sessionMinutes(lines(r), rest, next)]).filter(([, m]) => m > sessionMin + 2);
         const label = JSON.stringify({ goal, sessionMin, S, over, gaps: d.gaps });
         if (over.length) assert.ok(d.gaps.includes(overNote(sessionMin, over)), label);
-        else assert.ok(d.plan.routines.every(r => sessionMinutes(lines(r), rest, next) <= d.covers.minutes + 2), label);
+        else {
+          assert.ok(d.plan.routines.every(r => sessionMinutes(lines(r), rest, next) <= d.covers.minutes + 2), label);
+          assert.equal(d.gaps.some(g => g.startsWith('These sessions run over')), false, label);
+        }
       }
+});
+
+test('no timer into the next exercise is no rest there', () => {
+  // S.nextRestSec 0 is "No timer" (transitionRestFor gives 0): the person moves straight on. Unset
+  // is "like the work sets". With long work rests and time that binds, the two give other drafts,
+  // and the 0 one fits by the estimate with no transition rest at all.
+  const lines = r => r.ex.map(e => (e.mode === 'time' ? [e.id, e.sets, e.sec, 'time'] : [e.id, e.sets, e.reps]));
+  let differs = 0;
+  for (const goal of ['strength', 'muscle'])
+    for (const sessionMin of [30, 45, 60]) {
+      const profile = { ...base, goal, sessionMin };
+      const off = draftForCoach({ restSec: 300, nextRestSec: 0 }, profile);
+      if (JSON.stringify(off) !== JSON.stringify(draftForCoach({ restSec: 300 }, profile))) differs++;
+      if (!off.gaps.some(g => g.startsWith('These sessions run over'))) for (const r of off.plan.routines) assert.ok(sessionMinutes(lines(r), 300, 0) <= off.covers.minutes + 2);
+    }
+  assert.ok(differs >= 3, String(differs));
 });
 
 test('a draft that cannot fit the time says so', () => {

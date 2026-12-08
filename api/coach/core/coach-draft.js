@@ -20,13 +20,15 @@ const DAY_CAP_WHY = { never: 'openGym holds a new lifter to 3 days', some: 'open
 
 // A Coach plan carries no rest (create.md), so a workout rests by the person's own timers (Settings):
 // S.restSec between sets (0 is "no timer", not no rest), and S.nextRestSec into the next exercise
-// (absent or 0 like the work sets). The draft is fitted to the time with those rests.
+// (absent like the work sets). The draft is fitted to the time with those rests.
 const MAX_REST = 15 * 60; // Settings' REST_MAX (frontend/src/lib/duration.js)
 // Minutes a session may run over the answer before the draft says so (plan-generator.js GRACE).
 const GRACE = 2;
 const timer = v => (Number.isFinite(v) && v > 0 && v <= MAX_REST ? v : null);
 const restOf = S => timer(S?.restSec) ?? DEFAULT_REST;
-const nextOf = S => timer(S?.nextRestSec) ?? restOf(S);
+// 0 is "No timer" into the next exercise: the person moves straight on (supersetFlow.js
+// transitionRestFor), and the setup time already covers the walk.
+const nextOf = S => (S?.nextRestSec === 0 ? 0 : timer(S?.nextRestSec) ?? restOf(S));
 
 const round1 = n => Math.round(n * 10) / 10;
 const names = list => list.map(s => s.muscle.replace(/-/g, ' ')).join(', ');
