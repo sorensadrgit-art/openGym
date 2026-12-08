@@ -1,6 +1,6 @@
 # Rule-based plan generator (O7): design
 
-Status: draft for review, 2026-12-08. Roadmap item O7 in
+Status: approved 2026-12-08. Roadmap item O7 in
 `docs/roadmap/OPENGYM_FEATURE_INTEGRATION_ROADMAP.md`, spec text in
 `docs/architecture/OPENGYM_EVOLUTION_SPEC.md`. Depends on O6 (exercise `level` and `pattern`,
 merged) and on the hard-set counting of O5 (`effort.js` `countsAsHardSet`, merged).
@@ -194,7 +194,8 @@ Reps, rest and starting sets follow today's `doseFor`, unchanged: `GENTLE_DOSE` 
 else `BEGINNER_DOSE[goal]` for beginners, else the trained values (strength 4×6 rest 150, fatloss
 3×12 rest 60, otherwise 3×10 rest 90 **[my call]**, which is what the written intermediate plans
 mostly use). The dose's sets are the starting count for a pattern slot; added exercises start at
-2; sets drop to 2 when a session must shrink (5.3), never lower. Set cap per exercise per
+2; sets drop to 2 when a session must shrink (5.3), never lower, except in the single-set run of
+section 9. Set cap per exercise per
 session: 5 (strength 6). Timed holds (core) keep their seconds as today (`isTimed`).
 
 ### 5.7 Data: a generated pool
@@ -253,7 +254,7 @@ Computed by re-running the engine, which is cheap at this size.
 
 Codes (new, each with a `t()` line in Onboarding's `WHY_COPY`, all 25 packs): `gen-split-<kind>`,
 `gen-floors-met`, `gen-floors-scaled` (with the short list and `extra`), `gen-twice-weekly`,
-`no-exercise:*`. The existing codes `days-capped`, `caution`, `equipment` keep their meaning.
+`gen-single-sets`, `no-exercise:*`. The existing codes `days-capped`, `caution`, `equipment` keep their meaning.
 
 ### 5.10 Adapters
 
@@ -328,12 +329,14 @@ even fill (two muscles with the same floors end within one set of each other), t
 fill, tie-breaking, the pattern fallback, the `extra` calculation, personal targets honoured, and
 a snapshot of three named answers so a reviewer can read real plans.
 
-## 9. Open question for the user
+## 9. Single sets at the shortest answers (decided)
 
-At the shortest answers (20 minutes, 2 days) two-set exercises cannot reach every muscle, so
-some get nothing. Either the generator goes down to single sets there, so every muscle gets at
-least one hard set, or it keeps two sets and names the muscles left out. The design above assumes
-two sets until this is answered.
+The user chose single sets over leaving muscles out. The engine runs once with a set floor of 2
+(as above). If that leaves any of the 13 muscles at 0 credit, it runs again with a set floor of 1:
+sessions may shrink to 1 set per exercise (5.3), and exercises added by the frequency and fill
+steps start at 1 set (5.4). It keeps the second run only if it leaves fewer muscles at 0 credit;
+on a tie, the first. The plan's `why` gets `gen-single-sets` when the second run is kept. A test
+pins that 20 minutes, 2 days, gym, goal muscle leaves no muscle at 0.
 
 ## 10. Left to the builder
 
