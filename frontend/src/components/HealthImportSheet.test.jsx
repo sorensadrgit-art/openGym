@@ -91,6 +91,20 @@ describe('Watch or health app sheet', () => {
     expect(buttonNamed('Preview').disabled).toBe(true)
   })
 
+  it('keeps the synced vitals when this device cannot store them on its own', async () => {
+    mocks.S.vitals = { '2026-11-10': { steps: 8000, _ts: 1 } }
+    const set = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) {
+      if (String(k).startsWith('gym_vitals_local_v1')) throw new DOMException('full', 'QuotaExceededError')
+      return set.call(this, k, v)
+    })
+    const sw = host.querySelector('[aria-label="Keep vitals on this device only"]')
+    await act(async () => sw.click())
+    expect(mocks.S.vitals['2026-11-10']).toEqual({ steps: 8000, _ts: 1 })
+    expect(mocks.S.vitalsLocal).not.toBe(true)
+    expect(mocks.toast).toHaveBeenCalledWith('Could not save')
+  })
+
   it('says plainly when the file is not one it can read', async () => {
     chosen = file('notes.pdf', 'x')
     await act(async () => rowNamed('Garmin').click())

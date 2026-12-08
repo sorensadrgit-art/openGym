@@ -74,14 +74,19 @@ function HealthImport({ close }) {
   const doImport = () => {
     let res = null
     useStore.getState().update(s => { res = importRecords(s, read.records, { local: s.vitalsLocal === true ? loadLocalVitals() : null }) })
-    if (res?.local) saveLocalVitals(res.local)
+    if (res?.local && !saveLocalVitals(res.local)) { toast(t('Could not save')); close(); return }
     const n = res ? res.activities + res.workouts + res.weights + res.measurements + res.vitals : 0
     toast(n ? t('Imported {0} new entries.', n) : t('Nothing new to import.'))
     close()
   }
   const setLocal = on => {
+    // The device copy is written first, worked out on a copy of the synced map: when this device
+    // cannot store it (storage full, private mode), nothing is moved and the synced days stay.
+    const before = loadLocalVitals(), now = Date.now()
+    const draft = { vitals: JSON.parse(JSON.stringify(S.vitals || {})) }
+    if (!saveLocalVitals(moveVitals(draft, before, on, now))) { toast(t('Could not save')); return }
     let next = null
-    useStore.getState().update(s => { next = moveVitals(s, loadLocalVitals(), on) })
+    useStore.getState().update(s => { next = moveVitals(s, before, on, now) })
     saveLocalVitals(next || {})
   }
 

@@ -126,6 +126,18 @@ describe('healthConnectRecords', () => {
     expect(skipped).toBe(7)
   })
 
+  it('falls back to total calories run by run, not for the whole export at once', () => {
+    const db = hcDb(add => {
+      const a = T('2026-11-10T06:00:00Z'), b = T('2026-11-11T06:00:00Z'), len = 40 * 60000
+      add('exercise_session_record_table', { app: 'com.watch', start_time: a, end_time: a + len, start_zone_offset: CEST, end_zone_offset: CEST, exercise_type: 33 })
+      add('exercise_session_record_table', { app: 'com.watch', start_time: b, end_time: b + len, start_zone_offset: CEST, end_zone_offset: CEST, exercise_type: 33 })
+      add('active_calories_burned_record_table', { app: 'com.watch', start_time: a, end_time: a + len, energy: 300000 })
+      add('total_calories_burned_record_table', { app: 'com.watch', start_time: a, end_time: a + len, energy: 380000 })
+      add('total_calories_burned_record_table', { app: 'com.watch', start_time: b, end_time: b + len, energy: 400000 })
+    })
+    expect(byKind(healthConnectRecords(db).records, 'session').map(r => r.kcal)).toEqual([300, 400])
+  })
+
   it('reads a day of vitals on the day it was where it was recorded', () => {
     const db = hcDb((add, series) => {
       // Steps from the phone and the watch over the same day: the larger count, never the sum.

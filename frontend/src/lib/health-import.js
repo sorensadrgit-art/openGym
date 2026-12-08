@@ -119,7 +119,8 @@ export async function readHealthFile(file, { saved = {}, unit = 'kg' } = {}) {
 
 const store = () => { try { return typeof localStorage === 'undefined' ? null : localStorage } catch { return null } }
 const readJson = key => { try { const v = JSON.parse(store()?.getItem(key) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {} } catch { return {} } }
-const writeJson = (key, v) => { try { store()?.setItem(key, JSON.stringify(v)) } catch { /* full or private mode: kept for this visit only */ } }
+// Whether it was stored: false when storage is full or refuses writes (private mode).
+const writeJson = (key, v) => { try { const s = store(); if (!s) return false; s.setItem(key, JSON.stringify(v)); return true } catch { return false } }
 
 // Per account: the signed-in owner of this device's copy, or the guest.
 const VITALS_KEY = 'gym_vitals_local_v1'
@@ -127,7 +128,7 @@ const vitalsKey = () => { let owner = null; try { owner = store()?.getItem('gym_
 
 /** The vitals this account keeps on this device only ({ iso: entry }), or {}. */
 export const loadLocalVitals = () => readJson(vitalsKey())
-/** Stores this account's device-only vitals. */
+/** Stores this account's device-only vitals: whether this device stored them. */
 export const saveLocalVitals = map => writeJson(vitalsKey(), map && typeof map === 'object' ? map : {})
 
 const MAPS_KEY = 'gym_csv_maps_v1'

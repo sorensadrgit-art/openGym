@@ -107,9 +107,10 @@ export function healthConnectRecords(db) {
       return by.map(m => (m.size ? Math.max(...m.values()) * scale : 0))
     }
     const km = within('distance_record_table', 'distance', 0.001)
-    let kcal = within('active_calories_burned_record_table', 'energy', 0.001)
-    const total = kcal.some(v => v > 0) ? null : within('total_calories_burned_record_table', 'energy', 0.001)
-    if (total) kcal = total
+    // Active calories where a run has them, else its total, run by run.
+    const active = within('active_calories_burned_record_table', 'energy', 0.001)
+    const total = within('total_calories_burned_record_table', 'energy', 0.001)
+    const kcal = active.map((v, i) => (v > 0 ? v : total[i]))
     // Heart rate: the samples over the session.
     const hr = []
     for (const r of rows('heart_rate_record_series_table', ['beats_per_minute', 'epoch_millis'])) {
