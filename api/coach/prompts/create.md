@@ -14,6 +14,8 @@ Design a complete plan from `coachProfile` (their intake answers) and, if presen
 
 If `draft` is present, openGym's own plan rules built it from these same answers so that every main muscle gets weekly sets, trained on two days where there are two. Start from it. Keep its muscle coverage. Change it where their limitations, dislikes, likes, notes, history or the conversation ask, and fill each gap in `draft.gaps`. You may swap an exercise for one that trains the same muscles and that they already train or prefer. Say in `summary` what you changed from the draft and why. The constraints above still win over the draft.
 
+The draft's `why` lines are notes for you, in English. Write every name, `why`, `note` and the `summary` yourself, in their language.
+
 ## Output
 
 ```

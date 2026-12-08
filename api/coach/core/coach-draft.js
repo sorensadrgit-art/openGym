@@ -43,19 +43,41 @@ function kitFor(S, equipment) {
   return ownsNoDumbbells(S) ? kit.filter(e => e !== 'dumbbell') : kit;
 }
 
+/* The days between each session and the next, the week wrapping round, smallest first: the higher
+   this reads (compared entry by entry), the more rest every session gets. */
+function gaps(days) {
+  if (days.length < 2) return [7];
+  return days.map((d, i) => (days[(i + 1) % days.length] - d + 7) % 7 || 7).sort((a, b) => a - b);
+}
+function better(a, b, engine) {
+  const ga = gaps(a), gb = gaps(b);
+  for (let i = 0; i < ga.length; i++) if (ga[i] !== gb[i]) return ga[i] > gb[i];
+  const kept = days => days.filter(d => engine.includes(d)).length;
+  if (kept(a) !== kept(b)) return kept(a) > kept(b);
+  return a.join() < b.join();
+}
+function choose(list, k) {
+  if (k === 0) return [[]];
+  const out = [];
+  list.forEach((d, i) => { for (const rest of choose(list.slice(i + 1), k - 1)) out.push([d, ...rest]); });
+  return out;
+}
+
 /**
- * One weekday per session, in session order, all distinct and ascending: the preferred days when
- * there are enough (spread across them), else every preferred day plus the engine's own days that
- * do not clash.
+ * One weekday per session, in session order, all distinct and ascending. With no preferred days,
+ * or preferred days that hold the engine's own, the engine's days stand. Otherwise the days come
+ * from the preferred ones (all of them when there are too few, topped up from the engine's days),
+ * chosen so the shortest rest between sessions is as long as the week allows (create.md: "spaced
+ * for recovery"), then keeping as many of the engine's days as possible.
  */
 export function placeDays(engineDays, preferred) {
   const n = engineDays.length;
   const want = [...new Set((Array.isArray(preferred) ? preferred : []).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
-  if (!want.length) return [...engineDays];
-  if (want.length >= n) return Array.from({ length: n }, (_, i) => want[Math.floor(i * want.length / n)]);
-  const out = [...want];
-  for (const d of engineDays) if (out.length < n && !out.includes(d)) out.push(d);
-  return out.sort((a, b) => a - b);
+  if (!want.length || engineDays.every(d => want.includes(d))) return [...engineDays];
+  const options = want.length >= n
+    ? choose(want, n)
+    : choose(engineDays.filter(d => !want.includes(d)), n - want.length).map(extra => [...want, ...extra].sort((a, b) => a - b));
+  return options.reduce((best, o) => (better(o, best, engineDays) ? o : best));
 }
 
 function gapsOf(asked, input, minutes, sessionMin, gen, caution, experience) {
@@ -93,10 +115,9 @@ export function draftForCoach(S, profile) {
     const gen = generatePlan(input, POOL);
     const days = placeDays(gen.sessions.map(s => s.day), profile.preferredDays);
     const placed = { ...gen, sessions: gen.sessions.map((s, i) => ({ ...s, day: days[i] })) };
-    const plan = toCoachPlan(placed, {
-      name: 'openGym draft',
-      summary: `openGym's own draft: ${input.days} days a week, about ${gen.minutes} minutes a session.`,
-    });
+    // The name, summary and basis are the Coach's to write, in the person's language; the draft's
+    // per-day and per-exercise `why` lines stay as notes on what each slot is for.
+    const { name: _n, summary: _s, basedOn: _b, ...plan } = toCoachPlan(placed, { name: '', summary: '' });
     return {
       plan,
       covers: { days: input.days, minutes },

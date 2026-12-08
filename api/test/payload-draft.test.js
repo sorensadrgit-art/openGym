@@ -39,4 +39,5 @@ test('no intake, no draft', () => {
 
 test('the prompt tells the Coach', () => {
   assert.ok(PROMPTS.create.includes('If `draft` is present'));
+  assert.ok(PROMPTS.create.includes('Write every name, `why`, `note` and the `summary` yourself, in their language'));
 });

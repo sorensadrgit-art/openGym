@@ -82,6 +82,28 @@ test('placeDays', () => {
   assert.deepEqual(placeDays([1, 4], [9, -1, 2.5]), [1, 4]);
 });
 
+test('placeDays keeps sessions apart', () => {
+  // Free on weekdays: the engine's Mon/Wed/Fri stand.
+  assert.deepEqual(placeDays([1, 3, 5], [1, 2, 3, 4, 5]), [1, 3, 5]);
+  assert.deepEqual(placeDays([1, 3, 5], [0, 1, 2, 3, 4, 5, 6]), [1, 3, 5]);
+  // Four days to choose three from: never three in a row.
+  const four = placeDays([1, 3, 5], [1, 2, 3, 4]);
+  assert.equal(four.length, 3);
+  assert.ok(four.every(d => [1, 2, 3, 4].includes(d)));
+  assert.notDeepEqual(four, [1, 2, 3]);
+  assert.notDeepEqual(four, [2, 3, 4]);
+  // Every choice from Mon-Sun keeps two days between sessions where the week allows it.
+  assert.ok(gapOf(placeDays([0, 2, 4], [0, 1, 2, 3, 4, 5, 6].filter(d => d !== 4))) >= 2);
+  // Two preferred days for three sessions: the third is the engine day farthest from them.
+  assert.deepEqual(placeDays([1, 3, 5], [1, 2]), [1, 2, 5]);
+});
+const gapOf = days => Math.min(...days.map((d, i) => ((days[(i + 1) % days.length] - d + 7) % 7) || 7));
+
+test('the draft leaves names and summaries to the Coach', () => {
+  const d = draftForCoach({}, base);
+  for (const key of ['name', 'summary', 'basedOn']) assert.equal(key in d.plan, false, key);
+});
+
 test('week follows the placed days', () => {
   const d = draftForCoach({}, { ...base, preferredDays: [1, 2, 4, 6] });
   const training = Object.entries(d.plan.week).filter(([, v]) => v !== 'rest').map(([k]) => Number(k));
