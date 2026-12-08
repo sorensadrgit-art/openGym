@@ -131,6 +131,45 @@ describe('sessions, weights and body fat', () => {
   })
 })
 
+describe('the same session from two sources', () => {
+  const at = new Date(2025, 11, 7, 7, 30).getTime()
+  const garmin = { kind: 'session', id: 'ifit1', source: 'fit', start: at, min: 42, sport: 'run', km: 8.13 }
+  // Health Connect's copy of the run: its own id, a start a minute off, its own sport name.
+  const hc = { kind: 'session', id: 'ihc1', source: 'healthconnect', start: at + 60e3, min: 41, sport: 'walk' }
+
+  it('is stored once, whichever comes first', () => {
+    const S = base()
+    importRecords(S, [garmin], { now: NOW })
+    expect(importRecords(S, [hc], { now: NOW + 1 }).activities).toBe(0)
+    expect(Object.keys(S.activities)).toEqual(['ifit1'])
+  })
+
+  it('is stored once when both are in one file', () => {
+    const S = base()
+    expect(importRecords(S, [garmin, hc], { now: NOW }).activities).toBe(1)
+    expect(previewRecords(base(), [garmin, hc]).kinds.session).toEqual({ total: 2, fresh: 1 })
+  })
+
+  it('preview does not count it as new', () => {
+    const S = base()
+    importRecords(S, [garmin], { now: NOW })
+    expect(previewRecords(S, [hc]).kinds.session).toEqual({ total: 1, fresh: 0 })
+  })
+
+  it('a session starting more than two minutes apart, or twice as long, is another one', () => {
+    const S = base()
+    importRecords(S, [garmin], { now: NOW })
+    const later = { ...hc, id: 'ihc2', start: at + 3 * 60e3 }
+    const longer = { ...hc, id: 'ihc3', min: 90 }
+    expect(importRecords(S, [later, longer], { now: NOW + 1 }).activities).toBe(2)
+  })
+
+  it('an activity logged by hand, with no start time, never hides an import', () => {
+    const S = base({ activities: { m1: { d: '2025-12-07', sport: 'run', min: 42, _ts: 1 } } })
+    expect(importRecords(S, [hc], { now: NOW }).activities).toBe(1)
+  })
+})
+
 describe('sync', () => {
   it('vitals is a stamped map on both sides', () => {
     expect(STAMPED_MAPS).toContain('vitals')

@@ -106,6 +106,29 @@ function nextVital(cur, rec) {
   return { ...next, src: rec.source || live.src || 'import' }
 }
 
+// The same session read from two places (a Garmin file and Health Connect's copy of it) has two
+// ids. It is one session when the starts are at most two minutes apart and the lengths about the
+// same; the sport is not compared, since each source names sports its own way. An activity logged
+// by hand has no start time and never matches.
+const SAME_START_MS = 2 * 60e3
+const sameSession = (a, b) => Math.abs(a.at - b.at) <= SAME_START_MS && Math.abs(a.min - b.min) <= Math.max(5, 0.25 * Math.max(a.min, b.min))
+function sessionTimes(S) {
+  const out = []
+  for (const a of Object.values(isMap(S?.activities) ? S.activities : {})) {
+    if (isMap(a) && Number(a.at) > 0 && Number(a.min) > 0) out.push({ at: Number(a.at), min: Number(a.min) })
+  }
+  return out
+}
+// Whether `r` (a clean session record) adds a session: a new id that matches no session in `seen`,
+// which it then joins.
+function newSession(S, r, seen) {
+  if (Object.hasOwn(S?.activities || {}, r.id)) return false
+  const t = { at: r.activity.at, min: r.activity.min }
+  if (!(t.at > 0) || seen.some(s => sameSession(s, t))) return false
+  seen.push(t)
+  return true
+}
+
 const vitalsTarget = (S, local) => (S?.vitalsLocal === true && isMap(local) ? local : isMap(S?.vitals) ? S.vitals : {})
 
 /**
@@ -118,6 +141,7 @@ export function previewRecords(S, records, { local = null } = {}) {
   const vit = { ...vitalsTarget(S, local) }
   const fats = new Set((S?.measurements || []).map(m => m?.d))
   const lifts = new Set((S?.workouts || []).map(w => w?.d))
+  const seen = sessionTimes(S)
   for (const raw of Array.isArray(records) ? records : []) {
     const r = cleanRecord(raw)
     if (!r) { skipped++; continue }
@@ -126,7 +150,7 @@ export function previewRecords(S, records, { local = null } = {}) {
     if (!from || r.d < from) from = r.d
     if (!to || r.d > to) to = r.d
     let fresh = false
-    if (r.kind === 'session') fresh = !Object.hasOwn(S?.activities || {}, r.id)
+    if (r.kind === 'session') fresh = newSession(S, r, seen)
     else if (r.kind === 'workout') { fresh = !lifts.has(r.d); lifts.add(r.d) }
     else if (r.kind === 'weight') fresh = !importHasWeighIn(S, weighInOf(r, S?.unit, 0))
     else if (r.kind === 'bodyFat') { fresh = !fats.has(r.d); fats.add(r.d) }
@@ -145,12 +169,13 @@ export function importRecords(S, records, { now = Date.now(), local = null } = {
   const clean = (Array.isArray(records) ? records : []).map(cleanRecord).filter(Boolean)
   const of = kind => clean.filter(r => r.kind === kind)
   const res = { activities: 0, workouts: 0, weights: 0, measurements: 0, vitals: 0, local }
+  const seen = sessionTimes(S)
 
   const body = mergeImport(S, {
     kind: 'bodyweight',
     bodyweight: of('weight').map(r => weighInOf(r, S.unit, now)),
     measurements: of('bodyFat').map(r => ({ d: r.d, values: { bodyFat: r.pct }, other: [] })),
-    activities: of('session').map(r => ({ id: r.id, ...r.activity })),
+    activities: of('session').filter(r => newSession(S, r, seen)).map(r => ({ id: r.id, ...r.activity })),
   })
   res.weights = body.added || 0
   res.measurements = body.measurements || 0
