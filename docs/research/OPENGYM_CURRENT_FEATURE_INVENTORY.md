@@ -175,7 +175,7 @@ the state document plus its sync stamp and merge rule, not a SQL migration.
 | Read tools: `list_routines`, `get_routine`, `get_week_plan`, `list_workouts`, `get_workout`, `get_bodyweight`, `muscle_balance`, `preview_session`, `get_programme`, `search_exercises` (+ `estimate_1rm`) | IMPLEMENTED | `mcp/src/tools.js` |
 | Write tools: `log_workout`, `create_routine`, `update_routine`, `delete_routine` (via the api, dry run first) | IMPLEMENTED | `mcp/src/write-tools.js`, `routine-tools.js` |
 | Weigh-ins, goal, progression, programmes, recovery, summary tools | IN REVIEW | PR 203, not merged |
-| Imports: Strong, Hevy (CSV and API), FitNotes, GymMane, JEFIT, Fitbod, Liftosaur (incl. Liftoscript), Liftoff | IMPLEMENTED | `lib/import-csv.js`, `lib/import-apps.js`, `lib/import-hevy.js`, `lib/liftoscript-parity.js` |
+| Imports: Strong, Hevy (CSV and API), FitNotes, GymMane, JEFIT, Fitbod, Liftosaur (incl. Liftoscript), Liftoff, Garmin `.fit` strength sets (O9, awaiting a real watch file) | IMPLEMENTED | `lib/import-csv.js`, `lib/import-apps.js`, `lib/import-hevy.js`, `lib/liftoscript-parity.js`, `lib/import-fit.js` |
 | Activity import GPX/TCX/FIT; FIT export | IMPLEMENTED | `lib/addon-activity.js`, `lib/fit-export.js` |
 | Export JSON backup, CSV; WebDAV backup; calendar feed; Strava; signed webhooks | IMPLEMENTED | `lib/export-csv.js`, `lib/webdav.js`, `api/integrations/*`, `docs/INTEGRATIONS.md` |
 | Health Connect / Apple Health live read-write, watch apps, native-app endpoints, animation packs | REMOVED (owner) | PRs 191 to 194; `docs/next/NEXT-STEPS.md` §0 |

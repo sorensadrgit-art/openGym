@@ -36,6 +36,7 @@ These exports work without any editing:
 | StrongLifts 5×5 | Settings → **Export** |
 | Fitbod | Log → ⋯ → **Export Data** (`WorkoutExport.csv`) |
 | JEFIT | jefit.com → Settings → Data Controls → **Export Data** |
+| Garmin (strength activities) | Garmin Connect → the activity → ⚙ → **Export Original**, then the `.fit` inside (see [Garmin](#garmin)) |
 
 Other files work too, as long as they have a date, an exercise name and something measured
 (weight and reps, a time or a distance). See [your own CSV](#your-own-csv) below.
@@ -98,6 +99,27 @@ Export Data** and download the CSV (steps as [JeFit2Hevy](https://github.com/son
 describes them). openGym reads its exercise logs (`60x10,65x8` per exercise and
 day) and takes the time of each workout from its session. JEFIT doesn't write the unit, so weights
 are imported as written.
+
+## Garmin
+
+A strength activity recorded on a Garmin watch keeps each set in its `.fit` file: the exercise,
+the reps, the weight and how long the set took. In Garmin Connect open the activity, then
+⚙ → **Export Original**; that downloads a `.zip`, and the `.fit` inside is the file to import. The
+file can also be copied off the watch over USB (`GARMIN/Activity`).
+
+One file is one workout, starting when the activity started. Rests are left out. A set without
+reps (a plank) comes in as a timed hold. Garmin names exercises from its own list ("Barbell bench
+press", "Goblet squat"); most common lifts match the catalogue, and the others come in as your own
+exercises, which you can point at a catalogue exercise in **Check and choose**. A set the watch
+could not name comes in as "Unknown exercise". Weights are stored in kg in the file and converted
+to your unit. Cardio activities (a run, a ride) have no sets, so there is nothing to import from
+them.
+
+> [!NOTE]
+> This reader was tested with files written to the FIT standard, including openGym's own
+> **Export as .fit file**, but not yet with a file from a real watch. If a watch file doesn't
+> import as expected, a sample in a [GitHub issue](https://github.com/DuarteSantos8/openGym/issues)
+> helps.
 
 ## Not supported (yet)
 
@@ -218,7 +240,11 @@ One row per set. Column names are matched ignoring case and punctuation; the fir
 The CSV parser is `frontend/src/lib/import-csv.js`. The apps whose export isn't a plain one-row-per-set
 CSV (Liftosaur, Liftoff, StrongLifts, Fitbod, JEFIT) are read in `frontend/src/lib/import-apps.js`,
 which turns each file into the same rows and hands them to the CSV parser; each reader names the
-public source its format was taken from. Exercise names are matched through the curated alias
+public source its format was taken from. A Garmin `.fit` file is decoded by `fit-file-parser`
+(loaded only when one is picked) in `frontend/src/lib/import-fit.js`, which builds the same rows.
+The exercise names come from `frontend/src/lib/fit-exercise-names.js`, generated from the FIT
+profile in that package by `frontend/scripts/fit-exercise-names.mjs`; a test fails when the
+package moves and the file is stale. Exercise names are matched through the curated alias
 table in `import-csv.js` (`ALIAS_EX`, plus `NO_MATCH` for names that must stay custom), then by
 words. The Hevy API import and a detected Hevy CSV
 resolve exercises through the same generated lookup, `frontend/src/lib/hevy-id-map.js` (template id

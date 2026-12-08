@@ -600,18 +600,18 @@ const effortLine = (effort, n, scale) => effort === 'none'
 // the one action where "just try it" is expensive — it's someone's entire training
 // history — so the numbers, the unit conversion and the exercises we couldn't recognise
 // are all on screen before the confirm button.
-function ImportSummary({ parsed: initial, text, close }) {
+function ImportSummary({ parsed: initial, read, close }) {
   const st = useStore(s => s.S)
   // What you chose under "Check and choose" (#931, #849): the file is read again with it, so the
   // tiles and lines below show what Import will do. Nothing is written before Import.
   const [choices, setChoices] = useState(freshChoices)
   const parsed = useMemo(() => {
-    if (text == null || !choicesChanged(choices)) return initial
+    if (read == null || !choicesChanged(choices)) return initial
     try {
-      const p = parseImportFile(text, choiceOpts(S(), choices))
+      const p = read(choiceOpts(S(), choices))
       return p && !p.error ? p : initial
     } catch { return initial }
-  }, [text, choices, initial])
+  }, [read, choices, initial])
   const isBW = parsed.kind === 'bodyweight'
   // Our own body CSV brings measurement check-ins along (#718); a day that has one keeps it.
   const checkIns = isBW ? parsed.measurements || [] : []
@@ -726,28 +726,52 @@ function ImportChoicesFor({ parsed, plans, bounds, choices, setChoices, st, extr
     onLibrary={cb => { const picker = exercisePicker(ex => { picker.close(); cb(ex) }, { title: t('Pick from the library'), actionIcon: 'check' }) }} />
 }
 
-/** Read a CSV/XML/JSON export, then show what it would do. */
+/** Read a CSV/XML/JSON export or a Garmin .fit activity, then show what it would do. */
 export function importFromApp(file, onDone) {
+  if (/\.fit$/i.test(file?.name || '')) { importFitFile(file, onDone); return }
   const rd = new FileReader()
   rd.onload = () => {
-    let parsed
-    // Read with the names you already gave exercises, so a pick made on an earlier import holds.
-    try { parsed = parseImportFile(String(rd.result), choiceOpts(S(), freshChoices())) }
-    catch (e) { toast(t('Could not read that file')); return }
-    if (parsed.error === 'empty') { toast(t('That file is empty')); return }
-    // It looks like that app's export but does not read as one: say so rather than guess.
-    if (parsed.error === 'format') { toast(t('This looks like a {0} export, but we couldn’t read it. Nothing was imported.', parsed.app)); return }
-    if (parsed.error === 'opengym') { toast(t('That’s an openGym backup or plan file. Use Import backup, or import it on the Plan screen.')); return }
-    if (parsed.error) { toast(t("We don't recognise that file's columns. Check the docs for supported apps.")); return }
-    if (parsed.kind === 'bodyweight' ? !parsed.bodyweight.length && !parsed.measurements?.length : !parsed.workouts.length && !parsed.routines?.routines?.length) {
-      toast(t('Nothing to import from that file')); return
-    }
     const text = String(rd.result)
-    ui().openSheet(close => <ImportSummary parsed={parsed} text={text} close={close} />)
-    onDone && onDone()
+    showImport(opts => parseImportFile(text, opts), onDone)
   }
   rd.onerror = () => toast(t('Could not read that file'))
   rd.readAsText(file)
+}
+
+// A .fit file is binary: decoded once (lib/import-fit.js, loaded only now), then read like the
+// others whenever "Check and choose" changes.
+function importFitFile(file, onDone) {
+  const rd = new FileReader()
+  rd.onload = async () => {
+    let fit, parseFit
+    try {
+      const mod = await import('./lib/import-fit.js')
+      parseFit = mod.parseFit
+      fit = await mod.readFitFile(rd.result)
+    } catch { toast(t('Could not read that file')); return }
+    if (fit?.error) { toast(t('Could not read that file')); return }
+    showImport(opts => parseFit(fit, opts), onDone)
+  }
+  rd.onerror = () => toast(t('Could not read that file'))
+  rd.readAsArrayBuffer(file)
+}
+
+// `read(opts)` parses the file with the given choices; the summary calls it again as they change.
+function showImport(read, onDone) {
+  let parsed
+  // Read with the names you already gave exercises, so a pick made on an earlier import holds.
+  try { parsed = read(choiceOpts(S(), freshChoices())) }
+  catch (e) { toast(t('Could not read that file')); return }
+  if (parsed.error === 'empty') { toast(t('That file is empty')); return }
+  // It looks like that app's export but does not read as one: say so rather than guess.
+  if (parsed.error === 'format') { toast(t('This looks like a {0} export, but we couldn’t read it. Nothing was imported.', parsed.app)); return }
+  if (parsed.error === 'opengym') { toast(t('That’s an openGym backup or plan file. Use Import backup, or import it on the Plan screen.')); return }
+  if (parsed.error) { toast(t("We don't recognise that file's columns. Check the docs for supported apps.")); return }
+  if (parsed.kind === 'bodyweight' ? !parsed.bodyweight.length && !parsed.measurements?.length : !parsed.workouts.length && !parsed.routines?.routines?.length) {
+    toast(t('Nothing to import from that file')); return
+  }
+  ui().openSheet(close => <ImportSummary parsed={parsed} read={read} close={close} />)
+  onDone && onDone()
 }
 
 /* ============================ import from Hevy API ============================ */

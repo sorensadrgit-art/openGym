@@ -40,7 +40,8 @@ const MAP = Object.fromEntries(FIELDS.map((f, i) => [f, i]))
 const toRow = o => FIELDS.map(f => (o[f] == null ? '' : String(o[f])))
 const table = rows => [FIELDS, ...rows.map(toRow)]
 
-function workouts(rows, source, opts, skipped = 0) {
+// Exported for lib/import-fit.js (Garmin .fit), which is loaded only when a .fit file is picked.
+export function workouts(rows, source, opts, skipped = 0) {
   return parseWorkoutRows(table(rows), MAP, source, { ...opts, skipped })
 }
 

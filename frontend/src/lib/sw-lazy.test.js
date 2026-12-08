@@ -100,6 +100,14 @@ describe('the optional Extension Lab libraries stay out of the install', () => {
     })
     expect(list).toEqual(['./assets/Addons-c9d0e1f2.css', './assets/Addons-c9d0e1f2.js', './assets/media-ingest-12345678.js'])
   })
+  // O9: the FIT decoder sports-lib and the Garmin import share. The import's own code stays listed.
+  it('drops a chunk of only the FIT decoder and its buffer shim', () => {
+    const list = lazyAssets({
+      'assets/fit-parser-0a1b2c3d.js': chunk([nm('fit-file-parser/dist/fit-parser.js'), nm('fit-file-parser/dist/binary.js'), nm('buffer/index.js'), nm('base64-js/index.js')]),
+      'assets/import-fit-4e5f6a7b.js': chunk(['/repo/frontend/src/lib/import-fit.js', '/repo/frontend/src/lib/fit-exercise-names.js']),
+    })
+    expect(list).toEqual(['./assets/import-fit-4e5f6a7b.js'])
+  })
   it('keeps any chunk where app code shares the bundle with them', () => {
     const list = lazyAssets({ 'assets/mixed-11111111.js': chunk([nm('echarts/core.js'), '/repo/frontend/src/views/Stats.jsx']) })
     expect(list).toEqual(['./assets/mixed-11111111.js'])

@@ -17,7 +17,9 @@ const KEEP = /[\\/]src[\\/]instr[\\/]en\.js$/
 // either, so they are not fetched at every install; the worker's cache-first fetch keeps them
 // after the first use, offline included. Only a chunk that holds one of them and no app code but
 // the chart's own wrapper is left out: anything sharing a bundle with app code stays listed.
-const OPTIONAL = /[\\/]node_modules[\\/](?:echarts|zrender|@sports-alliance[\\/]sports-lib)[\\/]/
+// fit-file-parser, the FIT decoder sports-lib uses and the Garmin import (lib/import-fit.js) loads,
+// gets a chunk of its own (about 275 kB): it loads on the first .fit file too.
+const OPTIONAL = /[\\/]node_modules[\\/](?:echarts|zrender|@sports-alliance[\\/]sports-lib|fit-file-parser)[\\/]/
 const OPTIONAL_LEAF = /[\\/]src[\\/]components[\\/]AddonTrendChart\.jsx$/
 const appCode = id => !/[\\/]node_modules[\\/]/.test(id) && !OPTIONAL_LEAF.test(id)
 
