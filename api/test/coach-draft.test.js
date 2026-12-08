@@ -1,0 +1,118 @@
+/* The plan generator's draft for a Coach intake (api/coach/core/coach-draft.js), design:
+   docs/superpowers/specs/2026-12-08-plan-generator-coach-design.md §4. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { draftForCoach, placeDays } from '../coach/core/coach-draft.js';
+import { validatePlan } from '../coach/core/validate.js';
+import { benchAllows, benchKind, isDumbbellLift } from '../coach/core/library.js';
+
+const base = { goal: 'muscle', experience: 'regular', daysPerWeek: 3, preferredDays: [], sessionMin: 60, equipment: ['barbell', 'dumbbell', 'cable', 'leverage machine'], limitations: '', likes: '', dislikes: '', notes: '' };
+const ids = d => d.plan.routines.flatMap(r => r.ex.map(e => e.id));
+const exercises = d => d.plan.routines.flatMap(r => r.ex);
+
+test('maps the intake', () => {
+  const d = draftForCoach({}, { ...base, experience: 'returning', daysPerWeek: 4, sessionMin: 50, equipment: ['barbell', 'dumbbell', 'cable'] });
+  assert.deepEqual(d.covers, { days: 4, minutes: 45 });
+  assert.equal(d.gaps.some(g => g.startsWith('They asked for')), false);
+  // Returning maps to `some`, a beginner, whose muscle dose is 3 x 10. The engine may add sets to an
+  // exercise to reach a muscle's floor, so the reps carry the dose; a regular lifter's is 3 x 10 too,
+  // so the strength goal tells them apart (4 x 6 for a regular lifter, 3 x 8 for a beginner).
+  for (const e of exercises(d)) if (e.mode === 'reps') assert.equal(e.reps, 10);
+  const reps = p => exercises(draftForCoach({}, { ...base, goal: 'strength', ...p })).filter(e => e.mode === 'reps').map(e => e.reps);
+  assert.ok(reps({ experience: 'returning' }).every(r => r === 8));
+  assert.ok(reps({ experience: 'regular' }).every(r => r === 6));
+});
+
+test('no draft where nothing is near', () => {
+  for (const change of [{ goal: 'endurance' }, { goal: 'Strength' }, { experience: 'beginner' }, { daysPerWeek: 1 }, { daysPerWeek: undefined }, { sessionMin: 15 }]) {
+    assert.equal(draftForCoach({}, { ...base, ...change }), null, JSON.stringify(change));
+  }
+  assert.equal(draftForCoach({}, null), null);
+});
+
+test('day gap names its cause', () => {
+  const d = draftForCoach({}, { ...base, experience: 'new', daysPerWeek: 5 });
+  assert.equal(d.covers.days, 3);
+  assert.equal(d.gaps[0], 'They asked for 5 days; the draft has 3 (openGym holds a new lifter to 3 days). Add 2 days.');
+  assert.equal(draftForCoach({}, { ...base, daysPerWeek: 7 }).gaps[0], 'They asked for 7 days; the draft has 5 (openGym plans at most 5 days). Add 2 days.');
+  assert.equal(draftForCoach({}, { ...base, experience: 'returning', daysPerWeek: 6 }).gaps[0], 'They asked for 6 days; the draft has 4 (openGym holds a returning lifter to 4 days). Add 2 days.');
+});
+
+test('minute gap', () => {
+  assert.ok(draftForCoach({}, { ...base, sessionMin: 90 }).gaps.includes('The draft is built for 60 minutes a session; they have 90. Use the extra time where it helps most, or leave it.'));
+  assert.equal(draftForCoach({}, { ...base, sessionMin: 45 }).gaps.some(g => g.startsWith('The draft is built for')), false);
+});
+
+test('caution', () => {
+  const gentle = 'A gentler plan because they listed limitations; their limitations text still applies.';
+  const d = draftForCoach({}, { ...base, limitations: 'sore knee' });
+  assert.ok(exercises(d).every(e => e.sets <= 2));
+  assert.ok(d.gaps.includes(gentle));
+  assert.equal(draftForCoach({}, { ...base, limitations: '   ' }).gaps.includes(gentle), false);
+});
+
+test('no dumbbells, even with no list', () => {
+  const d = draftForCoach({ dumbbells: { none: { on: true } } }, { ...base, equipment: [] });
+  assert.ok(d);
+  assert.deepEqual(ids(d).filter(isDumbbellLift), []);
+});
+
+test('bench kind is honoured', () => {
+  for (const bench of ['none', 'flat']) {
+    const d = draftForCoach({ bench }, base);
+    assert.deepEqual(ids(d).filter(id => !benchAllows(bench, id)), [], bench);
+  }
+  assert.ok(ids(draftForCoach({}, base)).includes('0025'), 'the barbell bench press, with the bench assumed');
+});
+
+test('short muscles carry no target range', () => {
+  const d = draftForCoach({}, { ...base, daysPerWeek: 2, sessionMin: 20 });
+  assert.ok(d.short.length > 0);
+  for (const s of d.short) assert.deepEqual(Object.keys(s).sort(), ['muscle', 'weekly_sets']);
+  assert.ok(d.gaps.some(g => g.startsWith('With this time and equipment, these get fewer weekly sets than their target: ')));
+});
+
+test('placeDays', () => {
+  assert.deepEqual(placeDays([1, 3, 5], []), [1, 3, 5]);
+  const spread = placeDays([1, 3, 5], [2, 4, 6, 0]);
+  assert.equal(new Set(spread).size, 3);
+  assert.ok(spread.every(d => [0, 2, 4, 6].includes(d)));
+  assert.deepEqual(spread, [...spread].sort((a, b) => a - b));
+  assert.deepEqual(placeDays([1, 3, 5], [6, 6]), [1, 3, 6]);
+  assert.deepEqual(placeDays([1, 4], [9, -1, 2.5]), [1, 4]);
+});
+
+test('week follows the placed days', () => {
+  const d = draftForCoach({}, { ...base, preferredDays: [1, 2, 4, 6] });
+  const training = Object.entries(d.plan.week).filter(([, v]) => v !== 'rest').map(([k]) => Number(k));
+  assert.equal(training.length, 3);
+  assert.ok(training.every(day => [1, 2, 4, 6].includes(day)));
+});
+
+test('the grid: a draft passes the Coach validator, or there is none', () => {
+  const kits = [[], ['body weight'], ['barbell', 'dumbbell', 'cable', 'leverage machine']];
+  const states = [{}, { dumbbells: { none: { on: true } } }, { bench: 'flat' }];
+  let drafts = 0;
+  for (const goal of ['strength', 'muscle', 'general', 'fatloss', 'endurance'])
+    for (const experience of ['new', 'returning', 'regular'])
+      for (let daysPerWeek = 1; daysPerWeek <= 7; daysPerWeek++)
+        for (const sessionMin of [10, 20, 40, 90])
+          for (const equipment of kits)
+            for (const limitations of ['', 'back'])
+              for (const S of states) {
+                const profile = { ...base, goal, experience, daysPerWeek, sessionMin, equipment, limitations };
+                const d = draftForCoach(S, profile);
+                const none = goal === 'endurance' || daysPerWeek < 2 || sessionMin < 20;
+                const label = JSON.stringify({ goal, experience, daysPerWeek, sessionMin, equipment, limitations, S });
+                if (none) { assert.equal(d, null, label); continue; }
+                assert.ok(d, label);
+                drafts++;
+                const noDumbbells = S.dumbbells?.none?.on === true;
+                // An empty `offered` makes the validator run the equipment, dumbbell and machine checks
+                // that the payload's pinned ids would otherwise skip.
+                const { errors = [] } = validatePlan(d.plan, { customIds: [], equipment: noDumbbells ? equipment.filter(e => e !== 'dumbbell') : equipment, offered: new Set(), noDumbbells, machines: null, daysPerWeek: d.covers.days });
+                assert.deepEqual(errors, [], label);
+                assert.deepEqual(ids(d).filter(id => !benchAllows(benchKind(S), id)), [], label);
+              }
+  assert.ok(drafts > 500);
+});
