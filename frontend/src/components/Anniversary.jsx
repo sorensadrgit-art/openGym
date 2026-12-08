@@ -5,7 +5,7 @@ import { useMemo } from 'react'
 import { tn, exerciseNameFor } from '../lib/i18n.js'
 import { fmtDate, fmtWeight } from '../lib/format.js'
 import { EXIDX } from '../lib/exercises.js'
-import { exUnitOf } from '../lib/ex-unit.js'
+import { exUnitOf, shownWeight } from '../lib/ex-unit.js'
 import { anniversaries } from '../lib/anniversaries.js'
 import Icon from './Icon.jsx'
 
@@ -18,7 +18,7 @@ export default function Anniversary({ S, onOpen }) {
   const text = m.kind === 'first'
     ? tn('A year ago: your first workout', '{0} years ago: your first workout', m.years)
     : tn('A year ago: {1} {2}, a record then', '{0} years ago: {1} {2}, a record then', m.years,
-      exerciseNameFor(EXIDX[m.exId]), fmtWeight(m.w, exUnitOf(S, m.exId)))
+      exerciseNameFor(EXIDX[m.exId]), fmtWeight(shownWeight(S, m.exId, m.w), exUnitOf(S, m.exId)))
   return <button type="button" className="anniv-line muted small card-head-indent" aria-haspopup="dialog" onClick={() => w && onOpen(w)}>
     <Icon name="calendar" style={{ fontSize: 'var(--fs-caption)', marginInlineEnd: 4, verticalAlign: '-1px' }} />
     {text}<span className="dim"> · {fmtDate(m.d, false, true)}</span>

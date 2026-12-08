@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 import { EXDB } from '../lib/exercises-data.js'
 import { exerciseNameFor } from '../lib/i18n.js'
 import { isoOf } from '../lib/format.js'
+import { withExUnit } from '../lib/ex-unit.js'
 import Anniversary from './Anniversary.jsx'
 
 const lift = EXDB.find(e => e.bp !== 'cardio' && e.eq === 'barbell')
@@ -35,6 +36,13 @@ describe('anniversary line', () => {
     expect(line.textContent).toContain('A year ago: ' + exerciseNameFor(lift) + ' 100 kg, a record then')
     act(() => line.click())
     expect(onOpen).toHaveBeenCalledWith(pr)
+  })
+
+  it('shows the record in the unit the exercise is pinned to', () => {
+    const pr = wo('pr', yearsAgo(1), [{ w: 100, r: 3, done: true }], [lift.id])
+    const S = { unit: 'kg', exUnit: withExUnit({}, lift.id, 'lb', 1), workouts: [wo('old', yearsAgo(3, 40), [{ w: 50, r: 5, done: true }]), pr] }
+    const text = render(<Anniversary S={S} onOpen={() => {}} />).querySelector('.anniv-line').textContent
+    expect(text).toContain(exerciseNameFor(lift) + ' 220.5 lb, a record then')
   })
 
   it('counts the years for the first workout', () => {
