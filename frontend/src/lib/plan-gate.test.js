@@ -1,9 +1,9 @@
-// The gate for the plan generator (design §8): over every "Find my plan" answer it serves, is its
+// The gate for the plan generator (design §8), over the form-guided pool Find my plan uses: over every answer it serves, is its
 // plan deterministic, valid for the Coach, and does it leave fewer sets short of the muscles'
 // floors than today's starter plan? The report snapshot shows how many answers per equipment
 // bucket the generator would serve and by how much it closes the gap.
 import { describe, it, expect } from 'vitest'
-import { everyAnswer, planFor, inputFor, servedBy, shortfallOf, todayLines } from './planner.js'
+import { everyAnswer, starterPlanFor, GUIDED_POOL, inputFor, servedBy, shortfallOf, todayLines } from './planner.js'
 import { generatePlan } from '../../../api/coach/core/plan-generator.js'
 import { toCoachPlan } from '../../../api/coach/core/plan-coach.js'
 import { validatePlan } from '../../../api/coach/core/validate.js'
@@ -24,14 +24,14 @@ describe('plan generator gate', () => {
     const report = {}
     answers.forEach((a, i) => {
       const input = inputFor(a)
-      const gen = generatePlan(input)
-      if (i % 25 === 0) expect(generatePlan(inputFor(a))).toEqual(gen)
+      const gen = generatePlan(input, GUIDED_POOL)
+      if (i % 25 === 0) expect(generatePlan(inputFor(a), GUIDED_POOL)).toEqual(gen)
       const coach = validatePlan(toCoachPlan(gen, { name: 'Plan', summary: 'Generated.' }))
       expect(coach.ok, JSON.stringify(coach.errors)).toBe(true)
-      const today = todayLines(planFor(a))
+      const today = todayLines(starterPlanFor(a))
       const r = (report[a.equipment] ??= { answers: 0, served: 0, shortfallToday: 0, shortfallGenerated: 0 })
       r.answers++
-      if (servedBy(gen, planFor(a), a)) r.served++
+      if (servedBy(gen, starterPlanFor(a), a)) r.served++
       r.shortfallToday += shortfallOf(today, input.targets)
       r.shortfallGenerated += shortfallOf(gen.sessions.map(linesOf), input.targets)
     })
@@ -43,7 +43,7 @@ describe('plan generator gate', () => {
   }, 120000)
 
   it('reads as real plans', () => {
-    const show = a => generatePlan(inputFor(a)).sessions.map(s => `${s.key}: ` + s.items.map(i => `${i.sets}x ${EXIDX[i.id].n}`).join(', '))
+    const show = a => generatePlan(inputFor(a), GUIDED_POOL).sessions.map(s => `${s.key}: ` + s.items.map(i => `${i.sets}x ${EXIDX[i.id].n}`).join(', '))
     expect({
       'gym muscle 3x45 some': show({ goal: 'muscle', days: 3, minutes: 45, equipment: 'gym', experience: 'some', limits: [] }),
       'gym strength 4x60 regular': show({ goal: 'strength', days: 4, minutes: 60, equipment: 'gym', experience: 'regular', limits: [] }),

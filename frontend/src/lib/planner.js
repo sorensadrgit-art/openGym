@@ -23,8 +23,9 @@
 import { STARTER_PLANS } from '../../../api/coach/core/starter-plans.js'
 import { WEEKDAYS, DEFAULT_REST, sessionMinutes } from '../../../api/coach/core/session-minutes.js'
 import { BUCKET_KIT } from '../../../api/coach/core/plan-kit.js'
-import { targetsFor } from '../../../api/coach/core/plan-generator.js'
-import { TARGET_MUSCLES } from '../../../api/coach/core/plan-pool-data.js'
+import { targetsFor, generatePlan } from '../../../api/coach/core/plan-generator.js'
+import { NAMES, EMOJI } from '../../../api/coach/core/plan-coach.js'
+import { TARGET_MUSCLES, POOL } from '../../../api/coach/core/plan-pool-data.js'
 import { ALL_EQUIPMENT } from './equipment.js'
 import { musclesOf } from './muscles.js'
 import { EXIDX } from './exercises.js'
@@ -120,13 +121,13 @@ function trimmed(list, minutes, rest) {
 }
 
 /**
- * The plan for a set of answers:
+ * Today's plan for a set of answers, from the starter plans:
  *   { planId, level, days, weekdays, routines, schedule, dose, minutes, why, caution, askFirst }
  * `routines` and `schedule` are in the starter catalogue's own shape, ready for
  * lib/starter.js buildPlanFrom. `dose` is null when the plan is used as written. `minutes` is the
  * longest session's estimate. `why` is a list of codes, in the order the screen shows them.
  */
-export function planFor(answers) {
+export function starterPlanFor(answers) {
   const a = cleanAnswers(answers)
   const caution = a.limits.length > 0
   const days = Math.min(a.days, MAX_DAYS[a.experience])
@@ -229,6 +230,42 @@ export function servedBy(gen, today, answers, targets = null) {
   if (gen.why.some(w => w.startsWith('no-exercise'))) return false
   const mine = gen.sessions.map(s => linesOfItems(s.items)), theirs = todayLines(today)
   return shortfallOf(mine, targets) < shortfallOf(theirs, targets) - 1e-9 && untrainedOf(mine, targets) <= untrainedOf(theirs, targets)
+}
+
+// Find my plan builds only from exercises with a form guide, so every exercise it hands out is
+// explained from the first session (exercise-guide.test.js); the Coach and MCP use the whole pool.
+export const GUIDED_POOL = POOL.filter(e => e.tier === 0)
+
+const SPLIT = { 'gen-split-full': 'full', 'gen-split-upper-lower': 'upper-lower', 'gen-split-ppl': 'ppl' }
+
+// The generated plan in the starter shape (starterPlanFor's), so the screen and lib/starter.js
+// buildPlanFrom take either.
+function fromGenerated(gen, a, input, today) {
+  const routines = gen.sessions.map(s => [s.key, NAMES[s.key] || s.key, EMOJI[s.kind] || 'figureStrength', linesOfItems(s.items)])
+  const splitCode = gen.why.find(w => SPLIT[w])
+  const why = [a.equipment !== 'gym' ? 'equipment' : splitCode, ...gen.why.filter(w => w !== splitCode)]
+  if (input.days < a.days) why.push('days-capped')
+  if (today.caution) why.push('caution')
+  return {
+    planId: 'generated', split: SPLIT[splitCode], level: today.level, days: input.days,
+    weekdays: gen.sessions.map(s => s.day), routines, schedule: gen.sessions.map(s => [s.day, s.key]),
+    dose: gen.dose, rest: gen.dose.rest, minutes: gen.minutes, why,
+    caution: today.caution, askFirst: today.askFirst, share: gen.share, short: gen.short, extra: gen.extra,
+  }
+}
+
+/**
+ * The plan "Find my plan" shows (§8): the generated plan where it fits the minutes and covers the
+ * muscles' floors better than today's starter plan, otherwise today's plan unchanged. Same shape
+ * as starterPlanFor; a generated plan adds planId 'generated', split, share, short and extra.
+ * `opts`: { kit, machines, targets } as for inputFor.
+ */
+export function planFor(answers, opts = {}) {
+  const today = starterPlanFor(answers)
+  const input = inputFor(answers, opts)
+  if (!input) return today
+  const gen = generatePlan(input, GUIDED_POOL)
+  return servedBy(gen, today, answers, input.targets) ? fromGenerated(gen, cleanAnswers(answers), input, today) : today
 }
 
 /** Every combination of answers (without the limitations), for tests and for checking the catalogue. */

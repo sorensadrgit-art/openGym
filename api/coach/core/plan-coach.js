@@ -2,12 +2,13 @@
  * offer it as a draft and the Coach can be handed it to explain or adjust. It passes validatePlan
  * like any Coach answer (api/test/plan-coach.test.js). Design §5.10. */
 
-const NAMES = {
+// Also the routine names and glyphs of a generated plan in "Find my plan" (frontend/src/lib/planner.js).
+export const NAMES = {
   'full-a': 'Full Body A', 'full-b': 'Full Body B', 'full-c': 'Full Body C',
   'upper-1': 'Upper 1', 'lower-1': 'Lower 1', 'upper-2': 'Upper 2', 'lower-2': 'Lower 2',
   upper: 'Upper', lower: 'Lower', push: 'Push', pull: 'Pull', legs: 'Legs',
 };
-const EMOJI = { full: 'figureStrength', upper: 'barbell', lower: 'legs', push: 'barbell', pull: 'pullup', legs: 'legs' };
+export const EMOJI = { full: 'figureStrength', upper: 'barbell', lower: 'legs', push: 'barbell', pull: 'pullup', legs: 'legs' };
 const DAY_WHY = {
   full: 'Every main movement once: a squat or hinge, a press and a pull.',
   upper: 'Horizontal and vertical pressing and pulling.',

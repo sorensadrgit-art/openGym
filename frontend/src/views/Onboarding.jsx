@@ -17,7 +17,7 @@ import { t, dateLocale, exerciseNameFor, exerciseNameClass } from '../lib/i18n.j
 import { DAYN } from '../lib/format.js'
 import { fmtRest } from '../lib/duration.js'
 import { exOr } from '../lib/exercises.js'
-import { planFor, cleanAnswers, GOALS, DAYS, MINUTES, EQUIPMENT, EXPERIENCE, LIMITS, DEFAULT_ANSWERS } from '../lib/planner.js'
+import { starterPlanFor, cleanAnswers, GOALS, DAYS, MINUTES, EQUIPMENT, EXPERIENCE, LIMITS, DEFAULT_ANSWERS } from '../lib/planner.js'
 import { buildPlanFrom } from '../lib/starter.js'
 import { applyExperience, experienceOf } from '../lib/experience.js'
 import { levelName } from '../lib/experience-copy.js'
@@ -113,7 +113,7 @@ export default function Onboarding() {
   const toggleLimit = l => setA(x => ({ ...x, limits: x.limits.includes(l) ? x.limits.filter(v => v !== l) : [...x.limits, l] }))
   const back = () => { if (step === 0) { forgetQuizDraft(); nav(-1) } else setStep(s => s - 1) }
 
-  const plan = useMemo(() => (done ? planFor(a) : null), [done, a])
+  const plan = useMemo(() => (done ? starterPlanFor(a) : null), [done, a])
 
   const use = () => {
     const name = starterPlanName(plan.planId)

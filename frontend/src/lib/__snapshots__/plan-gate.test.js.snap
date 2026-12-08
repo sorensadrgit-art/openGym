@@ -4,32 +4,32 @@ exports[`plan generator gate > is deterministic, valid for the Coach, and report
 {
   "bands": {
     "answers": 384,
-    "served": 209,
-    "shortfallGenerated": 30.2,
+    "served": 168,
+    "shortfallGenerated": 31.4,
     "shortfallToday": 37.3,
   },
   "dumbbells": {
     "answers": 384,
-    "served": 257,
-    "shortfallGenerated": 24.5,
+    "served": 279,
+    "shortfallGenerated": 24,
     "shortfallToday": 31.6,
   },
   "gym": {
     "answers": 380,
-    "served": 245,
-    "shortfallGenerated": 29.1,
+    "served": 247,
+    "shortfallGenerated": 28.5,
     "shortfallToday": 34.2,
   },
   "hotel": {
     "answers": 384,
-    "served": 238,
-    "shortfallGenerated": 33.2,
+    "served": 214,
+    "shortfallGenerated": 34.5,
     "shortfallToday": 47.4,
   },
   "none": {
     "answers": 384,
-    "served": 216,
-    "shortfallGenerated": 32.2,
+    "served": 164,
+    "shortfallGenerated": 34.6,
     "shortfallToday": 41.7,
   },
 }
@@ -38,12 +38,12 @@ exports[`plan generator gate > is deterministic, valid for the Coach, and report
 exports[`plan generator gate > reads as real plans 1`] = `
 {
   "dumbbells general 2x30 never": [
-    "full-a: 2x dumbbell goblet squat, 2x dumbbell alternating floor press, 3x dumbbell one arm upright row, 2x dead bug, 2x dumbbell bent over row",
-    "full-b: 2x dumbbell romanian deadlift, 2x dumbbell standing overhead press, 3x dumbbell bent over row, 2x front plank, 2x dumbbell fly on exercise ball",
+    "full-a: 3x dumbbell goblet squat, 2x dumbbell alternating floor press, 2x dumbbell bent over row, 2x dead bug, 2x dumbbell standing overhead press",
+    "full-b: 2x dumbbell romanian deadlift, 2x dumbbell standing overhead press, 3x dumbbell bent over row, 2x front plank, 2x dumbbell alternating floor press",
   ],
   "gym muscle 3x45 some": [
     "full-a: 3x barbell full squat, 3x barbell bench press, 3x cable lat pulldown full range of motion, 3x dead bug, 2x dumbbell lateral raise, 2x lever standing calf raise",
-    "full-b: 3x barbell romanian deadlift, 3x dumbbell standing overhead press, 3x cable rope seated row, 3x front plank, 2x dumbbell lateral raise, 2x barbell rear delt raise",
+    "full-b: 3x barbell romanian deadlift, 3x dumbbell standing overhead press, 3x cable rope seated row, 3x front plank, 2x dumbbell lateral raise, 2x cable standing face pull",
     "full-c: 3x split squat, 3x barbell incline bench press, 3x barbell bent over row, 3x side plank, 3x barbell curl, 2x cable triceps pushdown (v-bar)",
   ],
   "gym strength 4x60 regular": [

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { planFor, cleanAnswers, levelFor, sessionMinutes, everyAnswer, GOALS, EQUIPMENT, EXPERIENCE, DAYS, MINUTES, LIMITS, DEFAULT_ANSWERS } from './planner.js'
+import { planFor, starterPlanFor, cleanAnswers, levelFor, sessionMinutes, everyAnswer, GOALS, EQUIPMENT, EXPERIENCE, DAYS, MINUTES, LIMITS, DEFAULT_ANSWERS } from './planner.js'
 import { STARTER_PLANS } from '../../../api/coach/core/starter-plans.js'
 import { buildPlanFrom } from './starter.js'
 import { EXIDX } from './exercises.js'
@@ -18,16 +18,16 @@ describe('cleanAnswers', () => {
   })
 })
 
-describe('planFor', () => {
+describe('starterPlanFor (today\'s plan)', () => {
   it('gives the same plan for the same answers, every time', () => {
-    for (const a of everyAnswer().filter((_, i) => i % 7 === 0)) expect(planFor(a)).toEqual(planFor({ ...a }))
+    for (const a of everyAnswer().filter((_, i) => i % 7 === 0)) expect(starterPlanFor(a)).toEqual(starterPlanFor({ ...a }))
   })
 
   it('covers every combination of answers with a usable plan', () => {
     const all = everyAnswer()
     expect(all.length).toBe(GOALS.length * DAYS.length * MINUTES.length * EQUIPMENT.length * EXPERIENCE.length)
     for (const a of all) {
-      const p = planFor(a)
+      const p = starterPlanFor(a)
       const label = JSON.stringify(a)
       expect(STARTER_PLANS[p.planId], label).toBeTruthy()
       expect(p.days, label).toBeLessThanOrEqual(a.days)
@@ -54,7 +54,7 @@ describe('planFor', () => {
   it('never uses equipment the answer did not offer', () => {
     const want = { dumbbells: 'dumbbells', bands: 'bands', none: 'home-bw', hotel: 'hotel' }
     for (const a of everyAnswer()) {
-      const p = planFor(a)
+      const p = starterPlanFor(a)
       if (a.equipment === 'gym') expect(['full-body', 'upper-lower', 'ppl', '5x5']).toContain(p.planId)
       else expect(p.planId).toBe(want[a.equipment])
     }
@@ -62,7 +62,7 @@ describe('planFor', () => {
 
   it('starts someone who never lifted on full body, three days at most, at a beginner dose', () => {
     for (const days of DAYS) for (const goal of GOALS) {
-      const p = planFor({ ...base, days, goal })
+      const p = starterPlanFor({ ...base, days, goal })
       expect(p.planId).toBe('full-body')
       expect(p.level).toBe('beginner')
       expect(p.days).toBe(Math.min(days, 3))
@@ -70,12 +70,12 @@ describe('planFor', () => {
       expect(p.dose.reps).toBeGreaterThanOrEqual(8)
       expect(p.dose.reps).toBeLessThanOrEqual(12)
     }
-    expect(planFor({ ...base, days: 5 }).why).toContain('days-capped')
-    expect(planFor({ ...base, days: 3 }).why).not.toContain('days-capped')
+    expect(starterPlanFor({ ...base, days: 5 }).why).toContain('days-capped')
+    expect(starterPlanFor({ ...base, days: 3 }).why).not.toContain('days-capped')
   })
 
   it('applies the dose to every repetition exercise and keeps a hold in seconds', () => {
-    const p = planFor({ ...base, equipment: 'none', goal: 'general', minutes: 60 })
+    const p = starterPlanFor({ ...base, equipment: 'none', goal: 'general', minutes: 60 })
     expect(p.planId).toBe('home-bw')
     const lines = p.routines.flatMap(r => r[3])
     for (const line of lines.filter(l => l[3] !== 'time')) expect(line.slice(1, 3)).toEqual([p.dose.sets, p.dose.reps])
@@ -86,15 +86,15 @@ describe('planFor', () => {
   })
 
   it('fills the week by taking the sessions in turns', () => {
-    const p = planFor({ ...base, equipment: 'none', days: 3 })
+    const p = starterPlanFor({ ...base, equipment: 'none', days: 3 })
     expect(p.schedule.map(s => s[1])).toEqual(['home-a', 'home-b', 'home-a'])
     expect(p.weekdays).toEqual([1, 3, 5])
-    expect(planFor({ ...base, days: 2 }).schedule).toEqual([[1, 'fb-a'], [4, 'fb-b']])
-    expect(planFor({ ...base, days: 2 }).routines.map(r => r[0])).toEqual(['fb-a', 'fb-b'])
+    expect(starterPlanFor({ ...base, days: 2 }).schedule).toEqual([[1, 'fb-a'], [4, 'fb-b']])
+    expect(starterPlanFor({ ...base, days: 2 }).routines.map(r => r[0])).toEqual(['fb-a', 'fb-b'])
   })
 
   it('leaves the plan as written for someone who trains regularly', () => {
-    const p = planFor({ ...base, experience: 'regular', goal: 'muscle', days: 4, minutes: 60 })
+    const p = starterPlanFor({ ...base, experience: 'regular', goal: 'muscle', days: 4, minutes: 60 })
     expect(p.planId).toBe('upper-lower')
     expect(p.level).toBe('intermediate')
     expect(p.dose).toBe(null)
@@ -104,20 +104,20 @@ describe('planFor', () => {
 
   it('picks the plan by days and goal once there is experience', () => {
     const reg = { ...base, experience: 'regular', minutes: 60 }
-    expect(planFor({ ...reg, goal: 'strength', days: 3 }).planId).toBe('5x5')
-    expect(planFor({ ...reg, goal: 'strength', days: 3, minutes: 45 }).planId).toBe('full-body')
-    expect(planFor({ ...reg, goal: 'muscle', days: 5 }).planId).toBe('ppl')
-    expect(planFor({ ...reg, goal: 'muscle', days: 5 }).schedule.map(s => s[1])).toEqual(['push', 'pull', 'legs', 'push', 'pull'])
-    expect(planFor({ ...reg, goal: 'general', days: 3 }).planId).toBe('full-body')
-    const some = planFor({ ...base, experience: 'some', days: 5 })
+    expect(starterPlanFor({ ...reg, goal: 'strength', days: 3 }).planId).toBe('5x5')
+    expect(starterPlanFor({ ...reg, goal: 'strength', days: 3, minutes: 45 }).planId).toBe('full-body')
+    expect(starterPlanFor({ ...reg, goal: 'muscle', days: 5 }).planId).toBe('ppl')
+    expect(starterPlanFor({ ...reg, goal: 'muscle', days: 5 }).schedule.map(s => s[1])).toEqual(['push', 'pull', 'legs', 'push', 'pull'])
+    expect(starterPlanFor({ ...reg, goal: 'general', days: 3 }).planId).toBe('full-body')
+    const some = starterPlanFor({ ...base, experience: 'some', days: 5 })
     expect(some.planId).toBe('upper-lower')
     expect(some.days).toBe(4)
     expect(some.level).toBe('beginner')
   })
 
   it('trims a session to the minutes, from the end, and says so', () => {
-    const long = planFor({ ...base, minutes: 60 })
-    const short = planFor({ ...base, minutes: 20 })
+    const long = starterPlanFor({ ...base, minutes: 60 })
+    const short = starterPlanFor({ ...base, minutes: 20 })
     expect(long.why).not.toContain('trimmed')
     expect(short.why).toContain('trimmed')
     for (const [key, , , list] of short.routines) {
@@ -130,7 +130,7 @@ describe('planFor', () => {
 
   it('stays within a few minutes of what was asked wherever three exercises can fit', () => {
     for (const a of everyAnswer()) {
-      const p = planFor(a)
+      const p = starterPlanFor(a)
       const shortest = Math.min(...p.routines.map(r => r[3].length))
       if (shortest > 3) expect(p.minutes, JSON.stringify(a)).toBeLessThanOrEqual(a.minutes + 2)
     }
@@ -138,7 +138,7 @@ describe('planFor', () => {
 
   it('only ever gets gentler with a limitation ticked, and never recommends heavy fives', () => {
     for (const limit of LIMITS) for (const a of everyAnswer().filter((_, i) => i % 11 === 0)) {
-      const plain = planFor(a), careful = planFor({ ...a, limits: [limit] })
+      const plain = starterPlanFor(a), careful = starterPlanFor({ ...a, limits: [limit] })
       expect(careful.caution).toBe(true)
       expect(careful.why).toContain('caution')
       expect(careful.planId).not.toBe('5x5')
@@ -146,21 +146,21 @@ describe('planFor', () => {
       expect(careful.dose.reps).toBeGreaterThanOrEqual(12)
       expect(careful.days).toBe(plain.days)
     }
-    expect(planFor(base).caution).toBe(false)
+    expect(starterPlanFor(base).caution).toBe(false)
   })
 
   it('asks for a professional first only for the two answers that call for one', () => {
-    expect(planFor({ ...base, limits: ['knees', 'back', 'shoulders'] }).askFirst).toBe(false)
-    expect(planFor({ ...base, limits: ['pregnancy'] }).askFirst).toBe(true)
-    expect(planFor({ ...base, limits: ['clinician'] }).askFirst).toBe(true)
+    expect(starterPlanFor({ ...base, limits: ['knees', 'back', 'shoulders'] }).askFirst).toBe(false)
+    expect(starterPlanFor({ ...base, limits: ['pregnancy'] }).askFirst).toBe(true)
+    expect(starterPlanFor({ ...base, limits: ['clinician'] }).askFirst).toBe(true)
   })
 
   it('explains itself with reasons it acted on', () => {
-    expect(planFor(base).why).toEqual(['plan-full-body', 'goal-general'])
-    expect(planFor({ ...base, equipment: 'bands', goal: 'fatloss' }).why).toEqual(['equipment', 'goal-fatloss'])
+    expect(starterPlanFor(base).why).toEqual(['plan-full-body', 'goal-general'])
+    expect(starterPlanFor({ ...base, equipment: 'bands', goal: 'fatloss' }).why).toEqual(['equipment', 'goal-fatloss'])
     // the goal's own reason is left out when the gentle dose replaced the goal's
-    expect(planFor({ ...base, days: 5, minutes: 20, limits: ['back'] }).why).toEqual(['plan-full-body', 'days-capped', 'trimmed', 'caution'])
-    expect(planFor({ ...base, goal: 'muscle', limits: ['knees'] }).why).toEqual(['plan-full-body', 'caution'])
+    expect(starterPlanFor({ ...base, days: 5, minutes: 20, limits: ['back'] }).why).toEqual(['plan-full-body', 'days-capped', 'trimmed', 'caution'])
+    expect(starterPlanFor({ ...base, goal: 'muscle', limits: ['knees'] }).why).toEqual(['plan-full-body', 'caution'])
   })
 
   it('maps the experience answer to a level', () => {
@@ -182,7 +182,7 @@ describe('sessionMinutes', () => {
 describe('with the starter builder', () => {
   it('turns every plan into routines on its weekdays', () => {
     for (const a of everyAnswer().filter((_, i) => i % 13 === 0)) {
-      const p = planFor(a)
+      const p = starterPlanFor(a)
       const built = buildPlanFrom(p)
       expect(built.routines.length).toBe(p.routines.length)
       expect(built.schedule.map(s => s.day)).toEqual(p.weekdays)
@@ -195,4 +195,81 @@ describe('with the starter builder', () => {
     expect(buildPlanFrom(null)).toBe(null)
     expect(buildPlanFrom({ routines: [] })).toBe(null)
   })
+})
+
+describe('planFor', () => {
+  const served = { goal: 'muscle', days: 3, minutes: 45, equipment: 'gym', experience: 'some', limits: [] }
+
+  it('uses the generated plan where it covers the muscles better, in the starter shape', () => {
+    const p = planFor(served)
+    expect(p.planId).toBe('generated')
+    expect(p.split).toBe('full')
+    expect(p.days).toBe(3)
+    expect(p.weekdays).toEqual([1, 3, 5])
+    expect(p.schedule.map(s => s[0])).toEqual(p.weekdays)
+    const keys = new Set(p.routines.map(r => r[0]))
+    for (const [, key] of p.schedule) expect(keys.has(key)).toBe(true)
+    for (const [key, name, glyph, lines] of p.routines) {
+      expect(typeof key).toBe('string')
+      expect(name.length).toBeGreaterThan(0)
+      expect(['figureStrength', 'barbell', 'legs', 'pullup']).toContain(glyph)
+      for (const line of lines) {
+        expect(EXIDX[line[0]], line[0]).toBeTruthy()
+        if (line[3] === 'time') expect(line.length).toBe(4)
+        else expect(line.length).toBe(3)
+        expect(line[1]).toBeGreaterThanOrEqual(1)
+        expect(line[2]).toBeGreaterThan(0)
+      }
+    }
+    expect(p.why[0]).toBe('gen-split-full')
+    expect(typeof p.share).toBe('number')
+    expect(Array.isArray(p.short)).toBe(true)
+    const built = buildPlanFrom({ routines: p.routines, schedule: p.schedule })
+    expect(built).not.toBe(null)
+    expect(built.schedule.map(s => s.day)).toEqual(p.weekdays)
+  })
+
+  it('says equipment first for a plan away from the gym', () => {
+    const away = everyAnswer().filter(a => a.equipment !== 'gym').map(a => planFor(a)).find(p => p.planId === 'generated')
+    expect(away).toBeTruthy()
+    expect(away.why[0]).toBe('equipment')
+    expect(away.why.some(w => w.startsWith('gen-split'))).toBe(false)
+  })
+
+  it('keeps today\'s plan for mobility, for 5x5 and where the kit has nothing for a slot', () => {
+    expect(planFor({ ...served, goal: 'mobility' })).toEqual(starterPlanFor({ ...served, goal: 'mobility' }))
+    const fives = { ...served, goal: 'strength', experience: 'regular', minutes: 60 }
+    expect(planFor(fives).planId).toBe('5x5')
+    const bare = planFor(served, { kit: ['body weight'] })
+    expect(bare).toEqual(starterPlanFor(served))
+  })
+
+  it('caps the days by experience in the generated plan too', () => {
+    const p = planFor({ goal: 'muscle', days: 5, minutes: 45, equipment: 'gym', experience: 'never', limits: [] })
+    expect(p.planId).toBe('generated')
+    expect(p.days).toBe(3)
+    expect(p.why).toContain('days-capped')
+    if (p.extra && p.extra.days) expect(p.extra.days).toBeLessThanOrEqual(3)
+  })
+
+  it('keeps caution and asking first whichever plan it shows', () => {
+    for (const limits of [['knees'], ['pregnancy']]) {
+      const p = planFor({ ...served, limits })
+      expect(p.caution).toBe(true)
+      expect(p.why[p.why.length - 1]).toBe('caution')
+      expect(p.askFirst).toBe(limits[0] === 'pregnancy')
+      expect(p.dose).toEqual({ sets: 2, reps: 12, rest: 90 })
+    }
+  })
+
+  it('shows either today\'s plan exactly or a generated one that fits the minutes', () => {
+    for (const a of everyAnswer().flatMap(x => [x, { ...x, limits: ['back'] }]).filter((_, i) => i % 9 === 0)) {
+      const p = planFor(a), today = starterPlanFor(a), label = JSON.stringify(a)
+      if (p.planId !== 'generated') { expect(p, label).toEqual(today); continue }
+      expect(p.days, label).toBe(today.days)
+      expect(p.caution, label).toBe(today.caution)
+      if (today.minutes <= a.minutes + 2) expect(p.minutes, label).toBeLessThanOrEqual(a.minutes + 2)
+      else expect(p.minutes, label).toBeLessThanOrEqual(today.minutes)
+    }
+  }, 60000)
 })
