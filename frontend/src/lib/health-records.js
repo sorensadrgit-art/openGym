@@ -3,7 +3,7 @@
 // Gadgetbridge) reads its file into plain records; this module previews them and writes them into
 // the stores the app already keeps. No parallel store for anything that has one:
 //
-//   { kind: 'session', id, source, start (ms), min | durS, sport, km?, hr?: { avg, max }, kcal?, title? }
+//   { kind: 'session', id, source, start (ms), d?, min | durS, sport, km?, hr?: { avg, max }, kcal?, title? }
 //       → S.activities (lib/activities.js), its id the adapter's, so a file read twice is one entry
 //   { kind: 'workout', source, workout, customEx? }   strength sets (a FIT `set` list, O9)
 //       → S.workouts, the way an import from another app goes (lib/import-csv.js mergeImport)
@@ -66,7 +66,8 @@ function cleanRecord(r) {
     const min = r.min != null ? Number(r.min) : Number(r.durS) / 60
     if (typeof r.id !== 'string' || !r.id || !(start > 0)) return null
     const a = readActivity({
-      d: localDay(start), sport: SPORTS.includes(r.sport) ? r.sport : 'other', min: Math.round(min), at: start,
+      // The day the source recorded it on when it says (a watch abroad), else this device's day.
+      d: ISO.test(String(r.d || '')) ? r.d : localDay(start), sport: SPORTS.includes(r.sport) ? r.sport : 'other', min: Math.round(min), at: start,
       km: r.km, hr: r.hr, kcal: r.kcal, title: r.title, via: source, src: 'import',
     })
     return a ? { kind: 'session', id: r.id, d: a.d, activity: a } : null

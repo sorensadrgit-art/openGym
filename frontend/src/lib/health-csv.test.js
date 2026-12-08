@@ -89,6 +89,19 @@ describe('sessions', () => {
   })
 })
 
+describe('sessions across a clock change', () => {
+  it('a session late on the day the clocks go forward keeps its time and its day', () => {
+    process.env.TZ = 'Europe/Zurich'
+    const t = csvTable('Date,Start Time,Activity Type,Duration\n2026-03-29,23:30,Run,30:00\n2026-10-25,20:00,Run,30:00')
+    const [a, b] = sessions(csvRecords(t, guessMapping(t.header, t.rows)))
+    expect(a.start).toBe(Date.parse('2026-03-29T23:30:00+02:00'))
+    expect(b.start).toBe(Date.parse('2026-10-25T20:00:00+01:00'))
+    const S = { unit: 'kg' }
+    importRecords(S, [a, b], { now: 1 })
+    expect(Object.values(S.activities).map(x => x.d).sort()).toEqual(['2026-03-29', '2026-10-25'])
+  })
+})
+
 describe('body and daily vitals', () => {
   it('weight in the unit chosen, body fat as a percentage or a fraction', () => {
     const t = csvTable('Date,Weight (lb),Body fat\n2026-11-10,176.4,18.5\n2026-11-11,175,0.185')
@@ -117,6 +130,12 @@ describe('body and daily vitals', () => {
     const t = csvTable('Date,HRV\n2026-11-10,61')
     const [v] = csvRecords(t, guessMapping(t.header, t.rows)).records
     expect(v).toEqual({ kind: 'vital', source: 'csv', d: '2026-11-10', hrv: 61 })
+  })
+
+  it('a step count written with decimals is that count, and thousands separators still read', () => {
+    const t = csvTable('Date,Steps\n2026-11-10,8000.0\n2026-11-11,"8000,00"\n2026-11-12,"12,345"\n2026-11-13,12.345\n2026-11-14,12 345\n2026-11-15,8000.5')
+    const v = csvRecords(t, guessMapping(t.header, t.rows)).records.filter(x => x.kind === 'vital')
+    expect(v.map(x => [x.d, x.steps])).toEqual([['2026-11-10', 8000], ['2026-11-11', 8000], ['2026-11-12', 12345], ['2026-11-13', 12345], ['2026-11-14', 12345]])
   })
 
   it('two rows of one day: one vital record, the later row winning', () => {

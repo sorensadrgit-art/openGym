@@ -41,7 +41,9 @@ function when(s) {
   const [y, mo, d] = m[1].split('-').map(Number)
   const off = m[5] ? (m[5] === '-' ? -1 : 1) * (Number(m[6]) * 60 + Number(m[7])) : 0
   const t = Date.UTC(y, mo - 1, d, Number(m[2]), Number(m[3]), Number(m[4] || 0)) - off * 60000
-  return Number.isFinite(t) ? { t, d: m[1], hm: `${m[2]}:${m[3]}` } : null
+  // w: the same wall-clock time on this device's clock, for what is read by the hour (sleep).
+  const w = new Date(y, mo - 1, d, Number(m[2]), Number(m[3]), Number(m[4] || 0)).getTime()
+  return Number.isFinite(t) ? { t, w, d: m[1], hm: `${m[2]}:${m[3]}` } : null
 }
 
 /** Whether a text is (the start of) an Apple Health export. */
@@ -74,7 +76,8 @@ export function appleScanner() {
       const end = when(attr(tag, 'endDate'))
       const v = attr(tag, 'value') || ''
       const a = /InBed$/.test(v) ? 2 : /Awake$/.test(v) ? 1 : /Asleep/.test(v) ? 0 : -1
-      if (end && a >= 0) sleep.push({ s: at.t, e: end.t, a })
+      // On the clock it was recorded on: the night ends on that day, at that hour, wherever this is read.
+      if (end && a >= 0) sleep.push({ s: end.w - (end.t - at.t), e: end.w, a })
       return
     }
     if (!type.startsWith(HK)) return
@@ -132,7 +135,7 @@ export function appleScanner() {
     const kcal = energy > 0 ? energy : stats.kcal
     sessions.push({
       kind: 'session', source: 'apple', id: 'i' + hashId(`${start.t}|${sport}|${a.min}`),
-      start: start.t, end: end ? end.t : start.t + a.min * 60000, min: a.min, sport,
+      d: start.d, start: start.t, end: end ? end.t : start.t + a.min * 60000, min: a.min, sport,
       ...(km > 0 ? { km: Math.round(km * 1000) / 1000 } : {}),
       ...(kcal > 0 ? { kcal: Math.round(kcal) } : {}),
       ...(stats.hrAvg > 0 ? { hr: { avg: Math.round(stats.hrAvg), max: Math.round(stats.hrMax || stats.hrAvg) } } : {}),

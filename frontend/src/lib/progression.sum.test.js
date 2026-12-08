@@ -43,6 +43,27 @@ describe('sum of reps on bodyweight work with nothing added', () => {
     expect(repsOf(buildSessionEntries(st, r)[0])).toEqual([11, 11, 11])
   })
 
+  it('the total moves up with the prescription, so the same 36 reps do not climb it for ever', () => {
+    const aimed = { ...bw, sumReps: 36 }
+    const r = { ...bwRoutine, ex: [aimed] }
+    let { st } = train({ ...start(), routines: [r] }, [12, 12, 12], r)
+    expect(repsOf(buildSessionEntries(st, r)[0])).toEqual([11, 11, 11])
+    // Now 3 x 11 with the same 6 reps over it: 39. Another 36 is short of that.
+    ;({ st } = train(st, [12, 12, 12], r))
+    const held = buildSessionEntries(st, r)[0]
+    expect(repsOf(held)).toEqual([11, 11, 11])
+    expect(held.plan.why).toEqual(['Bodyweight: your sets added up to {0} of {1} reps. Same target again.', 36, 39])
+    ;({ st } = train(st, [13, 13, 13], r))
+    expect(repsOf(buildSessionEntries(st, r)[0])).toEqual([12, 12, 12])
+  })
+
+  it('with no total set, the total is the prescription itself as it climbs', () => {
+    let { st } = train(start(), [10, 10, 10], bwRoutine)
+    expect(repsOf(buildSessionEntries(st, bwRoutine)[0])).toEqual([11, 11, 11])
+    ;({ st } = train(st, [11, 11, 10], bwRoutine))
+    expect(repsOf(buildSessionEntries(st, bwRoutine)[0])).toEqual([11, 11, 11])
+  })
+
   it('counts an uneven session that reaches the total as done', () => {
     const { st } = train(start(), [12, 10, 8], bwRoutine)
     expect(repsOf(buildSessionEntries(st, bwRoutine)[0])).toEqual([11, 11, 11])

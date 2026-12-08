@@ -343,6 +343,8 @@ export function canonicalPlan(S) {
           speed: mode === 'cardio' ? (e.speed || 0) : 0,
           weight: mode === 'cardio' ? 0 : (e.weight || 0),
           prog: e.prog || '', inc: e.inc || 0, repsMin: e.repsMin || 0, repsMax: e.repsMax || 0,
+          // The total a sum-of-reps rule aims at (N9): changing it changes what counts as a success.
+          sumReps: e.sumReps > 0 ? e.sumReps : 0,
           // Resolved rather than copied: the fingerprint has to change when a plan starts
           // disagreeing with the catalogue, and `bodyweight: undefined` and an exercise the
           // dataset already calls bodyweight are the same plan and must hash the same.

@@ -32,7 +32,7 @@ const time = v => { const t = Date.parse(v ?? ''); return Number.isFinite(t) ? t
 const hrOf = body => { const m = /<(?:\w+:)?hr>\s*(\d+(?:\.\d+)?)\s*<\/(?:\w+:)?hr>/.exec(body) || /<(?:\w+:)?HeartRateBpm[^>]*>\s*<(?:\w+:)?Value>\s*(\d+(?:\.\d+)?)/.exec(body); return m ? Number(m[1]) : null }
 
 // Strava writes its activity type as a number in a GPX file's <type>.
-const STRAVA_TYPE = { 1: 'ride', 2: 'ski', 3: 'ski', 4: 'hike', 7: 'ski', 9: 'run', 12: 'ski', 16: 'swim', 17: 'ride', 18: 'ride' }
+const STRAVA_TYPE = { 1: 'ride', 2: 'ski', 3: 'ski', 4: 'hike', 7: 'ski', 9: 'run', 12: 'ski', 16: 'swim', 17: 'ride', 18: 'ride', 23: 'row', 53: 'run' }
 function gpxSport(type, name) {
   if (type && /^\d+$/.test(type)) return STRAVA_TYPE[type] || 'other'
   if (type) return sportOf(type)

@@ -60,8 +60,14 @@ const numOf = v => {
   const t = lastComma > lastDot ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '')
   return /^-?\d*\.?\d+$/.test(t) ? Number(t) : NaN
 }
-// A whole count with any thousands separator: "12,345", "12.345", "12 345", "12'345".
-const countOf = v => { const s = String(v ?? '').trim().replace(/[\s,.'  ]/g, ''); return /^\d+$/.test(s) ? Number(s) : NaN }
+// A whole count: plain ("12345"), grouped in thousands ("12,345", "12.345", "12 345", "12'345"),
+// or written with zero decimals ("8000.0", "8000,00"). Anything else (a real fraction) is not one.
+const countOf = v => {
+  const s = String(v ?? '').trim()
+  if (/^\d{1,3}(?:[,.'\u2019\s\u00a0\u202f]\d{3})+$/.test(s)) return Number(s.replace(/\D/g, ''))
+  const m = /^(\d+)(?:[.,]0+)?$/.exec(s)
+  return m ? Number(m[1]) : NaN
+}
 // "1:02:30" → [1, 2, 30]; anything else → null.
 const clock = v => { const m = /^(\d{1,3}):(\d{2})(?::(\d{2}))?$/.exec(String(v ?? '').trim()); return m ? m.slice(1).filter(x => x != null).map(Number) : null }
 const median = xs => { const s = xs.filter(Number.isFinite).sort((a, b) => a - b); return s.length ? s[s.length >> 1] : NaN }
@@ -185,7 +191,8 @@ export function csvRecords(table, mapping, { unit = 'kg' } = {}) {
       const known = raw ? sportOf(raw) : 'other'
       const sport = known !== 'other' ? known : (raw && sportOfName(raw)) || 'other'
       const km = numOf(cell(row, 'distance')) * (KM[u.distance] ?? 1)
-      const start = new Date(y, mo - 1, da).getTime() + (when.t ?? 12 * 3600000)
+      // The wall-clock time on that day (a day the clocks change is not 24 h long).
+      const start = new Date(y, mo - 1, da, 0, 0, 0, when.t ?? 12 * 3600000).getTime()
       const hr = {}
       const avg = numOf(cell(row, 'hrAvg')), max = numOf(cell(row, 'hrMax'))
       if (avg > 0) hr.avg = Math.round(avg)
@@ -195,7 +202,7 @@ export function csvRecords(table, mapping, { unit = 'kg' } = {}) {
       const kmR = km > 0 ? Math.round(km * 1000) / 1000 : null
       out.push({
         kind: 'session', source: 'csv', id: 'i' + hashId(['c', d, when.t ?? '', sport, Math.round(min), kmR ?? ''].join('|')),
-        start, min: Math.round(min), sport,
+        d, start, min: Math.round(min), sport,
         ...(kmR ? { km: kmR } : {}), ...(Object.keys(hr).length ? { hr } : {}),
         ...(kcal > 0 ? { kcal: Math.round(kcal) } : {}), ...(title ? { title } : {}),
       })

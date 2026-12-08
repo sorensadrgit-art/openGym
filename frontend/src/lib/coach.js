@@ -113,6 +113,8 @@ export function canonicalPlan(S) {
           speed: mode === 'cardio' ? (e.speed || 0) : 0,
           weight: mode === 'cardio' ? 0 : (e.weight || 0),
           prog: e.prog || '', inc: e.inc || 0, repsMin: e.repsMin || 0, repsMax: e.repsMax || 0,
+          // The total a sum-of-reps rule aims at (N9): changing it changes what counts as a success.
+          sumReps: e.sumReps > 0 ? e.sumReps : 0,
           bodyweight: isBw(e), side: isPerSide(e),
           sg: e.sg || ''
         }
@@ -132,6 +134,8 @@ export function hashPlan(plan) {
     routines: (plan?.routines || []).map(r => [r.id, r.name, r.prog, (r.ex || []).map(e =>
       [e.id, e.mode, e.sets, e.reps, e.sec, e.min, e.speed, e.weight, e.prog, e.inc,
         e.repsMin, e.repsMax, e.bodyweight, e.side, e.sg].join(':')
+      // Only when set, so a plan without a sum-of-reps total keeps the fingerprint it had before.
+      + (e.sumReps > 0 ? ':s' + e.sumReps : '')
     )]),
     // `plan` is a canonicalPlan output, so each day is already an array. `{1:['r1']}` → "1=r1",
     // byte-identical to the pre-upgrade fingerprint; `{3:['r2','r3']}` → "3=r2+r3". Weekday

@@ -4,7 +4,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { Window } from 'happy-dom'
 import { SportsLib } from '@sports-alliance/sports-lib'
 import { trackRecords, isTrackText } from './track-files.js'
-import { activityFromPreview } from './addon-activity.js'
+import { activityFromPreview, sportOf } from './addon-activity.js'
 import { legacyPreviewActivityFile } from './legacy-activity-preview.js'
 import { importRecords } from './health-records.js'
 
@@ -58,6 +58,13 @@ describe('GPX', () => {
     expect(trackRecords(gpx({ type: '1' })).records[0].sport).toBe('ride')
     expect(trackRecords(gpx({ type: '', name: 'Lunch Swim' })).records[0].sport).toBe('swim')
     expect(trackRecords(gpx({ type: 'walking' })).records[0].sport).toBe('other')
+  })
+
+  it('names every Strava type number the sport the Addons importer gave it', async () => {
+    const { StravaGPXTypes } = await import('@sports-alliance/sports-lib')
+    for (const [n, type] of StravaGPXTypes.map) {
+      expect([n, trackRecords(gpx({ type: String(n) })).records[0].sport]).toEqual([n, sportOf(type)])
+    }
   })
 
   it('a track with no heart rate has none', () => {

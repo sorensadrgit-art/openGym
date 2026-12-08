@@ -133,6 +133,12 @@ describe('daily vitals', () => {
     expect(vitalsOf(r)['2026-11-10'].sleepMin).toBe(450)
   })
 
+  it('sleep is read on the clock it was recorded on, not this device\'s', () => {
+    process.env.TZ = 'UTC'
+    const r = appleRecords(doc(sleep('Asleep', '2026-11-09 23:00:00 +0900', '2026-11-10 07:00:00 +0900')))
+    expect(vitalsOf(r)['2026-11-10']?.sleepMin).toBe(8 * 60)
+  })
+
   it('implausible readings are dropped, not stored', () => {
     const r = appleRecords(doc(rec('RestingHeartRate', '2026-11-10 06:00:00 +0000', '2026-11-10 06:00:00 +0000', 4, { unit: 'count/min' })))
     expect(vitalsOf(r)).toEqual({})
@@ -177,6 +183,15 @@ describe('into the app', () => {
     expect(first.vitals).toBe(1)
     expect(previewRecords(S, records).kinds.session).toEqual({ total: 1, fresh: 0 })
     expect(importRecords(S, records, { now: 2 })).toMatchObject({ activities: 0, vitals: 0 })
+  })
+
+  it('a workout keeps the day the Health app recorded it on, wherever it is imported', () => {
+    process.env.TZ = 'UTC'
+    const late = ' <Workout workoutActivityType="HKWorkoutActivityTypeRunning" duration="30" durationUnit="min" sourceName="Apple Watch" startDate="2026-11-10 00:30:00 +0900" endDate="2026-11-10 01:00:00 +0900"></Workout>\n'
+    const S = { unit: 'kg' }
+    importRecords(S, appleRecords(doc(late)).records, { now: 1 })
+    expect(Object.values(S.activities).map(a => a.d)).toEqual(['2026-11-10'])
+    expect(Object.values(S.activities).map(a => a.d)).toEqual(activitiesFromHealthExport(doc(late)).map(a => a.d))
   })
 
   it('a run imported before N23 through Data & backup is not imported again', () => {
