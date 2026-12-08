@@ -22,6 +22,12 @@
 // and two of the answers add a line asking the person to check with a professional first.
 import { STARTER_PLANS } from '../../../api/coach/core/starter-plans.js'
 import { WEEKDAYS, DEFAULT_REST, sessionMinutes } from '../../../api/coach/core/session-minutes.js'
+import { BUCKET_KIT } from '../../../api/coach/core/plan-kit.js'
+import { targetsFor } from '../../../api/coach/core/plan-generator.js'
+import { TARGET_MUSCLES } from '../../../api/coach/core/plan-pool-data.js'
+import { ALL_EQUIPMENT } from './equipment.js'
+import { musclesOf } from './muscles.js'
+import { EXIDX } from './exercises.js'
 
 export const GOALS = ['general', 'muscle', 'strength', 'fatloss', 'mobility']
 export const EQUIPMENT = ['gym', 'dumbbells', 'bands', 'none', 'hotel']
@@ -155,6 +161,74 @@ export function planFor(answers) {
     rest, minutes: Math.max(...routines.map(r => sessionMinutes(r[3], rest))),
     why, caution, askFirst: a.limits.some(l => ASK_FIRST.includes(l)),
   }
+}
+
+// --- The plan generator (api/coach/core/plan-generator.js, roadmap O7) ---
+// Design: docs/superpowers/specs/2026-12-08-plan-generator-design.md.
+
+// What a trained lifter starts at when the goal leaves the written plan as it is (§5.6).
+const TRAINED_DEFAULT = { sets: 3, reps: 10, rest: DEFAULT_REST }
+
+/**
+ * The generator's input for a set of answers, or null where it does not apply: the mobility goal
+ * and the answers that get 5x5 keep today's plan (§5.8). `opts`: { kit, machines, targets } from
+ * the active equipment profile and S.muscleTargets; a gym without a profile has every equipment value.
+ */
+export function inputFor(answers, opts = {}) {
+  const a = cleanAnswers(answers)
+  if (a.goal === 'mobility') return null
+  const caution = a.limits.length > 0
+  const days = Math.min(a.days, MAX_DAYS[a.experience])
+  const planId = planIdFor(a, days, caution)
+  if (planId === '5x5') return null
+  return {
+    goal: a.goal, days, minutes: a.minutes,
+    kit: BUCKET_KIT[a.equipment] ? [...BUCKET_KIT[a.equipment]] : [...(opts.kit || ALL_EQUIPMENT)],
+    machines: opts.machines || null, caution,
+    dose: doseFor(a, planId, caution) || { ...TRAINED_DEFAULT },
+    targets: opts.targets || null, maxDays: MAX_DAYS[a.experience], planId,
+  }
+}
+
+/** Today's plan (planFor's result) as one list of lines per training day. */
+export const todayLines = plan => plan.schedule.map(([, key]) => plan.routines.find(r => r[0] === key)[3])
+
+// Hard-set credit per target muscle over a week of lines, by the app's muscle model.
+function weekCredit(week) {
+  const credit = Object.fromEntries(TARGET_MUSCLES.map(m => [m, 0]))
+  for (const lines of week) for (const [id, sets] of lines) {
+    const ex = EXIDX[id]
+    if (!ex) continue
+    const w = musclesOf(ex)
+    for (const m of TARGET_MUSCLES) credit[m] += sets * (w[m] || 0)
+  }
+  return credit
+}
+
+/** Sets short of the low floors over a week of lines: the sum over muscles of max(0, low - credit). */
+export function shortfallOf(week, targets) {
+  const t = targetsFor(targets), credit = weekCredit(week)
+  return TARGET_MUSCLES.reduce((n, m) => n + Math.max(0, t[m][0] - credit[m]), 0)
+}
+// Muscles with a floor that get less than one hard set a week.
+function untrainedOf(week, targets) {
+  const t = targetsFor(targets), credit = weekCredit(week)
+  return TARGET_MUSCLES.filter(m => t[m][0] > 0 && credit[m] < 1 - 1e-9).length
+}
+
+const linesOfItems = items => items.map(i => (i.mode === 'time' ? [i.id, i.sets, i.seconds, 'time'] : [i.id, i.sets, i.reps]))
+
+/**
+ * Whether the generated plan is shown instead of today's for these answers (§8): it fits the
+ * minutes (or runs no longer than today's where today's runs over too), it found an exercise for
+ * every slot, it leaves fewer sets short of the floors, and no more muscles under one hard set.
+ */
+export function servedBy(gen, today, answers, targets = null) {
+  const limit = cleanAnswers(answers).minutes + 2
+  if (gen.minutes > limit && !(today.minutes > limit && gen.minutes <= today.minutes)) return false
+  if (gen.why.some(w => w.startsWith('no-exercise'))) return false
+  const mine = gen.sessions.map(s => linesOfItems(s.items)), theirs = todayLines(today)
+  return shortfallOf(mine, targets) < shortfallOf(theirs, targets) - 1e-9 && untrainedOf(mine, targets) <= untrainedOf(theirs, targets)
 }
 
 /** Every combination of answers (without the limitations), for tests and for checking the catalogue. */
