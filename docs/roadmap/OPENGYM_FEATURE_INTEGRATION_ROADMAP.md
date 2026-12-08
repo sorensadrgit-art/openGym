@@ -30,7 +30,7 @@ under `docs/superpowers/plans/`. Agents never merge.
 Phase 1 can run as three independent PRs, since they touch separate functions. Every PR
 carries its tests, the MCP caller check, and the locale strings.
 
-### Round 2 (proposed 2026-12-08; phase 7 approved and built the same day)
+### Round 2 (proposed 2026-12-08; phases 7 and 8 approved and built the same day)
 
 Phases 1 to 6 are built. Round 2 scored 22 more candidates (N1 to N22) from the upstream
 backlog and six more projects: [ROUND2_SOURCES_AUDIT.md](../research/ROUND2_SOURCES_AUDIT.md),
@@ -80,9 +80,16 @@ Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 - RepDB, RepForge's Fitify catalogue, the GetFitPro GIF mirror, and free-exercise-db-api.
 - Paid or remote services, telemetry, and device integrations the owner removed.
 
+Phase 8 as built (plan `docs/superpowers/plans/2026-12-08-exercise-goals.md`):
+
+| Item | Where | Note |
+|---|---|---|
+| N3 | `lib/ex-goals.js`; the exercise history sheet (`ExGoalRow`, `ExGoalSheet`) | A weight for a number of reps, optionally by a date. New synced stamped map `exGoals` (both sync sides, the unit switch, the exercise merge). Rulings: a clear is a stamped entry, so it reaches other devices; a goal on an assisted lift shows reached or best, never a percentage; a pinned-unit lift sets and shows its goal in that unit. |
+| N5 | `lib/fav-lifts.js`; `components/FavLifts.jsx` on Home | Starred lifts (up to 5) with their best estimated 1RM, the gain in 8 weeks and any goal. Rulings: lifts with no estimated 1RM (assisted, timed, never logged) are left out; an "On Home" switch, on by default, hides the card. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
 
-Round 2: phase 7 is built (in draft PR 237, since this fork's agent branch is the one branch it
-may push to). Phases 8 and 9 wait for the owner's approval.
+Round 2: phases 7 and 8 are built (in draft PR 237, since this fork's agent branch is the one
+branch it may push to). Phase 9 waits for the owner's approval.
