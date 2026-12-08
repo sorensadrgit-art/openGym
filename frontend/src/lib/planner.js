@@ -21,6 +21,7 @@
 // Ticking a limitation only ever makes the plan gentler. It diagnoses nothing, is never stored,
 // and two of the answers add a line asking the person to check with a professional first.
 import { STARTER_PLANS } from '../../../api/coach/core/starter-plans.js'
+import { WEEKDAYS, DEFAULT_REST, sessionMinutes } from '../../../api/coach/core/session-minutes.js'
 
 export const GOALS = ['general', 'muscle', 'strength', 'fatloss', 'mobility']
 export const EQUIPMENT = ['gym', 'dumbbells', 'bands', 'none', 'hotel']
@@ -55,8 +56,6 @@ export const levelFor = experience => (experience === 'regular' ? 'intermediate'
 // with a little behind them. More is not better in the first months, recovered is.
 const MAX_DAYS = { never: 3, some: 4, regular: 5 }
 
-// Weekdays as DAYN indexes (1 Monday … 6 Saturday), with a rest day wherever the count allows.
-const WEEKDAYS = { 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 5, 6] }
 
 const AWAY = { dumbbells: 'dumbbells', bands: 'bands', none: 'home-bw', hotel: 'hotel' }
 
@@ -86,7 +85,6 @@ const TRAINED_DOSE = {
 const GENTLE_DOSE = { sets: 2, reps: 12, rest: 90 }
 // What the estimate assumes between sets when the plan is left as written.
 const WRITTEN_REST = { '5x5': 180 }
-const DEFAULT_REST = 90
 export const writtenRestFor = id => WRITTEN_REST[id] || DEFAULT_REST
 
 function doseFor(a, planId, caution) {
@@ -104,14 +102,8 @@ const dosed = (line, dose) => {
   return [line[0], dose.sets, dose.reps]
 }
 
-const WORK_SEC = 40, SETUP_SEC = 60, WARMUP_SEC = 300
-
-/** Roughly how long a session takes, in minutes: the sets, the rests, moving between exercises and a warm-up. */
-export function sessionMinutes(list, rest = DEFAULT_REST) {
-  let sec = WARMUP_SEC
-  for (const line of list) sec += line[1] * ((isTimed(line) ? line[2] : WORK_SEC) + rest) + SETUP_SEC
-  return Math.round(sec / 60)
-}
+// Moved to api/coach/core/session-minutes.js so the plan generator can use it; still exported here.
+export { sessionMinutes }
 
 const MIN_EXERCISES = 3
 function trimmed(list, minutes, rest) {

@@ -106,6 +106,10 @@ jobs:
               - 'website/*.html'
               - 'scripts/build-coach-*.mjs'
               - 'catalogue/**'
+              - 'scripts/catalogue/entries.mjs'
+              # The plan generator's pool (build-coach-assets.mjs) reads the form guides and levels.
+              - 'frontend/src/content/exercise-guides.js'
+              - 'frontend/src/content/exercise-levels.js'
               - 'frontend/src/lib/**'
               - 'frontend/src/locales/**'
             mcp:
