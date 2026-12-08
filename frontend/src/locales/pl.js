@@ -5963,4 +5963,8 @@ export default {
   "#{0} e1RM ever": "#{0} e1RM w historii",
   "#{0} e1RM ever, best in 12 months": "#{0} e1RM w historii, najlepszy od 12 miesięcy",
   "Best e1RM in 12 months": "Najlepszy e1RM od 12 miesięcy",
+  "A year ago: your first workout": "Rok temu: twój pierwszy trening",
+  "{0} years ago: your first workout": {"one": "{0} rok temu: twój pierwszy trening", "few": "{0} lata temu: twój pierwszy trening", "many": "{0} lat temu: twój pierwszy trening"},
+  "A year ago: {1} {2}, a record then": "Rok temu: {1} {2}, wtedy rekord",
+  "{0} years ago: {1} {2}, a record then": {"one": "{0} rok temu: {1} {2}, wtedy rekord", "few": "{0} lata temu: {1} {2}, wtedy rekord", "many": "{0} lat temu: {1} {2}, wtedy rekord"},
 }

@@ -6018,4 +6018,8 @@ export default {
   "#{0} e1RM ever": "e1RM رقم {0} على الإطلاق",
   "#{0} e1RM ever, best in 12 months": "e1RM رقم {0} على الإطلاق، الأفضل خلال 12 شهرًا",
   "Best e1RM in 12 months": "أفضل e1RM خلال 12 شهرًا",
+  "A year ago: your first workout": "قبل عام: أول تمرين لك",
+  "{0} years ago: your first workout": "قبل {0} سنوات: أول تمرين لك",
+  "A year ago: {1} {2}, a record then": "قبل عام: {1} {2}، رقم قياسي حينها",
+  "{0} years ago: {1} {2}, a record then": "قبل {0} سنوات: {1} {2}، رقم قياسي حينها",
 }

@@ -5954,4 +5954,8 @@ export default {
   "#{0} e1RM ever": "#{0} e1RM per visą laiką",
   "#{0} e1RM ever, best in 12 months": "#{0} e1RM per visą laiką, geriausias per 12 mėnesių",
   "Best e1RM in 12 months": "Geriausias e1RM per 12 mėnesių",
+  "A year ago: your first workout": "Prieš metus: tavo pirmoji treniruotė",
+  "{0} years ago: your first workout": {"one": "Prieš {0} metus: tavo pirmoji treniruotė", "few": "Prieš {0} metus: tavo pirmoji treniruotė", "many": "Prieš {0} metų: tavo pirmoji treniruotė", "other": "Prieš {0} metų: tavo pirmoji treniruotė"},
+  "A year ago: {1} {2}, a record then": "Prieš metus: {1} {2}, tuomet rekordas",
+  "{0} years ago: {1} {2}, a record then": {"one": "Prieš {0} metus: {1} {2}, tuomet rekordas", "few": "Prieš {0} metus: {1} {2}, tuomet rekordas", "many": "Prieš {0} metų: {1} {2}, tuomet rekordas", "other": "Prieš {0} metų: {1} {2}, tuomet rekordas"},
 }

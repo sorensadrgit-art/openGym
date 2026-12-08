@@ -6010,4 +6010,8 @@ export default {
   "#{0} e1RM ever": "#{0} e1RM någonsin",
   "#{0} e1RM ever, best in 12 months": "#{0} e1RM någonsin, bästa på 12 månader",
   "Best e1RM in 12 months": "Bästa e1RM på 12 månader",
+  "A year ago: your first workout": "För ett år sedan: ditt första pass",
+  "{0} years ago: your first workout": "För {0} år sedan: ditt första pass",
+  "A year ago: {1} {2}, a record then": "För ett år sedan: {1} {2}, ett rekord då",
+  "{0} years ago: {1} {2}, a record then": "För {0} år sedan: {1} {2}, ett rekord då",
 }

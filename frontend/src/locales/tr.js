@@ -5963,4 +5963,8 @@ export default {
   "#{0} e1RM ever": "Tüm zamanların #{0} e1RM'i",
   "#{0} e1RM ever, best in 12 months": "Tüm zamanların #{0} e1RM'i, 12 ayın en iyisi",
   "Best e1RM in 12 months": "12 ayın en iyi e1RM'i",
+  "A year ago: your first workout": "Bir yıl önce: ilk antrenmanın",
+  "{0} years ago: your first workout": "{0} yıl önce: ilk antrenmanın",
+  "A year ago: {1} {2}, a record then": "Bir yıl önce: {1} {2}, o zamanki rekor",
+  "{0} years ago: {1} {2}, a record then": "{0} yıl önce: {1} {2}, o zamanki rekor",
 }

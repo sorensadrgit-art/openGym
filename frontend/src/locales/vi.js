@@ -5929,4 +5929,8 @@ export default {
   "#{0} e1RM ever": "e1RM hạng {0} từ trước đến nay",
   "#{0} e1RM ever, best in 12 months": "e1RM hạng {0} từ trước đến nay, tốt nhất trong 12 tháng",
   "Best e1RM in 12 months": "e1RM tốt nhất trong 12 tháng",
+  "A year ago: your first workout": "Một năm trước: buổi tập đầu tiên của bạn",
+  "{0} years ago: your first workout": "{0} năm trước: buổi tập đầu tiên của bạn",
+  "A year ago: {1} {2}, a record then": "Một năm trước: {1} {2}, kỷ lục lúc đó",
+  "{0} years ago: {1} {2}, a record then": "{0} năm trước: {1} {2}, kỷ lục lúc đó",
 };

@@ -5929,4 +5929,8 @@ export default {
   "#{0} e1RM ever": "#{0} e1RM vůbec",
   "#{0} e1RM ever, best in 12 months": "#{0} e1RM vůbec, nejlepší za 12 měsíců",
   "Best e1RM in 12 months": "Nejlepší e1RM za 12 měsíců",
+  "A year ago: your first workout": "Před rokem: tvůj první trénink",
+  "{0} years ago: your first workout": {"one": "Před {0} rokem: tvůj první trénink", "few": "Před {0} lety: tvůj první trénink", "other": "Před {0} lety: tvůj první trénink"},
+  "A year ago: {1} {2}, a record then": "Před rokem: {1} {2}, tehdy rekord",
+  "{0} years ago: {1} {2}, a record then": {"one": "Před {0} rokem: {1} {2}, tehdy rekord", "few": "Před {0} lety: {1} {2}, tehdy rekord", "other": "Před {0} lety: {1} {2}, tehdy rekord"},
 }

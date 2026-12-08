@@ -5963,4 +5963,8 @@ export default {
   "#{0} e1RM ever": "역대 {0}위 e1RM",
   "#{0} e1RM ever, best in 12 months": "역대 {0}위 e1RM, 12개월 중 최고",
   "Best e1RM in 12 months": "12개월 중 최고 e1RM",
+  "A year ago: your first workout": "1년 전: 첫 운동",
+  "{0} years ago: your first workout": "{0}년 전: 첫 운동",
+  "A year ago: {1} {2}, a record then": "1년 전: {1} {2}, 당시 기록",
+  "{0} years ago: {1} {2}, a record then": "{0}년 전: {1} {2}, 당시 기록",
 }

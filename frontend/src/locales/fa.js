@@ -5929,4 +5929,8 @@ export default {
   "#{0} e1RM ever": "رتبه {0} e1RM تا امروز",
   "#{0} e1RM ever, best in 12 months": "رتبه {0} e1RM تا امروز، بهترین در ۱۲ ماه",
   "Best e1RM in 12 months": "بهترین e1RM در ۱۲ ماه",
+  "A year ago: your first workout": "یک سال پیش: اولین تمرینت",
+  "{0} years ago: your first workout": "{0} سال پیش: اولین تمرینت",
+  "A year ago: {1} {2}, a record then": "یک سال پیش: {1} {2}، رکورد آن زمان",
+  "{0} years ago: {1} {2}, a record then": "{0} سال پیش: {1} {2}، رکورد آن زمان",
 }

@@ -5963,4 +5963,8 @@ export default {
   "#{0} e1RM ever": "#{0} e1RM de siempre",
   "#{0} e1RM ever, best in 12 months": "#{0} e1RM de siempre, el mejor en 12 meses",
   "Best e1RM in 12 months": "Mejor e1RM en 12 meses",
+  "A year ago: your first workout": "Hace un año: tu primer entrenamiento",
+  "{0} years ago: your first workout": "Hace {0} años: tu primer entrenamiento",
+  "A year ago: {1} {2}, a record then": "Hace un año: {1} {2}, un récord entonces",
+  "{0} years ago: {1} {2}, a record then": "Hace {0} años: {1} {2}, un récord entonces",
 }

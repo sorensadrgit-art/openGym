@@ -5928,4 +5928,8 @@ export default {
   "#{0} e1RM ever": "e1RM ke-{0} sepanjang masa",
   "#{0} e1RM ever, best in 12 months": "e1RM ke-{0} sepanjang masa, terbaik dalam 12 bulan",
   "Best e1RM in 12 months": "e1RM terbaik dalam 12 bulan",
+  "A year ago: your first workout": "Setahun lalu: latihan pertamamu",
+  "{0} years ago: your first workout": "{0} tahun lalu: latihan pertamamu",
+  "A year ago: {1} {2}, a record then": "Setahun lalu: {1} {2}, rekor saat itu",
+  "{0} years ago: {1} {2}, a record then": "{0} tahun lalu: {1} {2}, rekor saat itu",
 };

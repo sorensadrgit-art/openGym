@@ -5956,4 +5956,8 @@ export default {
   "#{0} e1RM ever": "史上第 {0} 的 e1RM",
   "#{0} e1RM ever, best in 12 months": "史上第 {0} 的 e1RM，12 個月內最佳",
   "Best e1RM in 12 months": "12 個月內最佳 e1RM",
+  "A year ago: your first workout": "一年前：你的第一次訓練",
+  "{0} years ago: your first workout": "{0} 年前：你的第一次訓練",
+  "A year ago: {1} {2}, a record then": "一年前：{1} {2}，當時的紀錄",
+  "{0} years ago: {1} {2}, a record then": "{0} 年前：{1} {2}，當時的紀錄",
 }

@@ -4467,5 +4467,9 @@ export const PT_BR_OVERRIDES = {
   "#{0} e1RM ever": "#{0} e1RM de todos os tempos",
   "#{0} e1RM ever, best in 12 months": "#{0} e1RM de todos os tempos, o melhor em 12 meses",
   "Best e1RM in 12 months": "Melhor e1RM em 12 meses",
+  "A year ago: your first workout": "Há um ano: seu primeiro treino",
+  "{0} years ago: your first workout": "Há {0} anos: seu primeiro treino",
+  "A year ago: {1} {2}, a record then": "Há um ano: {1} {2}, um recorde na época",
+  "{0} years ago: {1} {2}, a record then": "Há {0} anos: {1} {2}, um recorde na época",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

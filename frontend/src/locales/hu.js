@@ -5966,4 +5966,8 @@ export default {
   "#{0} e1RM ever": "Minden idők #{0}. e1RM-je",
   "#{0} e1RM ever, best in 12 months": "Minden idők #{0}. e1RM-je, 12 hónap legjobbja",
   "Best e1RM in 12 months": "12 hónap legjobb e1RM-je",
+  "A year ago: your first workout": "Egy éve: az első edzésed",
+  "{0} years ago: your first workout": "{0} éve: az első edzésed",
+  "A year ago: {1} {2}, a record then": "Egy éve: {1} {2}, akkor rekord",
+  "{0} years ago: {1} {2}, a record then": "{0} éve: {1} {2}, akkor rekord",
 }

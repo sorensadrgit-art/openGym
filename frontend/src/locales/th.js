@@ -5974,4 +5974,8 @@ export default {
   "#{0} e1RM ever": "e1RM อันดับ {0} ตลอดกาล",
   "#{0} e1RM ever, best in 12 months": "e1RM อันดับ {0} ตลอดกาล ดีที่สุดใน 12 เดือน",
   "Best e1RM in 12 months": "e1RM ดีที่สุดใน 12 เดือน",
+  "A year ago: your first workout": "หนึ่งปีก่อน: การออกกำลังกายครั้งแรกของคุณ",
+  "{0} years ago: your first workout": "{0} ปีก่อน: การออกกำลังกายครั้งแรกของคุณ",
+  "A year ago: {1} {2}, a record then": "หนึ่งปีก่อน: {1} {2} สถิติในตอนนั้น",
+  "{0} years ago: {1} {2}, a record then": "{0} ปีก่อน: {1} {2} สถิติในตอนนั้น",
 }
