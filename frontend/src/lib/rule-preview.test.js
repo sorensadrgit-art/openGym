@@ -41,6 +41,13 @@ describe('previewRule', () => {
     expect(previewRule(S(), { ...base, mode: 'time', sec: 30, prog: 'time' }, { id: 'r' }, { today })).toEqual([])
   })
 
+  it('meets a sum-of-reps total above sets × reps, so the forecast never deloads', () => {
+    const cfg = { ...base, prog: 'sum', reps: 10, weight: 60, sumReps: 36 }
+    const out = previewRule(S(), cfg, { id: 'r', ex: [cfg] }, { today, sessions: 4 })
+    expect(out.map(s => s.kind)).not.toContain('deload')
+    expect(out.at(-1).weight).toBeGreaterThan(60)
+  })
+
   it('reads each simulated session on its own day: a deload week ahead shows as one', () => {
     const cfg = { ...base, prog: 'linear' }
     // Sessions on 2, 4, 6, 8 and 10 March; the week of 9 March is a deload week of your own.

@@ -6,8 +6,8 @@
 // triple's per-set aims, the wave's week, density's rest, sum of reps' total. It starts from the
 // lifter's real history and writes nothing: the state it walks is a copy.
 import { buildSessionEntries } from './session-start.js'
-import { isWarmupRow } from './workout-model.js'
-import { policyFor, profileRule } from './progression.js'
+import { isWarmupRow, isSideSet, syncSideAggregate } from './workout-model.js'
+import { policyFor, profileRule, sumTargetOf } from './progression.js'
 import { modeOf } from './history.js'
 import { fmtNum, todayISO } from './format.js'
 import { currentGymId, brandAt } from './gym-split.js'
@@ -23,7 +23,8 @@ const addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * DAY).t
  */
 export function previewRule(S, cfg, routine, { sessions = PREVIEW_SESSIONS, today = todayISO(), every = 2 } = {}) {
   if (!cfg?.id || modeOf(cfg) !== 'reps') return []
-  if (policyFor(cfg, routine, 'reps', profileRule(S)) === 'off') return []
+  const policy = policyFor(cfg, routine, 'reps', profileRule(S))
+  if (policy === 'off') return []
   const r = { ...(routine || {}), id: routine?.id || 'preview', ex: [cfg] }
   // The session in progress is not the one being previewed: its day would pin every preview. Its
   // gym stays the one the numbers are read for, and each simulated session is logged there (and on
@@ -40,10 +41,23 @@ export function previewRule(S, cfg, routine, { sessions = PREVIEW_SESSIONS, toda
     const work = (entry.sets || []).filter(s => !isWarmupRow(s))
     out.push({ d, weight: Number(work[0]?.w) || 0, aims: work.map(s => Number(s.r) || 0), kind: entry.plan?.kind ?? null })
     const done = (entry.sets || []).map(s => ({ ...s, done: true }))
+    // Sum of reps aims at a total, which may be more than its rows' sets × reps: "every rep done"
+    // reaches it, the extra reps spread over the work sets from the first.
+    if (policy === 'sum') topUp(done, sumTargetOf(cfg))
     const logged = { ...entry, rid: r.id, sets: done, ...(brand ? { brand } : {}) }
     st = { ...st, workouts: [...st.workouts, { id: 'preview' + i, d, routineId: r.id, ...(gym != null ? { gym: { id: gym, name: '' } } : {}), entries: [logged] }] }
   }
   return out
+}
+
+const plus = (row, n) => ({ ...row, r: (Number(row?.r) || 0) + n })
+const addReps = (row, n) => (isSideSet(row)
+  ? syncSideAggregate({ ...row, sides: { L: plus(row.sides.L, n), R: plus(row.sides.R, n) } })
+  : plus(row, n))
+function topUp(rows, aim) {
+  const work = rows.map((s, i) => (isWarmupRow(s) ? -1 : i)).filter(i => i >= 0)
+  let short = aim - work.reduce((a, i) => a + (Number(rows[i].r) || 0), 0)
+  for (let k = 0; short > 0 && work.length; k++, short--) rows[work[k % work.length]] = addReps(rows[work[k % work.length]], 1)
 }
 
 // "3 × 5 @ 100 → 3 × 5 @ 102.5 kg": a session per step, the unit once at the end. Unloaded work
