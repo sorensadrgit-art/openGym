@@ -5957,7 +5957,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "Ogni sessione allena tutto il corpo, con un esercizio principale diverso ogni giorno.",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "Un giorno per la parte alta e uno per la parte bassa, poi un giorno ciascuno per spinte, tirate e gambe: cinque sessioni si dividono il lavoro.",
   "Every muscle gets at least the low end of its weekly set target.": "Ogni muscolo riceve almeno il minimo del suo obiettivo settimanale di serie.",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "Con questo tempo, questi muscoli ricevono meno serie settimanali del minimo del loro obiettivo: {0}.",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "Con questo tempo e questa attrezzatura, questi muscoli ricevono meno serie settimanali del minimo del loro obiettivo: {0}.",
   "Sessions of {0} min, or {1} days a week, would cover them.": "Sessioni da {0} min, o {1} giorni a settimana, li coprirebbero.",
   "Sessions of {0} min would cover them.": "Sessioni da {0} min li coprirebbero.",
   "{0} days a week would cover them.": "{0} giorni a settimana li coprirebbero.",

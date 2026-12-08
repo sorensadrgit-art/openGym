@@ -5940,7 +5940,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "每次訓練都練全身，每天的主要動作都不同。",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "一天上半身、一天下半身，再各一天練推、拉和腿，由五次訓練分擔訓練量。",
   "Every muscle gets at least the low end of its weekly set target.": "每個肌群至少達到每週組數目標的下限。",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "以這個時間，以下肌群每週的組數低於目標下限：{0}。",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "以這個時間和器材，以下肌群每週的組數低於目標下限：{0}。",
   "Sessions of {0} min, or {1} days a week, would cover them.": "每次 {0} 分鐘，或每週 {1} 天，就能補足。",
   "Sessions of {0} min would cover them.": "每次 {0} 分鐘就能補足。",
   "{0} days a week would cover them.": "每週 {0} 天就能補足。",

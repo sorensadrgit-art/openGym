@@ -5951,7 +5951,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "Каждая тренировка задействует всё тело, и каждый день с другим основным упражнением.",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "День на верх и день на низ тела, затем по дню на жимы, тяги и ноги: работа делится на пять тренировок.",
   "Every muscle gets at least the low end of its weekly set target.": "Каждая мышца получает как минимум нижнюю границу своей недельной цели по подходам.",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "За это время эти мышцы получают меньше подходов в неделю, чем нижняя граница их цели: {0}.",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "При этом времени и оборудовании эти мышцы получают меньше подходов в неделю, чем нижняя граница их цели: {0}.",
   "Sessions of {0} min, or {1} days a week, would cover them.": "Хватило бы тренировок по {0} мин или такого числа дней в неделю: {1}.",
   "Sessions of {0} min would cover them.": "Хватило бы тренировок по {0} мин.",
   "{0} days a week would cover them.": "Хватило бы такого числа дней в неделю: {0}.",

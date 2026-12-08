@@ -5947,7 +5947,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "हर सेशन पूरे शरीर को ट्रेन करता है, हर दिन एक अलग मुख्य लिफ़्ट के साथ।",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "एक अपर और एक लोअर दिन, फिर पुश, पुल और लेग्स के लिए एक-एक दिन, ताकि पाँच सेशन में काम बँट जाए।",
   "Every muscle gets at least the low end of its weekly set target.": "हर मांसपेशी को कम से कम उसके साप्ताहिक सेट लक्ष्य का निचला सिरा मिलता है।",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "इस समय में इन्हें अपने लक्ष्य के निचले सिरे से कम साप्ताहिक सेट मिलते हैं: {0}।",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "इस समय और उपकरण के साथ इन्हें अपने लक्ष्य के निचले सिरे से कम साप्ताहिक सेट मिलते हैं: {0}।",
   "Sessions of {0} min, or {1} days a week, would cover them.": "{0} मिनट के सेशन, या हफ़्ते में {1} दिन, इन्हें पूरा कर देंगे।",
   "Sessions of {0} min would cover them.": "{0} मिनट के सेशन इन्हें पूरा कर देंगे।",
   "{0} days a week would cover them.": "हफ़्ते में {0} दिन इन्हें पूरा कर देंगे।",

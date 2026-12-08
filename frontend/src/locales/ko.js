@@ -5947,7 +5947,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "매 세션 전신을 훈련하며, 날마다 다른 주요 운동을 합니다.",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "상체 날과 하체 날, 그리고 미는 운동, 당기는 운동, 다리 운동을 하루씩 해서 다섯 세션이 운동량을 나눕니다.",
   "Every muscle gets at least the low end of its weekly set target.": "모든 근육이 적어도 주간 세트 목표의 하한을 채웁니다.",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "이 시간으로는 다음 근육의 주간 세트가 목표 하한보다 적습니다: {0}.",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "이 시간과 장비로는 다음 근육의 주간 세트가 목표 하한보다 적습니다: {0}.",
   "Sessions of {0} min, or {1} days a week, would cover them.": "{0}분 세션이나 주 {1}일이면 채울 수 있습니다.",
   "Sessions of {0} min would cover them.": "{0}분 세션이면 채울 수 있습니다.",
   "{0} days a week would cover them.": "주 {0}일이면 채울 수 있습니다.",

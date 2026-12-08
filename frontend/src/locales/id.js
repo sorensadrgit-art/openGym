@@ -5912,7 +5912,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "Setiap sesi melatih seluruh tubuh, dengan gerakan utama yang berbeda setiap hari.",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "Satu hari tubuh atas dan satu hari tubuh bawah, lalu masing-masing satu hari untuk dorong, tarik, dan kaki, jadi lima sesi berbagi beban kerja.",
   "Every muscle gets at least the low end of its weekly set target.": "Setiap otot mendapat setidaknya batas bawah target set mingguannya.",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "Dalam waktu ini, otot-otot ini mendapat set mingguan lebih sedikit dari batas bawah targetnya: {0}.",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "Dengan waktu dan peralatan ini, otot-otot ini mendapat set mingguan lebih sedikit dari batas bawah targetnya: {0}.",
   "Sessions of {0} min, or {1} days a week, would cover them.": "Sesi {0} menit, atau {1} hari per minggu, akan mencukupinya.",
   "Sessions of {0} min would cover them.": "Sesi {0} menit akan mencukupinya.",
   "{0} days a week would cover them.": "{0} hari per minggu akan mencukupinya.",

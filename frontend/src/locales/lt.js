@@ -5938,7 +5938,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "Kiekviena treniruotė lavina visą kūną, kasdien su kitu pagrindiniu pratimu.",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "Viena viršutinės ir viena apatinės kūno dalies diena, tada po dieną stūmimui, traukimui ir kojoms, todėl darbas pasiskirsto per penkias treniruotes.",
   "Every muscle gets at least the low end of its weekly set target.": "Kiekvienas raumuo gauna bent apatinę savo savaitinio serijų tikslo ribą.",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "Per šį laiką šie raumenys gauna mažiau savaitinių serijų nei apatinė jų tikslo riba: {0}.",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "Su šiuo laiku ir įranga šie raumenys gauna mažiau savaitinių serijų nei apatinė jų tikslo riba: {0}.",
   "Sessions of {0} min, or {1} days a week, would cover them.": "Tai padengtų {0} min. treniruotės arba {1} dienos per savaitę.",
   "Sessions of {0} min would cover them.": "Tai padengtų {0} min. treniruotės.",
   "{0} days a week would cover them.": "Tai padengtų {0} dienos per savaitę.",

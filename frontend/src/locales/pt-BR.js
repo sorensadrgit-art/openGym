@@ -4451,7 +4451,7 @@ export const PT_BR_OVERRIDES = {
   "Every session trains the whole body, with a different main lift each day.": "Cada sessão treina o corpo todo, com um exercício principal diferente a cada dia.",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "Um dia de superiores e outro de inferiores, depois um dia para empurrar, outro para puxar e outro para pernas: cinco sessões dividem o trabalho.",
   "Every muscle gets at least the low end of its weekly set target.": "Cada músculo recebe pelo menos o mínimo da sua meta semanal de séries.",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "Com esse tempo, estes recebem menos séries por semana do que o mínimo da meta: {0}.",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "Com esse tempo e esse equipamento, estes recebem menos séries por semana do que o mínimo da meta: {0}.",
   "Sessions of {0} min, or {1} days a week, would cover them.": "Sessões de {0} min, ou {1} dias por semana, dariam conta.",
   "Sessions of {0} min would cover them.": "Sessões de {0} min dariam conta.",
   "{0} days a week would cover them.": "{0} dias por semana dariam conta.",

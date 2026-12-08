@@ -5913,7 +5913,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "Mỗi buổi tập toàn thân, mỗi ngày với một bài chính khác nhau.",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "Một ngày thân trên và một ngày thân dưới, rồi mỗi thứ một ngày cho đẩy, kéo và chân, nên năm buổi chia nhau khối lượng.",
   "Every muscle gets at least the low end of its weekly set target.": "Mỗi nhóm cơ đạt ít nhất mức thấp của mục tiêu số hiệp mỗi tuần.",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "Với thời gian này, các nhóm cơ sau nhận ít hiệp mỗi tuần hơn mức thấp của mục tiêu: {0}.",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "Với thời gian và dụng cụ này, các nhóm cơ sau nhận ít hiệp mỗi tuần hơn mức thấp của mục tiêu: {0}.",
   "Sessions of {0} min, or {1} days a week, would cover them.": "Buổi tập {0} phút, hoặc {1} ngày mỗi tuần, sẽ đủ.",
   "Sessions of {0} min would cover them.": "Buổi tập {0} phút sẽ đủ.",
   "{0} days a week would cover them.": "{0} ngày mỗi tuần sẽ đủ.",

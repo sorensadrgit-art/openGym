@@ -5887,7 +5887,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "Hver træning træner hele kroppen, med en anden hovedøvelse hver dag.",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "En overkrops- og en underkropsdag, så en dag hver til skub, træk og ben, så fem træninger deler arbejdet.",
   "Every muscle gets at least the low end of its weekly set target.": "Hver muskel får mindst den nederste del af sit ugentlige mål for sæt.",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "På denne tid får disse færre ugentlige sæt end den nederste del af deres mål: {0}.",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "Med denne tid og dette udstyr får disse færre ugentlige sæt end den nederste del af deres mål: {0}.",
   "Sessions of {0} min, or {1} days a week, would cover them.": "Træninger på {0} min eller {1} dage om ugen ville dække dem.",
   "Sessions of {0} min would cover them.": "Træninger på {0} min ville dække dem.",
   "{0} days a week would cover them.": "{0} dage om ugen ville dække dem.",

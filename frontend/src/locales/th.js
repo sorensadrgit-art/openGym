@@ -5958,7 +5958,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "ทุกเซสชันฝึกทั้งตัว โดยมีท่าหลักต่างกันในแต่ละวัน",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "มีวันช่วงบนและวันช่วงล่าง แล้วมีวันสำหรับท่าดัน ท่าดึง และขาอย่างละวัน ห้าเซสชันจึงแบ่งงานกัน",
   "Every muscle gets at least the low end of its weekly set target.": "กล้ามเนื้อทุกมัดได้อย่างน้อยขั้นต่ำของเป้าหมายเซ็ตรายสัปดาห์",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "ด้วยเวลานี้ กล้ามเนื้อเหล่านี้ได้เซ็ตต่อสัปดาห์น้อยกว่าขั้นต่ำของเป้าหมาย: {0}",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "ด้วยเวลาและอุปกรณ์นี้ กล้ามเนื้อเหล่านี้ได้เซ็ตต่อสัปดาห์น้อยกว่าขั้นต่ำของเป้าหมาย: {0}",
   "Sessions of {0} min, or {1} days a week, would cover them.": "เซสชันละ {0} นาที หรือสัปดาห์ละ {1} วัน จะครอบคลุมได้",
   "Sessions of {0} min would cover them.": "เซสชันละ {0} นาที จะครอบคลุมได้",
   "{0} days a week would cover them.": "สัปดาห์ละ {0} วัน จะครอบคลุมได้",

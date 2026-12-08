@@ -5950,7 +5950,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "Minden edzés az egész testet dolgoztatja meg, minden nap más fő gyakorlattal.",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "Egy felsőtest- és egy alsótestnap, aztán egy-egy nap a nyomó, a húzó és a lábgyakorlatoknak, így öt edzés osztozik a munkán.",
   "Every muscle gets at least the low end of its weekly set target.": "Minden izom megkapja legalább a heti sorozatcélja alsó határát.",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "Ennyi idő alatt ezek kevesebb heti sorozatot kapnak, mint a céljuk alsó határa: {0}.",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "Ennyi idővel és ezzel a felszereléssel ezek kevesebb heti sorozatot kapnak, mint a céljuk alsó határa: {0}.",
   "Sessions of {0} min, or {1} days a week, would cover them.": "{0} perces edzések vagy heti {1} nap pótolná ezt.",
   "Sessions of {0} min would cover them.": "{0} perces edzések pótolnák ezt.",
   "{0} days a week would cover them.": "Heti {0} nap pótolná ezt.",

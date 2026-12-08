@@ -6002,7 +6002,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "كل حصة تدرّب الجسم كاملًا، مع تمرين رئيسي مختلف كل يوم.",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "يوم للجزء العلوي وآخر للسفلي، ثم يوم لكل من الدفع والسحب والأرجل، فيتوزع العمل على خمس حصص.",
   "Every muscle gets at least the low end of its weekly set target.": "كل عضلة تحصل على الأقل على الحد الأدنى من هدفها الأسبوعي من المجموعات.",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "في هذا الوقت، تحصل هذه العضلات على مجموعات أسبوعية أقل من الحد الأدنى لهدفها: {0}.",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "بهذا الوقت وهذه المعدات، تحصل هذه العضلات على مجموعات أسبوعية أقل من الحد الأدنى لهدفها: {0}.",
   "Sessions of {0} min, or {1} days a week, would cover them.": "حصص من {0} دقيقة، أو {1} أيام في الأسبوع، ستغطيها.",
   "Sessions of {0} min would cover them.": "حصص من {0} دقيقة ستغطيها.",
   "{0} days a week would cover them.": "{0} أيام في الأسبوع ستغطيها.",

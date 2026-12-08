@@ -5913,7 +5913,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "Každý trénink procvičí celé tělo, každý den s jiným hlavním cvikem.",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "Jeden den na horní a jeden na dolní polovinu, pak den na tlaky, den na tahy a den na nohy, takže se práce rozloží do pěti tréninků.",
   "Every muscle gets at least the low end of its weekly set target.": "Každý sval dostane aspoň spodní hranici svého týdenního cíle sérií.",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "Za tento čas dostanou tyto svaly méně týdenních sérií, než je spodní hranice jejich cíle: {0}.",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "S tímto časem a vybavením dostanou tyto svaly méně týdenních sérií, než je spodní hranice jejich cíle: {0}.",
   "Sessions of {0} min, or {1} days a week, would cover them.": "Pokryly by je tréninky po {0} min, nebo trénink {1}× týdně.",
   "Sessions of {0} min would cover them.": "Pokryly by je tréninky po {0} min.",
   "{0} days a week would cover them.": "Pokryl by je trénink {0}× týdně.",

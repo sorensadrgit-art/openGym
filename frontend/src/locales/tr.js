@@ -5947,7 +5947,7 @@ export default {
   "Every session trains the whole body, with a different main lift each day.": "Her antrenman tüm vücudu çalıştırır, her gün farklı bir ana hareketle.",
   "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "Bir üst ve bir alt vücut günü, ardından itme, çekme ve bacak için birer gün: iş beş antrenmana yayılır.",
   "Every muscle gets at least the low end of its weekly set target.": "Her kas, haftalık set hedefinin en az alt sınırını alır.",
-  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "Bu sürede şu kaslar hedeflerinin alt sınırından daha az haftalık set alıyor: {0}.",
+  "With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.": "Bu süre ve ekipmanla şu kaslar hedeflerinin alt sınırından daha az haftalık set alıyor: {0}.",
   "Sessions of {0} min, or {1} days a week, would cover them.": "{0} dakikalık antrenmanlar ya da haftada {1} gün bunu karşılar.",
   "Sessions of {0} min would cover them.": "{0} dakikalık antrenmanlar bunu karşılar.",
   "{0} days a week would cover them.": "Haftada {0} gün bunu karşılar.",

@@ -208,6 +208,8 @@ describe('Find my plan', () => {
       mount()
       answerAll({ experience: 'some' })
       const text = line('gen-floors-scaled')
+      // the kit limits as often as the minutes do, so the line does not blame time alone
+      expect(text.startsWith('With this time and equipment, these get fewer weekly sets than the low end of their target: ')).toBe(true)
       for (const m of ['Chest', 'Lats', 'Side delts', 'Biceps', 'Quads', 'Calves']) expect(text).toContain(m)
       expect(text).not.toContain('side-delts')
       expect(text).toContain('Sessions of 60 min, or 4 days a week, would cover them.')

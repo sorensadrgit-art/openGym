@@ -79,7 +79,7 @@ const WHY_COPY = {
   'gen-split-ppl': () => t('An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.'),
   'gen-floors-met': () => t('Every muscle gets at least the low end of its weekly set target.'),
   'gen-floors-scaled': plan => [
-    t('In this time, these get fewer weekly sets than the low end of their target: {0}.', new Intl.ListFormat(dateLocale()).format(plan.short.map(s => t(MUSCLE_NAME[s.muscle])))),
+    t('With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.', new Intl.ListFormat(dateLocale()).format(plan.short.map(s => t(MUSCLE_NAME[s.muscle])))),
     plan.extra?.minutes && plan.extra?.days ? t('Sessions of {0} min, or {1} days a week, would cover them.', plan.extra.minutes, plan.extra.days)
       : plan.extra?.minutes ? t('Sessions of {0} min would cover them.', plan.extra.minutes)
         : plan.extra?.days ? t('{0} days a week would cover them.', plan.extra.days) : '',
