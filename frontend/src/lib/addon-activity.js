@@ -82,7 +82,7 @@ const sportRawOf = activity => {
 }
 // FNV-1a over the file's own bytes (or text). The fingerprint survives a file rename and
 // stays the same even when a parser reads an offset-free timestamp in the device's time zone.
-const fingerprint = data => {
+export const fingerprint = data => {
   let h = 0x811c9dc5
   if (typeof data === 'string') for (let i = 0; i < data.length; i++) { h ^= data.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 }
   else for (const b of new Uint8Array(data)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0 }

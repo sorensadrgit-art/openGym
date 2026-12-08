@@ -1,6 +1,7 @@
 // Garmin strength workouts from a .fit activity file (O9). The files here are written with
 // lib/fit-export.js, whose output is checked against the FIT protocol by its own decoder test,
-// and read back with fit-file-parser, the reader the import uses. A real watch file is the
+// and read back with lib/fit-decode.js, the reader the import uses (lib/fit-health.test.js checks
+// it reads them as fit-file-parser did). A real watch file is the
 // acceptance test still to come (docs/roadmap, D5).
 import { describe, it, expect, afterEach } from 'vitest'
 import { encodeFit, workoutFit, fitTime } from './fit-export.js'
