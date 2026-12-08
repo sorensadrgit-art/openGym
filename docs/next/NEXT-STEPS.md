@@ -36,6 +36,12 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
   (`docker compose up`), hosted QA.
 
 **Things the next agent should know**
+- Bar and suspension kit (2026-12-08): 19 body-weight exercises done hanging from a bar (skin the cat, the
+  levers, the hangs, inverted rows under a bar) carry `needs: ["pull-up bar"]`, and 7 strap or ring moves
+  (suspended row, ring dips, ...) have `equipment: "suspension trainer"`, the value every other ring and
+  "suspender" row already uses. Still open: dips on parallel bars have no accessory value (a "dip bars" entry
+  would need a checklist entry, 25 locale strings, an `ACC_V` bump and plan-kit parity), and the Coach's
+  `equipmentAllows` (`api/coach/core/library.js`) reads only `eq`, not the accessories.
 - A Bearer session an earlier pairing gave out is still accepted and renewed until it expires or the profile
   signs out everywhere. No route gives out a new one. Removing that support is a further breaking change.
 - `watch-<uid>.json` files and `db.watchLinks` entries an older version wrote are left on servers. Nothing

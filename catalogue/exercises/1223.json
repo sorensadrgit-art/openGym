@@ -11,6 +11,9 @@
     "core"
   ],
   "category": "calisthenics",
+  "needs": [
+    "pull-up bar"
+  ],
   "description": "A bodyweight row under a low bar with an underhand grip. It builds the back and biceps.",
   "instructions": [
     "Set a bar at waist height and lie under it, gripping it with palms facing you.",

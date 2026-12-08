@@ -9,6 +9,9 @@
     "grip muscles"
   ],
   "category": "stretching",
+  "needs": [
+    "pull-up bar"
+  ],
   "description": "Hang from a bar with your body leaning back to stretch your lats and shoulders.",
   "instructions": [
     "Hold a bar with an overhand grip.",

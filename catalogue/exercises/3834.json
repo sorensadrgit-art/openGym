@@ -11,6 +11,9 @@
   ],
   "category": "isometric",
   "hold": true,
+  "needs": [
+    "pull-up bar"
+  ],
   "description": "A hang from a hangboard in a half crimp grip. It builds finger strength for climbing.",
   "instructions": [
     "Place your fingers on the edge with the knuckles bent at about 90 degrees.",

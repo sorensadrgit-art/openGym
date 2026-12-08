@@ -12,6 +12,9 @@
   ],
   "category": "isometric",
   "hold": true,
+  "needs": [
+    "pull-up bar"
+  ],
   "description": "A hang from a sloped hangboard hold. It builds finger and forearm strength for climbing.",
   "instructions": [
     "Grip the sloped hold with open hands.",

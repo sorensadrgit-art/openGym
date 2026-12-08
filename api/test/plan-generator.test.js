@@ -45,6 +45,27 @@ test('holds keep the seconds a starter plan gives them', () => {
   assert.ok(home.sessions.some(s => s.items.some(i => i.mode === 'time' && i.seconds > 0)));
 });
 
+// A body-weight-only profile owns no bar and no straps: nothing that hangs from a bar or rings
+// may reach its plan (sorensadrgit-art/openGym PR 226 review: skin the cat, the suspended row).
+test('kit: body weight alone gets no bar, ring or suspension moves', () => {
+  for (const id of ['3304', '3296', '0807', '0808', '0806', '0498', '0677', '3314']) {
+    assert.ok(!BY_ID[id] || BY_ID[id].eq !== 'body weight' || BY_ID[id].acc.length, `${id} is in the pool as plain body weight`);
+  }
+  for (const planId of ['home-bw', 'full-body', 'upper-lower']) {
+    for (const days of [2, 3, 4, 5]) {
+      for (const goal of ['muscle', 'strength']) {
+        const plan = generatePlan(gymInput({ kit: ['body weight'], planId, days, goal }));
+        for (const id of plan.sessions.flatMap(s => s.items.map(i => i.id))) {
+          const e = BY_ID[id];
+          if (!e) continue;
+          assert.equal(e.eq, 'body weight', `${id} (${planId}, ${days} days)`);
+          assert.deepEqual(e.acc, [], `${id} (${planId}, ${days} days)`);
+        }
+      }
+    }
+  }
+});
+
 test('picks: the starter plan choices win for a gym', () => {
   const a = session(generatePlan(gymInput()), 'full-a');
   assert.equal(slot(a, 'pattern:squat').id, '0043');

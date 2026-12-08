@@ -11,6 +11,9 @@
     "biceps"
   ],
   "category": "calisthenics",
+  "needs": [
+    "pull-up bar"
+  ],
   "description": "Swing from bar to bar along a horizontal ladder. It builds grip, shoulders and back with a playful challenge.",
   "instructions": [
     "Grab the first bar with both hands and hang.",
