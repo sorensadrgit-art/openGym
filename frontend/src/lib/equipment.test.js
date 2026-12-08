@@ -83,6 +83,16 @@ describe('bench and pull-up bar', () => {
     }
     // The bench is still read off the name.
     expect(accessoriesOf(EXIDX['3185'])).toEqual(['bench'])
+    // Work between two chairs uses a broomstick across them, as the rows between chairs do.
+    for (const id of ['3486', '3487', '3550']) {
+      expect(accessoriesOf(EXIDX[id]), EXIDX[id].n).toEqual([])
+      expect(exAvailable(profile([]), EXIDX[id]), EXIDX[id].n).toBe(true)
+    }
+    // A dip on a dip-pull-up cage needs the dip bars, not the pull-up bar.
+    expect(accessoriesOf(EXIDX['1430'])).toEqual(['dip bars'])
+    expect(exAvailable(profile(['dip bars']), EXIDX['1430'])).toBe(true)
+    // Pull-ups on a dip cage still need the bar.
+    for (const id of ['1865', '1866', '2986', '2987']) expect(accessoriesOf(EXIDX[id]), EXIDX[id].n).toEqual(['pull-up bar'])
     // Real bar work keeps its bar, a stretch included.
     for (const id of ['0652', '1326', '0472', '5055', '0466']) expect(accessoriesOf(EXIDX[id]), EXIDX[id].n).toContain('pull-up bar')
   })

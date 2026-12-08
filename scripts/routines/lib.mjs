@@ -103,7 +103,7 @@ export const KIT_NAMES = { bodyweight: 'Nothing, just me', 'pull-up bar': 'Pull-
 const SELF_CONTAINED = new Set(['leverage machine', 'sled machine', 'assisted'])
 const NO_TILT_BENCH = /push[- ]?ups?\b|pushups?\b|plank|pushdown|push press|jump|against (the |a )?wall|on (a )?box|chair|smith bar|suspender|stability ball|step[- ]?up|treadmill|walk|run\b|sprint|bike|cycl/
 const NAME_BAR = /pull-up|pull up|chin-up|\bchin\b|hanging|dead hang|muscle-up|muscle up/
-const NO_BAR = /\bchin tucks?\b|\bchin to chest\b|\bknee pull[- ]?up\b|\bhanging band\b/
+const NO_BAR = /\bchin tucks?\b|\bchin to chest\b|\bknee pull[- ]?up\b|\bhanging band\b|\bdip-pull-up cage\b|\bbetween (\d )?chairs\b/
 const NAME_BENCH = /\bbench(es)?\b/
 const TILT = /\bincline\b|\bdecline\b/
 

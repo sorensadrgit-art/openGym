@@ -859,7 +859,7 @@ const ROWS = [
   {"id":"1426","tier":1,"level":"intermediate","pattern":"isolation","eq":"smith machine","mu":{"biceps":0.4},"mk":"smith"},
   {"id":"1427","tier":1,"level":"beginner","pattern":"isolation","eq":"body weight","mu":{"hamstring":0.4,"gluteal":1}},
   {"id":"1429","tier":1,"level":"intermediate","pattern":"pull-v","eq":"body weight","mu":{"lats":1,"rear-delts":0.4,"biceps":0.4},"acc":["pull-up bar"]},
-  {"id":"1430","tier":1,"level":"intermediate","pattern":"push-v","eq":"body weight","mu":{"chest":1,"rear-delts":0.4,"triceps":0.4},"acc":["pull-up bar","dip bars"]},
+  {"id":"1430","tier":1,"level":"intermediate","pattern":"push-v","eq":"body weight","mu":{"chest":1,"rear-delts":0.4,"triceps":0.4},"acc":["dip bars"]},
   {"id":"1431","tier":1,"level":"beginner","pattern":"pull-v","eq":"leverage machine","mu":{"lats":1,"rear-delts":0.4,"biceps":0.4},"mk":"assisted-pullup"},
   {"id":"1432","tier":1,"level":"beginner","pattern":"pull-v","eq":"leverage machine","mu":{"lats":1,"rear-delts":0.4,"biceps":0.4},"mk":"assisted-pullup"},
   {"id":"1433","tier":1,"level":"intermediate","pattern":"squat","eq":"smith machine","mu":{"quadriceps":1,"hamstring":0.4,"gluteal":0.4,"calves":0.4,"abs":0.4},"mk":"smith"},
