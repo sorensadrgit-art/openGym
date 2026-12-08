@@ -15,6 +15,7 @@ import { LIBRARY, LIB_BY_ID, libraryHas, libraryName, needsNoEquipment, libraryS
 import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, nutritionOf, rotationOf } from './context.js';
 import { shareOf } from './categories.js';
 import { asksForBodyweight, asksForBodyweightOnly, cleanHits } from './routine-library.js';
+import { draftForCoach } from './coach-draft.js';
 
 export const CONTRACT = 1;
 // Bounds from FR-22. A review reads a training block, not a training career: more history
@@ -784,7 +785,15 @@ export function build(S, opts = {}) {
     // profile names get the bigger share (#829: "more core" offered four ab exercises).
     p.library = librarySlice(S, p.coachProfile?.equipment, { keep: trainedIds(S, workouts), max: 60, fresh: REVIEW_FRESH, focus: focusTexts(p.coachProfile, opts.note) });
   } else {
-    p.library = librarySlice(S, p.coachProfile?.equipment, { keep: trainedIds(S, S.workouts || []), focus: focusTexts(p.coachProfile, opts.refine), equipmentFree: asksForBodyweightOnly(opts.refine) });
+    // A fresh plan starts from the plan generator's draft (create.md, "The draft"): not a revision
+    // of a proposal, and not a body-weight-only ask, which the draft's kit would break. Its
+    // exercises are pinned in the library slice, so the Coach may keep them and the validator
+    // reads them as offered. Design: docs/superpowers/specs/2026-12-08-plan-generator-coach-design.md.
+    const bodyweightOnly = asksForBodyweightOnly(opts.refine);
+    const draft = p.coachProfile && !(opts.refine && opts.previous) && !bodyweightOnly ? draftForCoach(S, p.coachProfile) : null;
+    if (draft) p.draft = draft;
+    const draftIds = draft ? draft.plan.routines.flatMap(r => r.ex.map(e => e.id)) : [];
+    p.library = librarySlice(S, p.coachProfile?.equipment, { keep: [...draftIds, ...trainedIds(S, S.workouts || [])], focus: focusTexts(p.coachProfile, opts.refine), equipmentFree: bodyweightOnly });
     // Creation for a returning user: what they have actually handled, so proposed baselines
     // start from evidence rather than optimism (B2/FR-20).
     const best = {};

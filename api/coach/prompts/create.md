@@ -10,6 +10,10 @@ Design a complete plan from `coachProfile` (their intake answers) and, if presen
 - If `history.workingWeights` is present, any starting `weight` you set must be at or below what they have already handled for that exercise. For anything they have not trained, omit `weight` entirely — the app's first session sets the baseline.
 - 1–7 routines, each 3–12 exercises, compound work before accessories.
 
+## The draft
+
+If `draft` is present, openGym's own plan rules built it from these same answers so that every main muscle gets weekly sets, trained on two days where there are two. Start from it. Keep its muscle coverage. Change it where their limitations, dislikes, likes, notes, history or the conversation ask, and fill each gap in `draft.gaps`. You may swap an exercise for one that trains the same muscles and that they already train or prefer. Say in `summary` what you changed from the draft and why. The constraints above still win over the draft.
+
 ## Output
 
 ```
