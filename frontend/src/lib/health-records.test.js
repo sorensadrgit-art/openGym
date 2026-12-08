@@ -1,0 +1,146 @@
+// N23 step 1: the one record model every watch or app import goes through (lib/health-records.js),
+// and the synced S.vitals map it fills.
+import { describe, it, expect } from 'vitest'
+import { importRecords, previewRecords, vitalsStore, moveVitals, cleanVital } from './health-records.js'
+import { readActivity } from './activities.js'
+import { vitalsSummary } from './vitals.js'
+import { mergeStates, STAMPED_MAPS } from './sync-merge.js'
+import { STAMPED_MAPS as API_STAMPED_MAPS } from '../../../api/sync-stamps.js'
+
+const NOW = 1765200000000 // 2025-12-08
+const base = (extra = {}) => ({ unit: 'kg', workouts: [], bodyweight: [], measurements: [], activities: {}, vitals: {}, exWeights: {}, customEx: [], ...extra })
+const vital = (d, v) => ({ kind: 'vital', source: 'fit', d, ...v })
+
+describe('vitals records', () => {
+  it('land in S.vitals, one stamped entry per day', () => {
+    const S = base()
+    const res = importRecords(S, [vital('2025-12-07', { rhr: 52, hrv: 61, hrvKind: 'rmssd', sleepMin: 431, steps: 9120 })], { now: NOW })
+    expect(S.vitals['2025-12-07']).toEqual({ rhr: 52, hrv: 61, hrvKind: 'rmssd', sleepMin: 431, steps: 9120, src: 'fit', _ts: NOW })
+    expect(res.vitals).toBe(1)
+  })
+
+  it('drop a value outside the plausible range, keep the rest', () => {
+    expect(cleanVital({ rhr: 300, steps: 5000 })).toEqual({ steps: 5000 })
+    expect(cleanVital({ rhr: 0, hrv: 'x' })).toBe(null)
+  })
+
+  it('do not restamp a day the file says the same about', () => {
+    const S = base()
+    const rec = vital('2025-12-07', { rhr: 52 })
+    importRecords(S, [rec], { now: NOW })
+    const res = importRecords(S, [rec], { now: NOW + 1000 })
+    expect(S.vitals['2025-12-07']._ts).toBe(NOW)
+    expect(res.vitals).toBe(0)
+  })
+
+  it('a day moved to a device only is not a removed one', () => {
+    const S = base({ vitals: { '2025-12-07': { _ts: NOW - 5, local: 1 } } })
+    importRecords(S, [vital('2025-12-07', { rhr: 52 })], { now: NOW })
+    expect(S.vitals['2025-12-07']).toMatchObject({ rhr: 52, _ts: NOW })
+  })
+
+  it('never bring back a removed day', () => {
+    const S = base({ vitals: { '2025-12-07': { _ts: NOW - 5 } } })
+    importRecords(S, [vital('2025-12-07', { rhr: 52 })], { now: NOW })
+    expect(S.vitals['2025-12-07']).toEqual({ _ts: NOW - 5 })
+  })
+
+  it('merge another kind into the same day', () => {
+    const S = base()
+    importRecords(S, [vital('2025-12-07', { rhr: 52 })], { now: NOW })
+    importRecords(S, [{ ...vital('2025-12-07', { steps: 8000 }), source: 'apple' }], { now: NOW + 1 })
+    expect(S.vitals['2025-12-07']).toMatchObject({ rhr: 52, steps: 8000, _ts: NOW + 1 })
+  })
+
+  it('feed the Daily form card through vitalsStore', () => {
+    const S = base()
+    importRecords(S, [vital('2025-12-07', { rhr: 52, hrv: 61, hrvKind: 'sdnn', sleepMin: 431 })], { now: NOW })
+    const store = vitalsStore(S)
+    expect(store).toEqual({ days: { '2025-12-07': { rhr: 52, hrv: 61, sleepMin: 431 } }, hrvKind: 'sdnn' })
+    expect(vitalsSummary(store, '2025-12-08').rhr).toMatchObject({ v: 52, d: '2025-12-07' })
+    expect(vitalsStore(base())).toBe(null)
+  })
+})
+
+describe('keep vitals on this device only (D13)', () => {
+  it('writes vitals to the local map, not to S', () => {
+    const S = base({ vitalsLocal: true })
+    const res = importRecords(S, [vital('2025-12-07', { rhr: 52 })], { now: NOW, local: {} })
+    expect(S.vitals).toEqual({})
+    expect(res.local['2025-12-07']).toMatchObject({ rhr: 52 })
+    expect(vitalsStore(S, res.local).days['2025-12-07'].rhr).toBe(52)
+  })
+
+  it('moving to the device clears the synced days with a stamp, and back again', () => {
+    const S = base({ vitals: { '2025-12-07': { rhr: 52, src: 'fit', _ts: NOW - 10 } } })
+    const local = moveVitals(S, {}, true, NOW)
+    expect(S.vitals['2025-12-07']).toEqual({ _ts: NOW, local: 1 })
+    expect(local['2025-12-07']).toMatchObject({ rhr: 52 })
+    const after = moveVitals(S, local, false, NOW + 5)
+    expect(after).toEqual({})
+    expect(S.vitals['2025-12-07']).toMatchObject({ rhr: 52, _ts: NOW + 5 })
+  })
+})
+
+describe('sessions, weights and body fat', () => {
+  const run = { kind: 'session', id: 'ifit1', source: 'fit', start: new Date(2025, 11, 7, 7, 30).getTime(), min: 42, sport: 'run', km: 8.13, hr: { avg: 151, max: 178 }, kcal: 610 }
+
+  it('a session becomes an activity with heart rate and energy, once', () => {
+    const S = base()
+    expect(importRecords(S, [run], { now: NOW }).activities).toBe(1)
+    expect(S.activities.ifit1).toMatchObject({ d: '2025-12-07', sport: 'run', min: 42, km: 8.13, hr: { avg: 151, max: 178 }, kcal: 610, via: 'fit', src: 'import' })
+    expect(importRecords(S, [run], { now: NOW + 1 }).activities).toBe(0)
+  })
+
+  it('readActivity keeps plausible heart rate and energy only', () => {
+    const a = readActivity({ d: '2025-12-07', sport: 'run', min: 30, hr: { avg: 400, max: 180 }, kcal: -3, via: 'nope' })
+    expect(a.hr).toEqual({ max: 180 })
+    expect(a.kcal).toBeUndefined()
+    expect(a.via).toBeUndefined()
+  })
+
+  it('a weight in kg lands in the profile unit, and twice is once', () => {
+    const S = base({ unit: 'lb' })
+    const w = { kind: 'weight', source: 'apple', d: '2025-12-07', at: '07:10', kg: 80 }
+    expect(importRecords(S, [w], { now: NOW }).weights).toBe(1)
+    expect(S.bodyweight[0]).toMatchObject({ d: '2025-12-07', w: 176.4 })
+    expect(importRecords(S, [w], { now: NOW }).weights).toBe(0)
+    expect(S.bodyweight[0].ins.length).toBe(1)
+  })
+
+  it('body fat becomes a check-in; a day that has one keeps it', () => {
+    const S = base()
+    importRecords(S, [{ kind: 'bodyFat', source: 'apple', d: '2025-12-07', pct: 18.4 }], { now: NOW })
+    expect(S.measurements.find(m => m.d === '2025-12-07').bodyFat).toBe(18.4)
+    importRecords(S, [{ kind: 'bodyFat', source: 'apple', d: '2025-12-07', pct: 30 }], { now: NOW })
+    expect(S.measurements.filter(m => m.d === '2025-12-07').map(m => m.bodyFat)).toEqual([18.4])
+  })
+
+  it('preview counts what is new per kind and the date range, writing nothing', () => {
+    const S = base({ activities: { ifit1: { d: '2025-12-07', sport: 'run', min: 42, src: 'import', _ts: 1 } } })
+    const recs = [run, { ...run, id: 'ifit2', start: new Date(2025, 11, 1, 9).getTime() }, vital('2025-12-05', { steps: 4000 }), { kind: 'weight', source: 'apple', d: '2025-12-03', kg: 80 }, { kind: 'bogus' }]
+    const p = previewRecords(S, recs)
+    expect(p.kinds.session).toEqual({ total: 2, fresh: 1 })
+    expect(p.kinds.vital).toEqual({ total: 1, fresh: 1 })
+    expect(p.kinds.weight).toEqual({ total: 1, fresh: 1 })
+    expect(p.from).toBe('2025-12-01')
+    expect(p.to).toBe('2025-12-07')
+    expect(p.skipped).toBe(1)
+    expect(S.vitals).toEqual({})
+    expect(S.bodyweight).toEqual([])
+  })
+})
+
+describe('sync', () => {
+  it('vitals is a stamped map on both sides', () => {
+    expect(STAMPED_MAPS).toContain('vitals')
+    expect(API_STAMPED_MAPS).toEqual(STAMPED_MAPS)
+  })
+
+  it('the later edit of a day wins, other days are kept', () => {
+    const a = { _ts: 2, vitals: { '2025-12-06': { rhr: 50, _ts: 1 }, '2025-12-07': { rhr: 52, _ts: 5 } } }
+    const b = { _ts: 1, vitals: { '2025-12-07': { rhr: 55, _ts: 9 }, '2025-12-08': { steps: 1, _ts: 3 } } }
+    const m = mergeStates(a, b)
+    expect(m.vitals).toEqual({ '2025-12-06': { rhr: 50, _ts: 1 }, '2025-12-07': { rhr: 55, _ts: 9 }, '2025-12-08': { steps: 1, _ts: 3 } })
+  })
+})

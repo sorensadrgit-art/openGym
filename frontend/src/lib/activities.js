@@ -17,6 +17,7 @@
 // Stored one entry per session, keyed by its id, like recovery sessions:
 //
 //   S.activities = { '<id>': { d: '2026-11-06', sport: 'run', min: 42, km?: 8.1, at?: ms, title?: '…',
+//                              hr?: { avg, max }, kcal?, via?: 'fit' | 'gpx' | …,
 //                              src: 'hc' | 'ah' | 'import' | 'manual' | 'or', _ts }, … }
 //
 // A removal is a stamped empty entry (`{ _ts }`), never a deleted key, so it syncs. An entry that
@@ -78,14 +79,35 @@ export function readActivity(entry) {
   const at = Number(entry.at)
   const title = typeof entry.title === 'string' ? entry.title.trim().slice(0, TITLE_MAX) : ''
   const note = typeof entry.note === 'string' ? entry.note.trim().slice(0, NOTE_MAX) : ''
+  const hr = heartRateOf(entry.hr)
+  const kcal = Math.round(Number(entry.kcal))
   return {
     d: entry.d, sport, min: Math.min(ACTIVITY_MIN_MAX, min),
     ...(km > 0 && km < ACTIVITY_KM_MAX ? { km: roundKm(km) } : {}),
     ...(at > 0 ? { at } : {}),
     ...(title ? { title } : {}),
     ...(note ? { note } : {}),
+    ...(hr ? { hr } : {}),
+    ...(kcal > 0 && kcal < KCAL_MAX ? { kcal } : {}),
+    ...(VIA.includes(entry.via) ? { via: entry.via } : {}),
     src: SOURCES.includes(entry.src) ? entry.src : 'manual',
   }
+}
+
+// N23 (lib/health-records.js): what a watch file adds to a session, each optional. `hr` the
+// session's average and highest heart rate in bpm, `kcal` the energy the device counted, `via`
+// the kind of file or export it came from.
+export const VIA = ['fit', 'gpx', 'tcx', 'apple', 'healthconnect', 'gadgetbridge', 'csv']
+const HR_RANGE = [25, 250]
+const KCAL_MAX = 20000
+function heartRateOf(v) {
+  if (!isMap(v)) return null
+  const out = {}
+  for (const k of ['avg', 'max']) {
+    const n = Math.round(Number(v[k]))
+    if (n >= HR_RANGE[0] && n <= HR_RANGE[1]) out[k] = n
+  }
+  return Object.keys(out).length ? out : null
 }
 
 /** Every activity, newest day first, as { id, d, sport, min, … }. */
