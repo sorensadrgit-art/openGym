@@ -43,9 +43,10 @@ third-party data or media.
 | 7. Use what is logged | N1 weight for a reps-and-RPE target, N2 smoothed weight trend and goal date, N4 top-N rank of a set, N6 anniversaries | 86, 86, 82, 81 | Owner approval; D3-style default for N1 (off until chosen) | 4 × S |
 | 8. Goals | N3 goals per exercise, N5 favourite lifts on Home | 83, 81 | Owner approval; one new synced field (both sync sides change together) | M, S |
 | 9. Session shape | N7 general AMRAP set, N8 choose which session edits go back into the routine | 80, 78 | Owner approval | S, M |
+| 10. Rules and scores | N9 sum-of-reps rule, N10 rule preview, N11 video start time, N12 consistency grades, N13 more relative-strength scores | see ranking | **Approved 2026-12-08, built** | 5 × S |
+| 11. Universal health-watch connection | N23: one internal model for workouts, heart rate, resting HR, HRV, sleep, steps, weight and body fat; FIT, GPX/TCX, Apple Health, Health Connect / Gadgetbridge and CSV adapters; the Garmin API kept as an opt-in adapter | owner request | **Approved 2026-12-08**; Step 1 audit first, building waits for the owner's go | L |
 
-N9 to N22 wait for the owner; N13 (more relative-strength scores) and N16 (BMR and energy) are
-the cheapest of them.
+N14 to N22 wait for the owner.
 
 Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 
@@ -71,6 +72,7 @@ Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 | D9 | Friends between two profiles on one server (a feed, as LiftLog does with end-to-end encryption) | Out of round 2 | Out |
 | D10 | Show BMR, daily energy and waist ratios (N16), which reads as health guidance | N16 | Not built |
 | D11 | Sign-in from a trusted reverse proxy's user header (#522) | Out of round 2 | Out; OIDC covers proxies with a login of their own |
+| D12 | The masters (40+) age factors in `lib/strength-level.js` (60: 1.30, 75: 1.79) match neither the revised McCulloch table (60: 1.340, 75: 1.835) nor USA Powerlifting's 2023 masters table (60: 1.194, 75: 1.562): keep, or re-source from one of them | none (an existing feature) | Keep as is; N13 only added the Foster factors below 23 |
 
 ## Out of scope
 
@@ -94,9 +96,20 @@ Phase 9 as built (plan `docs/superpowers/plans/2026-12-08-amrap-and-routine-choi
 | N7 | `lib/history.js` setsRepsText; FocusView's badge; the Last set to failure switch | A slot whose last set goes to failure reads "3 × 5+", "3 × 8–12+", "2 × 0:45+" everywhere the plan is written. Ruling: notation only, built on the existing `lastToFailure` flag; the progression is unchanged (Greyskull keeps its double jump). |
 | N8 | `lib/routines.js` routineChangesFromEntry / updateRoutineFromEntry; the confirmation's `choices`; the finish summary's KeepInRoutine | Update routine also offers a set added or taken away, and with two or more changes the user keeps only the ones left on. Rulings: the set count is offered only when the session was built with the routine's own count (never a deload, wave or rule), and not for pyramids, set ranges or cardio; reps and weight stay out, as before. |
 
+Phase 10 as built:
+
+| Item | Where | Note |
+|---|---|---|
+| N9 | `lib/progression.js` `sum` policy, sumTargetOf; the rule picker's "Total reps" stepper; the Coach's validator and payload | Every rep of every set counts toward one total (default sets × reps); reach it and the weight goes up. Rulings: the total is part of the plan, so editing it restarts the rule; a stall is a plain deload after 3, no Epley. A new parity test pins the Coach's copy of the rule list. |
+| N10 | `lib/rule-preview.js` previewRule, previewText; the rule picker | "If every rep is done: 3 × 5 @ 100 → ... kg" for the next 4 sessions. Ruling: reps-based work only. |
+| N11 | `lib/youtube.js` youtubeStart; YouTubeVideo, CustomMedia | A `t=` or `start=` in a YouTube link (90, 90s, 1m30s) starts the embed there and shows "Starts at m:ss". Ruling: YouTube links only, not uploaded clips. |
+| N12 | `lib/consistency-grade.js`; `components/ConsistencyCard.jsx` on Stats | A to F over 4, 13, 26 and 52 weeks against the plan's days a week (or 3). Partial credit per week; short weeks tagged sick, travel or injured are left out; the current week never counts. Ruling: no cap on excused weeks. |
+| N13 | `lib/calculators.js` ipfGl events, wilks2020; `lib/strength-level.js` Foster; Tools | IPF GL for classic and equipped, full power and bench only; Wilks 2020; Foster age factors 14 to 22 (below 14 uses 14's). Constants from the IPF and USA Powerlifting publications, checked in tests. The new GL events are checked against the IPF formula; no published meet score was found to compare. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
 
-Round 2: phases 7 to 9 are built (in draft PR 237, since this fork's agent branch is the one
-branch it may push to). N9 to N22 wait for the owner.
+Round 2: phases 7 to 10 are built (in draft PR 237, since this fork's agent branch is the one
+branch it may push to). N14 to N22 wait for the owner. N23 (phase 11): the Step 1 audit of the
+Garmin-specific code is next; nothing is built until the owner says go.
