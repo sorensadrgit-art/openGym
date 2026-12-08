@@ -195,3 +195,10 @@ test('with caution, no exercise gets more sets than the gentle dose, and no musc
   const roomy = { days: 5, minutes: 60, dose };
   assert.ok(total(generatePlan(gymInput({ ...roomy, caution: true }))) < total(generatePlan(gymInput(roomy))) * 0.75);
 });
+
+test('sessionMinutes: a rest into the next exercise replaces each exercise\'s last rest', () => {
+  const list = [['a', 3, 8], ['b', 2, 30, 'time']];
+  assert.equal(sessionMinutes(list, 60), sessionMinutes(list, 60, 60));
+  // Two exercises, each trading one 60 s rest for 240 s: six minutes more.
+  assert.equal(sessionMinutes(list, 60, 240) - sessionMinutes(list, 60), 6);
+});

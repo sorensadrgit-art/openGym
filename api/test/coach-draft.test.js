@@ -123,6 +123,22 @@ test('the draft fits the time with the rest the person will take', () => {
     }
 });
 
+test('the rest into the next exercise and long timers count too', () => {
+  // Settings has a rest before the next exercise (S.nextRestSec, absent or 0 like the work sets)
+  // that replaces an exercise's last rest, and the timer goes to 15 minutes. A draft either fits
+  // with them, or says it runs over.
+  const lines = r => r.ex.map(e => (e.mode === 'time' ? [e.id, e.sets, e.sec, 'time'] : [e.id, e.sets, e.reps]));
+  for (const goal of ['strength', 'muscle', 'fatloss'])
+    for (const sessionMin of [30, 45, 60])
+      for (const [S, rest, next] of [[{ restSec: 60, nextRestSec: 180 }, 60, 180], [{ restSec: 90, nextRestSec: 0 }, 90, 90], [{ restSec: 840 }, 840, 840], [{ restSec: 60, nextRestSec: 900 }, 60, 900]]) {
+        const d = draftForCoach(S, { ...base, goal, sessionMin });
+        const longest = Math.max(...d.plan.routines.map(r => sessionMinutes(lines(r), rest, next)));
+        const label = JSON.stringify({ goal, sessionMin, S, longest, gaps: d.gaps });
+        if (longest > sessionMin + 2) assert.ok(d.gaps.includes(`The draft runs about ${longest} minutes a session, over their ${sessionMin}. Trim it to fit: fewer sets, or supersets.`), label);
+        else assert.ok(longest <= d.covers.minutes + 2, label);
+      }
+});
+
 test('a draft that cannot fit the time says so', () => {
   // The engine keeps a floor of exercises and sets, so a long rest timer and little time can run
   // over. The Coach must hear it, and must not be told there is time to spare.

@@ -18,12 +18,15 @@ const MINUTE_STEPS = [20, 30, 45, 60];
 const ALL_KIT = [...new Set(POOL.map(e => e.eq).filter(Boolean))];
 const DAY_CAP_WHY = { never: 'openGym holds a new lifter to 3 days', some: 'openGym holds a returning lifter to 4 days' };
 
-// A Coach plan carries no rest (create.md), so a workout rests by the person's own timer (Settings,
-// S.restSec; 0 is "no timer", not no rest). The draft is fitted to the time with that rest.
-const MAX_REST = 600;
+// A Coach plan carries no rest (create.md), so a workout rests by the person's own timers (Settings):
+// S.restSec between sets (0 is "no timer", not no rest), and S.nextRestSec into the next exercise
+// (absent or 0 like the work sets). The draft is fitted to the time with those rests.
+const MAX_REST = 15 * 60; // Settings' REST_MAX (frontend/src/lib/duration.js)
 // Minutes a session may run over the answer before the draft says so (plan-generator.js GRACE).
 const GRACE = 2;
-const restOf = S => (Number.isFinite(S?.restSec) && S.restSec > 0 && S.restSec <= MAX_REST ? S.restSec : DEFAULT_REST);
+const timer = v => (Number.isFinite(v) && v > 0 && v <= MAX_REST ? v : null);
+const restOf = S => timer(S?.restSec) ?? DEFAULT_REST;
+const nextOf = S => timer(S?.nextRestSec) ?? restOf(S);
 
 const round1 = n => Math.round(n * 10) / 10;
 const names = list => list.map(s => s.muscle.replace(/-/g, ' ')).join(', ');
@@ -124,7 +127,7 @@ export function draftForCoach(S, profile) {
     const machines = gymMachines(S);
     const input = buildInput(a, caution, { kit: kitFor(S, profile.equipment), machines, targets: targetsOf(S) }, false);
     if (!input) return null;
-    input.dose = { ...input.dose, rest: restOf(S) };
+    input.dose = { ...input.dose, rest: restOf(S), next: nextOf(S) };
     // kitFits lets a machine on the gym's list stand in for its equipment value, as the app does for
     // a gym; the Coach's equipment answer can be narrower than that gym, and its validator
     // (validate.js offEquipment) holds a plan to the answer and the machine list both.
