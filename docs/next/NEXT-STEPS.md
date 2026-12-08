@@ -47,7 +47,7 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
   `needs` only, never read off a name). 22 dips and parallel-bar moves carry it. `ACC_V` is 4: a profile saved
   before keeps its dips until saved again only if it has a pull-up bar, barbell, cable, leverage machine or
   Smith machine. The session builder's old "dips need a pull-up bar" name rule is gone. The routines site
-  (`scripts/routines/lib.mjs` KIT) has no dip-bars kit yet.
+  has a Dip bars kit too (`scripts/routines/lib.mjs` KIT, commit 0df2998de, tested in `routines.test.mjs`).
 - A Bearer session an earlier pairing gave out is still accepted and renewed until it expires or the profile
   signs out everywhere. No route gives out a new one. Removing that support is a further breaking change.
 - `watch-<uid>.json` files and `db.watchLinks` entries an older version wrote are left on servers. Nothing
