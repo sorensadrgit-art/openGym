@@ -75,21 +75,22 @@ export async function attemptOnce({ adapter, cfg, kind, payload, model, timeoutM
   const offered = new Set((payload.library || []).map(e => e && e.id));
   const noDumbbells = payload.noDumbbells === true;
   const machines = Array.isArray(payload.machines) ? payload.machines.filter(k => typeof k === 'string') : null;
+  const accessories = Array.isArray(payload.accessories) ? payload.accessories.filter(k => typeof k === 'string') : null;
   // A revision answered as a review-style change list (#471) is laid onto the plan it revises
   // when every change can be placed exactly, and then judged as the plan it now is.
   const answer = kind === 'create' && isChangeList(parsed.value)
     ? changesOntoPlan(payload.refine?.previous, parsed.value) || parsed.value
     : parsed.value;
   const checked = kind === 'review'
-    ? validateReview(parsed.value, payload.plan, { customIds, equipment, offered, noDumbbells, machines })
+    ? validateReview(parsed.value, payload.plan, { customIds, equipment, offered, noDumbbells, machines, accessories })
     : kind === 'debrief'
       ? validateDebrief(parsed.value)
       : kind === 'ask'
-      ? validateAsk(parsed.value, payload, { customIds, equipment, offered, noDumbbells, machines })
+      ? validateAsk(parsed.value, payload, { customIds, equipment, offered, noDumbbells, machines, accessories })
       : kind === 'adapt'
-      ? validateAdapt(parsed.value, payload.today, { customIds, equipment, offered, noDumbbells, machines })
+      ? validateAdapt(parsed.value, payload.today, { customIds, equipment, offered, noDumbbells, machines, accessories })
       : validatePlan(answer, {
-      customIds, equipment, offered, noDumbbells, machines,
+      customIds, equipment, offered, noDumbbells, machines, accessories,
       bodyweightOnly: asksForBodyweightOnly(payload.refine?.text || payload.userNote),
       noAddedWeight: asksForNoAddedWeight(payload.refine?.text || payload.userNote),
       workingWeights: payload.history?.workingWeights,

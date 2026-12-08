@@ -369,6 +369,8 @@ All built in `api/coach/core/context.js` and `payload.js`, by name, bounded, and
 - `muscles`: work sets per target muscle over the last 7 days, the 4-week weekly average, the
   last 72 hours and days since it was trained (weekly volume and recovery);
 - `gym`: the active gym's equipment, plate sizes and dumbbells (sizes, never the gym's name);
+- `machines` and `accessories`: while the app filters by an equipment profile, its machine kinds
+  and which of the bench, adjustable bench, pull-up bar and dip bars it has;
 - `challenges`: this month's three goals and which are done;
 - the warm-up choice of every exercise and the warm-up setting (`meta.warmups`);
 - `plan.programmes`: the six most recent programmes and which one runs, in which week;
@@ -401,8 +403,10 @@ you say yes, and the plan-shaped ones go through the same validators as everythi
   Coach profile's notes), add an exercise of your own (the app's own form opens, prefilled),
   show an exercise card, import a routine from the library: cards under the answer.
 
-Catalogue ids only, checked against your equipment. A question gets a library slice to pick from
-(only exercises that need nothing, when it asks for bodyweight).
+Catalogue ids only, checked against your equipment, and, while the app filters by an equipment
+profile, against its machines and accessories: no chin-up without the bar, no chest dip without dip
+bars. A question gets a library slice to pick from (only exercises that need nothing, when it asks
+for bodyweight).
 
 ### Routines library
 
