@@ -1062,7 +1062,7 @@ const ROWS = [
   {"id":"2397","tier":1,"level":"intermediate","pattern":"push-v","eq":"dumbbell","mu":{"chest":0.4,"front-delts":1,"triceps":0.4}},
   {"id":"2398","tier":1,"level":"intermediate","pattern":"push-h","eq":"body weight","mu":{"chest":0.4,"front-delts":0.4,"triceps":1}},
   {"id":"2399","tier":1,"level":"intermediate","pattern":"core","eq":"cable","mu":{"abs":0.4}},
-  {"id":"2400","tier":1,"level":"beginner","pattern":"isolation","eq":"body weight","mu":{"hamstring":1,"gluteal":0.4,"calves":0.4},"acc":["pull-up bar","bench"]},
+  {"id":"2400","tier":1,"level":"beginner","pattern":"isolation","eq":"cable","mu":{"hamstring":1,"gluteal":0.4,"calves":0.4},"acc":["bench"]},
   {"id":"2401","tier":1,"level":"beginner","pattern":"isolation","eq":"dumbbell","mu":{"biceps":1}},
   {"id":"2402","tier":1,"level":"beginner","pattern":"isolation","eq":"dumbbell","mu":{"biceps":1}},
   {"id":"2403","tier":1,"level":"beginner","pattern":"isolation","eq":"dumbbell","mu":{"biceps":1}},
