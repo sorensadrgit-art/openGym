@@ -17,7 +17,8 @@ import { t, dateLocale, exerciseNameFor, exerciseNameClass } from '../lib/i18n.j
 import { DAYN } from '../lib/format.js'
 import { fmtRest } from '../lib/duration.js'
 import { exOr } from '../lib/exercises.js'
-import { planFor, cleanAnswers, GOALS, DAYS, MINUTES, EQUIPMENT, EXPERIENCE, LIMITS, DEFAULT_ANSWERS } from '../lib/planner.js'
+import { MUSCLE_NAME } from '../lib/muscles.js'
+import { planFor, planOptsFor, cleanAnswers, GOALS, DAYS, MINUTES, EQUIPMENT, EXPERIENCE, LIMITS, DEFAULT_ANSWERS } from '../lib/planner.js'
 import { buildPlanFrom } from '../lib/starter.js'
 import { applyExperience, experienceOf } from '../lib/experience.js'
 import { levelName } from '../lib/experience-copy.js'
@@ -57,6 +58,7 @@ const LIMIT_COPY = {
   clinician: () => t('A doctor told me to limit exercise'),
 }
 
+// Each takes the plan, for the lines that name what it leaves short.
 const WHY_COPY = {
   equipment: () => t('It only uses the equipment you have.'),
   'plan-full-body': () => t('Every session trains the whole body, so you practise each movement several times a week. That is how beginners improve fastest.'),
@@ -71,6 +73,19 @@ const WHY_COPY = {
   'days-capped': () => t('Fewer days than you offered: when you are starting, rest days are when you get stronger.'),
   trimmed: () => t('Shortened to fit your time. The most important exercises come first.'),
   caution: () => t('Started gentler because of what you ticked. Pain is a signal to stop, not a challenge.'),
+  // A generated plan (lib/planner.js planFor, design docs/superpowers/specs/2026-12-08-plan-generator-design.md).
+  'gen-split-full': () => t('Every session trains the whole body, with a different main lift each day.'),
+  'gen-split-upper-lower': () => t('Upper and lower days alternate, so you can train four times without working the same muscles two days running.'),
+  'gen-split-ppl': () => t('An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.'),
+  'gen-floors-met': () => t('Every muscle gets at least the low end of its weekly set target.'),
+  'gen-floors-scaled': plan => [
+    t('With this time and equipment, these get fewer weekly sets than the low end of their target: {0}.', new Intl.ListFormat(dateLocale()).format(plan.short.map(s => t(MUSCLE_NAME[s.muscle])))),
+    plan.extra?.minutes && plan.extra?.days ? t('Sessions of {0} min, or {1} days a week, would cover them.', plan.extra.minutes, plan.extra.days)
+      : plan.extra?.minutes ? t('Sessions of {0} min would cover them.', plan.extra.minutes)
+        : plan.extra?.days ? t('{0} days a week would cover them.', plan.extra.days) : '',
+  ].filter(Boolean).join(' '),
+  'gen-twice-weekly': () => t('Each muscle is trained on at least two days a week.'),
+  'gen-single-sets': () => t('Some exercises are a single hard set, so every muscle gets some work in the time you have.'),
 }
 
 const QUESTIONS = ['goal', 'days', 'minutes', 'equipment', 'experience', 'limits']
@@ -113,10 +128,10 @@ export default function Onboarding() {
   const toggleLimit = l => setA(x => ({ ...x, limits: x.limits.includes(l) ? x.limits.filter(v => v !== l) : [...x.limits, l] }))
   const back = () => { if (step === 0) { forgetQuizDraft(); nav(-1) } else setStep(s => s - 1) }
 
-  const plan = useMemo(() => (done ? planFor(a) : null), [done, a])
+  const plan = useMemo(() => (done ? planFor(a, planOptsFor(S)) : null), [done, a, S])
 
   const use = () => {
-    const name = starterPlanName(plan.planId)
+    const name = starterPlanName(plan.planId, plan)
     const load = () => {
       const built = buildPlanFrom({ routines: plan.routines, schedule: plan.schedule })
       if (!built) return
@@ -194,7 +209,8 @@ export default function Onboarding() {
     </div>
   }
 
-  const name = starterPlanName(plan.planId)
+  const name = starterPlanName(plan.planId, plan)
+  const generated = plan.planId === 'generated'
   const byKey = Object.fromEntries(plan.routines.map(r => [r[0], r]))
   return <div className="iv-quiz narrow">
     {header}
@@ -202,7 +218,10 @@ export default function Onboarding() {
       <CardHead icon="clipboard" tint="var(--green)" eyebrow={levelName(plan.level)} title={<span tabIndex={-1} ref={heading} className="iv-quiz-focus">{name}</span>}
         sub={<>{t('{0} days per week', plan.days)} · {t('about {0} min', plan.minutes)}</>} />
       <p className="iv-quiz-dose">
-        {plan.dose
+        {/* a generated plan gives each exercise its own sets, shown in the week below */}
+        {generated
+          ? <>{t('{0} reps a set to start.', plan.dose.reps)} {t('Rest about {0} between sets.', fmtRest(plan.rest))}</>
+          : plan.dose
           ? <>{t('{0} sets of {1} reps to start.', plan.dose.sets, plan.dose.reps)} {t('Rest about {0} between sets.', fmtRest(plan.rest))}</>
           : t('Sets and reps as the plan is written.')}
         {' '}<Term id="set">{t('What is a set?')}</Term>
@@ -216,7 +235,7 @@ export default function Onboarding() {
 
     <h2 className="sec">{t('Why this plan')}</h2>
     <ul className="iv-quiz-why">
-      {plan.why.map(code => <li key={code} data-why={code}><Icon name="check" aria-hidden="true" /><span>{WHY_COPY[code]()}</span></li>)}
+      {plan.why.filter(code => WHY_COPY[code]).map(code => <li key={code} data-why={code}><Icon name="check" aria-hidden="true" /><span>{WHY_COPY[code](plan)}</span></li>)}
     </ul>
 
     <h2 className="sec">{t('Your week')}</h2>
@@ -230,7 +249,7 @@ export default function Onboarding() {
                 app's title-casing rule (lib/i18n-core.js exerciseNameClass), one name at a time */}
             <div className="ss">{list.map((line, i) => {
               const ex = exOr(line[0])
-              return <span key={line[0]}>{i > 0 && ' · '}<span className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</span></span>
+              return <span key={line[0]}>{i > 0 && ' · '}{generated && `${line[1]} × `}<span className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</span></span>
             })}</div>
           </div>
         </div>

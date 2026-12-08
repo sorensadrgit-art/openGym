@@ -8,6 +8,8 @@ import Onboarding, { forgetQuizDraft } from './Onboarding.jsx'
 import { DEF, useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { isOn } from '../lib/modules.js'
+import { exAvailable } from '../lib/equipment.js'
+import { EXIDX } from '../lib/exercises.js'
 
 vi.mock('../lib/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -70,13 +72,13 @@ describe('Find my plan', () => {
 
   it('shows a plan with its reasons and the week', () => {
     mount()
-    answerAll()
+    answerAll({ goal: 'mobility' })
     const card = container.querySelector('.iv-quiz-plan')
     expect(card.dataset.plan).toBe('full-body')
     expect(card.textContent).toContain('Beginner')
     expect(card.textContent).toContain('3 days per week')
     expect(card.textContent).toContain('2 sets of 12 reps to start.')
-    expect([...container.querySelectorAll('[data-why]')].map(x => x.dataset.why)).toEqual(['plan-full-body', 'goal-general'])
+    expect([...container.querySelectorAll('[data-why]')].map(x => x.dataset.why)).toEqual(['plan-full-body', 'goal-mobility'])
     const days = [...container.querySelectorAll('.iv-quiz-day .tt')].map(x => x.textContent)
     expect(days).toEqual(['Monday · Full Body A', 'Wednesday · Full Body B', 'Friday · Full Body C'])
     // every session lists exercises by name, never by catalogue id
@@ -89,22 +91,22 @@ describe('Find my plan', () => {
     answerAll({ limits: ['pregnancy'] })
     expect(container.querySelector('.iv-quiz-ask').textContent).toContain('check with a doctor or physiotherapist')
     expect([...container.querySelectorAll('[data-why]')].map(x => x.dataset.why)).toContain('caution')
-    expect(container.querySelector('.iv-quiz-plan').textContent).toContain('2 sets of 12 reps to start.')
+    expect(container.querySelector('.iv-quiz-plan').textContent).toContain('12 reps')
   })
 
   it('loads the plan, sets the level and goes Home', () => {
     mount()
-    answerAll({ goal: 'muscle', equipment: 'dumbbells' })
+    answerAll({ goal: 'mobility', equipment: 'dumbbells' })
     act(() => button('Use this plan').click())
     const S = useStore.getState().S
     expect(S.routines.map(r => r.name)).toEqual(['Dumbbells A', 'Dumbbells B'])
     expect(S.week[1]).toEqual([S.routines[0].id])
     expect(S.week[3]).toEqual([S.routines[1].id])
     expect(S.week[5]).toEqual([S.routines[0].id])
-    for (const r of S.routines) for (const e of r.ex) { expect(e.sets).toBe(3); expect(e.reps).toBe(10); expect(e.restSec).toBe(90) }
+    for (const r of S.routines) for (const e of r.ex) { expect(e.sets).toBe(2); expect(e.reps).toBe(12); expect(e.restSec).toBe(60) }
     expect(S.experience).toBe('beginner')
     expect(isOn(S, 'effort')).toBe(false)
-    expect(S.quiz).toEqual({ goal: 'muscle', days: 3, minutes: 45, equipment: 'dumbbells', experience: 'never' })
+    expect(S.quiz).toEqual({ goal: 'mobility', days: 3, minutes: 45, equipment: 'dumbbells', experience: 'never' })
     expect(where).toBe('/home')
   })
 
@@ -143,7 +145,7 @@ describe('Find my plan', () => {
     expect(container.querySelector('[data-option="2"]').getAttribute('aria-checked')).toBe('true')
     pick(2); pick(30); pick('bands'); pick('some')
     act(() => button('Show my plan').click())
-    expect(container.querySelector('.iv-quiz-plan').dataset.plan).toBe('bands')
+    expect(container.querySelector('.iv-quiz-plan').dataset.plan).toBe('generated')
     act(() => button('Change my answers').click())
     expect(q()).toBe('What do you want most?')
   })
@@ -162,7 +164,7 @@ describe('Find my plan', () => {
     act(() => button('Show my plan').click())
     act(() => root.unmount()); container.remove(); root = null
     mount()
-    expect(container.querySelector('.iv-quiz-plan').dataset.plan).toBe('upper-lower')
+    expect(container.querySelector('.iv-quiz-plan').dataset.plan).toBe('generated')
     act(() => button('Use this plan').click())
     act(() => root.unmount()); container.remove(); root = null
     mount()
@@ -183,5 +185,75 @@ describe('Find my plan', () => {
     expect(boxes[0].getAttribute('aria-checked')).toBe('true')
     act(() => boxes[0].click())
     expect(container.querySelector('[role="checkbox"]').getAttribute('aria-checked')).toBe('false')
+  })
+
+  describe('with a generated plan', () => {
+    const why = () => [...container.querySelectorAll('[data-why]')]
+    const line = code => container.querySelector(`[data-why="${code}"]`).textContent
+
+    it('names the split and gives every reason a sentence', () => {
+      mount()
+      answerAll({ experience: 'some' })
+      const card = container.querySelector('.iv-quiz-plan')
+      expect(card.dataset.plan).toBe('generated')
+      expect(container.querySelector('.iv-quiz-focus').textContent).toBe('Full Body')
+      expect(why().map(x => x.dataset.why)).toEqual(['gen-split-full', 'gen-floors-scaled', 'gen-twice-weekly'])
+      for (const li of why()) expect(li.textContent.trim().length).toBeGreaterThan(10)
+      expect(card.textContent).toContain('12 reps a set to start.')
+      // the sets of each exercise are its own, so the week shows them
+      expect(container.querySelector('.iv-quiz-day .ss').textContent).toMatch(/^\d ×/)
+    })
+
+    it('names the muscles it leaves short and what would cover them', () => {
+      mount()
+      answerAll({ experience: 'some' })
+      const text = line('gen-floors-scaled')
+      // the kit limits as often as the minutes do, so the line does not blame time alone
+      expect(text.startsWith('With this time and equipment, these get fewer weekly sets than the low end of their target: ')).toBe(true)
+      for (const m of ['Chest', 'Lats', 'Side delts', 'Biceps', 'Quads', 'Calves']) expect(text).toContain(m)
+      expect(text).not.toContain('side-delts')
+      expect(text).toContain('Sessions of 60 min, or 4 days a week, would cover them.')
+    })
+
+    it('says only the minutes, or nothing, when that is all that would help', () => {
+      mount()
+      answerAll({ goal: 'muscle', days: 4, experience: 'some' })
+      expect(container.querySelector('.iv-quiz-focus').textContent).toBe('Upper / Lower')
+      expect(line('gen-floors-scaled')).toContain('Sessions of 60 min would cover them.')
+      act(() => button('Change my answers').click())
+      answerAll({ goal: 'muscle', equipment: 'dumbbells' })
+      expect(why()[0].dataset.why).toBe('equipment')
+      expect(line('gen-floors-scaled')).toContain('Chest')
+      expect(line('gen-floors-scaled')).not.toContain('would cover')
+    })
+
+    it('says when every muscle reaches its floor, and when sets are single', () => {
+      mount()
+      answerAll({ days: 5, experience: 'regular' })
+      expect(container.querySelector('.iv-quiz-focus').textContent).toBe('Upper / Lower and Push / Pull / Legs')
+      expect(why().map(x => x.dataset.why)).toContain('gen-floors-met')
+      act(() => button('Change my answers').click())
+      answerAll({ minutes: 30, equipment: 'none' })
+      expect(line('gen-single-sets').length).toBeGreaterThan(10)
+    })
+
+    it('loads its routines with the dose\'s rest', () => {
+      mount()
+      answerAll({ experience: 'some' })
+      act(() => button('Use this plan').click())
+      const S = useStore.getState().S
+      expect(S.routines.map(r => r.name)).toEqual(['Full Body A', 'Full Body B', 'Full Body C'])
+      for (const r of S.routines) for (const e of r.ex) expect(e.restSec).toBe(75)
+      expect(where).toBe('/home')
+    })
+
+    it('builds from the active gym profile\'s equipment', () => {
+      mount({ equipProfiles: [{ id: 'p1', name: 'Garage', equipment: ['body weight', 'dumbbell'], accV: 3 }], activeEquipId: 'p1', equipFilterOn: true })
+      answerAll({ experience: 'some' })
+      expect(container.querySelector('.iv-quiz-plan').dataset.plan).toBe('generated')
+      act(() => button('Use this plan').click())
+      const S = useStore.getState().S
+      for (const r of S.routines) for (const e of r.ex) expect(exAvailable(S, EXIDX[e.id]), e.id).toBe(true)
+    })
   })
 })

@@ -39,11 +39,14 @@ test('a new guest answers six questions, gets a plan with reasons and starts wit
   expect(await seriousOn(page)).toEqual([])
   await click(page.getByRole('button', { name: 'Show my plan' }))
 
+  // no equipment, 45 minutes: the generated plan covers more than the bodyweight starter plan
   const plan = page.locator('.iv-quiz-plan')
-  await expect(plan).toHaveAttribute('data-plan', 'home-bw')
+  await expect(plan).toHaveAttribute('data-plan', 'generated')
   await expect(plan).toContainText('Beginner')
   await expect(plan).toContainText('3 days per week')
-  await expect(page.locator('[data-why]')).toHaveCount(2)
+  await expect(plan).toContainText('12 reps a set to start.')
+  await expect(page.locator('[data-why="equipment"]')).toBeVisible()
+  await expect(page.locator('[data-why="gen-floors-scaled"]')).toContainText('With this time and equipment')
   await expect(page.locator('.iv-quiz-day')).toHaveCount(3)
   expect(await seriousOn(page)).toEqual([])
 
@@ -55,7 +58,7 @@ test('a new guest answers six questions, gets a plan with reasons and starts wit
   await click(page.getByRole('button', { name: 'Use this plan' }))
   await expect(page).toHaveURL(/#\/home$/)
   const S = await state(page)
-  expect(S.routines.map(r => r.name)).toEqual(['Bodyweight A', 'Bodyweight B'])
+  expect(S.routines.map(r => r.name)).toEqual(['Full Body A', 'Full Body B', 'Full Body C'])
   expect(S.experience).toBe('beginner')
   expect(S.modules.effort).toBe(false)
   expect(S.quiz).toEqual({ goal: 'general', days: 3, minutes: 45, equipment: 'none', experience: 'never' })

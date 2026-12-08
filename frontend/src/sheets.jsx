@@ -271,8 +271,15 @@ const PLAN_COPY = {
   hotel: () => ({ name: t('Hotel room'), goal: t('General fitness'), level: t('Beginner'), kit: t('Two chairs') })
 }
 
-/** A starter plan's name in the language on screen, or '' for an unknown id (views/Onboarding.jsx). */
-export const starterPlanName = id => PLAN_COPY[id]?.().name || ''
+// A plan Find my plan generated (lib/planner.js planFor) is named by its split.
+const GENERATED_NAME = {
+  full: () => t('Full Body'),
+  'upper-lower': () => t('Upper / Lower'),
+  ppl: () => t('Upper / Lower and Push / Pull / Legs'),
+}
+
+/** A plan's name in the language on screen, or '' for an unknown id (views/Onboarding.jsx). A generated plan passes itself for its split. */
+export const starterPlanName = (id, plan) => (id === 'generated' ? GENERATED_NAME[plan?.split]?.() || '' : PLAN_COPY[id]?.().name || '')
 
 // Adds the plan's routines (reusing one you already have under the same name) and puts them on
 // its weekdays. Existing routines are never touched

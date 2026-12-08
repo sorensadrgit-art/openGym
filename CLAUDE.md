@@ -138,7 +138,8 @@ and per field, so the newest edit of each wins and deletions stay deleted.
 The API image cannot import the frontend, so some rules are hand-copied. Change both sides
 together: `lib/sync-merge.js` and `api/sync-stamps.js` (parity test), `lib/glyphs.js` and
 `api/coach/core/glyphs.js` (parity test), `lib/nudge.js` and `api/nudge.js`, `lib/queue.js` and
-`api/queue.js` (mirrored test cases only, nothing compares the code). The other way round, the
+`api/queue.js` (mirrored test cases only, nothing compares the code), `lib/equipment.js` eqAvailable
+and `api/coach/core/plan-kit.js` kitFits (parity test `lib/plan-kit-parity.test.js`). The other way round, the
 app imports parts of `api/coach/core/` directly (the streak walk, the starter plans, the plan
 validator).
 

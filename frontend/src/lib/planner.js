@@ -21,6 +21,17 @@
 // Ticking a limitation only ever makes the plan gentler. It diagnoses nothing, is never stored,
 // and two of the answers add a line asking the person to check with a professional first.
 import { STARTER_PLANS } from '../../../api/coach/core/starter-plans.js'
+import { WEEKDAYS, DEFAULT_REST, sessionMinutes, writtenRestFor } from '../../../api/coach/core/session-minutes.js'
+import { BUCKET_KIT } from '../../../api/coach/core/plan-kit.js'
+import { targetsFor, generatePlan } from '../../../api/coach/core/plan-generator.js'
+import { NAMES, EMOJI } from '../../../api/coach/core/plan-coach.js'
+import { TARGET_MUSCLES, POOL } from '../../../api/coach/core/plan-pool-data.js'
+import { ALL_EQUIPMENT, activeProfile, profileEquipment } from './equipment.js'
+import { profileMachines } from './machine-kinds.js'
+import { ownsNoDumbbells } from './dumbbells.js'
+import { targetOf } from './muscle-targets.js'
+import { musclesOf } from './muscles.js'
+import { EXIDX } from './exercises.js'
 
 export const GOALS = ['general', 'muscle', 'strength', 'fatloss', 'mobility']
 export const EQUIPMENT = ['gym', 'dumbbells', 'bands', 'none', 'hotel']
@@ -55,8 +66,6 @@ export const levelFor = experience => (experience === 'regular' ? 'intermediate'
 // with a little behind them. More is not better in the first months, recovered is.
 const MAX_DAYS = { never: 3, some: 4, regular: 5 }
 
-// Weekdays as DAYN indexes (1 Monday … 6 Saturday), with a rest day wherever the count allows.
-const WEEKDAYS = { 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 5, 6] }
 
 const AWAY = { dumbbells: 'dumbbells', bands: 'bands', none: 'home-bw', hotel: 'hotel' }
 
@@ -84,10 +93,8 @@ const TRAINED_DOSE = {
   mobility: { sets: 2, reps: 12, rest: 60 },
 }
 const GENTLE_DOSE = { sets: 2, reps: 12, rest: 90 }
-// What the estimate assumes between sets when the plan is left as written.
-const WRITTEN_REST = { '5x5': 180 }
-const DEFAULT_REST = 90
-export const writtenRestFor = id => WRITTEN_REST[id] || DEFAULT_REST
+// What the estimate assumes between sets when the plan is left as written (session-minutes.js).
+export { writtenRestFor }
 
 function doseFor(a, planId, caution) {
   if (caution) return { ...GENTLE_DOSE }
@@ -104,14 +111,8 @@ const dosed = (line, dose) => {
   return [line[0], dose.sets, dose.reps]
 }
 
-const WORK_SEC = 40, SETUP_SEC = 60, WARMUP_SEC = 300
-
-/** Roughly how long a session takes, in minutes: the sets, the rests, moving between exercises and a warm-up. */
-export function sessionMinutes(list, rest = DEFAULT_REST) {
-  let sec = WARMUP_SEC
-  for (const line of list) sec += line[1] * ((isTimed(line) ? line[2] : WORK_SEC) + rest) + SETUP_SEC
-  return Math.round(sec / 60)
-}
+// Moved to api/coach/core/session-minutes.js so the plan generator can use it; still exported here.
+export { sessionMinutes }
 
 const MIN_EXERCISES = 3
 function trimmed(list, minutes, rest) {
@@ -122,13 +123,13 @@ function trimmed(list, minutes, rest) {
 }
 
 /**
- * The plan for a set of answers:
+ * Today's plan for a set of answers, from the starter plans:
  *   { planId, level, days, weekdays, routines, schedule, dose, minutes, why, caution, askFirst }
  * `routines` and `schedule` are in the starter catalogue's own shape, ready for
  * lib/starter.js buildPlanFrom. `dose` is null when the plan is used as written. `minutes` is the
  * longest session's estimate. `why` is a list of codes, in the order the screen shows them.
  */
-export function planFor(answers) {
+export function starterPlanFor(answers) {
   const a = cleanAnswers(answers)
   const caution = a.limits.length > 0
   const days = Math.min(a.days, MAX_DAYS[a.experience])
@@ -163,6 +164,125 @@ export function planFor(answers) {
     rest, minutes: Math.max(...routines.map(r => sessionMinutes(r[3], rest))),
     why, caution, askFirst: a.limits.some(l => ASK_FIRST.includes(l)),
   }
+}
+
+// --- The plan generator (api/coach/core/plan-generator.js, roadmap O7) ---
+// Design: docs/superpowers/specs/2026-12-08-plan-generator-design.md.
+
+// What a trained lifter starts at when the goal leaves the written plan as it is (§5.6).
+const TRAINED_DEFAULT = { sets: 3, reps: 10, rest: DEFAULT_REST }
+
+/**
+ * The generator's input for a set of answers, or null where it does not apply: the mobility goal
+ * and the answers that get 5x5 keep today's plan (§5.8). `opts`: { kit, machines, targets } from
+ * the active equipment profile and S.muscleTargets; a gym without a profile has every equipment value.
+ */
+export function inputFor(answers, opts = {}) {
+  const a = cleanAnswers(answers)
+  if (a.goal === 'mobility') return null
+  const caution = a.limits.length > 0
+  const days = Math.min(a.days, MAX_DAYS[a.experience])
+  const planId = planIdFor(a, days, caution)
+  if (planId === '5x5') return null
+  return {
+    goal: a.goal, days, minutes: a.minutes,
+    kit: BUCKET_KIT[a.equipment] ? [...BUCKET_KIT[a.equipment]] : [...(opts.kit || ALL_EQUIPMENT)],
+    machines: opts.machines || null, caution,
+    dose: doseFor(a, planId, caution) || { ...TRAINED_DEFAULT },
+    targets: opts.targets || null, maxDays: MAX_DAYS[a.experience], planId,
+  }
+}
+
+/** planFor's `opts` from the app state: the active equipment profile (as lib/equipment.js exAvailable reads it) and the personal targets. */
+export function planOptsFor(S) {
+  const p = activeProfile(S)
+  const kit = p ? profileEquipment(p).filter(e => !(e === 'dumbbell' && ownsNoDumbbells(S))) : null
+  // Each muscle's range as Settings and Stats show it (lib/muscle-targets.js targetOf: older keys,
+  // numbers typed as text, the limits), so the plan aims at the ranges the person sees.
+  const targets = S?.muscleTargets ? Object.fromEntries(TARGET_MUSCLES.map(m => [m, targetOf(S, m)])) : null
+  return { kit, machines: p ? profileMachines(p) : null, targets }
+}
+
+/** Today's plan (planFor's result) as one list of lines per training day. */
+export const todayLines = plan => plan.schedule.map(([, key]) => plan.routines.find(r => r[0] === key)[3])
+
+// Hard-set credit per target muscle over a week of lines, by the app's muscle model.
+function weekCredit(week) {
+  const credit = Object.fromEntries(TARGET_MUSCLES.map(m => [m, 0]))
+  for (const lines of week) for (const [id, sets] of lines) {
+    const ex = EXIDX[id]
+    if (!ex) continue
+    const w = musclesOf(ex)
+    for (const m of TARGET_MUSCLES) credit[m] += sets * (w[m] || 0)
+  }
+  return credit
+}
+
+/** Sets short of the low floors over a week of lines: the sum over muscles of max(0, low - credit). */
+export function shortfallOf(week, targets) {
+  const t = targetsFor(targets), credit = weekCredit(week)
+  return TARGET_MUSCLES.reduce((n, m) => n + Math.max(0, t[m][0] - credit[m]), 0)
+}
+// Muscles with a floor that get less than one hard set a week.
+function untrainedOf(week, targets) {
+  const t = targetsFor(targets), credit = weekCredit(week)
+  return TARGET_MUSCLES.filter(m => t[m][0] > 0 && credit[m] < 1 - 1e-9).length
+}
+
+const weekSets = week => week.reduce((n, lines) => n + lines.reduce((m, l) => m + l[1], 0), 0)
+const linesOfItems = items => items.map(i => (i.mode === 'time' ? [i.id, i.sets, i.seconds, 'time'] : [i.id, i.sets, i.reps]))
+
+/**
+ * Whether the generated plan is shown instead of today's for these answers (§8): it fits the
+ * minutes (or runs no longer than today's where today's runs over too), it found an exercise for
+ * every slot, it leaves fewer sets short of the floors, and no more muscles under one hard set.
+ * With a limitation ticked it is also no harder than today's: no more weekly sets, no longer.
+ */
+export function servedBy(gen, today, answers, targets = null) {
+  const a = cleanAnswers(answers), limit = a.minutes + 2
+  if (gen.minutes > limit && !(today.minutes > limit && gen.minutes <= today.minutes)) return false
+  if (gen.why.some(w => w.startsWith('no-exercise'))) return false
+  const mine = gen.sessions.map(s => linesOfItems(s.items)), theirs = todayLines(today)
+  // A limitation only ever makes the plan gentler (§3): never more sets in the week, nor longer
+  // sessions, than today's gentle plan.
+  if (a.limits.length && (weekSets(mine) > weekSets(theirs) || gen.minutes > today.minutes)) return false
+  return shortfallOf(mine, targets) < shortfallOf(theirs, targets) - 1e-9 && untrainedOf(mine, targets) <= untrainedOf(theirs, targets)
+}
+
+// Find my plan builds only from exercises with a form guide, so every exercise it hands out is
+// explained from the first session (exercise-guide.test.js); the Coach and MCP use the whole pool.
+export const GUIDED_POOL = POOL.filter(e => e.tier === 0)
+
+const SPLIT = { 'gen-split-full': 'full', 'gen-split-upper-lower': 'upper-lower', 'gen-split-ppl': 'ppl' }
+
+// The generated plan in the starter shape (starterPlanFor's), so the screen and lib/starter.js
+// buildPlanFrom take either.
+function fromGenerated(gen, a, input, today) {
+  const routines = gen.sessions.map(s => [s.key, NAMES[s.key] || s.key, EMOJI[s.kind] || 'figureStrength', linesOfItems(s.items)])
+  const splitCode = gen.why.find(w => SPLIT[w])
+  const why = [a.equipment !== 'gym' ? 'equipment' : splitCode, ...gen.why.filter(w => w !== splitCode)]
+  if (input.days < a.days) why.push('days-capped')
+  if (today.caution) why.push('caution')
+  return {
+    planId: 'generated', split: SPLIT[splitCode], level: today.level, days: input.days,
+    weekdays: gen.sessions.map(s => s.day), routines, schedule: gen.sessions.map(s => [s.day, s.key]),
+    dose: gen.dose, rest: gen.dose.rest, minutes: gen.minutes, why,
+    caution: today.caution, askFirst: today.askFirst, share: gen.share, short: gen.short, extra: gen.extra,
+  }
+}
+
+/**
+ * The plan "Find my plan" shows (§8): the generated plan where it fits the minutes and covers the
+ * muscles' floors better than today's starter plan, otherwise today's plan unchanged. Same shape
+ * as starterPlanFor; a generated plan adds planId 'generated', split, share, short and extra.
+ * `opts`: { kit, machines, targets } as for inputFor.
+ */
+export function planFor(answers, opts = {}) {
+  const today = starterPlanFor(answers)
+  const input = inputFor(answers, opts)
+  if (!input) return today
+  const gen = generatePlan(input, GUIDED_POOL)
+  return servedBy(gen, today, answers, input.targets) ? fromGenerated(gen, cleanAnswers(answers), input, today) : today
 }
 
 /** Every combination of answers (without the limitations), for tests and for checking the catalogue. */
