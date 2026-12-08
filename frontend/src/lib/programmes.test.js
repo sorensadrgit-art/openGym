@@ -7,7 +7,7 @@ import {
   programmeSlot, pctWeight, rpeWeight, importedProgramme, bundleProgramme, programmeRoutineIds, MAX_WEEKS, rpeAs, cleanWeek,
   IMPORT_MAX_SEQUENCE, IMPORT_MAX_TARGETS, IMPORT_MAX_PROGRAMMES,
 } from './programmes.js'
-import { buildSessionEntries } from './session-start.js'
+import { buildSessionEntries, programmePlan } from './session-start.js'
 import { buildCompletedWorkout } from './finish-workout.js'
 import { isWarmupRow } from './workout-model.js'
 import { queueOf } from './queue.js'
@@ -244,6 +244,27 @@ describe('the target of one exercise', () => {
     expect(rpeWeight(s, BENCH, 5, 8, { owned: [90, 96] })).toBe(96)
     expect(rpeWeight(s, BENCH, 20, 6)).toBeNull()       // past the table
     expect(rpeWeight(state(), BENCH, 5, 8)).toBeNull()  // nothing to take it from
+  })
+
+  it('reads a per-side slot\'s reps a side, as its 1RM is estimated a side', () => {
+    // 50 × 5 on each side; the slot asks for 10 reps, 5 a side, at RPE 8.
+    const side = { w: 50, r: 5, done: true }
+    const s = state({ workouts: [{ d: '2026-10-01', routineId: 'A', entries: [{ id: BENCH, rid: 'A', target: { side: true }, sets: [{ sides: { L: side, R: side } }] }] }] })
+    const cfg = { id: BENCH, side: true, sets: 3, reps: 10, weight: 40, mode: 'reps' }
+    const plan = programmePlan(s, cfg, { policy: 'linear', weight: 40 }, { week: 1, weeks: 3, rpe: 8 }, 2.5)
+    expect(plan.prog.rpeW).toBe(rpeWeight(s, BENCH, 5, 8))
+    expect(plan.prog.rpeW).not.toBe(rpeWeight(s, BENCH, 10, 8))
+  })
+
+  it('reads an exercise kept per gym from this gym\'s history alone', () => {
+    const at = (gym, w) => ({ d: '2026-10-01', gym: { id: gym, name: gym }, routineId: 'A', entries: [{ id: BENCH, rid: 'A', sets: [{ w, r: 5, done: true }] }] })
+    const s = state({ activeEquipId: 'a', exGym: { [BENCH]: { split: true } }, workouts: [at('a', 40), at('b', 100)] })
+    const here = state({ workouts: [at('a', 40)] })
+    const cfg = { id: BENCH, sets: 3, reps: 5, weight: 40, mode: 'reps' }
+    const rpe = programmePlan(s, cfg, { policy: 'linear', weight: 40 }, { week: 1, weeks: 3, rpe: 8 }, 2.5)
+    expect(rpe.prog.rpeW).toBe(rpeWeight(here, BENCH, 5, 8))
+    const pct = programmePlan(s, cfg, { policy: 'linear', weight: 40 }, { week: 1, weeks: 3, pct: 75 }, 2.5)
+    expect(pct.weight).toBe(pctWeight(here, BENCH, 75))
   })
 })
 
