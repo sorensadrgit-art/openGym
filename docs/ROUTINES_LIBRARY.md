@@ -53,7 +53,7 @@ the weekly schedule only if they tick it.
 | `split` | a word: `full-body`, `upper-lower`, `ppl`… |
 | `days` | sessions per week, 1-7 (defaults to the schedule's length) |
 | `duration` | minutes per session, 5-300 |
-| `equipment` | catalogue equipment words (`barbell`, `dumbbell`, `cable`, `band`…); empty means body weight only. Left out, it is read off the exercises |
+| `equipment` | catalogue equipment words (`barbell`, `dumbbell`, `cable`, `band`…), plus `pull-up bar`, `dip bars` or `bench` when an exercise needs one; empty means body weight only. Left out, it is read off the exercises |
 | `language` | the language of `title` and session names, `en` by default |
 | `url` | optional https link to the routine's page |
 | `sessions` | 1-7, each a `name` and 1-20 `exercises` |

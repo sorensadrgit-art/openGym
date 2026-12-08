@@ -6,7 +6,7 @@ import { generatePlan, preferredLines, SPLITS } from '../coach/core/plan-generat
 import { POOL } from '../coach/core/plan-pool-data.js';
 import { sessionMinutes } from '../coach/core/session-minutes.js';
 
-const EVERYTHING = [...new Set(POOL.map(e => e.eq)), 'bench', 'adjustable bench', 'pull-up bar'].sort();
+const EVERYTHING = [...new Set(POOL.map(e => e.eq)), 'bench', 'adjustable bench', 'pull-up bar', 'dip bars'].sort();
 const LEVEL = Object.fromEntries(POOL.map(e => [e.id, e.level]));
 const BY_ID = Object.fromEntries(POOL.map(e => [e.id, e]));
 
@@ -47,8 +47,8 @@ test('holds keep the seconds a starter plan gives them', () => {
 
 // A body-weight-only profile owns no bar and no straps: nothing that hangs from a bar or rings
 // may reach its plan (sorensadrgit-art/openGym PR 226 review: skin the cat, the suspended row).
-test('kit: body weight alone gets no bar, ring or suspension moves', () => {
-  for (const id of ['3304', '3296', '0807', '0808', '0806', '0498', '0677', '3314']) {
+test('kit: body weight alone gets no bar, dip, ring or suspension moves', () => {
+  for (const id of ['3304', '3296', '0807', '0808', '0806', '0498', '0677', '3314', '0251', '1442', '3288']) {
     assert.ok(!BY_ID[id] || BY_ID[id].eq !== 'body weight' || BY_ID[id].acc.length, `${id} is in the pool as plain body weight`);
   }
   for (const planId of ['home-bw', 'full-body', 'upper-lower']) {

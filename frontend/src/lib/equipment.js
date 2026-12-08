@@ -9,7 +9,9 @@ import { machineKindOf, profileMachines, NO_MACHINE } from './machine-kinds.js'
 // give away (a dumbbell fly lies on a bench, an inverted row hangs under a bar) carry `nd` from the
 // catalogue's "needs". They sit in the profile checklist beside the real equipment values.
 // "adjustable bench" (1.4.5): one that tilts, for the incline and decline work a flat bench can't do.
-export const ACCESSORIES = ['bench', 'adjustable bench', 'pull-up bar']
+// "dip bars": a dip station, a power tower's handles or a park's parallel bars. Read only off the
+// catalogue's "needs", since a name with "dip" in it is as often a bench or chair dip.
+export const ACCESSORIES = ['bench', 'adjustable bench', 'pull-up bar', 'dip bars']
 
 // Machines that carry their own seat, bar or bench: "lever incline chest press" needs no bench.
 const SELF_CONTAINED = new Set(['leverage machine', 'sled machine', 'assisted'])
@@ -19,6 +21,11 @@ const SELF_CONTAINED = new Set(['leverage machine', 'sled machine', 'assisted'])
 // a jump. A flat bench or any step does those, or nothing at all does.
 const NO_TILT_BENCH = /push[- ]?ups?\b|pushups?\b|plank|pushdown|push press|jump|against (the |a )?wall|on (a )?box|chair|smith bar|suspender|stability ball|step[- ]?up|treadmill|walk|run\b|sprint|bike|cycl/
 
+// Names that read like bar work and are not: a neck drill ("chin tuck", "chin to chest stretch"),
+// a stretch that pulls the knee up, and the "hanging band technique", where weights hang off the
+// barbell on bands. None of them needs a pull-up bar.
+const NO_BAR = /\bchin tucks?\b|\bchin to chest\b|\bknee pull[- ]?up\b|\bhanging band\b/
+
 // Which accessories an exercise needs, e.g. ['bench', 'adjustable bench'] for "dumbbell incline
 // bench press" and ['bench'] for "dumbbell bench press". Incline and decline work on a bench needs
 // one that tilts (#1.4.5 "flat vs adjustable"), so a flat-bench gym is not offered it.
@@ -27,9 +34,9 @@ export function accessoriesOf(ex) {
   const n = ex.n.toLowerCase()
   const need = []
   const tilt = /\bincline\b|\bdecline\b/.test(n) && !NO_TILT_BENCH.test(n)
-  if (/\bbench\b/.test(n) || tilt) need.push('bench')
+  if (/\bbench(es)?\b/.test(n) || tilt) need.push('bench')
   if (tilt) need.push('adjustable bench')
-  if (/pull-up|pull up|chin-up|\bchin\b|hanging|dead hang|muscle-up|muscle up/.test(n)) need.push('pull-up bar')
+  if (/pull-up|pull up|chin-up|\bchin\b|hanging|dead hang|muscle-up|muscle up/.test(n) && !NO_BAR.test(n)) need.push('pull-up bar')
   for (const a of Array.isArray(ex.nd) ? ex.nd : []) if (ACCESSORIES.includes(a) && !need.includes(a)) need.push(a)
   return need
 }
@@ -148,13 +155,18 @@ export function knownKit(S) {
 // ball exercises it always showed, again until it is saved.
 // Version 3 split the adjustable bench off the bench (1.4.5): a profile that had a bench kept its
 // incline and decline work, again until it is saved.
-export const ACC_V = 3
+// Version 4 added the dip bars: a profile with a pull-up bar or gym kit (where there is nearly
+// always a dip station or a power tower) keeps its dips until it is saved; a bare floor does not.
+export const ACC_V = 4
+const DIP_KIT = ['pull-up bar', 'barbell', 'cable', 'leverage machine', 'smith machine']
 export function profileEquipment(p) {
   const have = p?.equipment || []
   if (!p || p.accV === ACC_V) return have
-  const add = (p.accV || 0) < 1 ? [...ACCESSORIES] : []
-  if ((p.accV || 0) < 2 && have.includes('roller')) add.push('massage ball')
-  if ((p.accV || 0) < 3 && (have.includes('bench') || add.includes('bench'))) add.push('adjustable bench')
+  const v = p.accV || 0
+  const add = v < 1 ? [...ACCESSORIES] : []
+  if (v < 2 && have.includes('roller')) add.push('massage ball')
+  if (v < 3 && (have.includes('bench') || add.includes('bench'))) add.push('adjustable bench')
+  if (v < 4 && DIP_KIT.some(k => have.includes(k))) add.push('dip bars')
   return [...new Set([...have, ...add])]
 }
 

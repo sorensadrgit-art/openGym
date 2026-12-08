@@ -95,10 +95,17 @@ const KIT_OF = {
   band: 'band', 'resistance band': 'band',
   'suspension trainer': 'suspension'
 }
-export const KIT = ['bodyweight', 'pull-up bar', 'bench', 'dumbbell', 'kettlebell', 'barbell', 'band', 'cable', 'machine', 'suspension', 'other']
-export const KIT_NAMES = { bodyweight: 'Nothing, just me', 'pull-up bar': 'Pull-up bar', bench: 'Bench', dumbbell: 'Dumbbells', kettlebell: 'Kettlebell', barbell: 'Barbell', band: 'Bands', cable: 'Cable', machine: 'Machines', suspension: 'Suspension trainer', other: 'Other small kit' }
-const NAME_BAR = /pull-?up|chin-?up|hanging|muscle-?up|\bbar hang/
-const NAME_BENCH = /bench|incline|decline/
+export const KIT = ['bodyweight', 'pull-up bar', 'dip bars', 'bench', 'dumbbell', 'kettlebell', 'barbell', 'band', 'cable', 'machine', 'suspension', 'other']
+export const KIT_NAMES = { bodyweight: 'Nothing, just me', 'pull-up bar': 'Pull-up bar', 'dip bars': 'Dip bars', bench: 'Bench', dumbbell: 'Dumbbells', kettlebell: 'Kettlebell', barbell: 'Barbell', band: 'Bands', cable: 'Cable', machine: 'Machines', suspension: 'Suspension trainer', other: 'Other small kit' }
+// Which accessories an exercise needs, read off its name: a hand copy of the app's rule
+// (frontend/src/lib/equipment.js accessoriesOf), because the submit service ships this file alone.
+// Change both together; routines.test.mjs compares them over the whole catalogue.
+const SELF_CONTAINED = new Set(['leverage machine', 'sled machine', 'assisted'])
+const NO_TILT_BENCH = /push[- ]?ups?\b|pushups?\b|plank|pushdown|push press|jump|against (the |a )?wall|on (a )?box|chair|smith bar|suspender|stability ball|step[- ]?up|treadmill|walk|run\b|sprint|bike|cycl/
+const NAME_BAR = /pull-up|pull up|chin-up|\bchin\b|hanging|dead hang|muscle-up|muscle up/
+const NO_BAR = /\bchin tucks?\b|\bchin to chest\b|\bknee pull[- ]?up\b|\bhanging band\b/
+const NAME_BENCH = /\bbench(es)?\b/
+const TILT = /\bincline\b|\bdecline\b/
 
 /** What an exercise needs, as site chips (empty for body weight with nothing else). */
 export function kitOf(e) {
@@ -108,9 +115,13 @@ export function kitOf(e) {
     if (e.eq === 'assisted') { if (e.mk && e.mk !== 'none') out.add('machine') }
     else out.add(KIT_OF[e.eq] || 'other')
   }
-  const needs = new Set(e.needs || [])
-  if (needs.has('pull-up bar') || NAME_BAR.test(e.n)) out.add('pull-up bar')
-  if (needs.has('bench') || NAME_BENCH.test(e.n)) out.add('bench')
+  if (e.n && !SELF_CONTAINED.has(e.eq)) {
+    const n = e.n.toLowerCase()
+    const needs = new Set(e.needs || [])
+    if (needs.has('pull-up bar') || (NAME_BAR.test(n) && !NO_BAR.test(n))) out.add('pull-up bar')
+    if (needs.has('dip bars')) out.add('dip bars')
+    if (needs.has('bench') || needs.has('adjustable bench') || NAME_BENCH.test(n) || (TILT.test(n) && !NO_TILT_BENCH.test(n))) out.add('bench')
+  }
   return [...out]
 }
 
@@ -418,7 +429,7 @@ export function equipmentWords(r, cat) {
   r.sessions.forEach(s => s.exercises.forEach(x => {
     const e = cat.get(x.id)
     if (e?.eq && e.eq !== 'body weight') eq.add(e.eq)
-    kitOf(e).forEach(k => { if (k === 'pull-up bar' || k === 'bench') eq.add(k) })
+    kitOf(e).forEach(k => { if (k === 'pull-up bar' || k === 'dip bars' || k === 'bench') eq.add(k) })
   }))
   return [...eq].sort()
 }

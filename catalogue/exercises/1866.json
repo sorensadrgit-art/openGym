@@ -10,6 +10,9 @@
     "forearms"
   ],
   "category": "calisthenics",
+  "needs": [
+    "pull-up bar"
+  ],
   "description": "Wide-grip pull-up performed on the dip cage that emphasises the lats.",
   "instructions": [
     "Grab the wide handles with your palms facing forward.",

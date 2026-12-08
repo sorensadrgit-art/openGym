@@ -26,6 +26,17 @@ test('an index is refused unless it says what it is, and broken entries are left
   assert.deepEqual(r.entries.map(e => e.id), ['community/a']);
 });
 
+// An index entry that leaves `equipment` out has it read off the exercises: the catalogue
+// equipment and the accessories they need, in the words the routines site writes.
+test('equipment read off the exercises includes the accessories they need', () => {
+  const entry = (...ids) => cleanEntry({ id: 'x/y', title: 'T', sessions: [{ name: 'S', exercises: ids.map(id => ({ id, sets: 3, reps: 8 })) }] });
+  assert.deepEqual(entry('0652').equipment, ['pull-up bar'], 'pull-ups need a bar');
+  assert.deepEqual(entry('0251').equipment, ['dip bars'], 'chest dips need dip bars');
+  assert.deepEqual(entry('0025').equipment, ['barbell', 'bench']);
+  assert.deepEqual(entry('0047').equipment, ['barbell', 'bench'], 'an incline bench is a bench in an index');
+  assert.deepEqual(entry('0662', '0814').equipment, [], 'push-ups and chair dips need nothing');
+});
+
 test('an entry is bounded field by field', () => {
   const e = cleanEntry({ id: 'x/y', title: 'T'.repeat(200), goal: 'world-domination', level: 'advanced', days: 9, url: 'javascript:alert(1)',
     sessions: [{ name: 'S', exercises: [{ id: '0025', sets: 99, reps: 1000, rest: 90 }] }], schedule: [[1, 0], [8, 0], [2, 5]] });

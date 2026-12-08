@@ -14,8 +14,8 @@
  * reach into frontend/, the index is generated and committed — the same arrangement the
  * translated instruction packs in src/instr/ already use.
  *
- * Only the fields the Coach reasons over are kept: an id, a name, and the three taxonomy
- * fields it filters on. Instructions, images and secondary muscles stay out — they would
+ * Only the fields the Coach reasons over are kept: an id, a name, the three taxonomy
+ * fields it filters on, the machine kind and the accessories (bench, bar) the app reads off it. Instructions, images and secondary muscles stay out — they would
  * quadruple a payload the model has no use for.
  *
  * The prompts are generated for a different reason: the server runs under bare node and the
@@ -36,6 +36,9 @@ const outputs = [];
 {
   const src = join(root, 'frontend', 'src', 'lib', 'exercises-data.js');
   const { EXDB } = await import(pathToFileURL(src).href);
+  // The accessories each exercise needs, by the app's own rule (lib/equipment.js accessoriesOf),
+  // so the Coach gates the bench, the bar and the dip bars exactly as the library filter does.
+  const { ACCESSORIES, accessoriesOf } = await import(pathToFileURL(join(root, 'frontend', 'src', 'lib', 'equipment.js')).href);
   // The library slice a prompt gets is capped (MAX_LIBRARY) and takes each body part's entries in
   // this order, so the order decides what the Coach can pick from. Since the catalogue grew past
   // 5,000 exercises (v1.4.0), the well-known core comes first: the 1,324 exercises openGym always
@@ -50,7 +53,10 @@ const outputs = [];
   } catch { /* no catalogue checked out: keep EXDB's order */ }
   const rank = e => (LATE.has(e.cat) ? 2 : classic.size && !classic.has(e.id) ? 1 : 0);
   const ranked = EXDB.map((e, i) => [rank(e), i, e]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const index = ranked.map(([, , e]) => ({ id: e.id, n: e.n, bp: e.bp, tg: e.tg, eq: e.eq, ...(e.mk && e.mk !== 'none' ? { mk: e.mk } : {}) }));
+  const index = ranked.map(([, , e]) => {
+    const acc = accessoriesOf(e);
+    return { id: e.id, n: e.n, bp: e.bp, tg: e.tg, eq: e.eq, ...(e.mk && e.mk !== 'none' ? { mk: e.mk } : {}), ...(acc.length ? { acc } : {}) };
+  });
   // Where the newer lifts and the late group start, so the slice can spread its picks over each
   // group instead of taking a catalogue prefix (#829).
   const startOf = r => { const at = ranked.findIndex(x => x[0] >= r); return at < 0 ? index.length : at; };
@@ -58,6 +64,7 @@ const outputs = [];
     `export const GENERATED_FROM = 'frontend/src/lib/exercises-data.js';\n` +
     `export const COUNT = ${index.length};\n` +
     `export const TIER_STARTS = [${startOf(1)}, ${startOf(2)}];\n` +
+    `export const ACCESSORIES = ${JSON.stringify(ACCESSORIES)};\n` +
     'export const EXERCISES = ' + JSON.stringify(index) + ';\n';
   outputs.push({ file: join(core, 'library-data.js'), body, note: `${index.length} exercises` });
 }

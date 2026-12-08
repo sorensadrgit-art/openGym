@@ -9,6 +9,9 @@
     "front delts"
   ],
   "category": "calisthenics",
+  "needs": [
+    "dip bars"
+  ],
   "description": "A dip with a band under your knees to help with the load while building triceps and chest strength.",
   "instructions": [
     "Loop a band across dip bars and place your knees in it.",
