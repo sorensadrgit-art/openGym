@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { planFor, planOptsFor, starterPlanFor, cleanAnswers, levelFor, sessionMinutes, everyAnswer, GOALS, EQUIPMENT, EXPERIENCE, DAYS, MINUTES, LIMITS, DEFAULT_ANSWERS } from './planner.js'
+import { planFor, planOptsFor, starterPlanFor, inputFor, draftInputFor, cleanAnswers, levelFor, sessionMinutes, everyAnswer, GOALS, EQUIPMENT, EXPERIENCE, DAYS, MINUTES, LIMITS, DEFAULT_ANSWERS } from './planner.js'
 import { STARTER_PLANS } from '../../../api/coach/core/starter-plans.js'
+import { BUCKET_KIT } from '../../../api/coach/core/plan-kit.js'
 import { buildPlanFrom } from './starter.js'
 import { EXIDX } from './exercises.js'
 import { targetOf } from './muscle-targets.js'
@@ -283,6 +284,33 @@ describe('planFor', () => {
       else expect(p.minutes, label).toBeLessThanOrEqual(today.minutes)
     }
   }, 60000)
+})
+
+describe('draftInputFor (an assistant\'s draft, MCP draft_plan)', () => {
+  const f = { goal: 'general', days: 3, minutes: 45, equipment: 'gym', experience: 'some', caution: false }
+  it('matches inputFor for answers Find my plan generates for', () => {
+    expect(draftInputFor(f)).toEqual(inputFor({ ...f, limits: [] }))
+  })
+  it('a caution flag gives the gentle dose, as a ticked limitation does', () => {
+    expect(draftInputFor({ ...f, caution: true })).toEqual(inputFor({ ...f, limits: ['back'] }))
+  })
+  it('drafts where Find my plan would hand out 5x5, with the full-body preferences and the trained strength dose', () => {
+    const strong = { ...f, goal: 'strength', minutes: 60 }
+    expect(inputFor({ ...strong, limits: [] })).toBe(null)
+    const input = draftInputFor(strong)
+    expect(input.planId).toBe('full-body')
+    // some experience is still a beginner's dose; a regular gets the trained strength dose
+    expect(input.dose).toEqual({ sets: 3, reps: 8, rest: 120 })
+    expect(inputFor({ ...strong, experience: 'regular', limits: [] })).toBe(null)
+    expect(draftInputFor({ ...strong, experience: 'regular' }).dose).toEqual({ sets: 4, reps: 6, rest: 150 })
+  })
+  it('caps the days by experience, as the quiz does', () => {
+    expect(draftInputFor({ ...f, days: 5, experience: 'never' }).days).toBe(3)
+  })
+  it('the gym bucket takes the profile kit, the others their bucket', () => {
+    expect(draftInputFor(f, { kit: ['body weight'] }).kit).toEqual(['body weight'])
+    expect(draftInputFor({ ...f, equipment: 'bands' }, { kit: ['body weight'] }).kit).toEqual([...BUCKET_KIT.bands])
+  })
 })
 
 describe('planOptsFor', () => {

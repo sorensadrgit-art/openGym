@@ -68,7 +68,7 @@ the server's stderr.
 
 ## Tools
 
-Eleven read-only tools, and four that write:
+Fourteen read-only tools, and eight that write:
 
 | Tool | What it answers |
 |---|---|
@@ -83,6 +83,7 @@ Eleven read-only tools, and four that write:
 | `muscle_balance` | Which muscles I've trained this week/month/all-time, ranked + which I've neglected. |
 | `get_programme` | My programmes (routines as a block of weeks with %1RM / RPE targets), and which week of the running one I'm in. |
 | `search_exercises` | Which exercise ids match "romanian deadlift" or "rear delt, dumbbell"? The library (built in plus your own) with body part, target and equipment, so a routine the assistant writes uses the exact exercise. |
+| `draft_plan` | Draft me a plan: 3 days, 45 minutes, a gym. A week from openGym's own plan generator (the one behind Find my plan), from your goal, days, minutes, equipment (your active equipment profile for a gym) and experience, aimed at your muscle targets. It says which muscles fall short and what would cover them, and hands the routines over ready for `create_routine`. Saves nothing. |
 | `log_workout` | *Writes.* "I did dumbbell curls, 12 kg, 12/12/10" → a logged session in your history, on every device. Cardio too: "20 min treadmill at 3.5 mph, incline 7". Needs pairing or a token: [Logging workouts](#logging-workouts). |
 | `create_routine` | *Writes.* "Squat 5 × 5 at 100 kg, plank 3 × 60 s, Tuesdays and Fridays" → a routine in your plan. |
 | `update_routine` | *Writes.* Rename, replace or append exercises, move to other weekdays; every slot keeps the settings you did not mention. `expected_revision` makes it all-or-nothing against what you saw. |
