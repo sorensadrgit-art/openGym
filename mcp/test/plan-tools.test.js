@@ -7,6 +7,7 @@ import { _seedStateForTests } from '../src/state.js'
 import { draftPlan } from '../src/plan-tools.js'
 import { toolAllowed, ALL_TOOLS } from '../src/server.js'
 import { createRoutineTool } from '../src/routine-tools.js'
+import { createRoutine } from '../../frontend/src/lib/routine-write.js'
 import { validatePlan } from '../../api/coach/core/validate.js'
 import { kitFits } from '../../api/coach/core/plan-kit.js'
 import { POOL } from '../../api/coach/core/plan-pool-data.js'
@@ -130,8 +131,27 @@ describe('draft_plan', () => {
     const none = out.short.filter(s => s.weekly_sets < 1)
     expect(none.length).toBeGreaterThan(0)
     const text = out.notes.join(' ')
-    expect(text).toContain('no hard set at all')
+    // 0.8 sets is less than one, not none
+    expect(text).toContain('less than one hard set a week')
+    expect(text).not.toMatch(/no hard set at all/)
     for (const s of none) expect(text).toContain(s.name)
     expect(text).not.toMatch(/every muscle gets some work/)
+  })
+  test('the description promises nothing the generator does not always do', () => {
+    // twice a week is what it aims for, not what every answer gets (2 days x 20 min, for one)
+    expect(draftPlan.description).not.toMatch(/trains every muscle on at least two days/)
+  })
+
+  test('saves next to routines of the same name, which Find my plan gives everyone', () => {
+    const S = { routines: [{ id: 'a', name: 'Full Body A', ex: [] }, { id: 'b', name: 'Full Body B', ex: [] }, { id: 'c', name: 'full body b (2)', ex: [] }], week: {} }
+    const out = draft(S)
+    const doc = structuredClone(S)
+    for (const args of out.save_with_create_routine) {
+      const res = createRoutine(doc, args)
+      expect(res.problems, JSON.stringify(res.problems)).toBeUndefined()
+    }
+    expect(out.save_with_create_routine.map(r => r.name)).toEqual(['Full Body A (2)', 'Full Body B (3)', 'Full Body C'])
+    expect(out.week.map(d => d.routine)).toEqual(out.save_with_create_routine.map(r => r.name))
+    expect(out.next).toMatch(/already planned/)
   })
 })

@@ -42,7 +42,7 @@ function shortNote(short, extra) {
 export const draftPlan = {
   name: 'draft_plan',
   description: [
-    'Draft a week of training with openGym\'s own plan generator, the one behind "Find my plan": it builds each session from movement patterns, trains every muscle on at least two days, and fills each muscle toward its weekly set target (the user\'s own targets if they set any) within the minutes given.',
+    'Draft a week of training with openGym\'s own plan generator, the one behind "Find my plan": it builds each session from movement patterns, aims to train each muscle on two days a week, and fills each muscle toward its weekly set target (the user\'s own targets if they set any) within the minutes given.',
     'Equipment "gym" uses the user\'s active equipment profile when they have one; the others are fixed kits (dumbbells, bands, none = body weight only, hotel = body weight and chairs).',
     'Days are capped by experience (never: 3, some: 4, regular: 5). Set caution for any injury, condition or limitation: the draft is gentler, and it says to check with a doctor or physiotherapist first.',
     'It saves nothing. Show the draft and its notes (they say honestly which muscles fall short), then save each routine with create_routine using save_with_create_routine, dry_run: true first, once the user agrees.',
@@ -70,7 +70,7 @@ export const draftPlan = {
         notes.push(shortNote(gen.short, gen.extra))
         // Under one hard set a week is no training for that muscle; say so by name.
         const none = gen.short.filter(s => s.sets < 1 - 1e-9).map(s => muscleName(s.muscle))
-        if (none.length) notes.push(`These get no hard set at all: ${list(none)}.`)
+        if (none.length) notes.push(`These get less than one hard set a week: ${list(none)}.`)
       }
       else if (code.startsWith('no-exercise:')) notes.push(`No exercise for ${PATTERN[code.slice(12)] || code.slice(12)} fits this equipment, so that slot is left out.`)
       else if (NOTE[code]) notes.push(NOTE[code])
@@ -79,8 +79,17 @@ export const draftPlan = {
     if (caution) notes.push('A gentler plan, two sets of 12 at most. Please check with a doctor or physiotherapist before starting: they know the user\'s situation and this app does not.')
 
     const plan = toCoachPlan(gen, { name: 'Drafted plan', summary: notes[0] || '' })
+    // create_routine refuses a name the profile has, and Find my plan's routines carry these very
+    // names: "Full Body A" becomes "Full Body A (2)" next to an existing one.
+    const taken = new Set((S.routines || []).map(r => String(r?.name || '').toLowerCase()))
+    const freeName = base => {
+      let name = base
+      for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${base} (${n})`
+      taken.add(name.toLowerCase())
+      return name
+    }
     const save = gen.sessions.map(s => ({
-      name: NAMES[s.key] || s.key,
+      name: freeName(NAMES[s.key] || s.key),
       weekdays: [WEEKDAYS[s.day]],
       exercises: s.items.map(item => ({
         exercise: item.id, sets: item.sets,
@@ -108,7 +117,7 @@ export const draftPlan = {
       week,
       plan,
       save_with_create_routine: save,
-      next: 'Show the user the draft and its notes. To save it, call create_routine once per entry of save_with_create_routine, with dry_run: true first, and save after the user agrees.',
+      next: 'Show the user the draft and its notes. To save it, call create_routine once per entry of save_with_create_routine, with dry_run: true first, and save after the user agrees. create_routine puts each routine on its weekday next to whatever is already planned there: if the draft replaces their current plan, ask first what to do with those routines.',
     }
   },
 }
