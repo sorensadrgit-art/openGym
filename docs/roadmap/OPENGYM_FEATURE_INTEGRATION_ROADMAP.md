@@ -30,6 +30,23 @@ under `docs/superpowers/plans/`. Agents never merge.
 Phase 1 can run as three independent PRs, since they touch separate functions. Every PR
 carries its tests, the MCP caller check, and the locale strings.
 
+### Round 2 (proposed 2026-12-08, not approved)
+
+Phases 1 to 6 are built. Round 2 scored 22 more candidates (N1 to N22) from the upstream
+backlog and six more projects: [ROUND2_SOURCES_AUDIT.md](../research/ROUND2_SOURCES_AUDIT.md),
+[ROUND2_OPPORTUNITY_RANKING.md](../research/ROUND2_OPPORTUNITY_RANKING.md). All are
+reimplementations from descriptions or textbook formulas; none needs a dependency, a migration,
+third-party data or media.
+
+| Phase | Items | Score | Gate | Size |
+|---|---|---|---|---|
+| 7. Use what is logged | N1 weight for a reps-and-RPE target, N2 smoothed weight trend and goal date, N4 top-N rank of a set, N6 anniversaries | 86, 86, 82, 81 | Owner approval; D3-style default for N1 (off until chosen) | 4 × S |
+| 8. Goals | N3 goals per exercise, N5 favourite lifts on Home | 83, 81 | Owner approval; one new synced field (both sync sides change together) | M, S |
+| 9. Session shape | N7 general AMRAP set, N8 choose which session edits go back into the routine | 80, 78 | Owner approval | S, M |
+
+N9 to N22 wait for the owner; N13 (more relative-strength scores) and N16 (BMR and energy) are
+the cheapest of them.
+
 ## Decisions for the owner
 
 | # | Decision | Blocks | Default if unanswered |
@@ -41,6 +58,10 @@ carries its tests, the MCP caller check, and the locale strings.
 | D5 | Provide Flex and Garmin export files that may be committed as fixtures | Phase 6 | O8 and O9 are built but not accepted until a real Flex `graphs.csv` and a real Garmin strength `.fit` read as expected |
 | D6 | Web Bluetooth heart rate | none (out of scope) | Stays out; it was removed on 2026-12-06 |
 | D7 | List `fit-file-parser` (MIT, already shipped inside sports-lib) as a direct frontend dependency, so O9 can read FIT set messages | O9 | **Answered 2026-12-08: yes**, pinned to the 6.2.7 already in the lockfile |
+| D8 | `lib/strength-level.js` thresholds are rounded from strengthlevel.com's tables: keep, re-source from published research, or replace | none (an existing feature) | Keep as is; add no more third-party standards |
+| D9 | Friends between two profiles on one server (a feed, as LiftLog does with end-to-end encryption) | Out of round 2 | Out |
+| D10 | Show BMR, daily energy and waist ratios (N16), which reads as health guidance | N16 | Not built |
+| D11 | Sign-in from a trusted reverse proxy's user header (#522) | Out of round 2 | Out; OIDC covers proxies with a login of their own |
 
 ## Out of scope
 
@@ -52,5 +73,7 @@ carries its tests, the MCP caller check, and the locale strings.
 
 ## Next step
 
-On approval of phase 1, write three plans under `docs/superpowers/plans/` (one per item, in the
-`EP-xx` format already used there), then implement them test-first, one draft PR each.
+Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
+
+Round 2: on approval of phase 7, write one plan per item under `docs/superpowers/plans/`, then
+implement them test-first, one draft PR each.
