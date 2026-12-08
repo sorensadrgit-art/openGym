@@ -21,15 +21,14 @@
 // Ticking a limitation only ever makes the plan gentler. It diagnoses nothing, is never stored,
 // and two of the answers add a line asking the person to check with a professional first.
 import { STARTER_PLANS } from '../../../api/coach/core/starter-plans.js'
-import { WEEKDAYS, DEFAULT_REST, sessionMinutes, writtenRestFor } from '../../../api/coach/core/session-minutes.js'
-import { BUCKET_KIT } from '../../../api/coach/core/plan-kit.js'
+import { WEEKDAYS, sessionMinutes, writtenRestFor } from '../../../api/coach/core/session-minutes.js'
 import { targetsFor, generatePlan } from '../../../api/coach/core/plan-generator.js'
 import { NAMES, EMOJI } from '../../../api/coach/core/plan-coach.js'
 import { TARGET_MUSCLES, POOL } from '../../../api/coach/core/plan-pool-data.js'
 import { ALL_EQUIPMENT, activeProfile, profileEquipment } from './equipment.js'
 import { profileMachines } from './machine-kinds.js'
 import { ownsNoDumbbells } from './dumbbells.js'
-import { targetOf } from './muscle-targets.js'
+import { levelFor, MAX_DAYS, planIdFor, doseFor, buildInput, targetsOf } from '../../../api/coach/core/plan-input.js'
 import { musclesOf } from './muscles.js'
 import { EXIDX } from './exercises.js'
 
@@ -59,49 +58,11 @@ export function cleanAnswers(a) {
   }
 }
 
-/** The experience level (lib/experience.js) an answer stands for. The quiz never says Experienced. */
-export const levelFor = experience => (experience === 'regular' ? 'intermediate' : 'beginner')
-
-// The most days a week the plan will ask of someone: three when they have never lifted, four
-// with a little behind them. More is not better in the first months, recovered is.
-const MAX_DAYS = { never: 3, some: 4, regular: 5 }
-
-
-const AWAY = { dumbbells: 'dumbbells', bands: 'bands', none: 'home-bw', hotel: 'hotel' }
-
-function planIdFor(a, days, caution) {
-  if (AWAY[a.equipment]) return AWAY[a.equipment]
-  if (a.experience === 'never') return 'full-body'
-  // Five sets of five heavy is an hour's work and no place to start gently.
-  if (a.goal === 'strength' && days <= 3 && a.minutes >= 60 && !caution) return '5x5'
-  if (days >= 5 && a.experience === 'regular') return 'ppl'
-  if (days >= 4) return 'upper-lower'
-  return 'full-body'
-}
-
-// Where a new lifter starts, by goal. Rest in seconds.
-const BEGINNER_DOSE = {
-  general: { sets: 2, reps: 12, rest: 75 },
-  muscle: { sets: 3, reps: 10, rest: 90 },
-  strength: { sets: 3, reps: 8, rest: 120 },
-  fatloss: { sets: 2, reps: 12, rest: 60 },
-  mobility: { sets: 2, reps: 12, rest: 60 },
-}
-// For someone who trains already the plans are right as written; only these goals change them.
-const TRAINED_DOSE = {
-  fatloss: { sets: 3, reps: 12, rest: 60 },
-  mobility: { sets: 2, reps: 12, rest: 60 },
-}
-const GENTLE_DOSE = { sets: 2, reps: 12, rest: 90 }
+/** The experience level (lib/experience.js) an answer stands for. The quiz never says Experienced.
+ * levelFor, MAX_DAYS, planIdFor and doseFor live in api/coach/core/plan-input.js, shared with the Coach. */
+export { levelFor }
 // What the estimate assumes between sets when the plan is left as written (session-minutes.js).
 export { writtenRestFor }
-
-function doseFor(a, planId, caution) {
-  if (caution) return { ...GENTLE_DOSE }
-  if (levelFor(a.experience) === 'beginner') return { ...BEGINNER_DOSE[a.goal] }
-  if (a.goal === 'strength' && planId !== '5x5') return { sets: 4, reps: 6, rest: 150 }
-  return TRAINED_DOSE[a.goal] ? { ...TRAINED_DOSE[a.goal] } : null
-}
 
 const isTimed = line => line[3] === 'time'
 const dosed = (line, dose) => {
@@ -169,9 +130,6 @@ export function starterPlanFor(answers) {
 // --- The plan generator (api/coach/core/plan-generator.js, roadmap O7) ---
 // Design: docs/superpowers/specs/2026-12-08-plan-generator-design.md.
 
-// What a trained lifter starts at when the goal leaves the written plan as it is (§5.6).
-const TRAINED_DEFAULT = { sets: 3, reps: 10, rest: DEFAULT_REST }
-
 /**
  * The generator's input for a set of answers, or null where it does not apply: the mobility goal
  * and the answers that get 5x5 keep today's plan (§5.8). `opts`: { kit, machines, targets } from
@@ -179,7 +137,7 @@ const TRAINED_DEFAULT = { sets: 3, reps: 10, rest: DEFAULT_REST }
  */
 export function inputFor(answers, opts = {}) {
   const a = cleanAnswers(answers)
-  return buildInput(a, a.limits.length > 0, opts, true)
+  return buildInput(a, a.limits.length > 0, gymKit(opts), true)
 }
 
 /**
@@ -190,33 +148,21 @@ export function inputFor(answers, opts = {}) {
  */
 export function draftInputFor(fields, opts = {}) {
   const f = fields && typeof fields === 'object' ? fields : {}
-  return buildInput(cleanAnswers({ ...f, limits: [] }), f.caution === true, opts, false)
+  return buildInput(cleanAnswers({ ...f, limits: [] }), f.caution === true, gymKit(opts), false)
 }
 
-function buildInput(a, caution, opts, allow5x5) {
-  if (a.goal === 'mobility') return null
-  const days = Math.min(a.days, MAX_DAYS[a.experience])
-  let planId = planIdFor(a, days, caution)
-  if (planId === '5x5') {
-    if (allow5x5) return null
-    planId = 'full-body'
-  }
-  return {
-    goal: a.goal, days, minutes: a.minutes,
-    kit: BUCKET_KIT[a.equipment] ? [...BUCKET_KIT[a.equipment]] : [...(opts.kit || ALL_EQUIPMENT)],
-    machines: opts.machines || null, caution,
-    dose: doseFor(a, planId, caution) || { ...TRAINED_DEFAULT },
-    targets: opts.targets || null, maxDays: MAX_DAYS[a.experience], planId,
-  }
+// A gym without an equipment profile has every equipment value.
+function gymKit(opts = {}) {
+  return { ...opts, kit: opts.kit || ALL_EQUIPMENT }
 }
 
 /** planFor's `opts` from the app state: the active equipment profile (as lib/equipment.js exAvailable reads it) and the personal targets. */
 export function planOptsFor(S) {
   const p = activeProfile(S)
   const kit = p ? profileEquipment(p).filter(e => !(e === 'dumbbell' && ownsNoDumbbells(S))) : null
-  // Each muscle's range as Settings and Stats show it (lib/muscle-targets.js targetOf: older keys,
+  // Each muscle's range as Settings and Stats show it (plan-input.js targetOf: older keys,
   // numbers typed as text, the limits), so the plan aims at the ranges the person sees.
-  const targets = S?.muscleTargets ? Object.fromEntries(TARGET_MUSCLES.map(m => [m, targetOf(S, m)])) : null
+  const targets = targetsOf(S)
   return { kit, machines: p ? profileMachines(p) : null, targets }
 }
 
