@@ -106,7 +106,9 @@ function planEntry(stored, cfg, routine, { noProg = false, day } = {}) {
   const meaning = dbLoadFor(stored, cfg)
   const st = historyAs(stored, cfg.id, meaning)
   // `plan` is kept on the entry purely so the workout can explain the number it chose.
-  let plan = noProg ? { policy: 'off', kind: 'off' } : nextPrescription(st, cfg, routine, { today: day || stored?.active?.d || todayISO() })
+  // The day the session is built for: the one asked for, else the running session's, else today.
+  const iso = day || stored?.active?.d || todayISO()
+  let plan = noProg ? { policy: 'off', kind: 'off' } : nextPrescription(st, cfg, routine, { today: iso })
   // The warm-up ramp and the prescription snap to the exercise's own increment (1.25 kg
   // plates exist), not the unit default; a timed exercise's `inc` is seconds, so it keeps the
   // default for its optional load.
@@ -114,11 +116,10 @@ function planEntry(stored, cfg, routine, { noProg = false, day } = {}) {
   // A running programme's target for this exercise this week (lib/programmes.js) replaces the
   // policy's prescription: the weight from the %1RM, the reps from the routine, so neither the
   // policy nor "Your last session" moves numbers the programme set.
-  const slot = noProg ? null : programmeSlot(stored, routine?.id, cfg.id, stored?.active?.d || todayISO())
+  const slot = noProg ? null : programmeSlot(stored, routine?.id, cfg.id, iso)
   // A deload week of your own (lib/deload-cycle.js), with no programme running: fewer work sets,
   // the weight and reps where they were, and the session kept out of progression (the caller
   // reads `deload`). Only a lifting exercise of a routine; a timed hold or cardio trains as usual.
-  const iso = stored?.active?.d || todayISO()
   const cycle = !noProg && !slot && !!routine && modeOf(cfg) === 'reps' && !(Array.isArray(cfg.pyramid) && cfg.pyramid.length)
     && isDeloadDay(stored, iso, !!programmeStatus(stored, iso)?.current)
   if (cycle) {

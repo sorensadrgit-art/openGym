@@ -85,7 +85,7 @@ import { relativeSeries } from './lib/relative-strength.js'
 import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, entryDbLoad, currentDbLoad, isOneArm, dumbbellsOf, withDumbbells, ownsNoDumbbells, withNoDumbbells, presetWeights, cleanWeights, canHaveStack, stackOf, withStack, stackFromStep, parseWeightList } from './lib/dumbbells.js'
 import { nextStep } from './lib/weight-step.js'
 import { policyFor, profileRule, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS, DENSITY_FLOOR, dupReps, maxRpeOf, MAX_RPE_MIN, MAX_RPE_MAX, waveWeeksOf, waveSettingsOf, sumTargetOf } from './lib/progression.js'
-import { previewRule, previewText } from './lib/rule-preview.js'
+import { previewLine } from './lib/rule-preview.js'
 import { layoffGapOf, LAYOFF_GAP_DEFAULT, LAYOFF_GAP_MIN, LAYOFF_GAP_MAX } from './lib/layoff.js'
 import { normalizeRepRange } from './lib/rep-range.js'
 import { isBackoff, backoffWeights } from './lib/backoff.js'
@@ -2679,11 +2679,12 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit, perSide, bw, fall
   const capRpe = c.maxRpe != null ? (maxRpeOf(c) ?? c.maxRpe) : null
   const capInRir = useStore(st => effortOf(st.S)) === 'rir'
   // What the rule does over the next sessions if every rep is done (N10, lib/rule-preview.js),
-  // from your own history and the draft as it stands, before anything is saved.
+  // from your own history and the draft as it stands, before anything is saved. The draft is in
+  // the exercise's unit (exView above), the store and its history in the profile's.
   const S = useStore(st => st.S)
   const nextUp = useMemo(() => (freestyle || active === 'off' || mode !== 'reps'
     ? ''
-    : previewText(previewRule(S, { ...c, id: ex.id, mode, prog: c.prog || undefined }, routine), S.unit || 'kg')), [S, c, ex.id, mode, routine, freestyle, active])
+    : previewLine(S, { ...c, id: ex.id, mode, prog: c.prog || undefined }, routine)), [S, c, ex.id, mode, routine, freestyle, active])
   // After every hook, so a sheet that switches to a mode with no rule to pick keeps their order.
   if (options.length < 2) return null
   const deloadPercent = Math.round((c.deloadFactor != null && Number.isFinite(Number(c.deloadFactor)) ? Number(c.deloadFactor) : 0.9) * 100)

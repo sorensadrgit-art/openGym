@@ -3,6 +3,7 @@ import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { EXDB } from './lib/exercises.js'
+import { withExUnit } from './lib/ex-unit.js'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { exConfigSheet } from './sheets.jsx'
@@ -42,7 +43,7 @@ describe('exercise settings: the next sessions under the rule', () => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
     bindUI(useUI)
     useUI.setState({ sheets: [] })
-    useStore.setState(s => ({ S: { ...s.S, unit: 'kg', workouts: [] } }))
+    useStore.setState(s => ({ S: { ...s.S, unit: 'kg', workouts: [], exUnit: {} } }))
     document.body.innerHTML = ''
   })
   afterEach(() => { act(() => { mounted.splice(0).forEach(([root, host]) => { root.unmount(); host.remove() }) }) })
@@ -58,6 +59,13 @@ describe('exercise settings: the next sessions under the rule', () => {
     expect(host.textContent).toMatch(/If every rep is done: 3 × 10 @ 40 → 3 × 8 @ 42\.5/)
   })
 
+  it('shows a lift pinned to pounds in pounds, read from the history in kg', () => {
+    useStore.setState(s => ({ S: { ...s.S, exUnit: withExUnit({}, ex.id, 'lb', 1) } }))
+    // Stored in the kg profile: 225 lb and a 5 lb step.
+    const host = open({ prog: 'linear', weight: 102.0582, inc: 2.26796 })
+    expect(host.textContent).toContain('If every rep is done: 3 × 12 @ 225 → 3 × 12 @ 230 → 3 × 12 @ 235 → 3 × 12 @ 240 lb')
+  })
+
   it('shows nothing with no automatic progression', () => {
     const host = open({ prog: 'off' })
     expect(host.textContent).not.toContain('If every rep is done')
@@ -69,7 +77,7 @@ describe('exercise settings: a mode with no rule to pick', () => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
     bindUI(useUI)
     useUI.setState({ sheets: [] })
-    useStore.setState(s => ({ S: { ...s.S, unit: 'kg', workouts: [] } }))
+    useStore.setState(s => ({ S: { ...s.S, unit: 'kg', workouts: [], exUnit: {} } }))
     document.body.innerHTML = ''
   })
   afterEach(() => { act(() => { mounted.splice(0).forEach(([root, host]) => { root.unmount(); host.remove() }) }) })
