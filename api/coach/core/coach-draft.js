@@ -7,7 +7,7 @@ import { buildInput, targetsOf, MAX_DAYS } from './plan-input.js';
 import { generatePlan } from './plan-generator.js';
 import { toCoachPlan } from './plan-coach.js';
 import { POOL } from './plan-pool-data.js';
-import { DEFAULT_REST } from './session-minutes.js';
+import { DEFAULT_REST, sessionMinutes } from './session-minutes.js';
 import { gymMachines, ownsNoDumbbells, benchKind, equipmentAllows, machineAllows } from './library.js';
 
 const GOALS = new Set(['strength', 'muscle', 'general', 'fatloss']);
@@ -91,7 +91,9 @@ export function placeDays(engineDays, preferred) {
   return options.reduce((best, o) => (better(o, best, engineDays) ? o : best));
 }
 
-function gapsOf(asked, input, minutes, sessionMin, gen, caution, experience) {
+const linesOf = r => r.ex.map(e => (e.mode === 'time' ? [e.id, e.sets, e.sec, 'time'] : [e.id, e.sets, e.reps]));
+
+function gapsOf(asked, input, minutes, sessionMin, gen, caution, experience, plan) {
   const gaps = [];
   if (asked > input.days) {
     const why = input.days === MAX_DAYS[experience] && DAY_CAP_WHY[experience] || 'openGym plans at most 5 days';
@@ -99,7 +101,9 @@ function gapsOf(asked, input, minutes, sessionMin, gen, caution, experience) {
   }
   // The engine keeps a floor of exercises and sets, so a long rest and little time can run over; it
   // may run up to GRACE minutes over the answer without a word, as Find my plan does.
-  if (gen.minutes > sessionMin + GRACE) gaps.push(`The draft runs about ${gen.minutes} minutes a session, over their ${sessionMin}. Trim it to fit: fewer sets, or supersets.`);
+  // Only the sessions that run over are named, each with its own estimate.
+  const over = plan.routines.map(r => [r.id, sessionMinutes(linesOf(r), input.dose.rest, input.dose.next)]).filter(([, m]) => m > sessionMin + GRACE);
+  if (over.length) gaps.push(`These sessions run over their ${sessionMin} minutes: ${over.map(([id, m]) => `${id} about ${m}`).join(', ')}. Trim them to fit: fewer sets, or supersets.`);
   else if (sessionMin > minutes) gaps.push(`The draft is built for ${minutes} minutes a session; they have ${sessionMin}. Use the extra time where it helps most, or leave it.`);
   if (gen.short.length) gaps.push(`With this time and equipment, these get fewer weekly sets than their target: ${names(gen.short)}.`);
   const none = gen.short.filter(s => s.sets < 1);
@@ -141,7 +145,7 @@ export function draftForCoach(S, profile) {
     return {
       plan,
       covers: { days: input.days, minutes },
-      gaps: gapsOf(asked, input, minutes, sessionMin, gen, caution, experience),
+      gaps: gapsOf(asked, input, minutes, sessionMin, gen, caution, experience, plan),
       short: gen.short.map(s => ({ muscle: s.muscle, weekly_sets: round1(s.sets) })),
     };
   } catch {
