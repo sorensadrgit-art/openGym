@@ -16,12 +16,13 @@ import { Section, Row, Switch, Button, SelectRow } from './ui.jsx'
 export const healthImportSheet = () => useUI.getState().openSheet(close => <HealthImport close={close} />)
 
 const ERRORS = {
-  type: () => t('Choose a FIT, GPX, TCX, Apple Health export.xml or CSV file.'),
+  type: () => t('Choose a FIT, GPX, TCX or CSV file, or the export of a health app.'),
   size: () => t('This file is too large to read here.'),
   empty: () => t('There is nothing to import in this file.'),
   unreadable: () => t('This file could not be read. It may be damaged, or not what its name says.'),
   notApple: () => t('This XML file is not an Apple Health export.'),
-  zip: () => t('Unzip the export first, then choose the file inside it (export.xml for Apple Health).'),
+  zip: () => t('This browser cannot open a zip. Unzip it first, then choose the file inside it (export.xml or health_connect_export.db).'),
+  notHealth: () => t('openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.'),
 }
 const FIELD = {
   date: () => t('Date'), time: () => t('Time of day'), name: () => t('Name'), sport: () => t('Sport'),

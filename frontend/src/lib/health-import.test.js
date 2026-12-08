@@ -8,7 +8,6 @@ import {
 } from './health-import.js'
 import { workoutFit } from './fit-export.js'
 import { headerKey } from './health-csv.js'
-
 const textFile = (name, text, { stream = true } = {}) => {
   const blob = new Blob([text])
   return Object.assign(blob, { name, ...(stream ? {} : { stream: undefined }) })
@@ -54,8 +53,8 @@ describe('readHealthFile', () => {
     expect(await readHealthFile(textFile('empty.csv', 'Date,Value'))).toEqual({ error: 'empty' })
   })
 
-  it('a zip, another kind of file, an empty file, a file too large: each its own answer', async () => {
-    expect(await readHealthFile(textFile('export.zip', 'PK'))).toEqual({ error: 'zip' })
+  it('a damaged zip, another kind of file, an empty file, a file too large: each its own answer', async () => {
+    expect(await readHealthFile(textFile('export.zip', 'PK'))).toEqual({ error: 'unreadable' })
     expect(await readHealthFile(textFile('photo.jpg', 'x'))).toEqual({ error: 'type' })
     expect(await readHealthFile(textFile('run.fit', ''))).toEqual({ error: 'empty' })
     const big = Object.assign(new Blob(['x']), { name: 'big.fit' })
@@ -71,8 +70,11 @@ describe('readHealthFile', () => {
   it('every source the screen lists has a how-to line and file kinds', () => {
     for (const s of HEALTH_SOURCES) {
       expect(s.how).toBeTruthy()
-      expect(s.accept).toMatch(/^\.\w+(,\.\w+)*$/)
+      // Gadgetbridge's database file has no extension, so its picker takes any file.
+      if (s.id === 'gadgetbridge') expect(s.accept).toBe('')
+      else expect(s.accept).toMatch(/^\.\w+(,\.\w+)*$/)
     }
+    expect(HEALTH_SOURCES.map(s => s.id)).toEqual(['garmin', 'apple', 'healthconnect', 'gadgetbridge', 'watch', 'csv'])
   })
 })
 

@@ -13,7 +13,7 @@ export const CARDS = [
   {
     // N23: any watch or health app, through the file it exports (components/HealthImportSheet.jsx).
     id: 'watch', cat: 'training', name: 'Watch or health app', translate: true, icon: 'watch', tint: 'var(--red)',
-    desc: 'Garmin, Apple Health, Coros, Polar, Suunto, Gadgetbridge or a CSV.',
+    desc: 'Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.',
     syncs: ['Runs, rides, sleep, resting heart rate, HRV, steps and weight.', 'Read from the file on this device, never uploaded.'],
   },
   {
