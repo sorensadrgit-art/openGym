@@ -5961,4 +5961,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "Cíl: 1 trénink týdně, podle vašeho týdenního plánu",
   "Target: a workout every week": "Cíl: trénink každý týden",
   "Target: {0} workouts a week, from your week plan": "Cíl: tréninků týdně: {0}, podle vašeho týdenního plánu",
+  "Full power": "Silový trojboj",
+  "Bench only": "Jen bench",
+  "Equipped": "S výstrojí",
+  "Your best estimated bench press 1RM.": "Tvé nejlepší odhadované 1RM v benchi.",
+  "Your bench press.": "Tvůj bench.",
+  "Equipped changes the IPF GL score only.": "Výstroj mění jen skóre IPF GL.",
 }

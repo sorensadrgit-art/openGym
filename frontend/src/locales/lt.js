@@ -5986,4 +5986,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "Tikslas: 1 treniruotė per savaitę, pagal jūsų savaitės planą",
   "Target: a workout every week": "Tikslas: treniruotė kiekvieną savaitę",
   "Target: {0} workouts a week, from your week plan": "Tikslas: treniruočių per savaitę: {0}, pagal jūsų savaitės planą",
+  "Full power": "Visas jėgos trikovis",
+  "Bench only": "Tik spaudimas gulint",
+  "Equipped": "Su ekipiruote",
+  "Your best estimated bench press 1RM.": "Tavo geriausias įvertintas spaudimo gulint 1RM.",
+  "Your bench press.": "Tavo spaudimas gulint.",
+  "Equipped changes the IPF GL score only.": "Ekipiruotė keičia tik IPF GL balą.",
 }

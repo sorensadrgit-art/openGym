@@ -5961,4 +5961,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "Mục tiêu: 1 buổi tập mỗi tuần, theo kế hoạch tuần của bạn",
   "Target: a workout every week": "Mục tiêu: một buổi tập mỗi tuần",
   "Target: {0} workouts a week, from your week plan": "Mục tiêu: {0} buổi tập mỗi tuần, theo kế hoạch tuần của bạn",
+  "Full power": "Cử tạ đủ 3 môn",
+  "Bench only": "Chỉ đẩy ngực",
+  "Equipped": "Có đồ hỗ trợ",
+  "Your best estimated bench press 1RM.": "1RM đẩy ngực ước tính tốt nhất của bạn.",
+  "Your bench press.": "Mức đẩy ngực của bạn.",
+  "Equipped changes the IPF GL score only.": "Có đồ hỗ trợ chỉ thay đổi điểm IPF GL.",
 };

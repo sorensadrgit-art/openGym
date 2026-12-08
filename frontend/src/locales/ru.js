@@ -5999,4 +5999,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "Цель: 1 тренировка в неделю, по вашему плану недели",
   "Target: a workout every week": "Цель: тренировка каждую неделю",
   "Target: {0} workouts a week, from your week plan": "Цель: тренировок в неделю: {0}, по вашему плану недели",
+  "Full power": "Троеборье",
+  "Bench only": "Только жим лёжа",
+  "Equipped": "В экипировке",
+  "Your best estimated bench press 1RM.": "Твой лучший расчётный 1ПМ в жиме лёжа.",
+  "Your bench press.": "Твой жим лёжа.",
+  "Equipped changes the IPF GL score only.": "Экипировка меняет только очки IPF GL.",
 }

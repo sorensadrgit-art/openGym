@@ -6006,4 +6006,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "เป้าหมาย: 1 ครั้งต่อสัปดาห์ จากแผนรายสัปดาห์ของคุณ",
   "Target: a workout every week": "เป้าหมาย: ออกกำลังกายทุกสัปดาห์",
   "Target: {0} workouts a week, from your week plan": "เป้าหมาย: {0} ครั้งต่อสัปดาห์ จากแผนรายสัปดาห์ของคุณ",
+  "Full power": "เพาเวอร์ลิฟติ้งครบ 3 ท่า",
+  "Bench only": "เบนช์อย่างเดียว",
+  "Equipped": "ใส่อุปกรณ์",
+  "Your best estimated bench press 1RM.": "1RM เบนช์เพรสที่ประเมินได้ดีที่สุดของคุณ",
+  "Your bench press.": "เบนช์เพรสของคุณ",
+  "Equipped changes the IPF GL score only.": "ใส่อุปกรณ์เปลี่ยนเฉพาะคะแนน IPF GL",
 }

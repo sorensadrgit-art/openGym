@@ -6015,4 +6015,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "Ziel: 1 Training pro Woche, aus deinem Wochenplan",
   "Target: a workout every week": "Ziel: jede Woche ein Training",
   "Target: {0} workouts a week, from your week plan": "Ziel: {0} Trainings pro Woche, aus deinem Wochenplan",
+  "Full power": "Kraftdreikampf",
+  "Bench only": "Nur Bankdrücken",
+  "Equipped": "Equipped",
+  "Your best estimated bench press 1RM.": "Dein bestes geschätztes 1RM im Bankdrücken.",
+  "Your bench press.": "Dein Bankdrücken.",
+  "Equipped changes the IPF GL score only.": "Equipped ändert nur den IPF-GL-Wert.",
 }

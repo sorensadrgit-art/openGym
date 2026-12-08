@@ -6050,4 +6050,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "الهدف: تمرين واحد في الأسبوع، من خطة أسبوعك",
   "Target: a workout every week": "الهدف: تمرين كل أسبوع",
   "Target: {0} workouts a week, from your week plan": "الهدف: {0} تمارين في الأسبوع، من خطة أسبوعك",
+  "Full power": "القوة الكاملة",
+  "Bench only": "ضغط الصدر فقط",
+  "Equipped": "بالمعدات",
+  "Your best estimated bench press 1RM.": "أفضل 1RM تقديري لك في ضغط الصدر.",
+  "Your bench press.": "ضغط الصدر لديك.",
+  "Equipped changes the IPF GL score only.": "خيار المعدات يغيّر نتيجة IPF GL فقط.",
 }

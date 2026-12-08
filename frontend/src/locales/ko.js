@@ -5995,4 +5995,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "목표: 주 1회 운동, 주간 계획 기준",
   "Target: a workout every week": "목표: 매주 한 번 운동",
   "Target: {0} workouts a week, from your week plan": "목표: 주 {0}회 운동, 주간 계획 기준",
+  "Full power": "3대 종목",
+  "Bench only": "벤치만",
+  "Equipped": "장비",
+  "Your best estimated bench press 1RM.": "벤치프레스 최고 추정 1RM입니다.",
+  "Your bench press.": "내 벤치프레스.",
+  "Equipped changes the IPF GL score only.": "장비 선택은 IPF GL 점수만 바꿉니다.",
 }

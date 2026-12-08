@@ -6074,4 +6074,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "লক্ষ্য: সপ্তাহে ১টি ওয়ার্কআউট, আপনার সাপ্তাহিক পরিকল্পনা থেকে",
   "Target: a workout every week": "লক্ষ্য: প্রতি সপ্তাহে একটি ওয়ার্কআউট",
   "Target: {0} workouts a week, from your week plan": "লক্ষ্য: সপ্তাহে {0}টি ওয়ার্কআউট, আপনার সাপ্তাহিক পরিকল্পনা থেকে",
+  "Full power": "পূর্ণ পাওয়ারলিফটিং",
+  "Bench only": "শুধু বেঞ্চ",
+  "Equipped": "সরঞ্জামসহ",
+  "Your best estimated bench press 1RM.": "আপনার বেঞ্চ প্রেসের সেরা আনুমানিক 1RM।",
+  "Your bench press.": "আপনার বেঞ্চ প্রেস।",
+  "Equipped changes the IPF GL score only.": "সরঞ্জামসহ বাছলে শুধু IPF GL স্কোর বদলায়।",
 }

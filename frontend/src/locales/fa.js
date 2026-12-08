@@ -5961,4 +5961,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "هدف: ۱ تمرین در هفته، از برنامهٔ هفتگی شما",
   "Target: a workout every week": "هدف: یک تمرین در هر هفته",
   "Target: {0} workouts a week, from your week plan": "هدف: {0} تمرین در هفته، از برنامهٔ هفتگی شما",
+  "Full power": "پاورلیفتینگ کامل",
+  "Bench only": "فقط پرس سینه",
+  "Equipped": "با تجهیزات",
+  "Your best estimated bench press 1RM.": "بهترین 1RM تخمینی شما در پرس سینه.",
+  "Your bench press.": "پرس سینه شما.",
+  "Equipped changes the IPF GL score only.": "گزینه تجهیزات فقط امتیاز IPF GL را تغییر می‌دهد.",
 }

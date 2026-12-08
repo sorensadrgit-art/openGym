@@ -5995,4 +5995,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "Objetivo: 1 treino por semana, do seu plano semanal",
   "Target: a workout every week": "Objetivo: um treino todas as semanas",
   "Target: {0} workouts a week, from your week plan": "Objetivo: {0} treinos por semana, do seu plano semanal",
+  "Full power": "Powerlifting completo",
+  "Bench only": "Só supino",
+  "Equipped": "Equipado",
+  "Your best estimated bench press 1RM.": "O teu melhor 1RM estimado no supino.",
+  "Your bench press.": "O teu supino.",
+  "Equipped changes the IPF GL score only.": "Equipado muda só a pontuação IPF GL.",
 }

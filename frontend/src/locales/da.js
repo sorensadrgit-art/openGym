@@ -5935,4 +5935,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "Mål: 1 træning om ugen, fra din ugeplan",
   "Target: a workout every week": "Mål: en træning hver uge",
   "Target: {0} workouts a week, from your week plan": "Mål: {0} træninger om ugen, fra din ugeplan",
+  "Full power": "Fuld styrkeløft",
+  "Bench only": "Kun bænkpres",
+  "Equipped": "Udstyr",
+  "Your best estimated bench press 1RM.": "Dit bedste estimerede 1RM i bænkpres.",
+  "Your bench press.": "Dit bænkpres.",
+  "Equipped changes the IPF GL score only.": "Udstyr ændrer kun IPF GL-scoren.",
 }

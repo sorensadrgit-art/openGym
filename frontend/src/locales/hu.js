@@ -5998,4 +5998,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "Cél: heti 1 edzés, a heti terved alapján",
   "Target: a workout every week": "Cél: minden héten egy edzés",
   "Target: {0} workouts a week, from your week plan": "Cél: heti {0} edzés, a heti terved alapján",
+  "Full power": "Teljes erőemelés",
+  "Bench only": "Csak fekvenyomás",
+  "Equipped": "Felszereléses",
+  "Your best estimated bench press 1RM.": "A legjobb becsült fekvenyomó 1RM-ed.",
+  "Your bench press.": "A fekvenyomásod.",
+  "Equipped changes the IPF GL score only.": "A felszerelés csak az IPF GL pontszámot változtatja.",
 }

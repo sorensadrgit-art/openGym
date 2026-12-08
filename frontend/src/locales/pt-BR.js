@@ -4499,5 +4499,11 @@ export const PT_BR_OVERRIDES = {
   "Target: 1 workout a week, from your week plan": "Meta: 1 treino por semana, do seu plano semanal",
   "Target: a workout every week": "Meta: um treino toda semana",
   "Target: {0} workouts a week, from your week plan": "Meta: {0} treinos por semana, do seu plano semanal",
+  "Full power": "Powerlifting completo",
+  "Bench only": "Só supino",
+  "Equipped": "Equipado",
+  "Your best estimated bench press 1RM.": "Seu melhor 1RM estimado no supino.",
+  "Your bench press.": "Seu supino.",
+  "Equipped changes the IPF GL score only.": "Equipado muda só a pontuação IPF GL.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

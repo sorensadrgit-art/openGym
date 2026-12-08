@@ -6042,4 +6042,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "Mål: 1 pass i veckan, från din veckoplan",
   "Target: a workout every week": "Mål: ett pass varje vecka",
   "Target: {0} workouts a week, from your week plan": "Mål: {0} pass i veckan, från din veckoplan",
+  "Full power": "Hela styrkelyftet",
+  "Bench only": "Bara bänkpress",
+  "Equipped": "Utrustat",
+  "Your best estimated bench press 1RM.": "Ditt bästa uppskattade 1RM i bänkpress.",
+  "Your bench press.": "Din bänkpress.",
+  "Equipped changes the IPF GL score only.": "Utrustat ändrar bara IPF GL-poängen.",
 }

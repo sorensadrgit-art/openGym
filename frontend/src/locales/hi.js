@@ -5995,4 +5995,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "लक्ष्य: हफ़्ते में 1 वर्कआउट, आपकी साप्ताहिक योजना से",
   "Target: a workout every week": "लक्ष्य: हर हफ़्ते एक वर्कआउट",
   "Target: {0} workouts a week, from your week plan": "लक्ष्य: हफ़्ते में {0} वर्कआउट, आपकी साप्ताहिक योजना से",
+  "Full power": "पूरा पावरलिफ्टिंग",
+  "Bench only": "सिर्फ़ बेंच",
+  "Equipped": "इक्विप्ड",
+  "Your best estimated bench press 1RM.": "बेंच प्रेस में आपका सबसे अच्छा अनुमानित 1RM।",
+  "Your bench press.": "आपका बेंच प्रेस।",
+  "Equipped changes the IPF GL score only.": "इक्विप्ड सिर्फ़ IPF GL स्कोर बदलता है।",
 }

@@ -5995,4 +5995,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "Hedef: haftada 1 antrenman, haftalık planından",
   "Target: a workout every week": "Hedef: her hafta bir antrenman",
   "Target: {0} workouts a week, from your week plan": "Hedef: haftada {0} antrenman, haftalık planından",
+  "Full power": "Tam powerlifting",
+  "Bench only": "Sadece bench",
+  "Equipped": "Ekipmanlı",
+  "Your best estimated bench press 1RM.": "En iyi tahmini bench press 1RM'in.",
+  "Your bench press.": "Bench press'in.",
+  "Equipped changes the IPF GL score only.": "Ekipmanlı yalnızca IPF GL puanını değiştirir.",
 }

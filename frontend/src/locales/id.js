@@ -5960,4 +5960,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "Target: 1 latihan per minggu, dari rencana mingguan Anda",
   "Target: a workout every week": "Target: satu latihan setiap minggu",
   "Target: {0} workouts a week, from your week plan": "Target: {0} latihan per minggu, dari rencana mingguan Anda",
+  "Full power": "Powerlifting penuh",
+  "Bench only": "Bench saja",
+  "Equipped": "Berperlengkapan",
+  "Your best estimated bench press 1RM.": "1RM bench press perkiraan terbaikmu.",
+  "Your bench press.": "Bench press-mu.",
+  "Equipped changes the IPF GL score only.": "Berperlengkapan hanya mengubah skor IPF GL.",
 };

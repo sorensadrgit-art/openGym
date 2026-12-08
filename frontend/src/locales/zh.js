@@ -5995,4 +5995,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "目标：每周 1 次训练，来自你的每周计划",
   "Target: a workout every week": "目标：每周一次训练",
   "Target: {0} workouts a week, from your week plan": "目标：每周 {0} 次训练，来自你的每周计划",
+  "Full power": "三项全能",
+  "Bench only": "单项卧推",
+  "Equipped": "装备",
+  "Your best estimated bench press 1RM.": "你卧推的最佳估算 1RM。",
+  "Your bench press.": "你的卧推。",
+  "Equipped changes the IPF GL score only.": "装备只影响 IPF GL 分数。",
 }

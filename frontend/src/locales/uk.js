@@ -5992,4 +5992,10 @@ export default {
   "Target: 1 workout a week, from your week plan": "Ціль: 1 тренування на тиждень, за вашим планом тижня",
   "Target: a workout every week": "Ціль: тренування щотижня",
   "Target: {0} workouts a week, from your week plan": "Ціль: тренувань на тиждень: {0}, за вашим планом тижня",
+  "Full power": "Триборство",
+  "Bench only": "Лише жим лежачи",
+  "Equipped": "В екіпіруванні",
+  "Your best estimated bench press 1RM.": "Твій найкращий розрахунковий 1ПМ у жимі лежачи.",
+  "Your bench press.": "Твій жим лежачи.",
+  "Equipped changes the IPF GL score only.": "Екіпірування змінює лише очки IPF GL.",
 }
