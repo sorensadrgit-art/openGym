@@ -25,7 +25,7 @@ under `docs/superpowers/plans/`. Agents never merge.
 | 3. Programming | O12 wave / percentage policy (#70, #153); O14 interval composer (optional) | 76, 72 | Owner approval | M, S |
 | 4. Catalogue foundations | O11 replaced-by (enables #656), O6 metadata validation, O10 provenance | 71, 66, 66 | Decisions D1, D2 | S, M (review effort), S |
 | 5. Rule-based plan generator | O7 | 70 | O6 done; separate design review | L |
-| 6. Imports | O8 Flex, O9 Garmin strength sets | 68, 66 | Sample export files (D5); FIT reader check for Garmin | M each |
+| 6. Imports | O8 Flex, O9 Garmin strength sets | 68, 66 | Sample export files (D5); FIT reader check for Garmin (done, D7) | M each |
 
 Phase 1 can run as three independent PRs, since they touch separate functions. Every PR
 carries its tests, the MCP caller check, and the locale strings.
@@ -40,6 +40,7 @@ carries its tests, the MCP caller check, and the locale strings.
 | D4 | Wording: "Wave (percentage of training max)", with "5/3/1-style" in help text only | O12 | As proposed |
 | D5 | Provide Flex and Garmin export files that may be committed as fixtures | Phase 6 | Phase 6 waits |
 | D6 | Web Bluetooth heart rate | none (out of scope) | Stays out; it was removed on 2026-12-06 |
+| D7 | List `fit-file-parser` (MIT, already shipped inside sports-lib) as a direct frontend dependency, so O9 can read FIT set messages | O9 | **Answered 2026-12-08: yes**, pinned to the 6.2.7 already in the lockfile |
 
 ## Out of scope
 
