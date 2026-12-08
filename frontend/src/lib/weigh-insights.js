@@ -65,11 +65,14 @@ export function recentUnusual(bodyweight, { now = Date.now(), days = 30 } = {}) 
 }
 
 // ---- Weekday pattern -------------------------------------------------------------------------
-// How far each weekday's weigh-ins sit from the smoothed trend (lib/bodyweight.js weightTrend,
-// the line on the chart), averaged per weekday. Each weigh-in is compared with the trend as it
-// stood before it, so it does not pull its own yardstick towards itself. During a cut every
-// weigh-in sits under a trend that lags behind, on every weekday alike; so the weekdays are
-// compared with each other (their mean taken out), and only what differs between them is left.
+// How far each weekday's weigh-ins sit from where the weight was heading that day, averaged per
+// weekday. The yardstick is a straight line fitted through the other weigh-ins of the same stretch
+// (lib/bodyweight.js weightTrend's segments, so a long break starts afresh) within two weeks
+// either side, read at the weigh-in's own date: the weigh-in is left out, so it does not pull
+// its own yardstick towards itself, and the line follows a cut or a bulk however the weigh-ins
+// are spaced. (A yardstick read off the weigh-in before was a different number of days old on
+// each weekday, so weighing in only Monday to Wednesday during a cut made Mondays look lighter.)
+// What is left in common is taken out too: the weekdays are compared with each other.
 // A weekday needs at least five weigh-ins, and three weekdays are needed: with two, "heavier on
 // Mondays" and "lighter on Thursdays" are the same fact. Only the last half year counts, so an
 // old habit fades out; unusual weigh-ins count not at all, so one typo does not make a pattern.
@@ -78,6 +81,28 @@ export const PATTERN_MIN_DAYS = 3
 export const PATTERN_WINDOW_DAYS = 182
 // Smaller than this and "about 0.1 kg heavier" is noise said with a straight face.
 export const PATTERN_MIN_SHIFT = { kg: 0.3, lb: 0.6 }
+
+export const PATTERN_FIT_DAYS = 14
+export const PATTERN_FIT_MIN = 4
+
+// The straight line through the other weigh-ins of `pts[i]`'s stretch within PATTERN_FIT_DAYS
+// either side, read at its date; null with too few of them or all on one day.
+function baselineAt(pts, i) {
+  const p = pts[i]
+  let n = 0, sx = 0, sy = 0
+  const near = []
+  for (let j = 0; j < pts.length; j++) {
+    const q = pts[j]
+    if (j === i || q.seg !== p.seg || Math.abs(q.x - p.x) > PATTERN_FIT_DAYS) continue
+    near.push(q); n++; sx += q.x; sy += q.w
+  }
+  if (n < PATTERN_FIT_MIN) return null
+  const mx = sx / n, my = sy / n
+  let sxx = 0, sxy = 0
+  for (const q of near) { sxx += (q.x - mx) ** 2; sxy += (q.x - mx) * (q.w - my) }
+  if (!(sxx > 0)) return null
+  return my + (sxy / sxx) * (p.x - mx)
+}
 
 /**
  * Each weekday's mean distance from the trend: { days: [{ dow, n, dev }], top }, `dow` 0 for
@@ -89,12 +114,14 @@ export function weekdayPattern(bodyweight, { unit = 'kg', now = Date.now(), days
   const odd = new Set(unusualReadings(bodyweight).map(x => x.d))
   const trend = weightTrend(valid(bodyweight).filter(b => !odd.has(b.d)))
   const from = isoOf(new Date(now - (days - 1) * DAY)), to = isoOf(new Date(now))
+  const pts = trend.map(p => ({ d: p.d, w: p.w, seg: p.seg, x: dayMs(p.d) / DAY }))
   const sum = Array(7).fill(0), n = Array(7).fill(0)
-  trend.forEach((p, i) => {
-    const before = trend[i - 1]
-    if (!before || before.seg !== p.seg || p.d < from || p.d > to) return
+  pts.forEach((p, i) => {
+    if (p.d < from || p.d > to) return
+    const base = baselineAt(pts, i)
+    if (base == null) return
     const dow = new Date(p.d + 'T12:00:00').getDay()
-    sum[dow] += p.w - before.trend
+    sum[dow] += p.w - base
     n[dow]++
   })
   const list = []

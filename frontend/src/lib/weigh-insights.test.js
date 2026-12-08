@@ -32,6 +32,16 @@ describe('weekdayPattern', () => {
     expect(p.top.dev).toBeLessThan(-0.6)
   })
 
+  it('is not fooled by an uneven schedule during a steady cut: the longer gap is not a lighter day', () => {
+    // Codex review on PR 238: Monday, Tuesday and Wednesday only, a straight-line cut. The gap
+    // before Monday is five days, so a baseline read off the weigh-in before showed Mondays lighter.
+    const log = daily(10, i => 90 - 0.12 * i).filter(b => [1, 2, 3].includes(new Date(b.d + 'T12:00:00').getDay()))
+    const p = weekdayPattern(log, { unit: 'kg', now: Date.UTC(2026, 10, 16, 18) })
+    expect(p.days.length).toBe(3)
+    expect(p.top).toBeNull()
+    for (const x of p.days) expect(Math.abs(x.dev)).toBeLessThan(0.05)
+  })
+
   it('is not fooled by a steady cut: every day trails the trend alike, so no day stands out', () => {
     const log = daily(10, (i) => 85 - i * 0.07 + wobble(i))
     const p = weekdayPattern(log, { unit: 'kg', now: nowAfter(log) })
