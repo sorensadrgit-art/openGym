@@ -52,6 +52,11 @@ describe('telling a FIT file', () => {
   it('says it cannot read bytes that are not a FIT file', async () => {
     expect(await readFitFile(new TextEncoder().encode('not a fit file at all').buffer)).toEqual({ error: 'unrecognised' })
   })
+
+  it('says a file cut off inside its records is damaged, rather than importing the sets before the cut', async () => {
+    const bytes = exported()
+    expect(await readFitFile(bytes.slice(0, Math.floor(bytes.length * 0.45)).buffer)).toEqual({ error: 'truncated' })
+  })
 })
 
 describe('naming a FIT exercise', () => {

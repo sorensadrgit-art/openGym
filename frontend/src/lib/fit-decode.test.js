@@ -59,6 +59,22 @@ describe('decodeFit', () => {
     ])
   })
 
+  it('reads compressed records whose definition starts with the timestamp, which they leave out', () => {
+    const data = [
+      0x40, 0, 0, ...le16(20), 2, 253, 4, 0x86, 3, 1, 0x02,   // def 0: record, timestamp + heart rate
+      0x00, ...le32(1000), 120,                             // t 1000
+      0x80 | (0 << 5) | (1005 & 0x1F), 125,                 // compressed with def 0: no timestamp bytes
+      0x80 | (0 << 5) | (1006 & 0x1F), 126,
+    ]
+    const { messages, error } = decodeFit(wrap(data))
+    expect(error).toBeUndefined()
+    expect(messages).toEqual([
+      { global: 20, fields: { 253: 1000, 3: 120 } },
+      { global: 20, fields: { 253: 1005, 3: 125 } },
+      { global: 20, fields: { 253: 1006, 3: 126 } },
+    ])
+  })
+
   it('skips developer fields and reads on', () => {
     const data = [
       0x60 | 2, 0, 0, ...le16(20), 1, 3, 1, 0x02, 1, 0, 2, 0,  // def 2 with one 2-byte developer field

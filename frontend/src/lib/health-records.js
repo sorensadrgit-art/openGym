@@ -207,7 +207,7 @@ export function importRecords(S, records, { now = Date.now(), local = null } = {
  */
 export function vitalsStore(S, local = null) {
   const days = {}
-  let kindDay = '', hrvKind = null
+  const kinds = {}   // each day's HRV kind: SDNN and RMSSD are different measures, never averaged
   for (const src of [S?.vitals, local]) {
     if (!isMap(src)) continue
     for (const [d, e] of Object.entries(src)) {
@@ -215,17 +215,23 @@ export function vitalsStore(S, local = null) {
       const v = {}
       for (const k of VITAL_KEYS) if (Number(e[k]) > 0) v[k] = Number(e[k])
       days[d] = { ...(days[d] || {}), ...v }
-      if (v.hrv && (e.hrvKind === 'rmssd' || e.hrvKind === 'sdnn') && d >= kindDay) { kindDay = d; hrvKind = e.hrvKind }
+      if (v.hrv) kinds[d] = e.hrvKind === 'rmssd' || e.hrvKind === 'sdnn' ? e.hrvKind : null
     }
   }
-  return Object.keys(days).length ? { days, hrvKind } : null
+  if (!Object.keys(days).length) return null
+  // The latest reading's kind is the one shown; readings of another kind (or of none named,
+  // against a named one) are left out, so the usual value is of the same measure.
+  const last = Object.keys(kinds).sort().pop()
+  const hrvKind = last ? kinds[last] : null
+  for (const d of Object.keys(kinds)) if (kinds[d] !== hrvKind) delete days[d].hrv
+  return { days, hrvKind }
 }
 
 /**
  * Turns "Keep vitals on this device only" on or off (S mutated, S.vitalsLocal set). On: every
  * synced day moves into the local map and is cleared in S.vitals with a stamp marked `local`, so
  * the server keeps no values. Off: the local days go back into S.vitals, stamped `now`, unless the
- * synced copy has a newer one. Returns the new local map.
+ * synced copy has a newer one or the day was removed since. Returns the new local map.
  */
 export function moveVitals(S, local, toLocal, now = Date.now()) {
   const synced = isMap(S.vitals) ? S.vitals : (S.vitals = {})
@@ -242,7 +248,8 @@ export function moveVitals(S, local, toLocal, now = Date.now()) {
   for (const [d, e] of Object.entries(mine)) {
     if (!hasVitals(e)) continue
     const cur = synced[d]
-    if (hasVitals(cur) && Number(cur._ts) >= Number(e._ts)) continue
+    // A newer synced copy wins, and so does a removal made since (not the clear this switch made).
+    if ((hasVitals(cur) || removed(cur)) && Number(cur._ts) >= Number(e._ts)) continue
     const { _ts, local: _l, ...v } = e
     synced[d] = { ...v, _ts: now }
   }

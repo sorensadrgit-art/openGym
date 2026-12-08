@@ -71,7 +71,7 @@ async function zipRecords(file) {
 }
 
 /**
- * A file read: { kind: 'records', source, records, skipped, partial? }, or for a CSV
+ * A file read: { kind: 'records', source, records, skipped }, or for a CSV
  * { kind: 'csv', table, mapping } (lib/health-csv.js csvRecords turns it into records once the
  * columns are confirmed), or { error } with error one of
  * 'type' | 'size' | 'empty' | 'unreadable' | 'notApple' | 'notHealth' | 'zip' ('zip': this browser
@@ -89,7 +89,8 @@ export async function readHealthFile(file, { saved = {}, unit = 'kg' } = {}) {
     if (ext === 'fit') {
       const { fitRecords } = await import('./fit-health.js')
       const r = fitRecords(new Uint8Array(await file.arrayBuffer()), { name: file.name, opts: { unit } })
-      return r.error || (r.partial && !r.records.length) ? { error: 'unreadable' } : { kind: 'records', ...r }
+      // A file cut off or damaged inside its records is not read in part (its days would be short).
+      return r.error || r.partial ? { error: 'unreadable' } : { kind: 'records', ...r }
     }
     if (ext === 'gpx' || ext === 'tcx') {
       const { trackRecords } = await import('./track-files.js')

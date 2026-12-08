@@ -127,7 +127,7 @@ export function decodeFit(input) {
           for (let i = 0; i < dn; i++, q += 3) devSize += bytes[q + 1]
         }
         if (q > stop) { error = 'truncated'; break }
-        defs[head & 0x0F] = { global, little, fields, size: fields.reduce((s, f) => s + f.size, 0) + devSize }
+        defs[head & 0x0F] = { global, little, fields, devSize, size: fields.reduce((s, f) => s + f.size, 0) + devSize }
         p = q
         continue
       }
@@ -135,10 +135,14 @@ export function decodeFit(input) {
       const local = compressed ? (head >> 5) & 0x03 : head & 0x0F
       const def = defs[local]
       if (!def) { error = 'corrupt'; break }
-      if (p + 1 + def.size > stop) { error = 'truncated'; break }
+      // A compressed-timestamp record leaves out the timestamp field its definition may name
+      // (the header carries it instead), so its payload is that much shorter.
+      const list = compressed ? def.fields.filter(f => f.num !== TIMESTAMP) : def.fields
+      const size = compressed ? def.devSize + list.reduce((s, f) => s + f.size, 0) : def.size
+      if (p + 1 + size > stop) { error = 'truncated'; break }
       const fields = {}
       let q = p + 1
-      for (const f of def.fields) {
+      for (const f of list) {
         if (q + f.size > bytes.length) break
         const v = readField(view, bytes, q, f, def.little)
         if (v !== undefined) fields[f.num] = v
@@ -150,7 +154,7 @@ export function decodeFit(input) {
         fields[TIMESTAMP] = lastTs
       } else if (typeof fields[TIMESTAMP] === 'number') lastTs = fields[TIMESTAMP]
       messages.push({ global: def.global, fields })
-      p += 1 + def.size
+      p += 1 + size
     }
     if (!error && end > bytes.length) error = 'truncated'
     if (error) return { messages, error }

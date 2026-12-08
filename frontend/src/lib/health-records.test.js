@@ -62,6 +62,27 @@ describe('vitals records', () => {
   })
 })
 
+describe('HRV of different kinds', () => {
+  it('the baseline only uses readings of the kind shown', () => {
+    const S = base()
+    const days = ['2025-12-01', '2025-12-02', '2025-12-03', '2025-12-04', '2025-12-05', '2025-12-06', '2025-12-07']
+    importRecords(S, days.map(d => vital(d, { hrv: 100, hrvKind: 'sdnn' })), { now: NOW })
+    importRecords(S, [vital('2025-12-08', { hrv: 50, hrvKind: 'rmssd' })], { now: NOW })
+    const store = vitalsStore(S)
+    expect(store.hrvKind).toBe('rmssd')
+    expect(Object.entries(store.days).filter(([, v]) => v.hrv).map(([d]) => d)).toEqual(['2025-12-08'])
+  })
+
+  it('a reading of no named kind is not shown under another kind', () => {
+    const S = base()
+    importRecords(S, [vital('2025-12-01', { hrv: 100, hrvKind: 'sdnn' }), vital('2025-12-02', { hrv: 40 })], { now: NOW })
+    const store = vitalsStore(S)
+    expect(store.hrvKind).toBe(null)
+    expect(store.days['2025-12-01'].hrv).toBeUndefined()
+    expect(store.days['2025-12-02'].hrv).toBe(40)
+  })
+})
+
 describe('keep vitals on this device only (D13)', () => {
   it('writes vitals to the local map, not to S', () => {
     const S = base({ vitalsLocal: true })
@@ -79,6 +100,14 @@ describe('keep vitals on this device only (D13)', () => {
     const after = moveVitals(S, local, false, NOW + 5)
     expect(after).toEqual({})
     expect(S.vitals['2025-12-07']).toMatchObject({ rhr: 52, _ts: NOW + 5 })
+  })
+
+  it('moving back never brings back a day removed on another device since', () => {
+    const S = base({ vitals: { '2025-12-07': { rhr: 52, src: 'fit', _ts: NOW - 10 } } })
+    const local = moveVitals(S, {}, true, NOW)
+    S.vitals['2025-12-07'] = { _ts: NOW + 3 }   // removed elsewhere, synced in
+    moveVitals(S, local, false, NOW + 5)
+    expect(S.vitals['2025-12-07']).toEqual({ _ts: NOW + 3 })
   })
 })
 

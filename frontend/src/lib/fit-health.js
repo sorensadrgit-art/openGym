@@ -78,10 +78,12 @@ function sessions(msgs, key, title) {
   const out = []
   list.forEach((f, i) => {
     const start = f[2] ?? f[253]
-    const ms = f[7] ?? f[8]
+    // The moving time (timer) is the length; the elapsed time, pauses included, bounds the heart-rate window.
+    const ms = f[8] ?? f[7]
     if (!(start > 0) || !(ms > 0)) return
     const durS = Math.round(ms / 1000)
-    const hr = f[16] > 0 ? { avg: f[16], ...(f[17] > 0 ? { max: f[17] } : {}) } : heartRate(records, start, start + durS)
+    const spanS = Math.round((f[7] > ms ? f[7] : ms) / 1000)
+    const hr = f[16] > 0 ? { avg: f[16], ...(f[17] > 0 ? { max: f[17] } : {}) } : heartRate(records, start, start + spanS)
     out.push({
       kind: 'session', source: 'fit', id: 'i' + hashId(i ? `f|${key}|${i}` : `f|${key}`),
       start: unix(start), durS, sport: fitSport(f[5], f[6]),
@@ -108,7 +110,7 @@ function vitals(msgs) {
     if (global !== MSG.monitoring) continue
     let t = f[253]
     if (t != null) lastFull = t
-    else if (f[26] != null && lastFull != null) t = lastFull + ((f[26] - (lastFull & 0xFFFF)) & 0xFFFF)
+    else if (f[26] != null && lastFull != null) t = lastFull = lastFull + ((f[26] - (lastFull & 0xFFFF)) & 0xFFFF)
     if (t == null) continue
     const type = f[5] ?? (f[24] != null ? f[24] & 0x1F : null)
     const cycles = num(f[3])

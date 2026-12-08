@@ -67,6 +67,12 @@ describe('readHealthFile', () => {
     expect(r).toEqual({ error: 'unreadable' })
   })
 
+  it('a FIT file cut off inside its records is unreadable, not a smaller import', async () => {
+    const bytes = runFit()
+    const r = await readHealthFile(Object.assign(new Blob([bytes.slice(0, bytes.length - 3)]), { name: 'run.fit' }))
+    expect(r).toEqual({ error: 'unreadable' })
+  })
+
   it('every source the screen lists has a how-to line and file kinds', () => {
     for (const s of HEALTH_SOURCES) {
       expect(s.how).toBeTruthy()

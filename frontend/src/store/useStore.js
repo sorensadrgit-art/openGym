@@ -1760,9 +1760,10 @@ export const useStore = create((set, get) => {
             const guest = get().S
             // Keep the guest's local activity history, including removals, without changing
             // which records the signed-in profile may adopt or push.
-            const activityHistory = guest.activities && typeof guest.activities === 'object' &&
-              !Array.isArray(guest.activities) && Object.keys(guest.activities).length > 0
-            if (hasData(guest) || activityHistory || keptHashes(guest).size) localStorage.setItem(GUEST_KEY, stateJson(guest))
+            const anyKey = m => !!m && typeof m === 'object' && !Array.isArray(m) && Object.keys(m).length > 0
+            const activityHistory = anyKey(guest.activities)
+            // N23: imported days of sleep, heart rate and steps (and their removals) the same way.
+            if (hasData(guest) || activityHistory || anyKey(guest.vitals) || keptHashes(guest).size) localStorage.setItem(GUEST_KEY, stateJson(guest))
             else localStorage.removeItem(GUEST_KEY)
           } catch {
             // Keep the guest copy in place. Boot must end the new cookie before it can adopt data.

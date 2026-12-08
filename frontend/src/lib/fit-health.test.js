@@ -172,6 +172,31 @@ describe('daily vitals', () => {
     const { records } = fitRecords(bytes)
     expect(records.map(r => [r.d, r.steps])).toEqual([['2026-11-02', 100], ['2026-11-03', 700]])
   })
+
+  it('chains each timestamp_16 from the one before it, not only from the last full one', () => {
+    process.env.TZ = 'UTC'
+    const full = at(10)
+    // 50,000 s apart each (under the 65,536 s one timestamp_16 can span): the later ones lie further
+    // than that from the full one, so each has to be read against the one before it.
+    const step = 50000
+    const r16 = (k, steps) => ({ global: 55, fields: [[26, 'uint16', (full + k * step) & 0xFFFF], [5, 'enum', 6], [3, 'uint32', steps]] })
+    const bytes = encodeFit([
+      fileId(32),
+      { global: 55, fields: [[253, 'uint32', full], [5, 'enum', 6], [3, 'uint32', 100]] },
+      r16(1, 700), r16(2, 900), r16(3, 1100),
+    ])
+    const { records } = fitRecords(bytes)
+    expect(records.map(r => [r.d, r.steps])).toEqual([['2026-11-02', 700], ['2026-11-03', 900], ['2026-11-04', 1100]])
+  })
+})
+
+describe('session length', () => {
+  it('counts the moving time, not the time paused at a light', () => {
+    const T = fitTime(T0)
+    const s = { global: 18, fields: [[253, 'uint32', T + 3600], [2, 'uint32', T], [5, 'enum', 1], [7, 'uint32', 3600000], [8, 'uint32', 1800000], [9, 'uint32', 500000]] }
+    const [r] = fitRecords(encodeFit([fileId(), s])).records
+    expect(r.durS).toBe(1800)
+  })
 })
 
 describe('a scale', () => {

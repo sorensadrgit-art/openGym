@@ -64,11 +64,15 @@ export function fitParserShape(decoded) {
   return { sets, sessions }
 }
 
-/** Decode the bytes of a .fit file, or { error: 'unrecognised' } when they are not one. */
+/**
+ * Decode the bytes of a .fit file, or { error } when they are not one ('unrecognised') or it is
+ * damaged ('truncated', 'corrupt'). A damaged file is not imported in part: the sets before the
+ * cut would land as that day's workout, and the whole file imported later would then be skipped.
+ */
 export async function readFitFile(buffer) {
   if (!isFitBytes(buffer)) return { error: 'unrecognised' }
   const decoded = decodeFit(buffer)
-  return decoded.error === 'unrecognised' ? { error: 'unrecognised' } : fitParserShape(decoded)
+  return decoded.error ? { error: decoded.error } : fitParserShape(decoded)
 }
 
 const ms = v => { const t = v instanceof Date ? v.getTime() : new Date(v ?? NaN).getTime(); return Number.isFinite(t) ? t : NaN }
