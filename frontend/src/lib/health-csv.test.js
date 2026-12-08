@@ -102,6 +102,16 @@ describe('sessions across a clock change', () => {
   })
 })
 
+describe('sessions with a date and no time', () => {
+  it('two on one day are two sessions, not one read twice', () => {
+    const t = csvTable('Date,Activity Type,Duration\n2026-11-10,Run,30:00\n2026-11-10,Swim,30:00')
+    const S = { unit: 'kg' }
+    expect(importRecords(S, sessions(csvRecords(t, guessMapping(t.header, t.rows))), { now: 1 }).activities).toBe(2)
+    // And they claim no start time, so a timed session at noon from a watch is not taken for one.
+    expect(Object.values(S.activities).every(a => !(a.at > 0))).toBe(true)
+  })
+})
+
 describe('body and daily vitals', () => {
   it('weight in the unit chosen, body fat as a percentage or a fraction', () => {
     const t = csvTable('Date,Weight (lb),Body fat\n2026-11-10,176.4,18.5\n2026-11-11,175,0.185')

@@ -78,6 +78,11 @@ describe('GPX', () => {
     expect(records[0].id).not.toBe(records[1].id)
   })
 
+  it('a long recording reads (150,000 points, past what a spread into Math.max can take)', () => {
+    const [r] = trackRecords(gpx({ points: 150000 })).records
+    expect(r).toMatchObject({ kind: 'session', start: Date.UTC(2026, 10, 10, 6, 0), durS: 149999 * 60, hr: { max: 149 } })
+  })
+
   it('a route with no times is not a session', () => {
     const route = '<gpx version="1.1"><trk><trkseg><trkpt lat="1" lon="1"></trkpt><trkpt lat="1.1" lon="1"></trkpt></trkseg></trk></gpx>'
     expect(trackRecords(route)).toMatchObject({ records: [], skipped: 1 })

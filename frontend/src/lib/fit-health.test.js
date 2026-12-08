@@ -69,6 +69,14 @@ describe('activities', () => {
     expect(records[0].id).toMatch(/^i/)
   })
 
+  it('a long file cut before its session reads from its records, however many there are', () => {
+    const T = fitTime(T0)
+    const msgs = [fileId()]
+    for (let i = 0; i <= 150000; i++) msgs.push({ global: 20, fields: [[253, 'uint32', T + i], [3, 'uint8', 140], [5, 'uint32', i * 100]] })
+    const [s] = fitRecords(encodeFit(msgs)).records
+    expect(s).toMatchObject({ kind: 'session', start: T0, durS: 150000, km: 150 })
+  }, 30000)
+
   it('works the heart rate out from the records when the session has none', () => {
     const [s] = fitRecords(runFile({ hrInSession: false })).records
     expect(s.hr).toEqual({ avg: 149, max: 159 })

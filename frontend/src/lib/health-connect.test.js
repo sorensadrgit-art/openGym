@@ -157,6 +157,19 @@ describe('healthConnectRecords', () => {
     expect(vitals['2026-11-12']).toEqual({ kind: 'vital', source: 'healthconnect', steps: 500, sleepMin: 420 })
   })
 
+  it('a night across the clock change here keeps its length', () => {
+    const tz = process.env.TZ
+    process.env.TZ = 'Europe/Zurich'
+    try {
+      // 23:00 CET to 07:00 CEST, the night the clocks go forward: 7 hours asleep.
+      const db = hcDb(add => {
+        add('sleep_session_record_table', { app: 'com.watch', start_time: T('2026-03-28T22:00:00Z'), end_time: T('2026-03-29T05:00:00Z'), start_zone_offset: H, end_zone_offset: CEST })
+      })
+      const [v] = byKind(healthConnectRecords(db).records, 'vital')
+      expect(v).toMatchObject({ d: '2026-03-29', sleepMin: 420 })
+    } finally { process.env.TZ = tz }
+  })
+
   it('reads weigh-ins in kilograms at the time they were taken, and the day\'s body fat', () => {
     const db = hcDb(add => {
       add('weight_record_table', { app: 'com.scale', time: T('2026-11-12T05:31:00Z'), zone_offset: CEST, weight: 81234.5 })

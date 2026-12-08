@@ -202,7 +202,8 @@ export function csvRecords(table, mapping, { unit = 'kg' } = {}) {
       const kmR = km > 0 ? Math.round(km * 1000) / 1000 : null
       out.push({
         kind: 'session', source: 'csv', id: 'i' + hashId(['c', d, when.t ?? '', sport, Math.round(min), kmR ?? ''].join('|')),
-        d, start, min: Math.round(min), sport,
+        // A row with a date and no time claims no start: noon only orders it within its day.
+        d, start, ...(when.t == null ? { timeless: true } : {}), min: Math.round(min), sport,
         ...(kmR ? { km: kmR } : {}), ...(Object.keys(hr).length ? { hr } : {}),
         ...(kcal > 0 ? { kcal: Math.round(kcal) } : {}), ...(title ? { title } : {}),
       })

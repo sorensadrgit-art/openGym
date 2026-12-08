@@ -161,14 +161,17 @@ export function healthConnectRecords(db) {
   for (const r of rows('sleep_session_record_table', ['row_id', 'start_time', 'end_time', 'end_zone_offset'])) {
     const s = num(r.start_time), e = num(r.end_time)
     if (!(s > 0) || !(e > s)) continue
-    nights.set(r.row_id, r.end_zone_offset)
-    sleep.push({ s: asLocal(s, r.end_zone_offset), e: asLocal(e, r.end_zone_offset), a: 2 })
+    // One shift for the whole night, read at its end: the stretches keep their real lengths even
+    // when this device's clock changes during the night.
+    const shift = asLocal(e, r.end_zone_offset) - e
+    nights.set(r.row_id, shift)
+    sleep.push({ s: s + shift, e: e + shift, a: 2 })
   }
   for (const r of rows('sleep_stages_table', ['parent_key', 'stage_start_time', 'stage_end_time', 'stage_type'])) {
     if (!nights.has(r.parent_key)) continue
     const a = ASLEEP.has(r.stage_type) ? 0 : AWAKE.has(r.stage_type) ? 1 : -1
     const s = num(r.stage_start_time), e = num(r.stage_end_time)
-    if (a >= 0 && s > 0 && e > s) { const off = nights.get(r.parent_key); sleep.push({ s: asLocal(s, off), e: asLocal(e, off), a }) }
+    if (a >= 0 && s > 0 && e > s) { const shift = nights.get(r.parent_key); sleep.push({ s: s + shift, e: e + shift, a }) }
   }
   for (const [d, min] of Object.entries(sleepByDay(sleep))) put(d, 'sleepMin', min)
   const vitals = []

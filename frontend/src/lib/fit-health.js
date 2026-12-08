@@ -73,7 +73,11 @@ function sessions(msgs, key, title) {
     // No session message (a file cut short): the records say when, how far.
     const ts = records.map(r => r.fields[253]).filter(t => t > 0)
     const dist = records.map(r => num(r.fields[5])).filter(v => v >= 0)
-    if (ts.length > 1) list = [{ 2: Math.min(...ts), 7: (Math.max(...ts) - Math.min(...ts)) * 1000, ...(dist.length ? { 9: Math.max(...dist) } : {}) }]
+    // Loops, not a spread: a long recording holds more records than a call can take arguments.
+    let first = Infinity, last = -Infinity, far = -Infinity
+    for (const t of ts) { if (t < first) first = t; if (t > last) last = t }
+    for (const v of dist) if (v > far) far = v
+    if (ts.length > 1) list = [{ 2: first, 7: (last - first) * 1000, ...(dist.length ? { 9: far } : {}) }]
   }
   const out = []
   list.forEach((f, i) => {
