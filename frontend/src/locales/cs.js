@@ -5954,4 +5954,5 @@ export default {
   "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Vaše série daly dohromady {0} opakování, cíl byl {1}. O {2} {3} menší dopomoc.",
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Vaše série daly dohromady {0} z {1} opakování, víc než předtím. Znovu stejná váha.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Vaše série daly dohromady {0} z {1} opakování. Znovu stejná váha (zbývá {2} z {3}).",
+  "If every rep is done: {0}": "Když zvládnete každé opakování: {0}",
 }

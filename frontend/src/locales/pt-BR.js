@@ -4492,5 +4492,6 @@ export const PT_BR_OVERRIDES = {
   "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Suas séries somaram {0} repetições, a meta era {1}. Menos {2} {3} de ajuda.",
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Suas séries somaram {0} de {1} repetições, mais do que antes. O mesmo peso de novo.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Suas séries somaram {0} de {1} repetições. O mesmo peso de novo (faltam {2} de {3}).",
+  "If every rep is done: {0}": "Se você fizer todas as repetições: {0}",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

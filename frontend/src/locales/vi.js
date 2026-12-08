@@ -5954,4 +5954,5 @@ export default {
   "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Các hiệp của bạn cộng lại được {0} lần, mục tiêu là {1}. Bớt {2} {3} trợ lực.",
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Các hiệp của bạn cộng lại được {0}/{1} lần, nhiều hơn trước. Lại cùng mức tạ.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Các hiệp của bạn cộng lại được {0}/{1} lần. Lại cùng mức tạ (còn {2}/{3}).",
+  "If every rep is done: {0}": "Nếu làm đủ mọi lần lặp: {0}",
 };

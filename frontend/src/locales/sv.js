@@ -6035,4 +6035,5 @@ export default {
   "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Dina set blev {0} reps sammanlagt, målet var {1}. {2} {3} mindre hjälp.",
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Dina set blev {0} av {1} reps, fler än förra gången. Samma vikt igen.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Dina set blev {0} av {1} reps. Samma vikt igen ({2} av {3} kvar).",
+  "If every rep is done: {0}": "Om varje repetition går: {0}",
 }

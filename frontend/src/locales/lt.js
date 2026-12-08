@@ -5979,4 +5979,5 @@ export default {
   "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Jūsų serijos sudėjus davė {0} pakartojimų, tikslas buvo {1}. {2} {3} mažiau pagalbos.",
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Jūsų serijos sudėjus davė {0} iš {1} pakartojimų, daugiau nei anksčiau. Vėl tas pats svoris.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Jūsų serijos sudėjus davė {0} iš {1} pakartojimų. Vėl tas pats svoris (liko {2} iš {3}).",
+  "If every rep is done: {0}": "Jei atliksite kiekvieną pakartojimą: {0}",
 }

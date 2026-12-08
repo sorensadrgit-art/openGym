@@ -85,6 +85,7 @@ import { relativeSeries } from './lib/relative-strength.js'
 import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, entryDbLoad, currentDbLoad, isOneArm, dumbbellsOf, withDumbbells, ownsNoDumbbells, withNoDumbbells, presetWeights, cleanWeights, canHaveStack, stackOf, withStack, stackFromStep, parseWeightList } from './lib/dumbbells.js'
 import { nextStep } from './lib/weight-step.js'
 import { policyFor, profileRule, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS, DENSITY_FLOOR, dupReps, maxRpeOf, MAX_RPE_MIN, MAX_RPE_MAX, waveWeeksOf, waveSettingsOf, sumTargetOf } from './lib/progression.js'
+import { previewRule, previewText } from './lib/rule-preview.js'
 import { layoffGapOf, LAYOFF_GAP_DEFAULT, LAYOFF_GAP_MIN, LAYOFF_GAP_MAX } from './lib/layoff.js'
 import { normalizeRepRange } from './lib/rep-range.js'
 import { isBackoff, backoffWeights } from './lib/backoff.js'
@@ -2651,7 +2652,6 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit, perSide, bw, fall
   // Undulating days, the wave and shorter rests move a load too, so the same holds for them.
   const LOADED_ONLY = ['triple', 'undulating', 'wave', 'density']
   const options = (POLICIES_FOR[mode] || ['off']).filter(p => !LOADED_ONLY.includes(p) || !bw || c.weight > 0 || c.prog === p)
-  if (options.length < 2) return null
   const inherited = policyFor({ id: ex.id }, routine, mode, fallback)
   // Freestyle has no routine to follow (#910). An exercise added there opens at what you did last
   // time (#50, lib/session-start.js buildSessionEntry) whatever rule it says, so the add and swap
@@ -2678,6 +2678,14 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit, perSide, bw, fall
   // On while the switch is: a value being retyped ('' or out of range) keeps the field open.
   const capRpe = c.maxRpe != null ? (maxRpeOf(c) ?? c.maxRpe) : null
   const capInRir = useStore(st => effortOf(st.S)) === 'rir'
+  // What the rule does over the next sessions if every rep is done (N10, lib/rule-preview.js),
+  // from your own history and the draft as it stands, before anything is saved.
+  const S = useStore(st => st.S)
+  const nextUp = useMemo(() => (freestyle || active === 'off' || mode !== 'reps'
+    ? ''
+    : previewText(previewRule(S, { ...c, id: ex.id, mode, prog: c.prog || undefined }, routine), S.unit || 'kg')), [S, c, ex.id, mode, routine, freestyle, active])
+  // After every hook, so a sheet that switches to a mode with no rule to pick keeps their order.
+  if (options.length < 2) return null
   const deloadPercent = Math.round((c.deloadFactor != null && Number.isFinite(Number(c.deloadFactor)) ? Number(c.deloadFactor) : 0.9) * 100)
   const setRule = v => setC(x => {
     const next = { ...x, prog: v || undefined }
@@ -2705,6 +2713,7 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit, perSide, bw, fall
         <div className="small dim" style={{ marginBottom: active === 'off' ? 18 : 10 }}>
           {freestyle && !c.prog ? t('Freestyle keeps the numbers you set. A rule picked here applies to this workout only.') : t(POLICY_DESC[active])}
         </div>
+        {nextUp && <div className="small dim" style={{ marginTop: -4, marginBottom: 12 }}>{t('If every rep is done: {0}', nextUp)}</div>}
       </>}
     {/* Double progression on a weighted exercise fills this row with four steppers; `cfgrow-4`
         lets it wrap into two pairs on phones, where four abreast left the inputs a few px wide. */}

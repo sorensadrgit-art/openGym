@@ -5992,4 +5992,5 @@ export default {
   "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Ваши подходы дали в сумме {0} повторений, цель была {1}. На {2} {3} меньше помощи.",
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Ваши подходы дали в сумме {0} из {1} повторений, больше, чем раньше. Тот же вес снова.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Ваши подходы дали в сумме {0} из {1} повторений. Тот же вес снова (осталось {2} из {3}).",
+  "If every rep is done: {0}": "Если сделать все повторения: {0}",
 }

@@ -5928,4 +5928,5 @@ export default {
   "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Dine sæt gav {0} gentagelser i alt, målet var {1}. {2} {3} mindre hjælp.",
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Dine sæt gav {0} af {1} gentagelser, flere end før. Samme vægt igen.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Dine sæt gav {0} af {1} gentagelser. Samme vægt igen ({2} af {3} tilbage).",
+  "If every rep is done: {0}": "Hvis hver gentagelse bliver taget: {0}",
 }

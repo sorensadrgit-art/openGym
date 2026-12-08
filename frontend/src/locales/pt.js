@@ -5988,4 +5988,5 @@ export default {
   "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "As suas séries somaram {0} repetições, o objetivo era {1}. Menos {2} {3} de ajuda.",
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "As suas séries somaram {0} de {1} repetições, mais do que antes. O mesmo peso outra vez.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "As suas séries somaram {0} de {1} repetições. O mesmo peso outra vez (faltam {2} de {3}).",
+  "If every rep is done: {0}": "Se fizer todas as repetições: {0}",
 }

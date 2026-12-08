@@ -5999,4 +5999,5 @@ export default {
   "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "เซ็ตของคุณรวมได้ {0} ครั้ง เป้าหมายคือ {1} ลดตัวช่วยลง {2} {3}",
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "เซ็ตของคุณรวมได้ {0} จาก {1} ครั้ง มากกว่าครั้งก่อน ใช้น้ำหนักเดิมอีกครั้ง",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "เซ็ตของคุณรวมได้ {0} จาก {1} ครั้ง ใช้น้ำหนักเดิมอีกครั้ง (เหลือ {2} จาก {3})",
+  "If every rep is done: {0}": "ถ้าทำครบทุกครั้ง: {0}",
 }
