@@ -6039,4 +6039,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym 在這個檔案中找不到 Health Connect、Apple 健康或 Gadgetbridge 的資料。",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "請選擇 FIT、GPX、TCX 或 CSV 檔，或健康 App 的匯出檔。",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin、Apple 健康、Health Connect、Coros、Polar、Suunto、Gadgetbridge 或 CSV。",
+  "Stages (GZCLP)": "階段 (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "完成所有次數，重量就會增加。沒完成時，同樣的重量進入下一階段：組數更多，每組次數更少。在最後一個階段沒完成，就從第一階段重新開始，重量稍輕。",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "次數未完成。重量不變，下一階段：{0} × {1}。",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "最後階段次數未完成。回到 {0} × {1}，重量 {2} {3}。",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "最後階段次數未完成。回到 {0} × {1}，輔助 {2} {3}。",
+  "Stages": "階段",
 }

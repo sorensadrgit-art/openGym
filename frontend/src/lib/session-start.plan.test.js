@@ -146,6 +146,8 @@ describe('a planned session opens at the plan\'s reps', () => {
         if (prog === 'double') expect(reps(e).every(r => r >= 8 && r <= 10)).toBe(true)
         // A wave's week sets its own sets and reps: the first week is 3 × 5.
         else if (prog === 'wave') expect(reps(e)).toEqual([5, 5, 5])
+        // So does a stage (stages on a miss): it starts at the first one, 5 × 3.
+        else if (prog === 'stages') expect(reps(e)).toEqual([3, 3, 3, 3, 3])
         else expect(reps(e)).toEqual([10, 10])
       })
     }

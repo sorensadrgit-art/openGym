@@ -6012,4 +6012,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym در این فایل هیچ داده‌ای از Health Connect، Apple Health یا Gadgetbridge پیدا نکرد.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "یک فایل FIT، GPX، TCX یا CSV یا خروجی یک برنامه سلامت را انتخاب کنید.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin، Apple Health، Health Connect، Coros، Polar، Suunto، Gadgetbridge یا یک CSV.",
+  "Stages (GZCLP)": "مرحله‌ها (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "همه تکرارها را کامل کن تا وزنه بالا برود. اگر جا بماند، همان وزنه به مرحله بعد می‌رود: ست‌های بیشتر با تکرار کمتر. جا ماندن در مرحله آخر دوباره از مرحله اول شروع می‌شود، کمی سبک‌تر.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "تکرارها کامل نشد. همان وزنه، مرحله بعد: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "تکرارها در مرحله آخر کامل نشد. برگشت به {0} × {1} با {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "تکرارها در مرحله آخر کامل نشد. برگشت به {0} × {1} با {2} {3} کمک.",
+  "Stages": "مرحله‌ها",
 }

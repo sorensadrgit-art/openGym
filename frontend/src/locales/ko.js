@@ -6046,4 +6046,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym이 이 파일에서 Health Connect, Apple 건강 또는 Gadgetbridge 데이터를 찾지 못했습니다.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "FIT, GPX, TCX, CSV 파일이나 건강 앱의 내보내기 파일을 선택하세요.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple 건강, Health Connect, Coros, Polar, Suunto, Gadgetbridge 또는 CSV.",
+  "Stages (GZCLP)": "단계 (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "모든 반복을 해내면 무게가 오릅니다. 놓치면 같은 무게로 다음 단계로 넘어갑니다: 세트는 늘고 반복은 줄어듭니다. 마지막 단계에서 놓치면 조금 가볍게 첫 단계부터 다시 시작합니다.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "반복을 놓쳤습니다. 같은 무게, 다음 단계: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "마지막 단계에서 반복을 놓쳤습니다. {2} {3}로 {0} × {1}부터 다시.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "마지막 단계에서 반복을 놓쳤습니다. 보조 {2} {3}로 {0} × {1}부터 다시.",
+  "Stages": "단계",
 }

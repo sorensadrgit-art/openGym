@@ -4550,5 +4550,11 @@ export const PT_BR_OVERRIDES = {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "O openGym não encontrou dados do Health Connect, Apple Saúde ou Gadgetbridge neste arquivo.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Escolha um arquivo FIT, GPX, TCX ou CSV, ou a exportação de um app de saúde.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Saúde, Health Connect, Coros, Polar, Suunto, Gadgetbridge ou um CSV.",
+  "Stages (GZCLP)": "Estágios (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Complete todas as repetições e o peso sobe. Se errar, o mesmo peso passa para o próximo estágio: mais séries com menos repetições. Um erro no último estágio recomeça pelo primeiro, um pouco mais leve.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Repetições perdidas. Mesmo peso, próximo estágio: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Repetições perdidas no último estágio. De volta para {0} × {1} com {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Repetições perdidas no último estágio. De volta para {0} × {1} com {2} {3} de ajuda.",
+  "Stages": "Estágios",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

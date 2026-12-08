@@ -20,7 +20,7 @@ import { isPyramid, normalizePyramid, normalizePyramidRest, normalizePyramidWeig
 import { isBackoff } from './backoff.js'
 import { layoffGapOf } from './layoff.js'
 import { dbLoadOf } from './dumbbells.js'
-import { MAX_TRIPLE_SETS, maxRpeOf, waveSettingsOf } from './progression.js'
+import { MAX_TRIPLE_SETS, maxRpeOf, waveSettingsOf, stageSettingsOf } from './progression.js'
 import { uid, todayISO, DAYN, weekOrder, weekStartOf, exCount, routineCount } from './format.js'
 import { t, exerciseNameFor, exerciseNameClass } from './i18n-core.js'
 import { convertStep, convertWeight } from './units.js'
@@ -150,6 +150,8 @@ function cleanEx(e) {
   // The wave's training max and its weeks (progression.js wavePrescription), rep work only.
   if (mode === 'reps' && Number(e.tm) > 0) o.tm = Number(e.tm)
   if (mode === 'reps' && waveSettingsOf(e)) o.wave = waveSettingsOf(e)
+  // A slot's own stages (progression.js stagesOf), rep work only; the default ones need no writing.
+  if (mode === 'reps' && stageSettingsOf(e)) o.stages = stageSettingsOf(e)
   // Shorter rests' floor (progression.js densityRestOf), rep work only.
   if (mode === 'reps' && e.restMin > 0) o.restMin = Math.round(e.restMin)
   // The exercise's own rest (issue #10) is part of how it is prescribed, so it travels too —

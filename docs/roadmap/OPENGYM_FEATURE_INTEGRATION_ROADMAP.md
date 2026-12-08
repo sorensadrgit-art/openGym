@@ -112,6 +112,12 @@ Phase 11 as built ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDI
 |---|---|---|
 | N23 | `lib/health-records.js` and one adapter per source (`fit-health.js`, `track-files.js`, `apple-health.js`, `health-csv.js`, `health-connect.js`, `gadgetbridge.js`); `sqlite-read.js`, `unzip.js`; `HealthImportSheet.jsx` behind the Watch or health app card | Read on the device, never uploaded. Daily vitals sync in `S.vitals` unless Keep vitals on this device only is on. No new dependency; sports-lib and fit-file-parser left the app bundle. Acceptance with real Health Connect and Gadgetbridge exports is open (D17). |
 
+N14 as built:
+
+| Item | Where | Note |
+|---|---|---|
+| N14 | `lib/progression.js` `stages` policy, STAGE_SCHEMES, stagesOf, stageSettingsOf; `lib/session-start.js` (rows and `target.stage`); the rule picker's Stages row; `lib/plan-share.js`; the Coach's validator and payload rule lists | GZCLP style: every rep done adds weight at the same stage; a miss keeps the weight and moves to the next set scheme (T1 5 × 3, 6 × 2, 10 × 1; T2 3 × 10, 3 × 8, 3 × 6); a miss on the last stage goes back to the first at the usual 90 % deload. Rulings: the stage is derived, stamped on each session's target like undulating's day, so nothing new is stored or synced; the scheme sets the sets and reps whatever the slot says, and picking the rule writes the first scheme's sets and reps (T2 on a slot of 6 reps or more); a plan edit or a borrowed session restarts at stage 1; a miss is not a stall (no DELOAD_AFTER, so no plateau flag); the RPE cap holds a raise but never the move to the next stage; bodyweight work with no load climbs reps as under every rule. The Coach knows the id but its prompt does not describe the rule, and its validator does not keep a slot's own schemes. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.

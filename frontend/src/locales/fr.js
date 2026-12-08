@@ -6046,4 +6046,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym n’a trouvé aucune donnée Health Connect, Apple Health ou Gadgetbridge dans ce fichier.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Choisissez un fichier FIT, GPX, TCX ou CSV, ou l’export d’une app de santé.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge ou un CSV.",
+  "Stages (GZCLP)": "Paliers (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Toutes les répétitions réussies, la charge augmente. Une séance manquée garde la même charge et passe au palier suivant : plus de séries de moins de répétitions. Un échec au dernier palier reprend au premier, un peu plus léger.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Répétitions manquées. Même charge, palier suivant : {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Répétitions manquées au dernier palier. Retour à {0} × {1} à {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Répétitions manquées au dernier palier. Retour à {0} × {1} avec {2} {3} d’aide.",
+  "Stages": "Paliers",
 }

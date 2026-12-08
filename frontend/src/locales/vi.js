@@ -6012,4 +6012,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym không tìm thấy dữ liệu Health Connect, Apple Health hay Gadgetbridge trong tệp này.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Chọn một tệp FIT, GPX, TCX hoặc CSV, hoặc tệp xuất từ một ứng dụng sức khỏe.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge hoặc một tệp CSV.",
+  "Stages (GZCLP)": "Giai đoạn (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Hoàn thành mọi lần lặp thì mức tạ tăng. Nếu hụt, giữ nguyên mức tạ và chuyển sang giai đoạn tiếp theo: nhiều hiệp hơn với ít lần lặp hơn. Hụt ở giai đoạn cuối thì bắt đầu lại từ giai đoạn đầu, nhẹ hơn một chút.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Hụt lần lặp. Giữ mức tạ, giai đoạn tiếp theo: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Hụt lần lặp ở giai đoạn cuối. Quay lại {0} × {1} với {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Hụt lần lặp ở giai đoạn cuối. Quay lại {0} × {1} với {2} {3} hỗ trợ.",
+  "Stages": "Giai đoạn",
 };

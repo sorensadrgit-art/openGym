@@ -6125,4 +6125,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym এই ফাইলে কোনো Health Connect, Apple Health বা Gadgetbridge ডেটা পায়নি।",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "একটি FIT, GPX, TCX বা CSV ফাইল বেছে নিন, অথবা কোনো স্বাস্থ্য অ্যাপের এক্সপোর্ট।",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge বা একটি CSV।",
+  "Stages (GZCLP)": "ধাপ (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "প্রতিটি রেপ পূর্ণ করলে ওজন বাড়ে। মিস করলে একই ওজনে পরের ধাপে যাবেন: বেশি সেট, কম রেপ। শেষ ধাপে মিস করলে প্রথম ধাপ থেকে আবার শুরু, একটু হালকা।",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "রেপ মিস হয়েছে। একই ওজন, পরের ধাপ: {0} × {1}।",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "শেষ ধাপে রেপ মিস হয়েছে। আবার {0} × {1}, {2} {3}-এ।",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "শেষ ধাপে রেপ মিস হয়েছে। আবার {0} × {1}, {2} {3} সহায়তায়।",
+  "Stages": "ধাপ",
 }

@@ -6057,4 +6057,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym ไม่พบข้อมูล Health Connect, Apple Health หรือ Gadgetbridge ในไฟล์นี้",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "เลือกไฟล์ FIT, GPX, TCX หรือ CSV หรือไฟล์ส่งออกจากแอปสุขภาพ",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge หรือ CSV",
+  "Stages (GZCLP)": "ขั้น (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "ทำครบทุกครั้งแล้วน้ำหนักจะเพิ่ม ถ้าพลาด น้ำหนักเดิมจะไปขั้นถัดไป: เซ็ตมากขึ้นแต่จำนวนครั้งน้อยลง พลาดที่ขั้นสุดท้ายจะเริ่มขั้นแรกใหม่ เบาลงเล็กน้อย",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "ทำไม่ครบ น้ำหนักเดิม ขั้นถัดไป: {0} × {1}",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "ทำไม่ครบในขั้นสุดท้าย กลับไปที่ {0} × {1} ที่ {2} {3}",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "ทำไม่ครบในขั้นสุดท้าย กลับไปที่ {0} × {1} โดยมีตัวช่วย {2} {3}",
+  "Stages": "ขั้น",
 }

@@ -5986,4 +5986,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym fandt ingen data fra Health Connect, Apple Health eller Gadgetbridge i denne fil.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Vælg en FIT-, GPX-, TCX- eller CSV-fil, eller en eksport fra en sundhedsapp.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge eller en CSV.",
+  "Stages (GZCLP)": "Trin (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Klar alle gentagelser, og vægten stiger. Misser du, går samme vægt videre til næste trin: flere sæt med færre gentagelser. Et miss på sidste trin starter forfra på første trin, lidt lettere.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Missede gentagelser. Samme vægt, næste trin: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Missede gentagelser på sidste trin. Tilbage til {0} × {1} med {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Missede gentagelser på sidste trin. Tilbage til {0} × {1} med {2} {3} hjælp.",
+  "Stages": "Trin",
 }

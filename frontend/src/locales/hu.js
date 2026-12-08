@@ -6049,4 +6049,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "Az openGym nem talált Health Connect-, Apple Health- vagy Gadgetbridge-adatot ebben a fájlban.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Válassz egy FIT-, GPX-, TCX- vagy CSV-fájlt, vagy egy egészségügyi app exportját.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge vagy egy CSV.",
+  "Stages (GZCLP)": "Szakaszok (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Ha minden ismétlés megvan, nő a súly. Ha elmarad, ugyanazzal a súllyal jön a következő szakasz: több sorozat kevesebb ismétléssel. Az utolsó szakaszban elmaradt ismétlés után újra az első jön, kicsit könnyebben.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Elmaradt ismétlések. Ugyanaz a súly, következő szakasz: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Elmaradt ismétlések az utolsó szakaszban. Vissza ide: {0} × {1}, {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Elmaradt ismétlések az utolsó szakaszban. Vissza ide: {0} × {1}, {2} {3} segítséggel.",
+  "Stages": "Szakaszok",
 }

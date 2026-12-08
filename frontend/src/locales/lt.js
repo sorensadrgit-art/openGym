@@ -6037,4 +6037,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym šiame faile nerado Health Connect, Apple Health ar Gadgetbridge duomenų.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Pasirinkite FIT, GPX, TCX ar CSV failą arba sveikatos programėlės eksportą.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge arba CSV.",
+  "Stages (GZCLP)": "Etapai (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Atlikai visus pakartojimus, ir svoris kyla. Nepavyko, ir su tuo pačiu svoriu pereini į kitą etapą: daugiau serijų po mažiau pakartojimų. Nesėkmė paskutiniame etape vėl pradeda nuo pirmojo, šiek tiek lengviau.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Pakartojimai neatlikti. Tas pats svoris, kitas etapas: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Pakartojimai neatlikti paskutiniame etape. Atgal į {0} × {1} su {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Pakartojimai neatlikti paskutiniame etape. Atgal į {0} × {1} su {2} {3} pagalbos.",
+  "Stages": "Etapai",
 }
