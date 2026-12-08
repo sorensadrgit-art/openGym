@@ -30,7 +30,7 @@ under `docs/superpowers/plans/`. Agents never merge.
 Phase 1 can run as three independent PRs, since they touch separate functions. Every PR
 carries its tests, the MCP caller check, and the locale strings.
 
-### Round 2 (proposed 2026-12-08; phases 7 and 8 approved and built the same day)
+### Round 2 (proposed 2026-12-08; phases 7 to 9 approved and built the same day)
 
 Phases 1 to 6 are built. Round 2 scored 22 more candidates (N1 to N22) from the upstream
 backlog and six more projects: [ROUND2_SOURCES_AUDIT.md](../research/ROUND2_SOURCES_AUDIT.md),
@@ -87,9 +87,16 @@ Phase 8 as built (plan `docs/superpowers/plans/2026-12-08-exercise-goals.md`):
 | N3 | `lib/ex-goals.js`; the exercise history sheet (`ExGoalRow`, `ExGoalSheet`) | A weight for a number of reps, optionally by a date. New synced stamped map `exGoals` (both sync sides, the unit switch, the exercise merge). Rulings: a clear is a stamped entry, so it reaches other devices; a goal on an assisted lift shows reached or best, never a percentage; a pinned-unit lift sets and shows its goal in that unit. |
 | N5 | `lib/fav-lifts.js`; `components/FavLifts.jsx` on Home | Starred lifts (up to 5) with their best estimated 1RM, the gain in 8 weeks and any goal. Rulings: lifts with no estimated 1RM (assisted, timed, never logged) are left out; an "On Home" switch, on by default, hides the card. |
 
+Phase 9 as built (plan `docs/superpowers/plans/2026-12-08-amrap-and-routine-choice.md`):
+
+| Item | Where | Note |
+|---|---|---|
+| N7 | `lib/history.js` setsRepsText; FocusView's badge; the Last set to failure switch | A slot whose last set goes to failure reads "3 × 5+", "3 × 8–12+", "2 × 0:45+" everywhere the plan is written. Ruling: notation only, built on the existing `lastToFailure` flag; the progression is unchanged (Greyskull keeps its double jump). |
+| N8 | `lib/routines.js` routineChangesFromEntry / updateRoutineFromEntry; the confirmation's `choices`; the finish summary's KeepInRoutine | Update routine also offers a set added or taken away, and with two or more changes the user keeps only the ones left on. Rulings: the set count is offered only when the session was built with the routine's own count (never a deload, wave or rule), and not for pyramids, set ranges or cardio; reps and weight stay out, as before. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
 
-Round 2: phases 7 and 8 are built (in draft PR 237, since this fork's agent branch is the one
-branch it may push to). Phase 9 waits for the owner's approval.
+Round 2: phases 7 to 9 are built (in draft PR 237, since this fork's agent branch is the one
+branch it may push to). N9 to N22 wait for the owner.
