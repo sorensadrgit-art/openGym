@@ -19,7 +19,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
-import { validateCatalogue } from './validate.mjs'
+import { validateCatalogue, CLASSIC_IDS } from './validate.mjs'
 import { isExercise, aliasMap } from './entries.mjs'
 import { levelRows, seedLevels, serialize } from './seed-level.mjs'
 
@@ -28,7 +28,7 @@ const CAT = path.join(ROOT, 'catalogue')
 const SRC = path.join(ROOT, 'frontend/src')
 const check = process.argv.includes('--check')
 
-const { exercises, i18n, problems } = validateCatalogue(CAT)
+const { exercises, i18n, problems } = validateCatalogue(CAT, { classic: CLASSIC_IDS })
 if (problems.length) {
   console.error(problems.join('\n'))
   process.exit(1)

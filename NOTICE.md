@@ -67,7 +67,8 @@ What that means in practice:
 
 The catalogue in `catalogue/` is openGym's own and is edited by its community (see
 `catalogue/README.md`). Entries marked `"textSource": "exercisedb"` (the 1,324 exercises openGym
-shipped before v1.4.0) keep names, muscles and instructions that originate from
+shipped before v1.4.0, listed in `frontend/src/lib/catalogue-v13-ids.json`) keep names and
+muscles, and instructions unless since rewritten, that originate from
 [**ExerciseDB v1**](https://exercisedb.dev/) by AscendAPI and reached openGym through
 [**hasaneyldrm/exercises-dataset**](https://github.com/hasaneyldrm/exercises-dataset), under the MIT
 licence reproduced below. Everything else in the catalogue (the newer exercises, every description,

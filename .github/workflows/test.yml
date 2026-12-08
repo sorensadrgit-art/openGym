@@ -145,6 +145,9 @@ jobs:
               - 'frontend/src/lib/experience.js'
               - 'frontend/src/content/exercise-guides.js'
               - 'frontend/src/content/exercise-levels.js'
+              # Read by validate.mjs and text-source.test.mjs (O10).
+              - 'frontend/src/lib/catalogue-v13-ids.json'
+              - 'NOTICE.md'
               # Read by replaced-by.test.mjs.
               - 'scripts/routines/lib.mjs'
             # The Node-RED receiver example and the signing contract it verifies.
@@ -464,6 +467,8 @@ jobs:
         run: node --test scripts/catalogue/seed-level.test.mjs
       - name: A catalogue record's own level and pattern (O6)
         run: node --test scripts/catalogue/level-fields.test.mjs
+      - name: Every exercise names its text source, checked against the v1.3 list (O10)
+        run: node --test scripts/catalogue/text-source.test.mjs
 
   # The community routines (opengym.ch/routines): every file checked the way the submit service
   # checks a submission, the site built once, and the tests of the build, filters and service.

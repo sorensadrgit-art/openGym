@@ -39,11 +39,17 @@ export const MACHINE_KINDS = list('leg-press, hack-squat, squat-machine, belt-sq
 // frontend/src/content/exercise-guides.js PATTERNS) hold the same words, a test compares them.
 export const LEVELS = list('beginner, intermediate, advanced')
 export const PATTERNS = list('squat, lunge, hinge, push-h, push-v, pull-h, pull-v, core, isolation')
+// Where an exercise's text came from (O10). "exercisedb": the exercises openGym shipped up to
+// v1.3, whose names, muscles and steps came from ExerciseDB v1 under MIT (NOTICE.md). "opengym":
+// written for openGym. The v1.3 ids are on record, so the CLI and the build check the mark against
+// them: improving an old exercise's text keeps its mark, its name and muscles still came from there.
+export const TEXT_SOURCES = list('exercisedb, opengym')
+export const CLASSIC_IDS = new Set(JSON.parse(fs.readFileSync(new URL('../../frontend/src/lib/catalogue-v13-ids.json', import.meta.url), 'utf8')))
 export const LANGS = list('ar, bn, cs, da, de, es, fa, fr, hi, hu, it, ko, pl, pt, pt-BR, ru, sv, th, tr, uk, zh, zh-TW')
 const KEYS = ['id', 'name', 'bodyPart', 'equipment', 'machineKind', 'target', 'secondaryMuscles', 'category', 'level', 'pattern', 'hold', 'track', 'needs', 'description', 'instructions', 'muscleMap', 'femaleVariant', 'maleVariant', 'variantOf', 'replacedBy', 'textSource']
 const I18N_KEYS = ['name', 'description', 'instructions']
 
-export function validateCatalogue(dir) {
+export function validateCatalogue(dir, { classic } = {}) {
   const problems = []
   const exercises = []
   const exDir = path.join(dir, 'exercises')
@@ -60,6 +66,7 @@ export function validateCatalogue(dir) {
     // A retired exercise (O11) is only a pointer: its id keeps resolving to the replacement.
     if (e.replacedBy != null && Object.keys(e).some(k => k !== 'id' && k !== 'replacedBy')) say(file, 'a retired exercise holds only "id" and "replacedBy"')
     if (e.variantOf != null && (e.level != null || e.pattern != null)) say(file, "a drawing takes its exercise's level and pattern, set them there")
+    if (e.variantOf != null && e.textSource != null) say(file, 'a drawing has no text of its own, so no "textSource"')
     if (!isExercise(e)) continue // a drawing of another exercise, or a retired one: no text of its own
     if (!isText(e.name) || e.name !== e.name.toLowerCase()) say(file, '"name" must be lowercase text without surrounding spaces')
     if (!BODY_PARTS.includes(e.bodyPart)) say(file, `"bodyPart" must be one of: ${BODY_PARTS.join(', ')}`)
@@ -83,6 +90,10 @@ export function validateCatalogue(dir) {
       say(file, `"needs" is a list of: ${NEEDS.join(', ')} (kit the name does not mention), or left out`)
     if (typeof e.description !== 'string') say(file, '"description" must be text (may be empty)')
     if (!Array.isArray(e.instructions) || e.instructions.some(s => !isText(s))) say(file, '"instructions" must be a list of steps (text)')
+    if (!TEXT_SOURCES.includes(e.textSource)) say(file, `"textSource" must be one of: ${TEXT_SOURCES.join(', ')}`)
+    else if (classic && classic.has(e.id) !== (e.textSource === 'exercisedb')) say(file, classic.has(e.id)
+      ? 'shipped before v1.4.0, its name and muscles come from ExerciseDB: "textSource" is "exercisedb"'
+      : 'not in the v1.3 catalogue, so its text is openGym\'s: "textSource" is "opengym"')
     if (e.textSource !== 'exercisedb') {
       // Text written for openGym follows the app's copy rules; the imported text is left as it came.
       const texts = [e.name, e.description, ...(e.instructions || [])]
@@ -139,7 +150,7 @@ export function validateCatalogue(dir) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../catalogue')
-  const { exercises, problems } = validateCatalogue(dir)
+  const { exercises, problems } = validateCatalogue(dir, { classic: CLASSIC_IDS })
   if (problems.length) { console.error(problems.join('\n')); console.error(`\n${problems.length} problem(s)`); process.exit(1) }
   console.log(`catalogue OK: ${exercises.length} entries`)
 }
