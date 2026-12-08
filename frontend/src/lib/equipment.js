@@ -25,9 +25,10 @@ const NO_TILT_BENCH = /push[- ]?ups?\b|pushups?\b|plank|pushdown|push press|jump
 // a stretch that pulls the knee up, the "hanging band technique", where weights hang off the
 // barbell on bands, a dip on a "dip-pull-up cage" (it needs the dip bars, from the catalogue's
 // "needs"), and work "between chairs", where a broomstick across two chairs is the bar, as for the
-// rows between chairs. None of them needs a pull-up bar. A pull-up on a dip cage still does: the
+// rows between chairs, and a leg curl kneeling on a "pull-up cable machine" (a pulldown station,
+// tagged cable). None of them needs a pull-up bar. A pull-up on a dip cage still does: the
 // catalogue's "needs" says so.
-const NO_BAR = /\bchin tucks?\b|\bchin to chest\b|\bknee pull[- ]?up\b|\bhanging band\b|\bdip-pull-up cage\b|\bbetween (\d )?chairs\b/
+const NO_BAR = /\bchin tucks?\b|\bchin to chest\b|\bknee pull[- ]?up\b|\bhanging band\b|\bdip-pull-up cage\b|\bbetween (\d )?chairs\b|\bpull-up cable machine\b/
 
 // Which accessories an exercise needs, e.g. ['bench', 'adjustable bench'] for "dumbbell incline
 // bench press" and ['bench'] for "dumbbell bench press". Incline and decline work on a bench needs

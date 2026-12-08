@@ -91,6 +91,11 @@ describe('bench and pull-up bar', () => {
     // A dip on a dip-pull-up cage needs the dip bars, not the pull-up bar.
     expect(accessoriesOf(EXIDX['1430'])).toEqual(['dip bars'])
     expect(exAvailable(profile(['dip bars']), EXIDX['1430'])).toBe(true)
+    // A leg curl kneeling on a pulldown station needs the cable and its seat, not a bar.
+    expect(EXIDX['2400'].eq).toBe('cable')
+    expect(accessoriesOf(EXIDX['2400'])).toEqual(['bench'])
+    expect(exAvailable(profile(['bench']), EXIDX['2400'])).toBe(false)
+    expect(exAvailable(profile(['cable', 'bench']), EXIDX['2400'])).toBe(true)
     // Pull-ups on a dip cage still need the bar.
     for (const id of ['1865', '1866', '2986', '2987']) expect(accessoriesOf(EXIDX[id]), EXIDX[id].n).toEqual(['pull-up bar'])
     // Real bar work keeps its bar, a stretch included.
