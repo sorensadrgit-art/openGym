@@ -54,3 +54,32 @@ describe('anniversaries', () => {
     expect(anniversaries(undefined, { now })).toEqual([])
   })
 })
+
+describe('anniversary records across repeated exercise entries', () => {
+  it('uses the best completed load, even when a later occurrence earned the PR', () => {
+    const log = [
+      wo('older', '2025-06-01', [{ id: SQUAT, sets: [done(80, 5)] }]),
+      wo('pr', '2025-12-08', [
+        { id: SQUAT, sets: [done(70, 5)] },
+        { id: SQUAT, sets: [done(100, 5), done(120, 5, { phase: 'warmup' }), { w: 130, r: 5, done: false }] },
+      ], [SQUAT]),
+    ]
+    expect(anniversaries(log, { now })).toEqual([
+      { kind: 'pr', years: 1, ago: 0, d: '2025-12-08', id: 'pr', exId: SQUAT, w: 100 },
+    ])
+  })
+
+  it('finds the least positive assistance across entries without duplicating a repeated PR id', () => {
+    const ASSISTED = '0017'
+    const log = [
+      wo('older', '2025-06-01', [{ id: ASSISTED, sets: [done(30, 5)] }]),
+      wo('pr', '2025-12-08', [
+        { id: ASSISTED, sets: [done(25, 5)] },
+        { id: ASSISTED, sets: [done(20, 5), done(0, 5), done(10, 5, { phase: 'warmup' }), { w: 5, r: 5, done: false }] },
+      ], [ASSISTED, ASSISTED]),
+    ]
+    expect(anniversaries(log, { now })).toEqual([
+      { kind: 'pr', years: 1, ago: 0, d: '2025-12-08', id: 'pr', exId: ASSISTED, w: 20 },
+    ])
+  })
+})

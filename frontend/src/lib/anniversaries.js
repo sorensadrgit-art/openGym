@@ -5,6 +5,7 @@
 // description; no code copied.
 import { isoOf } from './format.js'
 import { bestWeightForEntry } from './history.js'
+import { betterWeight } from './exercises.js'
 
 /** How many days back from today count: today and the six before it. */
 export const ANNIVERSARY_DAYS = 7
@@ -41,10 +42,15 @@ export function anniversaries(workouts, { now = Date.now(), days = ANNIVERSARY_D
       const years = year - Number(w.d.slice(0, 4))
       if (years < 1) continue
       if (w === first) found.push({ kind: 'first', years, ago, d: w.d, id: w.id })
-      for (const exId of Array.isArray(w.prs) ? w.prs : []) {
-        // The exercise's own order: on an assistance machine the least help is the record.
-        const entry = (w.entries || []).find(e => e?.id === exId)
-        const top = entry ? bestWeightForEntry(entry) : 0
+      for (const exId of new Set(Array.isArray(w.prs) ? w.prs : [])) {
+        // A merged or repeated exercise can have several entries in one workout. Compare
+        // every occurrence, using the exercise's own load order (least help for assisted lifts).
+        let top = 0
+        for (const entry of w.entries || []) {
+          if (entry?.id !== exId) continue
+          const load = bestWeightForEntry(entry)
+          if (load > 0) top = top > 0 ? betterWeight(exId, top, load) : load
+        }
         if (top > 0) found.push({ kind: 'pr', years, ago, d: w.d, id: w.id, exId, w: top })
       }
     }
