@@ -499,7 +499,7 @@ const stageIndexOf = (session, count) => {
   return Number.isInteger(k) && k >= 0 ? Math.min(k, count - 1) : 0
 }
 
-const sameRows =(a, b) => JSON.stringify(a?.target?.rowReps || null) === JSON.stringify(b?.target?.rowReps || null)
+const sameRows = (a, b) => JSON.stringify(a?.target?.rowReps || null) === JSON.stringify(b?.target?.rowReps || null)
 
 // Checks how many sessions in a row ended in a miss, counting back from the most recent. 
 // Now two things end a stall streak (besides a hit of course):
