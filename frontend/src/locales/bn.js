@@ -6060,4 +6060,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "তারকা দেওয়া লিফট হোমে, সেরা ফল আর লক্ষ্যসহ।",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "পরিকল্পনায় লেখা থাকে {0}: শেষ সেটটি লক্ষ্য ছাড়িয়ে কিছু না থাকা পর্যন্ত চলে, এবং আপনি নিজে মূল্যায়ন না করলে সর্বোচ্চ প্রচেষ্টা হিসেবে গণ্য হয়।",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "রুটিনে কী কপি করবেন তা বেছে নিন: আপনার যোগ করা বা বাদ দেওয়া একটি সেট, ওয়ার্ম-আপ সেট, এবং এক্সারসাইজ সেটিংস থেকে বিশ্রাম ও নোট। আজকের জন্য যোগ করা নোট এই ওয়ার্কআউটেই থাকে। আপনার ওয়ার্কআউটের ইতিহাস রাখা হয়।",
+  "Sum of reps": "রেপের যোগফল",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "প্রতিটি সেটের প্রতিটি রেপ একটি মোট সংখ্যায় গোনা হয়। মোটে পৌঁছালে ওজন বাড়ে, সেটগুলোতে রেপ যেভাবেই ভাগ হোক। বারবার না পারলে ডিলোড হয়।",
+  "Total reps": "মোট রেপ",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "আপনার সেটগুলো মিলে {0} রেপ, লক্ষ্য ছিল {1}। {2} {3} বেশি।",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "আপনার সেটগুলো মিলে {0} রেপ, লক্ষ্য ছিল {1}। {2} {3} কম সহায়তা।",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "আপনার সেটগুলো মিলে {1}-এর মধ্যে {0} রেপ, আগের চেয়ে বেশি। আবার একই ওজন।",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "আপনার সেটগুলো মিলে {1}-এর মধ্যে {0} রেপ। আবার একই ওজন ({3}-এর মধ্যে {2} বাকি)।",
 }

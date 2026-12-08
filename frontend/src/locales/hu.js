@@ -5984,4 +5984,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "A csillagozott gyakorlataid a Kezdőlapon, a legjobb eredménnyel és a céllal.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "A tervben {0} áll: az utolsó sorozat túlmegy a célon, amíg semmi sem marad, és maximális erőfeszítésnek számít, hacsak nem értékeled magad.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Válaszd ki, mi kerüljön át a rutinba: egy sorozat, amit hozzáadtál vagy elvettél, a bemelegítő sorozatok, és a pihenő és a jegyzet a Gyakorlat beállításaiból. A mára felvett jegyzet ennél az edzésnél marad. Az edzésnaplód megmarad.",
+  "Sum of reps": "Ismétlések összege",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Minden sorozat minden ismétlése egyetlen összegbe számít. Érd el az összeget, és nő a súly, bárhogy oszlanak is meg az ismétlések a sorozatok között. Ismételt elmaradás deloadot indít.",
+  "Total reps": "Összes ismétlés",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "A sorozataid összesen {0} ismétlést adtak, a cél {1} volt. {2} {3} több.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "A sorozataid összesen {0} ismétlést adtak, a cél {1} volt. {2} {3} kevesebb segítség.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "A sorozataid összesen {0}/{1} ismétlést adtak, többet, mint korábban. Újra ugyanaz a súly.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "A sorozataid összesen {0}/{1} ismétlést adtak. Újra ugyanaz a súly (még {2}/{3}).",
 }

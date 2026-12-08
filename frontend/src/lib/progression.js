@@ -29,11 +29,11 @@ import { plateDeload } from './plates.js'
 import { layoffGapOf, layoffFactor, daysBetween, localToday } from './layoff.js'
 import { rirOf } from './effort.js'
 
-export const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'time']
+export const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum', 'time']
 
 // Which policies can sensibly drive which logging mode.
 export const POLICIES_FOR = {
-  reps: ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder'],
+  reps: ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum'],
   time: ['off', 'time'],
   cardio: ['off']
 }
@@ -49,6 +49,7 @@ export const POLICY_NAME = {
   wave: 'Wave (percentage of training max)',
   density: 'Shorter rests',
   ladder: 'Skill ladder',
+  sum: 'Sum of reps',
   time: 'Add time'
 }
 export const POLICY_DESC = {
@@ -62,13 +63,14 @@ export const POLICY_DESC = {
   wave: 'Each set is a percentage of your training max, and the weeks of a wave come in turn, heavier each week (the 5/3/1 idea). When the last set of the closing week makes its reps, the next wave starts one step heavier.',
   density: 'Same weight, a bit less rest each time every set is clean. At your shortest rest the weight goes up and the rest starts over.',
   ladder: 'For bodyweight skills. One more rep each clean session up to the top of the range, then the next, harder variation of the ladder, back at the bottom.',
+  sum: 'Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.',
   time: 'Hold every set for the full duration and the target goes up.'
 }
 
 // The Epley target is a soft objective mapped onto the exercise's real load grid. Keep the
 // default out of saved configs so plans written before this policy stays byte-for-byte compatible.
 export const DELOAD_FACTOR = 0.9
-export const DELOAD_AFTER = { linear: 3, greyskull: 1, double: 3, steady: 3, triple: 3, density: 3, time: 3 }
+export const DELOAD_AFTER = { linear: 3, greyskull: 1, double: 3, steady: 3, triple: 3, density: 3, sum: 3, time: 3 }
 export const DELOAD_FACTOR_MIN = 0.5
 export const DELOAD_FACTOR_MAX = 0.95
 
@@ -257,6 +259,8 @@ export function plannedOf(cfg) {
   if (mode === 'distance' && c.m > 0) out.m = c.m
   // Triple progression's set ceiling is part of the plan: raising it changes where a cycle ends.
   if (mode === 'reps' && c.setsMax > 0) out.setsMax = c.setsMax
+  // So is the total a sum-of-reps rule aims at (N9): a new one is a new target to judge against.
+  if (mode === 'reps' && c.sumReps > 0) out.sumReps = c.sumReps
   if (c.weight != null) out.weight = c.weight
   return out
 }
@@ -267,7 +271,7 @@ export function plannedOf(cfg) {
 // progression leads (issue #232), and from there the work is a plain pull-up or dip.
 const climbsReps = cfg => isBw(cfg) || !isLoadedEq(cfg.id) || isAssisted(cfg)
 
-const PLAN_KEYS = ['sets', 'reps', 'repsMin', 'sec', 'm', 'setsMax']
+const PLAN_KEYS = ['sets', 'reps', 'repsMin', 'sec', 'm', 'setsMax', 'sumReps']
 // A carry's distance joined the plan in 1.4.5: a session stamped before that has no `m`, and is not
 // a changed plan for lacking it.
 const samePlan = (a, b) => PLAN_KEYS.every(k => (k === 'm' && (a.m == null || b.m == null)) || (a[k] ?? null) === (b[k] ?? null))
@@ -448,6 +452,15 @@ function tripleActive(session) {
   if (rows.every(r => r === rows[0])) return Math.min(...rows.map((_, k) => reps[k] || 0))
   return reps[rows.length - 1] || 0
 }
+// Sum of reps (round 2, N9, the idea of Liftosaur's sum()): the reps of the planned work sets add
+// up to one total, `cfg.sumReps`, or sets × reps without one. The total is what is judged, not
+// each set, so 12, 10 and 8 reach 30 as well as three tens do.
+export function sumTargetOf(cfg) {
+  const n = Math.round(Number(cfg?.sumReps))
+  if (Number.isFinite(n) && n > 0) return n
+  return Math.max(1, Math.max(1, Math.round(cfg?.sets) || 1) * Math.max(0, Math.round(cfg?.reps) || 0))
+}
+const sumOf = session => (session?.reps || []).reduce((a, r) => a + (Number(r) || 0), 0)
 const sameRows = (a, b) => JSON.stringify(a?.target?.rowReps || null) === JSON.stringify(b?.target?.rowReps || null)
 
 // Checks how many sessions in a row ended in a miss, counting back from the most recent. 
@@ -483,6 +496,13 @@ export function stallCount(sessions, policy) {
       const run = []
       for (let j = i - 1; j >= 0 && sessions[j].weight === sessions[i].weight && sameRows(sessions[j], sessions[i]); j--) run.push(tripleActive(sessions[j]))
       if (run.length && tripleActive(sessions[i]) > Math.max(...run)) break
+    }
+    // A bigger total at the same weight is progress under sum of reps, as a better best is under
+    // double progression.
+    if (policy === 'sum') {
+      const run = []
+      for (let j = i - 1; j >= 0 && sessions[j].weight === sessions[i].weight; j--) run.push(sumOf(sessions[j]))
+      if (run.length && sumOf(sessions[i]) > Math.max(...run)) break
     }
     n++ // increment stall count when no escape conditions were met
   }
@@ -1052,6 +1072,29 @@ function policyPrescription(S, cfg, routine) {
         : ['Stuck for {0} sessions. Deload to {1} {2}.', stalls, dw, unit] }
     }
     return { policy, kind: 'hold', weight: w, rest, why: ['Missed reps last time. Same weight and rest again ({0} of {1} to go).', deloadAt - stalls, deloadAt] }
+  }
+
+  if (policy === 'sum') {
+    const aim = sumTargetOf(cfg)
+    const total = sumOf(last)
+    if (total >= aim) {
+      if (topped(w)) return toppedOut(w)
+      const up = harder(w, inc)
+      const by = owned ? Math.round((up - w) * 100) / 100 : inc
+      return { policy, kind: 'up', weight: up, why: assisted
+        ? ['Your sets added up to {0} reps, the target was {1}. {2} {3} less help.', total, aim, inc, unit]
+        : ['Your sets added up to {0} reps, the target was {1}. {2} {3} more.', total, aim, by, unit] }
+    }
+    // A session is a hit here when its total is, whatever each set did (readSession's `ok`).
+    const sumStalls = stallCount(sessions.map(s => ({ ...s, ok: sumOf(s) >= aim })), policy)
+    if (sumStalls >= deloadAt) {
+      const dw = easier(w)
+      return { policy, kind: 'deload', weight: dw, why: assisted
+        ? ['Stuck for {0} sessions. Back to {1} {2} of help, then build up again.', sumStalls, dw, unit]
+        : ['Stuck for {0} sessions. Deload to {1} {2}.', sumStalls, dw, unit] }
+    }
+    if (sumStalls === 0) return { policy, kind: 'hold', weight: w, why: ['Your sets added up to {0} of {1} reps, more than before. Same weight again.', total, aim] }
+    return { policy, kind: 'hold', weight: w, why: ['Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).', total, aim, deloadAt - sumStalls, deloadAt] }
   }
 
   if (policy === 'double') {

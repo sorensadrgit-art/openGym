@@ -6036,4 +6036,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "تمارينك المميزة بنجمة في الرئيسية، مع أفضل نتيجة والهدف.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "تُكتب الخطة {0}: تتجاوز المجموعة الأخيرة الهدف حتى لا يبقى شيء، وتُحتسب جهدًا كاملًا ما لم تقيّمها بنفسك.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "اختر ما تنسخه إلى الروتين: مجموعة أضفتها أو حذفتها، ومجموعات الإحماء، والراحة والملاحظة من إعدادات التمرين. تبقى الملاحظة المضافة لليوم مع هذا التمرين. يبقى سجل تمارينك كما هو.",
+  "Sum of reps": "مجموع التكرارات",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "كل تكرار في كل مجموعة يُحسب ضمن مجموع واحد. ابلغ المجموع ويزيد الوزن، مهما توزعت التكرارات على المجموعات. الإخفاقات المتكررة تؤدي إلى تخفيف الحمل.",
+  "Total reps": "إجمالي التكرارات",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "مجموع مجموعاتك {0} تكرارًا، والهدف كان {1}. {2} {3} زيادة.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "مجموع مجموعاتك {0} تكرارًا، والهدف كان {1}. مساعدة أقل بمقدار {2} {3}.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "مجموع مجموعاتك {0} من {1} تكرارًا، أكثر من قبل. الوزن نفسه مرة أخرى.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "مجموع مجموعاتك {0} من {1} تكرارًا. الوزن نفسه مرة أخرى (متبقٍ {2} من {3}).",
 }

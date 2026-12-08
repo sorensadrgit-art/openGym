@@ -5992,4 +5992,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "ท่าที่ติดดาวไว้บนหน้าหลัก พร้อมสถิติดีที่สุดและเป้าหมาย",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "แผนเขียนว่า {0}: เซตสุดท้ายทำเกินเป้าจนหมดแรง และนับเป็นความพยายามเต็มที่ เว้นแต่คุณจะให้คะแนนเอง",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "เลือกสิ่งที่จะคัดลอกไปยังรูทีน: เซตที่คุณเพิ่มหรือเอาออก เซตวอร์มอัพ และเวลาพักกับโน้ตจากการตั้งค่าท่า โน้ตที่เพิ่มสำหรับวันนี้จะอยู่กับการออกกำลังกายนี้ ประวัติการออกกำลังกายของคุณยังคงอยู่",
+  "Sum of reps": "ผลรวมจำนวนครั้ง",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "ทุกครั้งในทุกเซ็ตนับรวมเป็นยอดเดียว ทำได้ถึงยอดรวมแล้วน้ำหนักจะเพิ่ม ไม่ว่าจำนวนครั้งจะกระจายในแต่ละเซ็ตอย่างไร พลาดซ้ำหลายครั้งจะลดน้ำหนักลง",
+  "Total reps": "จำนวนครั้งรวม",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "เซ็ตของคุณรวมได้ {0} ครั้ง เป้าหมายคือ {1} เพิ่มอีก {2} {3}",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "เซ็ตของคุณรวมได้ {0} ครั้ง เป้าหมายคือ {1} ลดตัวช่วยลง {2} {3}",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "เซ็ตของคุณรวมได้ {0} จาก {1} ครั้ง มากกว่าครั้งก่อน ใช้น้ำหนักเดิมอีกครั้ง",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "เซ็ตของคุณรวมได้ {0} จาก {1} ครั้ง ใช้น้ำหนักเดิมอีกครั้ง (เหลือ {2} จาก {3})",
 }

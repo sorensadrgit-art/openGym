@@ -5947,4 +5947,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "Tvé oblíbené cviky na Domů, s nejlepším výkonem a cílem.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "V plánu je {0}: poslední série jde přes cíl, dokud nic nezbude, a počítá se jako maximální úsilí, pokud ji neohodnotíš sám.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Vyber, co zkopírovat do rutiny: sérii, kterou jsi přidal nebo odebral, zahřívací série a pauzu a poznámku z Nastavení cviku. Poznámka přidaná pro dnešek zůstává u tohoto tréninku. Historie tréninků zůstane zachována.",
+  "Sum of reps": "Součet opakování",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Každé opakování každé série se počítá do jednoho součtu. Dosáhnete součtu a váha jde nahoru, ať se opakování rozloží do sérií jakkoli. Opakovaná nesplnění spustí deload.",
+  "Total reps": "Opakování celkem",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Vaše série daly dohromady {0} opakování, cíl byl {1}. O {2} {3} víc.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Vaše série daly dohromady {0} opakování, cíl byl {1}. O {2} {3} menší dopomoc.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Vaše série daly dohromady {0} z {1} opakování, víc než předtím. Znovu stejná váha.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Vaše série daly dohromady {0} z {1} opakování. Znovu stejná váha (zbývá {2} z {3}).",
 }

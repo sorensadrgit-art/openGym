@@ -6028,4 +6028,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "Dina stjärnmärkta lyft på Hem, med bästa resultat och mål.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Planen säger {0}: sista setet går förbi målet tills inget finns kvar och räknas som maximal ansträngning, om du inte bedömer det själv.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Välj vad som kopieras till rutinen: ett set du lade till eller tog bort, uppvärmningsseten, och vilan och anteckningen från Övningsinställningar. En anteckning för i dag stannar med det här passet. Din träningshistorik behålls.",
+  "Sum of reps": "Summa repetitioner",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Varje repetition i varje set räknas mot en gemensam summa. Nå summan så ökar vikten, hur repetitionerna än fördelar sig över seten. Upprepade missar ger en deload.",
+  "Total reps": "Totalt antal reps",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Dina set blev {0} reps sammanlagt, målet var {1}. {2} {3} mer.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Dina set blev {0} reps sammanlagt, målet var {1}. {2} {3} mindre hjälp.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Dina set blev {0} av {1} reps, fler än förra gången. Samma vikt igen.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Dina set blev {0} av {1} reps. Samma vikt igen ({2} av {3} kvar).",
 }

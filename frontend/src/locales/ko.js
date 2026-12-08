@@ -5981,4 +5981,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "별표한 운동을 최고 기록과 목표와 함께 홈에 보여줘요.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "계획에는 {0}로 적힙니다: 마지막 세트는 목표를 넘어 더 할 수 없을 때까지 하고, 직접 평가하지 않으면 최대 노력으로 계산됩니다.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "루틴에 복사할 항목을 고르세요: 추가하거나 뺀 세트, 워밍업 세트, 운동 설정의 휴식과 메모. 오늘을 위해 추가한 메모는 이 운동에 남습니다. 운동 기록은 그대로 유지됩니다.",
+  "Sum of reps": "반복 횟수 합계",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "모든 세트의 모든 반복이 하나의 합계로 계산됩니다. 합계에 도달하면 세트별로 반복이 어떻게 나뉘든 무게가 올라갑니다. 반복해서 못 채우면 디로드합니다.",
+  "Total reps": "총 반복 횟수",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "세트 합계 {0}회, 목표는 {1}회였습니다. {2} {3} 추가.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "세트 합계 {0}회, 목표는 {1}회였습니다. 보조 {2} {3} 감소.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "세트 합계 {1}회 중 {0}회로 지난번보다 늘었습니다. 같은 무게로 다시.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "세트 합계 {1}회 중 {0}회. 같은 무게로 다시 ({3}번 중 {2}번 남음).",
 }

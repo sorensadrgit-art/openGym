@@ -5947,4 +5947,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "Các bài tập gắn sao trên Trang chủ, kèm kết quả tốt nhất và mục tiêu.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Kế hoạch ghi {0}: hiệp cuối vượt mục tiêu cho đến khi cạn sức, và được tính là nỗ lực tối đa trừ khi bạn tự đánh giá.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Chọn những gì chép vào lịch tập: hiệp bạn đã thêm hoặc bớt, các hiệp khởi động, và thời gian nghỉ cùng ghi chú từ Cài đặt bài tập. Ghi chú thêm cho hôm nay vẫn ở với buổi tập này. Lịch sử tập luyện của bạn được giữ nguyên.",
+  "Sum of reps": "Tổng số lần lặp",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Mỗi lần lặp của mỗi hiệp đều tính vào một tổng chung. Đạt tổng là mức tạ tăng, dù số lần lặp chia giữa các hiệp thế nào. Hụt nhiều lần liên tiếp sẽ giảm tải.",
+  "Total reps": "Tổng số lần lặp",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Các hiệp của bạn cộng lại được {0} lần, mục tiêu là {1}. Thêm {2} {3}.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Các hiệp của bạn cộng lại được {0} lần, mục tiêu là {1}. Bớt {2} {3} trợ lực.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Các hiệp của bạn cộng lại được {0}/{1} lần, nhiều hơn trước. Lại cùng mức tạ.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Các hiệp của bạn cộng lại được {0}/{1} lần. Lại cùng mức tạ (còn {2}/{3}).",
 };

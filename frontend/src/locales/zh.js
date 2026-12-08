@@ -5981,4 +5981,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "在首页显示加星标的动作，以及最佳成绩和目标。",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "计划写作 {0}：最后一组超过目标做到力竭，除非你自己评分，否则算作全力。",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "选择要复制到计划的内容：你增加或减少的一组、热身组，以及动作设置中的休息和备注。为今天加的备注会留在这次训练。你的训练记录会保留。",
+  "Sum of reps": "次数总和",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "每组的每一次都计入同一个总数。达到总数重量就增加，无论次数在各组之间怎样分布。多次未达成会触发减量。",
+  "Total reps": "总次数",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "各组合计 {0} 次，目标为 {1}。增加 {2} {3}。",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "各组合计 {0} 次，目标为 {1}。辅助减少 {2} {3}。",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "各组合计 {0}/{1} 次，比上次多。再用同样的重量。",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "各组合计 {0}/{1} 次。再用同样的重量（还剩 {2}/{3}）。",
 }

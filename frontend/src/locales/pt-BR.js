@@ -4485,5 +4485,12 @@ export const PT_BR_OVERRIDES = {
   "Your starred lifts on Home, with their best and any goal.": "Seus exercícios favoritos no Início, com o melhor resultado e a meta.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "O plano diz {0}: a última série passa do objetivo até não sobrar nada e conta como esforço máximo, a menos que você dê uma nota.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Escolha o que copiar para a rotina: uma série que você adicionou ou tirou, as séries de aquecimento, e o descanso e a nota das Configurações do exercício. Uma nota adicionada para hoje fica com este treino. Seu histórico é mantido.",
+  "Sum of reps": "Soma de repetições",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Cada repetição de cada série conta para um único total. Atinja o total e o peso sobe, seja qual for a distribuição das repetições pelas séries. Falhas repetidas provocam um deload.",
+  "Total reps": "Total de repetições",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Suas séries somaram {0} repetições, a meta era {1}. Mais {2} {3}.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Suas séries somaram {0} repetições, a meta era {1}. Menos {2} {3} de ajuda.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Suas séries somaram {0} de {1} repetições, mais do que antes. O mesmo peso de novo.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Suas séries somaram {0} de {1} repetições. O mesmo peso de novo (faltam {2} de {3}).",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

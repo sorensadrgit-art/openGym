@@ -5946,4 +5946,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "Latihan berbintang di Beranda, dengan hasil terbaik dan targetnya.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Rencana tertulis {0}: set terakhir melewati target sampai tak tersisa tenaga, dan dihitung sebagai upaya penuh kecuali kamu menilainya sendiri.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Pilih apa yang disalin ke rutinitas: set yang kamu tambah atau kurangi, set pemanasan, serta istirahat dan catatan dari Pengaturan latihan. Catatan untuk hari ini tetap di latihan ini. Riwayat latihanmu tetap tersimpan.",
+  "Sum of reps": "Jumlah repetisi",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Setiap repetisi di setiap set dihitung ke satu total. Capai totalnya dan beban naik, bagaimanapun repetisi terbagi di antara set. Gagal berulang kali memicu deload.",
+  "Total reps": "Total repetisi",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Set Anda berjumlah {0} repetisi, targetnya {1}. Tambah {2} {3}.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Set Anda berjumlah {0} repetisi, targetnya {1}. Bantuan berkurang {2} {3}.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Set Anda berjumlah {0} dari {1} repetisi, lebih banyak dari sebelumnya. Beban yang sama lagi.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Set Anda berjumlah {0} dari {1} repetisi. Beban yang sama lagi ({2} dari {3} tersisa).",
 };

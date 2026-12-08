@@ -84,7 +84,7 @@ import { exerciseHistory } from './lib/exercise-history.js'
 import { relativeSeries } from './lib/relative-strength.js'
 import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, entryDbLoad, currentDbLoad, isOneArm, dumbbellsOf, withDumbbells, ownsNoDumbbells, withNoDumbbells, presetWeights, cleanWeights, canHaveStack, stackOf, withStack, stackFromStep, parseWeightList } from './lib/dumbbells.js'
 import { nextStep } from './lib/weight-step.js'
-import { policyFor, profileRule, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS, DENSITY_FLOOR, dupReps, maxRpeOf, MAX_RPE_MIN, MAX_RPE_MAX, waveWeeksOf, waveSettingsOf } from './lib/progression.js'
+import { policyFor, profileRule, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS, DENSITY_FLOOR, dupReps, maxRpeOf, MAX_RPE_MIN, MAX_RPE_MAX, waveWeeksOf, waveSettingsOf, sumTargetOf } from './lib/progression.js'
 import { layoffGapOf, LAYOFF_GAP_DEFAULT, LAYOFF_GAP_MIN, LAYOFF_GAP_MAX } from './lib/layoff.js'
 import { normalizeRepRange } from './lib/rep-range.js'
 import { isBackoff, backoffWeights } from './lib/backoff.js'
@@ -2723,6 +2723,9 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit, perSide, bw, fall
           onChange={v => setC(x => ({ ...x, reps: v }))} />
       </>}
       {/* Where triple progression stops adding sets; the Sets above are where it starts. */}
+      {/* The total a sum-of-reps rule aims at; sets × reps until another is typed. */}
+      {active === 'sum' && mode === 'reps' && <Stepper label={t('Total reps')} value={c.sumReps ?? sumTargetOf(c)} step={1} min={1} max={500} decimal={false}
+        onChange={v => setC(x => ({ ...x, sumReps: v }))} />}
       {active === 'triple' && <Stepper label={t('Sets up to')} value={c.setsMax ?? setsMaxOf(c)} step={1} decimal={false}
         onChange={v => setC(x => ({ ...x, setsMax: v }))} />}
       {epleyEligible && <Stepper label={t('Deload 1RM (%)')} value={deloadPercent} step={5} min={50} max={95} decimal={false}
@@ -3073,6 +3076,8 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
       // Triple progression's set ceiling, written only when it is above the starting sets: at the
       // same number it would add nothing, and the plan keeps the shape it had.
       if (triple && !list.length && setsMaxOf(c) > sets) out.setsMax = setsMaxOf(c)
+      // Sum of reps' total, written only when it is not sets × reps, the total it aims at anyway.
+      if (activePolicy === 'sum' && !list.length && Math.round(Number(c.sumReps)) > 0 && Math.round(Number(c.sumReps)) !== sets * reps) out.sumReps = Math.min(500, Math.round(Number(c.sumReps)))
       // A ceiling below the working reps would tell you to add a set on day one.
       if (bw && !(out.weight > 0) && c.repsMax > 0) out.repsMax = Math.max(reps, Math.round(c.repsMax))
       // Every set in this exercise becomes a drop-set/rest-pause (buildSets stamps the rows) —

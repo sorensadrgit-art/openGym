@@ -5981,4 +5981,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "Yıldızladığın hareketler Ana sayfada, en iyi sonuçları ve hedefleriyle.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Planda {0} yazar: son set, hiçbir şey kalmayana kadar hedefin ötesine geçer ve sen puanlamadıkça tam efor sayılır.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Rutine neyin kopyalanacağını seç: eklediğin ya da çıkardığın bir set, ısınma setleri ve Egzersiz ayarlarındaki dinlenme ile not. Bugün için eklenen not bu antrenmanda kalır. Antrenman geçmişin korunur.",
+  "Sum of reps": "Tekrar toplamı",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Her setin her tekrarı tek bir toplama sayılır. Toplama ulaşınca ağırlık artar, tekrarlar setlere nasıl dağılırsa dağılsın. Tekrarlanan eksikler deload başlatır.",
+  "Total reps": "Toplam tekrar",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Setlerin toplam {0} tekrar etti, hedef {1} idi. {2} {3} daha fazla.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Setlerin toplam {0} tekrar etti, hedef {1} idi. {2} {3} daha az destek.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Setlerin toplam {1} tekrarın {0} tanesini etti, öncekinden fazla. Yine aynı ağırlık.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Setlerin toplam {1} tekrarın {0} tanesini etti. Yine aynı ağırlık ({3} içinden {2} kaldı).",
 }

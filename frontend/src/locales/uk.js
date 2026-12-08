@@ -5978,4 +5978,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "Позначені вправи на головній, з найкращим результатом і ціллю.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "У плані написано {0}: останній підхід іде далі за ціль, доки не залишиться сил, і вважається максимальним зусиллям, якщо ти не оціниш його сам.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Обери, що скопіювати в програму: підхід, який ти додав або прибрав, розминкові підходи, а також відпочинок і нотатку з налаштувань вправи. Нотатка на сьогодні лишається з цим тренуванням. Історія тренувань зберігається.",
+  "Sum of reps": "Сума повторень",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Кожне повторення кожного підходу йде в одну суму. Наберіть суму, і вага зростає, хоч як повторення розподілилися б між підходами. Повторні недобори запускають розвантаження.",
+  "Total reps": "Усього повторень",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Ваші підходи дали в сумі {0} повторень, ціль була {1}. На {2} {3} більше.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Ваші підходи дали в сумі {0} повторень, ціль була {1}. На {2} {3} менше допомоги.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Ваші підходи дали в сумі {0} з {1} повторень, більше, ніж раніше. Та сама вага знову.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Ваші підходи дали в сумі {0} з {1} повторень. Та сама вага знову (лишилося {2} з {3}).",
 }

@@ -5981,4 +5981,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "Tus ejercicios favoritos en Inicio, con su mejor marca y su objetivo.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "El plan dice {0}: la última serie pasa del objetivo hasta que no quede nada y cuenta como esfuerzo máximo, salvo que la valores tú.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Elige qué copiar a la rutina: una serie que añadiste o quitaste, las series de calentamiento y el descanso y la nota de Ajustes del ejercicio. Una nota añadida para hoy se queda con este entreno. Tu historial se conserva.",
+  "Sum of reps": "Suma de repeticiones",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Cada repetición de cada serie cuenta para un mismo total. Alcanza el total y el peso sube, sin importar cómo se repartan las repeticiones entre las series. Fallos repetidos provocan una descarga.",
+  "Total reps": "Repeticiones totales",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Tus series sumaron {0} repeticiones; el objetivo era {1}. {2} {3} más.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Tus series sumaron {0} repeticiones; el objetivo era {1}. {2} {3} menos de ayuda.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Tus series sumaron {0} de {1} repeticiones, más que antes. El mismo peso otra vez.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Tus series sumaron {0} de {1} repeticiones. El mismo peso otra vez (quedan {2} de {3}).",
 }

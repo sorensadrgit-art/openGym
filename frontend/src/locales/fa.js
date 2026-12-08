@@ -5947,4 +5947,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "حرکت‌های ستاره‌دار در خانه، با بهترین رکورد و هدف.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "در برنامه نوشته می‌شود {0}: ست آخر از هدف فراتر می‌رود تا چیزی باقی نماند، و تا خودت امتیاز ندهی تلاش کامل حساب می‌شود.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "انتخاب کن چه چیزی در روتین کپی شود: ستی که اضافه یا حذف کردی، ست‌های گرم‌کردن، و استراحت و یادداشت از تنظیمات حرکت. یادداشتی که برای امروز اضافه شده با همین تمرین می‌ماند. تاریخچه تمرین‌هایت حفظ می‌شود.",
+  "Sum of reps": "مجموع تکرارها",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "هر تکرارِ هر ست در یک مجموع واحد حساب می‌شود. به مجموع برسید تا وزن بالا برود، هر طور که تکرارها بین ست‌ها پخش شوند. ناکامی‌های پیاپی باعث کاهش بار می‌شود.",
+  "Total reps": "کل تکرارها",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "ست‌هایتان روی هم {0} تکرار شد، هدف {1} بود. {2} {3} بیشتر.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "ست‌هایتان روی هم {0} تکرار شد، هدف {1} بود. {2} {3} کمک کمتر.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "ست‌هایتان روی هم {0} از {1} تکرار شد، بیشتر از قبل. دوباره همان وزن.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "ست‌هایتان روی هم {0} از {1} تکرار شد. دوباره همان وزن ({2} از {3} مانده).",
 }

@@ -6001,4 +6001,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "Deine markierten Übungen auf Start, mit Bestwert und Ziel.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Im Plan steht {0}: Der letzte Satz geht über das Ziel hinaus, bis nichts mehr geht, und zählt als volle Anstrengung, solange du ihn nicht selbst bewertest.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Wähle, was in die Routine übernommen wird: ein Satz, den du hinzugefügt oder weggenommen hast, die Aufwärmsätze sowie Pause und Notiz aus den Übungseinstellungen. Eine Notiz für heute bleibt bei diesem Training. Dein Trainingsverlauf bleibt erhalten.",
+  "Sum of reps": "Summe der Wiederholungen",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Jede Wiederholung jedes Satzes zählt zu einer Summe. Erreichst du die Summe, steigt das Gewicht, egal wie sich die Wiederholungen auf die Sätze verteilen. Wiederholtes Verfehlen löst einen Deload aus.",
+  "Total reps": "Wiederholungen gesamt",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Deine Sätze ergaben zusammen {0} Wiederholungen, das Ziel war {1}. {2} {3} mehr.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Deine Sätze ergaben zusammen {0} Wiederholungen, das Ziel war {1}. {2} {3} weniger Unterstützung.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Deine Sätze ergaben zusammen {0} von {1} Wiederholungen, mehr als zuvor. Noch einmal dasselbe Gewicht.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Deine Sätze ergaben zusammen {0} von {1} Wiederholungen. Noch einmal dasselbe Gewicht (noch {2} von {3}).",
 }

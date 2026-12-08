@@ -5981,4 +5981,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "Tes exercices favoris sur l'Accueil, avec leur meilleur résultat et leur objectif.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Le plan indique {0} : la dernière série dépasse l’objectif jusqu’à ce qu’il ne reste rien, et compte comme un effort maximal, sauf si tu la notes toi-même.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Choisis ce qui est copié dans la routine : une série ajoutée ou retirée, les séries d’échauffement, et le repos et la note des Réglages de l’exercice. Une note ajoutée pour aujourd’hui reste avec cette séance. Ton historique est conservé.",
+  "Sum of reps": "Somme des répétitions",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Chaque répétition de chaque série compte dans un même total. Atteignez le total et la charge augmente, quelle que soit la répartition des répétitions entre les séries. Des échecs répétés déclenchent une décharge.",
+  "Total reps": "Répétitions au total",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Vos séries totalisent {0} répétitions, l’objectif était {1}. {2} {3} de plus.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Vos séries totalisent {0} répétitions, l’objectif était {1}. {2} {3} d’assistance en moins.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Vos séries totalisent {0} répétitions sur {1}, plus qu’avant. Même charge à nouveau.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Vos séries totalisent {0} répétitions sur {1}. Même charge à nouveau (encore {2} sur {3}).",
 }

@@ -5985,4 +5985,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "Отмеченные упражнения на главной, с лучшим результатом и целью.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "В плане написано {0}: последний подход идёт дальше цели, пока не останется сил, и считается максимальным усилием, если ты не оценишь его сам.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Выбери, что скопировать в программу: подход, который ты добавил или убрал, разминочные подходы, а также отдых и заметку из настроек упражнения. Заметка на сегодня остаётся с этой тренировкой. История тренировок сохраняется.",
+  "Sum of reps": "Сумма повторений",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Каждое повторение каждого подхода идёт в одну сумму. Наберите сумму, и вес растёт, как бы повторения ни распределились по подходам. Повторные недоборы запускают разгрузку.",
+  "Total reps": "Всего повторений",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Ваши подходы дали в сумме {0} повторений, цель была {1}. На {2} {3} больше.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Ваши подходы дали в сумме {0} повторений, цель была {1}. На {2} {3} меньше помощи.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Ваши подходы дали в сумме {0} из {1} повторений, больше, чем раньше. Тот же вес снова.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Ваши подходы дали в сумме {0} из {1} повторений. Тот же вес снова (осталось {2} из {3}).",
 }

@@ -5921,4 +5921,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "Dine stjernemarkerede løft på Hjem, med bedste resultat og mål.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Planen siger {0}: det sidste sæt går forbi målet, til der ikke er mere tilbage, og tæller som maksimal indsats, medmindre du selv vurderer det.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Vælg, hvad der skal kopieres til rutinen: et sæt, du tilføjede eller fjernede, opvarmningssættene og pausen og noten fra Øvelsesindstillinger. En note tilføjet til i dag bliver ved denne træning. Din træningshistorik bevares.",
+  "Sum of reps": "Sum af gentagelser",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Hver gentagelse i hvert sæt tæller med i én samlet sum. Nå summen, og vægten stiger, uanset hvordan gentagelserne fordeler sig på sættene. Gentagne miss udløser en deload.",
+  "Total reps": "Gentagelser i alt",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Dine sæt gav {0} gentagelser i alt, målet var {1}. {2} {3} mere.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Dine sæt gav {0} gentagelser i alt, målet var {1}. {2} {3} mindre hjælp.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Dine sæt gav {0} af {1} gentagelser, flere end før. Samme vægt igen.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Dine sæt gav {0} af {1} gentagelser. Samme vægt igen ({2} af {3} tilbage).",
 }

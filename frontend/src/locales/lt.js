@@ -5972,4 +5972,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "Tavo pažymėti pratimai pagrindiniame, su geriausiu rezultatu ir tikslu.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Plane parašyta {0}: paskutinis priėjimas eina per tikslą, kol nieko nebelieka, ir laikomas maksimaliomis pastangomis, jei pats jo neįvertini.",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Pasirink, ką nukopijuoti į rutiną: pridėtą ar išimtą priėjimą, apšilimo priėjimus ir poilsį bei pastabą iš Pratimo nustatymų. Šiandienai pridėta pastaba lieka su šia treniruote. Treniruočių istorija išsaugoma.",
+  "Sum of reps": "Pakartojimų suma",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "Kiekvienas kiekvieno serijos pakartojimas įskaičiuojamas į vieną sumą. Pasiekite sumą ir svoris kyla, kad ir kaip pakartojimai pasiskirstytų tarp serijų. Pasikartojančios nesėkmės sukelia iškrovą.",
+  "Total reps": "Iš viso pakartojimų",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "Jūsų serijos sudėjus davė {0} pakartojimų, tikslas buvo {1}. {2} {3} daugiau.",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "Jūsų serijos sudėjus davė {0} pakartojimų, tikslas buvo {1}. {2} {3} mažiau pagalbos.",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Jūsų serijos sudėjus davė {0} iš {1} pakartojimų, daugiau nei anksčiau. Vėl tas pats svoris.",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Jūsų serijos sudėjus davė {0} iš {1} pakartojimų. Vėl tas pats svoris (liko {2} iš {3}).",
 }

@@ -5981,4 +5981,11 @@ export default {
   "Your starred lifts on Home, with their best and any goal.": "स्टार की गई लिफ़्ट होम पर, सबसे अच्छे नतीजे और लक्ष्य के साथ।",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "योजना में लिखा है {0}: आख़िरी सेट लक्ष्य से आगे तब तक चलता है जब तक कुछ न बचे, और जब तक आप खुद रेट न करें, पूरी ताक़त वाला प्रयास गिना जाता है।",
   "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "चुनें कि रूटीन में क्या कॉपी करना है: आपका जोड़ा या हटाया गया सेट, वार्म-अप सेट, और एक्सरसाइज़ सेटिंग्स से आराम और नोट। आज के लिए जोड़ा गया नोट इसी वर्कआउट के साथ रहता है। आपका वर्कआउट इतिहास रखा जाता है।",
+  "Sum of reps": "रेप्स का योग",
+  "Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.": "हर सेट का हर रेप एक ही कुल में गिना जाता है। कुल तक पहुँचें और वज़न बढ़ता है, सेटों में रेप्स चाहे जैसे बँटें। बार-बार चूकने पर डीलोड होता है।",
+  "Total reps": "कुल रेप्स",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} more.": "आपके सेट मिलाकर {0} रेप्स हुए, लक्ष्य {1} था। {2} {3} और।",
+  "Your sets added up to {0} reps, the target was {1}. {2} {3} less help.": "आपके सेट मिलाकर {0} रेप्स हुए, लक्ष्य {1} था। {2} {3} कम सहायता।",
+  "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "आपके सेट मिलाकर {1} में से {0} रेप्स हुए, पहले से ज़्यादा। फिर वही वज़न।",
+  "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "आपके सेट मिलाकर {1} में से {0} रेप्स हुए। फिर वही वज़न ({3} में से {2} बाकी)।",
 }
