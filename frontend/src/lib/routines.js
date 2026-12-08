@@ -270,12 +270,15 @@ export function routineChangesFromEntry(routine, entries, idx, floor = 0) {
 
 // A set added or taken away in the workout (N8). Offered only when the session was built with
 // the routine's own count: a deload, a wave or a rule that planned another count is the plan
-// speaking, not the user. Rep and hold slots only; a pyramid and a set range have their own shape.
+// speaking, not the user. Rep and hold slots only; a pyramid and a set range have their own shape,
+// and rest-pause is trained as one work set whatever the count says (history.js), so its rows
+// never tell what the user changed.
 function setCountChange(slot, entry) {
   const target = entry?.target || {}
   const mode = modeOf({ ...target, id: entry?.id })
   if (mode !== 'reps' && mode !== 'time') return null
   if (isPyramid(slot) || isPyramid(target) || slot.setsMax > 0 || target.setsMax > 0) return null
+  if (slot.intensifier?.type === 'restpause' || target.intensifier?.type === 'restpause') return null
   const from = Math.round(Number(slot.sets)) || 1
   if ((Math.round(Number(target.sets)) || 0) !== from) return null
   const to = setsFromRows(target, (entry.sets || []).filter(s => !isWarmupRow(s)).length)

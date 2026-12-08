@@ -32,6 +32,13 @@ describe('routineChangesFromEntry: the work-set count', () => {
     expect(setsChange(found)).toBeUndefined()
   })
 
+  it('is not offered for rest-pause, which the planner trains as one work set whatever the count', () => {
+    const rp = { intensifier: { type: 'restpause', totalReps: 20, restSec: 15 } }
+    const rows = [{ w: 60, r: 5, phase: 'warmup' }, { w: 60, r: 20, done: false, type: 'restpause', clusters: [{ r: 8 }, { r: 5 }] }]
+    const found = routineChangesFromEntry(routineWith(rp), [entry(BENCH, rows, { sets: 3, reps: 5, ...rp })], 0)
+    expect(setsChange(found)).toBeUndefined()
+  })
+
   it('is not offered for a pyramid, a set range or cardio', () => {
     const pyr = routineWith({ pyramid: [{ r: 12 }, { r: 8 }, { r: 6 }] })
     expect(setsChange(routineChangesFromEntry(pyr, [entry(BENCH, work(4), { sets: 3 })], 0))).toBeUndefined()
