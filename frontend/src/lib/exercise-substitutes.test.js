@@ -43,3 +43,57 @@ describe('reviewed substitutes', () => {
     expect(suggestedSubstitutes(EXDB, { id: '0025' })).toEqual([])
   })
 })
+
+// N20 (#199): your own exercises on equal terms. A custom exercise names its muscles in the map's
+// words ('chest'), the catalogue in its own ('pectorals'), and it has no catalogue type, so the two
+// were never matched: a custom exercise was never offered, and nothing was offered for one.
+describe('custom exercises as substitutes (N20)', () => {
+  const familyIds = new Set(Object.values(SUBSTITUTE_FAMILIES).flat())
+  const cablePress = EXDB.find(e => e.tg === 'pectorals' && e.cat === 'strength' && e.eq === 'cable' && !familyIds.has(e.id))
+  // The shape CustomExForm writes.
+  const own = (id, over = {}) => ({
+    id, n: id, bp: 'chest', eq: 'cable', tg: 'chest', primaries: ['chest'], secondaries: ['triceps'], sm: ['triceps'],
+    muscleGroups: ['chest', 'triceps'], mv: 2, desc: '', custom: true, ...over,
+  })
+  const mine = own('cMine')
+
+  it('offers a custom exercise with muscles and kit like a catalogue one with the same', () => {
+    expect(cablePress).toBeTruthy()
+    const twin = EXDB.find(e => e.id !== cablePress.id && e.tg === 'pectorals' && e.cat === 'strength' && !familyIds.has(e.id))
+    const got = relatedSubstitutes([cablePress, twin, mine], cablePress).map(e => e.id)
+    expect(got).toContain(mine.id)
+    expect(got).toContain(twin.id)
+  })
+
+  it('never offers a custom exercise with no muscles, or one on other muscles', () => {
+    const bare = own('cBare', { tg: '', primaries: [], secondaries: [], sm: [], muscleGroups: [] })
+    const legs = own('cLegs', { bp: 'upper legs', tg: 'quadriceps', primaries: ['quadriceps'], secondaries: [], sm: [], muscleGroups: ['quadriceps'] })
+    expect(relatedSubstitutes([cablePress, bare, legs, mine], cablePress).map(e => e.id)).toEqual([mine.id])
+  })
+
+  it('offers catalogue exercises for a custom one: same muscle, same kind of exercise', () => {
+    const got = relatedSubstitutes(EXDB, mine)
+    expect(got).toHaveLength(3)
+    expect(got.every(e => e.tg === 'pectorals' && e.cat === 'strength')).toBe(true)
+    // A body-weight one of your own is matched with the catalogue's body-weight work.
+    const pushup = own('cPush', { eq: 'body weight' })
+    const bw = relatedSubstitutes(EXDB, pushup)
+    expect(bw).toHaveLength(3)
+    expect(bw.every(e => e.tg === 'pectorals' && e.cat === 'calisthenics')).toBe(true)
+    // A cardio one with other cardio.
+    const row = own('cRow', { bp: 'cardio', eq: 'leverage machine', tg: 'cardiovascular system', primaries: ['cardiovascular system'], secondaries: [], sm: [], muscleGroups: ['cardiovascular system'] })
+    const cardio = relatedSubstitutes(EXDB, row)
+    expect(cardio).toHaveLength(3)
+    expect(cardio.every(e => e.cat === 'cardio')).toBe(true)
+  })
+
+  it('offers one custom exercise for another', () => {
+    const other = own('cOther', { eq: 'dumbbell' })
+    expect(relatedSubstitutes([mine, other], mine).map(e => e.id)).toEqual(['cOther'])
+  })
+
+  it('leaves the reviewed families to the catalogue', () => {
+    expect(suggestedSubstitutes([mine, ...EXDB], EXIDX['0025']).some(e => e.custom)).toBe(false)
+    expect(suggestedSubstitutes(EXDB, mine)).toEqual([])
+  })
+})

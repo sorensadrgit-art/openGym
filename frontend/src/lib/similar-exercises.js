@@ -4,22 +4,44 @@
 //
 // `tg` is the catalogue's one-word target (a custom exercise keeps the primary picked first, see
 // CustomExForm), so "same muscle" means the same primary, not merely the same body part.
-import { muscleWeightsOf } from './muscles.js'
+import { muscleWeightsOf, canonicalMuscle, expandSlug } from './muscles.js'
 
 /** The target muscle a swap away from `ex` should start on, or '' when it has none. */
 export const swapMuscleOf = ex => (ex && typeof ex.tg === 'string' ? ex.tg : '')
 
+/** One of your own exercises (CustomExForm, an import): its muscles are in the map's words. */
+export const isOwnExercise = ex => ex?.custom === true
+
+/** A muscle name as the map's muscles it stands for: 'pectorals' and 'chest' are both ['chest']. */
+export const muscleSlugs = name => expandSlug(canonicalMuscle(name))
+
 /**
- * The exercises in `list` sharing `ex`'s target muscle, `ex` itself left out, those on its
- * equipment first. Otherwise the list's own order is kept (Array#sort is stable), so favourites
- * floated to the top earlier stay on top within each half.
+ * Whether two exercises have the same target muscle (N20, #199). The catalogue names it in its own
+ * words ('pectorals', 'quads') and a custom exercise in the map's ('chest', 'quadriceps'), so where
+ * one of your own is involved both are read as the map's muscles; a generic shoulder of your own is
+ * every head. Two catalogue exercises still compare their own words, which keep finer distinctions
+ * (an abductor is not a glute exercise) than the map draws.
+ */
+export function sameTarget(a, b) {
+  const x = swapMuscleOf(a), y = swapMuscleOf(b)
+  if (!x || !y) return false
+  if (x === y) return true
+  if (!isOwnExercise(a) && !isOwnExercise(b)) return false
+  const ys = muscleSlugs(y)
+  return muscleSlugs(x).some(s => ys.includes(s))
+}
+
+/**
+ * The exercises in `list` sharing `ex`'s target muscle (sameTarget), `ex` itself left out, those
+ * on its equipment first. Otherwise the list's own order is kept (Array#sort is stable), so
+ * favourites floated to the top earlier stay on top within each half.
  */
 export function sameMuscleFirst(list, ex) {
   const tg = swapMuscleOf(ex)
   if (!tg) return []
   const eq = ex.eq || ''
   return list
-    .filter(e => e && e.tg === tg && e.id !== ex.id)
+    .filter(e => e && e.id !== ex.id && sameTarget(e, ex))
     .sort((a, b) => Number(!!eq && b.eq === eq) - Number(!!eq && a.eq === eq))
 }
 

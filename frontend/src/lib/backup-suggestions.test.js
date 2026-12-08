@@ -14,13 +14,20 @@ describe('backupSuggestions (#1003, no AI needed)', () => {
     ex('u1', { eq: 'dumbbell', custom: true }),
   ]
 
-  it('offers the same muscle on other kit first, never the exercise itself or a custom one', () => {
+  it('offers the same muscle on other kit first, never the exercise itself', () => {
     const got = backupSuggestions(list, chest).map(e => e.id)
-    expect(got).toEqual(['d1', 'c1', 'm2'])
+    expect(got).toEqual(['d1', 'c1', 'u1'])
+  })
+
+  // N20 (#199): your own exercises are offered like any other, and get backups of their own.
+  it('offers your own exercise with the same muscle and kit, and backups for one of your own', () => {
+    const mine = { id: 'cMine', n: 'My press', bp: 'chest', eq: 'cable', tg: 'chest', primaries: ['chest'], custom: true, mv: 2 }
+    expect(backupSuggestions([chest, mine], chest).map(e => e.id)).toEqual(['cMine'])
+    expect(backupSuggestions([mine, ex('m2'), ex('d1', { eq: 'dumbbell' })], mine).map(e => e.id)).toEqual(['m2', 'd1'])
   })
 
   it('leaves out what is already a backup and what the gym does not have', () => {
-    const got = backupSuggestions(list, chest, { taken: ['d1'], available: e => e.eq !== 'cable' }).map(e => e.id)
+    const got = backupSuggestions(list, chest, { taken: ['d1', 'u1'], available: e => e.eq !== 'cable' }).map(e => e.id)
     expect(got).toEqual(['m2'])
   })
 
