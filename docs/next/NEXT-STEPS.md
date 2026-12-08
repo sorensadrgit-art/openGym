@@ -39,9 +39,15 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
 - Bar and suspension kit (2026-12-08): 19 body-weight exercises done hanging from a bar (skin the cat, the
   levers, the hangs, inverted rows under a bar) carry `needs: ["pull-up bar"]`, and 7 strap or ring moves
   (suspended row, ring dips, ...) have `equipment: "suspension trainer"`, the value every other ring and
-  "suspender" row already uses. Still open: dips on parallel bars have no accessory value (a "dip bars" entry
-  would need a checklist entry, 25 locale strings, an `ACC_V` bump and plan-kit parity), and the Coach's
-  `equipmentAllows` (`api/coach/core/library.js`) reads only `eq`, not the accessories.
+  "suspender" row already uses. The Coach's `equipmentAllows` (`api/coach/core/library.js`) reads the
+  accessories too since the PR after the dip bars: `gymAccessories(S)` (a copy of `profileEquipment`'s
+  migration, held by `frontend/src/lib/coach-accessories-parity.test.js`) while the app filters by a profile,
+  nothing otherwise, because the Coach's intake equipment answer has no accessory chips.
+- Dip bars (2026-12-08, stacked on the PR above): `dip bars` is the fourth accessory (`ACCESSORIES`, catalogue
+  `needs` only, never read off a name). 22 dips and parallel-bar moves carry it. `ACC_V` is 4: a profile saved
+  before keeps its dips until saved again only if it has a pull-up bar, barbell, cable, leverage machine or
+  Smith machine. The session builder's old "dips need a pull-up bar" name rule is gone. The routines site
+  (`scripts/routines/lib.mjs` KIT) has no dip-bars kit yet.
 - A Bearer session an earlier pairing gave out is still accepted and renewed until it expires or the profile
   signs out everywhere. No route gives out a new one. Removing that support is a further breaking change.
 - `watch-<uid>.json` files and `db.watchLinks` entries an older version wrote are left on servers. Nothing

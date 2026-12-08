@@ -9,6 +9,9 @@
     "front delts"
   ],
   "category": "calisthenics",
+  "needs": [
+    "dip bars"
+  ],
   "description": "You lower and press your body between parallel bars with your hands behind you. Works the triceps and shoulders.",
   "instructions": [
     "Position yourself between two parallel bars with your arms fully extended and your body straight.",

@@ -10,6 +10,9 @@
     "forearms"
   ],
   "category": "calisthenics",
+  "needs": [
+    "dip bars"
+  ],
   "description": "Support yourself on parallel bars and lift your legs to train the lower abs and hip flexors.",
   "instructions": [
     "Support yourself on parallel bars with straight arms and shoulders down.",

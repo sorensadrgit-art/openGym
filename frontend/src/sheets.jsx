@@ -2513,7 +2513,7 @@ function EquipmentProfileSheet({ profile, close }) {
     <KitChips value={kit} onChange={setKit} known={known}
       label={t('Things the list has no word for. Your own exercises that need them show only here.')} />
     <div className="dim small" style={{ marginTop: 10 }}>
-      {t('Body-weight exercises are always available, unless they need a pull-up bar or a bench.')}
+      {t('Body-weight exercises are always available, unless they need a pull-up bar, dip bars or a bench.')}
     </div>
     {!profile && <div className="dim small" style={{ marginTop: 6 }}>
       {t('It starts with the plates, dumbbells and bars you have set now. Change them once it’s the active gym.')}

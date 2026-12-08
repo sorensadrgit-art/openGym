@@ -317,9 +317,10 @@ describe('planOptsFor', () => {
   it('reads the active gym profile, the dumbbell switch and the personal targets', () => {
     expect(planOptsFor({})).toEqual({ kit: null, machines: null, targets: null })
     const S = { equipProfiles: [{ id: 'p', name: 'Home', equipment: ['body weight', 'dumbbell', 'barbell'], accV: 3 }], activeEquipId: 'p', equipFilterOn: true, muscleTargets: { calves: [4, 8] } }
-    expect(planOptsFor(S)).toMatchObject({ kit: ['body weight', 'dumbbell', 'barbell'], machines: [] })
+    // A version 3 profile with a barbell keeps its dips until saved again (equipment.js ACC_V 4).
+    expect(planOptsFor(S)).toMatchObject({ kit: ['body weight', 'dumbbell', 'barbell', 'dip bars'], machines: [] })
     expect(planOptsFor(S).targets.calves).toEqual([4, 8])
-    expect(planOptsFor({ ...S, dumbbells: { none: { on: true } } }).kit).toEqual(['body weight', 'barbell'])
+    expect(planOptsFor({ ...S, dumbbells: { none: { on: true } } }).kit).toEqual(['body weight', 'barbell', 'dip bars'])
     expect(planOptsFor({ ...S, equipFilterOn: false }).kit).toBe(null)
   })
   it('reads personal targets the way the rest of the app does', () => {

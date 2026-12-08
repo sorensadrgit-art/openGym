@@ -11,7 +11,8 @@ import {
   checkRoutine, catalogueFrom, factsOf, indexEntry, planFile, linkBundle, encodePayload, decodePayload, payloadFromLink,
   sessionsFromPlan, slugify, imageInfo, kitOf, weeklyVolume, focusOf, dayLink
 } from './lib.mjs'
-import { normalizeIndex } from '../../api/coach/core/routine-library.js'
+import { normalizeIndex, cleanEntry } from '../../api/coach/core/routine-library.js'
+import { LIB_BY_ID } from '../../api/coach/core/library.js'
 import * as F from '../../website/routines/filter.mjs'
 import { createApp, moderationText, keyboard, envTag, Limiter, routineFromRequest, planFromRequest } from './service/server.mjs'
 
@@ -137,12 +138,35 @@ test('kit, volume and focus are read off the exercises', () => {
   assert.deepEqual(kitOf(cat.get('0652')), ['pull-up bar'])
   assert.deepEqual(kitOf(cat.get('0662')), [])
   assert.deepEqual(kitOf(cat.get('0025')).sort(), ['barbell', 'bench'])
+  assert.deepEqual(kitOf(cat.get('0251')), ['dip bars'], 'chest dips need dip bars, read off the catalogue\'s needs')
   const r = check(good()).routine
   const v = weeklyVolume(r, cat)
   assert.equal(v.lats, 3 * 2)               // 3 sets of pull-ups, Bar A twice a week
   assert.deepEqual(focusOf(v), ['core'])   // a plank twice a week is a quarter of this little week
   assert.deepEqual(focusOf({ quads: 6, hamstrings: 4, chest: 4, lats: 6, 'front delts': 5.5, biceps: 4, triceps: 3.5, glutes: 4, abs: 3.5 }), [], 'a balanced week leans on nothing')
   assert.deepEqual(factsOf(r, cat).kit, ['pull-up bar'])
+})
+
+// kitOf reads accessories off the name with a hand copy of the app's rule (equipment.js
+// accessoriesOf, as library-data.js carries it in `acc`). Over the whole catalogue they must agree,
+// with an adjustable bench written as a bench.
+test('kit: the site reads the same accessories as the app, exercise for exercise', () => {
+  const words = ['pull-up bar', 'dip bars', 'bench']
+  const off = []
+  for (const id of Object.keys(cat.ex)) {
+    const lib = LIB_BY_ID.get(id)
+    if (!lib) continue
+    const app = words.filter(w => (lib.acc || []).some(a => a === w || (w === 'bench' && a === 'adjustable bench')))
+    const site = words.filter(w => kitOf(cat.get(id)).includes(w))
+    if (app.join() !== site.join()) off.push(`${id} ${lib.n}: app ${app} site ${site}`)
+  }
+  assert.deepEqual(off, [])
+  assert.deepEqual(kitOf(cat.get('0813')), ['bench'], 'between benches is a bench')
+  assert.deepEqual(kitOf(cat.get('1299')), ['machine'], 'a lever incline press brings its own seat')
+  assert.deepEqual(kitOf(cat.get('3149')), [], 'a chin tuck is a neck drill, not a chin-up')
+  assert.deepEqual(kitOf(cat.get('3184')), ['barbell'], 'the hanging band technique hangs weights off the barbell')
+  assert.deepEqual(kitOf(cat.get('1430')), ['dip bars'], 'a dip on a dip-pull-up cage uses the dip bars')
+  assert.deepEqual(kitOf(cat.get('3550')), [], 'a pull-up between chairs uses a broomstick')
 })
 
 test('the index entry is one the app reads', () => {
@@ -153,6 +177,14 @@ test('the index entry is one the app reads', () => {
   assert.deepEqual(entries[0].equipment, ['pull-up bar'])
   assert.deepEqual(entries[0].schedule, [[1, 0], [3, 1], [5, 0]])
   assert.equal(entries[0].sessions[0].exercises[1].sec, 40)
+})
+
+test('dips put dip bars on the page and in the app\'s index', () => {
+  const raw = good()
+  raw.sessions[1].exercises.push({ id: '0251', sets: 3, reps: 8 })
+  const r = check(raw).routine
+  assert.deepEqual(factsOf(r, cat).kit, ['pull-up bar', 'dip bars'])
+  assert.deepEqual(indexEntry(r, cat, 'https://opengym.ch/routines/pullup-test/').equipment, ['dip bars', 'pull-up bar'])
 })
 
 test('the plan file is the app\'s format, with the week', () => {
@@ -349,6 +381,13 @@ const built = (() => {
 const real = (over, names) => built.list.filter(r => F.matches(r, st(over), F.haystack(r, names))).map(r => r.s).sort()
 const expect = fn => built.list.filter(fn).map(r => r.s).sort()
 
+// The app reads an entry's equipment off its exercises when an index leaves it out
+// (api/coach/core/routine-library.js equipmentOf). For every routine here that must be what the
+// site writes, accessories included.
+test('library: the app reads the same equipment off the exercises as the site writes', () => {
+  for (const { equipment, ...rest } of built.index.routines) assert.deepEqual(cleanEntry(rest).equipment, equipment, rest.id)
+})
+
 test('library: every record the list filters on is complete and normalised', () => {
   for (const r of built.list) {
     assert.ok(['strength', 'muscle', 'general', 'fatloss', 'endurance'].includes(r.g), r.s + ' goal')
@@ -371,7 +410,7 @@ test('library: each option, alone, lists exactly the routines that have it', () 
   for (const g of ['strength', 'muscle', 'general', 'fatloss', 'endurance']) assert.deepEqual(real({ goal: [g] }), expect(r => r.g === g), g)
   for (const d of [1, 2, 3, 4, 5, 6, 7]) assert.deepEqual(real({ days: [String(d)] }), expect(r => r.n === d), 'days ' + d)
   for (const l of ['beginner', 'intermediate', 'advanced']) assert.deepEqual(real({ level: [l] }), expect(r => r.l === l), l)
-  for (const k of ['pull-up bar', 'bench', 'dumbbell', 'kettlebell', 'barbell', 'band', 'cable', 'machine']) {
+  for (const k of ['pull-up bar', 'dip bars', 'bench', 'dumbbell', 'kettlebell', 'barbell', 'band', 'cable', 'machine']) {
     const got = real({ kit: [k] })
     assert.deepEqual(got, expect(r => r.k.includes(k)), k)
     assert.ok(got.every(s => built.list.find(r => r.s === s).k.includes(k)), k + ': every result uses it')

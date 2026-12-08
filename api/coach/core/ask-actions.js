@@ -55,7 +55,7 @@ function itemsOf(a, where, ctx, errors) {
     if (ctx.noAddedWeight && isNum(it.weight) && it.weight > 0) {
       errors.push(`${where}.items[${i}] must omit added weight for this request`); return null;
     }
-    if (libraryHas(id) && !(ctx.offered && ctx.offered.has(id)) && ((ctx.equipment?.length && !equipmentAllows(ctx.equipment, id)) || (ctx.noDumbbells && isDumbbellLift(id)) || !machineAllows(ctx.machines, id))) {
+    if (libraryHas(id) && !(ctx.offered && ctx.offered.has(id)) && (!equipmentAllows(ctx.equipment, id, ctx.accessories) || (ctx.noDumbbells && isDumbbellLift(id)) || !machineAllows(ctx.machines, id))) {
       errors.push(`${where}.items[${i}].id "${id}" needs equipment the user does not have — use an exercise from the library provided`); return null;
     }
     if (out.some(x => x.id === id)) { errors.push(`${where}.items[${i}].id "${id}" is listed twice — list each exercise once`); return null; }
