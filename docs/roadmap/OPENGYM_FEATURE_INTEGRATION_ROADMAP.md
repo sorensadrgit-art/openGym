@@ -44,7 +44,7 @@ third-party data or media.
 | 8. Goals | N3 goals per exercise, N5 favourite lifts on Home | 83, 81 | Owner approval; one new synced field (both sync sides change together) | M, S |
 | 9. Session shape | N7 general AMRAP set, N8 choose which session edits go back into the routine | 80, 78 | Owner approval | S, M |
 | 10. Rules and scores | N9 sum-of-reps rule, N10 rule preview, N11 video start time, N12 consistency grades, N13 more relative-strength scores | see ranking | **Approved 2026-12-08, built** | 5 × S |
-| 11. Universal health-watch connection | N23: one internal model for workouts, heart rate, resting HR, HRV, sleep, steps, weight and body fat; FIT, GPX/TCX, Apple Health, Health Connect / Gadgetbridge and CSV adapters; the Garmin API kept as an opt-in adapter | owner request | **Approved 2026-12-08**; Step 1 audit first, building waits for the owner's go | L |
+| 11. Universal health-watch connection | N23: one internal model for workouts, heart rate, resting HR, HRV, sleep, steps, weight and body fat; FIT, GPX/TCX, Apple Health, Health Connect / Gadgetbridge and CSV adapters; no Garmin cloud adapter (D15) | owner request | **Approved 2026-12-08, built** (D13 to D17 at their defaults) | L |
 
 N14 to N22 wait for the owner.
 
@@ -106,10 +106,18 @@ Phase 10 as built:
 | N12 | `lib/consistency-grade.js`; `components/ConsistencyCard.jsx` on Stats | A to F over 4, 13, 26 and 52 weeks against the plan's days a week (or 3). Partial credit per week; short weeks tagged sick, travel or injured are left out; the current week never counts. Ruling: no cap on excused weeks. |
 | N13 | `lib/calculators.js` ipfGl events, wilks2020; `lib/strength-level.js` Foster; Tools | IPF GL for classic and equipped, full power and bench only; Wilks 2020; Foster age factors 14 to 22 (below 14 uses 14's). Constants from the IPF and USA Powerlifting publications, checked in tests. The new GL events are checked against the IPF formula; no published meet score was found to compare. |
 
+Phase 11 as built ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md) §6 lists each commit):
+
+| Item | Where | Note |
+|---|---|---|
+| N23 | `lib/health-records.js` and one adapter per source (`fit-health.js`, `track-files.js`, `apple-health.js`, `health-csv.js`, `health-connect.js`, `gadgetbridge.js`); `sqlite-read.js`, `unzip.js`; `HealthImportSheet.jsx` behind the Watch or health app card | Read on the device, never uploaded. Daily vitals sync in `S.vitals` unless Keep vitals on this device only is on. No new dependency; sports-lib and fit-file-parser left the app bundle. Acceptance with real Health Connect and Gadgetbridge exports is open (D17). |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
 
 Round 2: phases 7 to 10 are built (in draft PR 237, since this fork's agent branch is the one
 branch it may push to). N14 to N22 wait for the owner. N23 (phase 11): the Step 1 audit of the
-Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17); nothing is built until the owner says go.
+Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
+steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
+Gadgetbridge database to confirm the readers (D17).

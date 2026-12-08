@@ -137,6 +137,40 @@ them.
 > import as expected, a sample in a [GitHub issue](https://github.com/DuarteSantos8/openGym/issues)
 > helps.
 
+## A watch or a health app
+
+**Settings → Integrations → Watch or health app** reads runs, rides, sleep, resting heart rate,
+HRV, steps, weight and body fat from a file your watch or health app exports. The file is read in
+the browser and never uploaded; you see what it holds, and how much of it is new, before anything
+is saved. Pick where the file is from:
+
+| Source | The file |
+| --- | --- |
+| Garmin, Coros, Polar, Suunto, Wahoo | A `.fit`, `.gpx` or `.tcx` file of one activity (Garmin Connect: ⚙ → **Export Original**) |
+| Apple Health | Your picture → **Export All Health Data**; choose `export.zip`, or `export.xml` from inside it |
+| Health Connect (Android) | Export your data from Health Connect in Android's settings, then choose the `.zip` it saves |
+| Gadgetbridge | **Data management → Export DB**, then choose the database file (it may have no extension) |
+| Any app | A CSV: you tell openGym which column is which, and the next file with the same columns is read the same way |
+
+Activities land in your activity history, weigh-ins and body fat where the rest of yours are, and
+one entry per day of sleep, resting heart rate, HRV and steps feeds the Daily form card. The same
+run read twice, or read from two sources (a Garmin file and Health Connect's copy of it), is kept
+once: two activities starting within two minutes of each other and about as long are one. A day of
+vitals you removed is never brought back.
+
+Those daily values sync to your server like the rest of your data (one number per day, never the
+raw samples). **Keep vitals on this device only**, on the same screen, keeps them in this browser
+instead and clears the synced copy.
+
+Opening a zip needs a browser that can decompress one (Safari 16.4 or later, any current Chrome,
+Edge or Firefox). On an older one, unzip the export first and choose the file inside it.
+
+> [!NOTE]
+> The Health Connect and Gadgetbridge readers were built from their open source database schemas
+> and tested with files made to those schemas, not yet with an export from a real phone. If one
+> doesn't import as expected, a sample (with your numbers changed) in a
+> [GitHub issue](https://github.com/DuarteSantos8/openGym/issues) helps.
+
 ## Not supported (yet)
 
 Boostcamp, GymBook and Alpha Progression don't document an export format openGym could read
@@ -256,11 +290,18 @@ One row per set. Column names are matched ignoring case and punctuation; the fir
 The CSV parser is `frontend/src/lib/import-csv.js`. The apps whose export isn't a plain one-row-per-set
 CSV (Liftosaur, Liftoff, StrongLifts, Fitbod, JEFIT, Flex) are read in `frontend/src/lib/import-apps.js`,
 which turns each file into the same rows and hands them to the CSV parser; each reader names the
-public source its format was taken from. A Garmin `.fit` file is decoded by `fit-file-parser`
-(loaded only when one is picked) in `frontend/src/lib/import-fit.js`, which builds the same rows.
-The exercise names come from `frontend/src/lib/fit-exercise-names.js`, generated from the FIT
-profile in that package by `frontend/scripts/fit-exercise-names.mjs`; a test fails when the
-package moves and the file is stale. Exercise names are matched through the curated alias
+public source its format was taken from. A Garmin `.fit` file is decoded by the hand-written
+reader in `frontend/src/lib/fit-decode.js` and turned into the same rows by
+`frontend/src/lib/import-fit.js`. The exercise names come from `frontend/src/lib/fit-exercise-names.js`,
+generated from the FIT profile that ships with the `fit-file-parser` dev dependency by
+`frontend/scripts/fit-exercise-names.mjs`; a test fails when the package moves and the file is
+stale. The app itself loads neither `fit-file-parser` nor `sports-lib`.
+
+The watch and health-app import is `frontend/src/lib/health-import.js`: each adapter reads its
+file into the records of `health-records.js` (FIT `fit-health.js`, GPX and TCX `track-files.js`,
+Apple Health `apple-health.js`, CSV `health-csv.js`, Health Connect `health-connect.js`,
+Gadgetbridge `gadgetbridge.js`), which previews and writes them. The two database exports are read
+by `sqlite-read.js`, a read-only SQLite reader, and zips by `unzip.js`; neither is a dependency. Exercise names are matched through the curated alias
 table in `import-csv.js` (`ALIAS_EX`, plus `NO_MATCH` for names that must stay custom), then by
 words. The Hevy API import and a detected Hevy CSV
 resolve exercises through the same generated lookup, `frontend/src/lib/hevy-id-map.js` (template id

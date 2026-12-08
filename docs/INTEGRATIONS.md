@@ -8,6 +8,7 @@ you switch it on.
 |---|---|---|
 | **Hevy** | everywhere | A one-off import of your Hevy history with a Hevy Pro API key. |
 | **Import a file** | everywhere | Strong, FitNotes, Hevy CSV, GymMane or an Apple Health export, once ([details](DATA_IMPORTS.md)). |
+| **Watch or health app** | everywhere | Activities, sleep, resting heart rate, HRV, steps, weight and body fat from a FIT, GPX, TCX, Apple Health, Health Connect, Gadgetbridge or CSV file, read on the device ([details](DATA_IMPORTS.md#a-watch-or-a-health-app)). |
 | **Spreadsheet (CSV)** | everywhere | Every set, weigh-in and measurement as a CSV openGym can read back. |
 | **WebDAV backup** | everywhere | A copy of your data every day in your own Nextcloud or WebDAV folder, and restore on a new phone ([details](WEBDAV_BACKUP.md)). |
 | **Calendar feed** | needs your own server | Your planned sessions (and finished workouts) in Apple, Google or Outlook calendar ([details](CALENDAR.md)). |
@@ -18,9 +19,11 @@ you switch it on.
 
 The imports and the CSV export are the same sheets Data & backup opens.
 
-Watches and scales (Garmin, COROS, Polar, Fitbit, Samsung Health, Oura, Withings, Renpho) have no
-line to openGym: it is a web app and cannot read a phone's health store. Weigh-ins from an Apple
-Health export file can be imported ([DATA_IMPORTS.md](DATA_IMPORTS.md)).
+openGym is a web app and cannot read a phone's health store live. **Watch or health app** reads
+the file a watch or health app exports instead: a FIT, GPX or TCX activity, an Apple Health export,
+a Health Connect export, a Gadgetbridge database or a CSV. Activities, weight, body fat, sleep,
+resting heart rate, HRV and steps come in; the file is read on the device and never uploaded
+([DATA_IMPORTS.md](DATA_IMPORTS.md#a-watch-or-a-health-app)).
 
 ## Webhooks
 

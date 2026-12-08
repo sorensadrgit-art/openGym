@@ -125,3 +125,31 @@ One commit per adapter, each test-first with the full verification (suite, build
 bundle budget, locales, api and mcp tests): (1) the model and `S.vitals` sync with parity,
 (2) FIT, (3) GPX and TCX, (4) Apple Health, (5) CSV mapping, (6) the screen, (7) Health Connect
 and Gadgetbridge per D14. Garmin API only if D15 says build.
+
+## 6. As built (2026-12-08)
+
+The owner said go; D13 to D17 were not answered, so each default holds: daily aggregates sync with
+the device-only switch off by default (D13), a hand-written SQLite reader and the browser's own
+decompression (D14), no Garmin cloud adapter (D15), sports-lib and fit-file-parser out of the app
+(D16), synthetic fixtures until real files come (D17).
+
+| Step | Commit subject | What it adds |
+|---|---|---|
+| 1 | Add the health-records model and a synced S.vitals map | `health-records.js`; `S.vitals` a stamped map on both sync sides (parity test) |
+| 2 | Read FIT files with a hand-written decoder | `fit-decode.js`, `fit-health.js`; `import-fit.js` on the new decoder |
+| 3 | GPX and TCX reader, sports-lib and fit-file-parser out of the app | `track-files.js`; both packages now dev dependencies for parity tests only |
+| 4 | Apple Health export.xml reader | `apple-health.js`, streamed, workouts and vitals and weight |
+| 5 | CSV through a column mapping | `health-csv.js`; the mapping is remembered per header |
+| 6 | Connect a watch or health app screen | `health-import.js`, `HealthImportSheet.jsx`, the card, the Daily form card's vitals |
+| 7a | Read-only SQLite reader and unzip | `sqlite-read.js` (table and index b-trees, overflow, WITHOUT ROWID), `unzip.js` (ZIP64, DecompressionStream) |
+| 7b | Health Connect export adapter | `health-connect.js`; ids match the removed phone sync's, so nothing comes in twice |
+| 7c | Gadgetbridge database adapter | `gadgetbridge.js`; activities, steps, resting HR, HRV, Garmin sleep stages, scales |
+| 7d | Health Connect and Gadgetbridge in the import | zip and database files on the screen; a database of neither says so |
+| 7e | One session when two sources hand over the same one | starts within two minutes and about the same length are one session |
+
+Not confirmed against real files, and noted in the code where it matters: the shape of
+Gadgetbridge's `SUMMARY_DATA` (read leniently), the file name of its export, the wording of the
+Health Connect export menu across Android versions, and whether a Health Connect export can be
+encrypted (an encrypted one reads as unreadable). An activity removed by the user has no start time
+left, so the same activity from another source can come back as new.
+
