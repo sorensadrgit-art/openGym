@@ -89,3 +89,97 @@ test('distinct days: full-a and full-c press differently when the pool allows', 
   const plan = generatePlan(gymInput());
   assert.notEqual(slot(session(plan, 'full-a'), 'pattern:push-h').id, slot(session(plan, 'full-c'), 'pattern:push-h').id);
 });
+
+// --- step 2: frequency, fill, single sets, extra (§5.4, §9) ---
+import { coverageOf } from '../coach/core/plan-generator.js';
+import { TARGETS, TARGET_MUSCLES } from '../coach/core/plan-pool-data.js';
+
+const trained = (plan, m) => plan.coverage[m].days;
+const withFloor = plan => TARGET_MUSCLES.filter(m => plan.coverage[m].low > 0);
+
+test('the defaults are the app\'s weekly ranges', () => {
+  assert.deepEqual(TARGETS.chest, [10, 20]);
+  assert.deepEqual(TARGETS.abs, [6, 16]);
+  assert.deepEqual(Object.keys(TARGETS), TARGET_MUSCLES);
+});
+
+test('a day counts for a muscle at one full set of credit', () => {
+  const day = sets => [{ key: 'x', kind: 'full', day: 1, items: [{ id: '0027', sets, reps: 10, why: 'pattern:pull-h' }] }];
+  assert.equal(coverageOf(day(3), TARGETS).biceps.days, 1);   // 3 x 0.4 = 1.2
+  assert.equal(coverageOf(day(2), TARGETS).biceps.days, 0);   // 2 x 0.4 = 0.8
+  assert.equal(coverageOf(day(2), TARGETS).biceps.sets, 0.8);
+});
+
+test('frequency: every muscle on two days at 3 x 45 minutes', () => {
+  const plan = generatePlan(gymInput());
+  for (const m of withFloor(plan)) assert.ok(trained(plan, m) >= 2, `${m} on ${trained(plan, m)} days`);
+  assert.ok(plan.why.includes('gen-twice-weekly'));
+});
+
+test('even fill: two muscles with the same floors end within a set of each other', () => {
+  const only = { chest: [10, 20], lats: [10, 20] };
+  for (const m of TARGET_MUSCLES) if (!only[m]) only[m] = [0, 0];
+  const plan = generatePlan(gymInput({ days: 2, minutes: 30, targets: only }));
+  assert.ok(plan.coverage.chest.sets < 10 || plan.coverage.lats.sets < 10, 'the minutes are short for both');
+  assert.ok(Math.abs(plan.coverage.chest.sets - plan.coverage.lats.sets) <= 1, JSON.stringify([plan.coverage.chest, plan.coverage.lats]));
+});
+
+test('middle fill: a long week goes past the floors, never past the top of a range', () => {
+  const plan = generatePlan(gymInput({ days: 5, minutes: 60, planId: 'ppl', maxDays: 5 }));
+  // The compounds alone can pass a range (glutes from squats and deadlifts); the fill never adds to one.
+  for (const m of TARGET_MUSCLES) if (plan.coverage[m].sets > TARGETS[m][1]) {
+    assert.ok(!plan.sessions.some(s => s.items.some(i => i.why === 'muscle:' + m)), m);
+  }
+  assert.ok(TARGET_MUSCLES.some(m => plan.coverage[m].sets > TARGETS[m][0]));
+});
+
+test('share is the lowest part of a floor met', () => {
+  for (const input of [gymInput(), gymInput({ days: 2, minutes: 30 }), gymInput({ days: 5, minutes: 60, planId: 'ppl', maxDays: 5 })]) {
+    const plan = generatePlan(input);
+    const share = Math.min(1, ...withFloor(plan).map(m => Math.min(1, plan.coverage[m].sets / plan.coverage[m].low)));
+    assert.ok(Math.abs(plan.share - share) < 0.011, `${plan.share} vs ${share}`);
+    assert.equal(plan.why.includes('gen-floors-met'), plan.share === 1);
+    assert.equal(plan.why.includes('gen-floors-scaled'), plan.share < 1);
+    assert.deepEqual(plan.short.map(s => s.muscle), withFloor(plan).filter(m => plan.coverage[m].sets < plan.coverage[m].low));
+  }
+});
+
+test('single sets: short weeks give every muscle at least one hard set', () => {
+  for (const [days, minutes] of [[3, 20], [2, 30]]) {
+    const plan = generatePlan(gymInput({ days, minutes }));
+    for (const m of withFloor(plan)) assert.ok(plan.coverage[m].sets >= 1, `${days}x${minutes} ${m} ${plan.coverage[m].sets}`);
+    assert.ok(plan.why.includes('gen-single-sets'), `${days}x${minutes}`);
+  }
+  // Two days of 20 minutes cannot reach all 13: the plan leaves the fewest short of one set it can.
+  const tight = generatePlan(gymInput({ days: 2, minutes: 20 }));
+  assert.ok(withFloor(tight).filter(m => tight.coverage[m].sets < 1).length <= 2);
+  assert.ok(!generatePlan(gymInput({ days: 4, minutes: 60, planId: 'upper-lower' })).why.includes('gen-single-sets'));
+});
+
+test('extra: what more minutes or days would meet every floor', () => {
+  const input = gymInput({ days: 2, minutes: 30 });
+  const plan = generatePlan(input);
+  assert.ok(plan.share < 1);
+  assert.ok(plan.extra === null || [45, 60, null].includes(plan.extra.minutes));
+  if (plan.extra?.minutes) assert.equal(generatePlan({ ...input, minutes: plan.extra.minutes }).share, 1);
+  if (plan.extra?.days) {
+    assert.ok(plan.extra.days <= input.maxDays && plan.extra.days > input.days);
+    assert.equal(generatePlan({ ...input, days: plan.extra.days }).share, 1);
+  }
+  assert.equal(generatePlan(gymInput({ days: 5, minutes: 60, planId: 'ppl', maxDays: 5 })).extra, null);
+});
+
+test('personal targets: a zero floor is no floor, a missing muscle takes the default', () => {
+  const plan = generatePlan(gymInput({ targets: { abs: [0, 0] } }));
+  assert.equal(plan.coverage.abs.low, 0);
+  assert.equal(plan.coverage.calves.low, 8);
+  assert.ok(!plan.short.some(s => s.muscle === 'abs'));
+});
+
+test('input order does not matter, and two runs agree', () => {
+  const targets = { chest: [12, 20], calves: [6, 12] };
+  const reversed = Object.fromEntries(Object.entries(targets).reverse());
+  const a = generatePlan(gymInput({ targets }));
+  assert.deepEqual(generatePlan(gymInput({ targets: reversed, kit: [...EVERYTHING].reverse() })), a);
+  assert.deepEqual(generatePlan(gymInput({ targets })), a);
+});
