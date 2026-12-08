@@ -9,7 +9,9 @@ import { machineKindOf, profileMachines, NO_MACHINE } from './machine-kinds.js'
 // give away (a dumbbell fly lies on a bench, an inverted row hangs under a bar) carry `nd` from the
 // catalogue's "needs". They sit in the profile checklist beside the real equipment values.
 // "adjustable bench" (1.4.5): one that tilts, for the incline and decline work a flat bench can't do.
-export const ACCESSORIES = ['bench', 'adjustable bench', 'pull-up bar']
+// "dip bars": a dip station, a power tower's handles or a park's parallel bars. Read only off the
+// catalogue's "needs", since a name with "dip" in it is as often a bench or chair dip.
+export const ACCESSORIES = ['bench', 'adjustable bench', 'pull-up bar', 'dip bars']
 
 // Machines that carry their own seat, bar or bench: "lever incline chest press" needs no bench.
 const SELF_CONTAINED = new Set(['leverage machine', 'sled machine', 'assisted'])
@@ -148,13 +150,18 @@ export function knownKit(S) {
 // ball exercises it always showed, again until it is saved.
 // Version 3 split the adjustable bench off the bench (1.4.5): a profile that had a bench kept its
 // incline and decline work, again until it is saved.
-export const ACC_V = 3
+// Version 4 added the dip bars: a profile with a pull-up bar or gym kit (where there is nearly
+// always a dip station or a power tower) keeps its dips until it is saved; a bare floor does not.
+export const ACC_V = 4
+const DIP_KIT = ['pull-up bar', 'barbell', 'cable', 'leverage machine', 'smith machine']
 export function profileEquipment(p) {
   const have = p?.equipment || []
   if (!p || p.accV === ACC_V) return have
-  const add = (p.accV || 0) < 1 ? [...ACCESSORIES] : []
-  if ((p.accV || 0) < 2 && have.includes('roller')) add.push('massage ball')
-  if ((p.accV || 0) < 3 && (have.includes('bench') || add.includes('bench'))) add.push('adjustable bench')
+  const v = p.accV || 0
+  const add = v < 1 ? [...ACCESSORIES] : []
+  if (v < 2 && have.includes('roller')) add.push('massage ball')
+  if (v < 3 && (have.includes('bench') || add.includes('bench'))) add.push('adjustable bench')
+  if (v < 4 && DIP_KIT.some(k => have.includes(k))) add.push('dip bars')
   return [...new Set([...have, ...add])]
 }
 

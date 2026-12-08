@@ -23,9 +23,10 @@ export const SECONDARY = list('front delts, side delts, rear delts, shoulders, d
 export const CATEGORIES = list('strength, stretching, mobility, plyometrics, cardio, olympic, calisthenics, pilates, yoga, combat, isometric, rehab')
 export const MUSCLES = list('trapezius, front-delts, side-delts, rear-delts, deltoids, chest, lats, upper-back, serratus, biceps, triceps, forearm, abs, obliques, lower-back, gluteal, quadriceps, hamstring, adductors, hip-flexors, calves, tibialis')
 // Kit the equipment field cannot name because the exercise's own equipment is something else: a
-// dumbbell fly also needs a bench, an inverted row a bar. The app's profile checklist has these
-// two (frontend/src/lib/equipment.js ACCESSORIES), and reads most of them off the name.
-export const NEEDS = list('bench, pull-up bar')
+// dumbbell fly also needs a bench, an inverted row a bar, a chest dip the dip bars. The app's
+// profile checklist has these (frontend/src/lib/equipment.js ACCESSORIES), and reads the bench
+// and the bar mostly off the name; the dip bars only from here.
+export const NEEDS = list('bench, pull-up bar, dip bars')
 // The machine an exercise is done on (#923), for the four equipment values that are machines. An
 // equipment profile can then say "leg press yes, leg extension no". One kind per exercise: the
 // machine you need to do it, so a 45° sled leg press and a lever leg press are both "leg-press",

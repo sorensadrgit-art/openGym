@@ -9,6 +9,9 @@
     "hip flexors"
   ],
   "category": "calisthenics",
+  "needs": [
+    "dip bars"
+  ],
   "description": "Between parallel bars, you lift your body and swing your hips side to side. Works the obliques and core.",
   "instructions": [
     "Rest your forearms on the pads of a knee raise station, back against the pad, legs hanging.",

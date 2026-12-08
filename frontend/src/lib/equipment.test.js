@@ -189,3 +189,42 @@ describe('massage ball and foam roller', () => {
     expect(profileEquipment({ equipment: ['dumbbell'], accV: 1 })).toEqual(['dumbbell'])
   })
 })
+
+// Dips on parallel bars were plain body weight with no kit to gate them, so a bare-floor profile
+// was offered chest dips (follow-up to sorensadrgit-art/openGym PR 227). "dip bars" is the
+// accessory: a dip station, a power tower's handles, the parallel bars in a park.
+describe('dip bars', () => {
+  const profile = equipment => ({ equipFilterOn: true, activeEquipId: 'p', equipProfiles: [{ id: 'p', name: 'P', equipment, accV: ACC_V }] })
+
+  test('is on the checklist with the other accessories', () => {
+    expect(ACCESSORIES).toContain('dip bars')
+    expect(ALL_EQUIPMENT).toContain('dip bars')
+  })
+
+  test('dips on bars need them, bench and chair dips do not', () => {
+    for (const id of ['0251', '1442', '3288', '8143', '1767', '4205']) {
+      expect(accessoriesOf(EXIDX[id]), id).toContain('dip bars')
+      expect(exAvailable(profile([]), EXIDX[id]), id).toBe(false)
+    }
+    expect(exAvailable(profile(['dip bars']), EXIDX['0251'])).toBe(true)
+    expect(exAvailable(profile(['dip bars']), EXIDX['4205'])).toBe(false)
+    expect(exAvailable(profile(['dip bars', 'band']), EXIDX['4205'])).toBe(true)
+    for (const id of ['0814', '0129', '3387', '1399']) expect(accessoriesOf(EXIDX[id]), id).not.toContain('dip bars')
+    expect(exAvailable(profile([]), EXIDX['0814'])).toBe(true)
+  })
+
+  // A profile saved before dip bars were on the list: one with a pull-up bar or gym kit almost
+  // always has somewhere to dip (a power tower, a dip station) and keeps its dips until it is saved
+  // again; a bare floor, a hotel room or a dumbbell rack does not.
+  test('an older profile with a bar or gym kit keeps its dips until saved again', () => {
+    for (const equipment of [['pull-up bar'], ['barbell'], ['leverage machine'], ['cable'], ['smith machine']]) {
+      expect(profileEquipment({ equipment, accV: 3 }), equipment[0]).toContain('dip bars')
+    }
+    for (const equipment of [[], ['dumbbell', 'bench'], ['band']]) {
+      expect(profileEquipment({ equipment, accV: 3 })).not.toContain('dip bars')
+    }
+    expect(profileEquipment({ equipment: ['dumbbell'] })).toContain('dip bars')
+    expect(profileEquipment({ equipment: ['pull-up bar'], accV: ACC_V })).not.toContain('dip bars')
+    expect(ACC_V).toBe(4)
+  })
+})
