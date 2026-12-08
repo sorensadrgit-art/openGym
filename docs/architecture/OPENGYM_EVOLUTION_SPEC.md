@@ -173,6 +173,16 @@ for review. Nothing here is implemented. Each item becomes its own plan under
   existing FIT reader (`@sports-alliance/sports-lib`, used by `addon-activity.js`) exposes set
   messages. If it does not, the import is not done: no new dependency and no hand-written FIT
   decoder without a separate decision.
+- **FIT reader check (2026-12-08).** sports-lib 23.12.0 does not pass set messages through its
+  own API. Its decoder, `fit-file-parser` 6.2.7 (MIT, no install scripts, one dependency:
+  `buffer`), does: `parse()` returns `sets`, each with `start_time`, `duration` (s), `repetitions`,
+  `weight` (kg, fractions kept), `set_type` (`active` or `rest`), `category` (a list of names such
+  as `bench_press`) and `category_subtype`. Checked by encoding set messages with the package's
+  own `FitEncoder` and parsing them back; a real watch file is still the fixture. The owner chose
+  (D7) to list it as a direct dependency at the version already shipped, so the lockfile only
+  gains the declaration. O9 should load it lazily, as `addon-activity.js` loads sports-lib, and
+  add it to `OPTIONAL` in `frontend/scripts/sw-stamp.mjs` so it stays out of the precache. O9
+  still waits on a real Garmin strength FIT export (D5).
 
 ## Rollback
 
