@@ -21,6 +21,8 @@ const DAY_CAP_WHY = { never: 'openGym holds a new lifter to 3 days', some: 'open
 // A Coach plan carries no rest (create.md), so a workout rests by the person's own timer (Settings,
 // S.restSec; 0 is "no timer", not no rest). The draft is fitted to the time with that rest.
 const MAX_REST = 600;
+// Minutes a session may run over the answer before the draft says so (plan-generator.js GRACE).
+const GRACE = 2;
 const restOf = S => (Number.isFinite(S?.restSec) && S.restSec > 0 && S.restSec <= MAX_REST ? S.restSec : DEFAULT_REST);
 
 const round1 = n => Math.round(n * 10) / 10;
@@ -92,7 +94,10 @@ function gapsOf(asked, input, minutes, sessionMin, gen, caution, experience) {
     const why = input.days === MAX_DAYS[experience] && DAY_CAP_WHY[experience] || 'openGym plans at most 5 days';
     gaps.push(`They asked for ${asked} days; the draft has ${input.days} (${why}). Add ${asked - input.days} days.`);
   }
-  if (sessionMin > minutes) gaps.push(`The draft is built for ${minutes} minutes a session; they have ${sessionMin}. Use the extra time where it helps most, or leave it.`);
+  // The engine keeps a floor of exercises and sets, so a long rest and little time can run over; it
+  // may run up to GRACE minutes over the answer without a word, as Find my plan does.
+  if (gen.minutes > sessionMin + GRACE) gaps.push(`The draft runs about ${gen.minutes} minutes a session, over their ${sessionMin}. Trim it to fit: fewer sets, or supersets.`);
+  else if (sessionMin > minutes) gaps.push(`The draft is built for ${minutes} minutes a session; they have ${sessionMin}. Use the extra time where it helps most, or leave it.`);
   if (gen.short.length) gaps.push(`With this time and equipment, these get fewer weekly sets than their target: ${names(gen.short)}.`);
   const none = gen.short.filter(s => s.sets < 1);
   if (none.length) gaps.push(`These get less than one hard set a week: ${names(none)}.`);

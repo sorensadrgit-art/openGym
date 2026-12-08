@@ -123,6 +123,17 @@ test('the draft fits the time with the rest the person will take', () => {
     }
 });
 
+test('a draft that cannot fit the time says so', () => {
+  // The engine keeps a floor of exercises and sets, so a long rest timer and little time can run
+  // over. The Coach must hear it, and must not be told there is time to spare.
+  const d = draftForCoach({ restSec: 180 }, { ...base, sessionMin: 20 });
+  assert.ok(d.gaps.includes('The draft runs about 30 minutes a session, over their 20. Trim it to fit: fewer sets, or supersets.'), JSON.stringify(d.gaps));
+  const spare = draftForCoach({ restSec: 180 }, { ...base, sessionMin: 25 });
+  assert.equal(spare.gaps.some(g => g.startsWith('The draft is built for')), false, JSON.stringify(spare.gaps));
+  // Within the engine's two minutes of grace, nothing is said.
+  assert.equal(draftForCoach({}, { ...base, sessionMin: 20 }).gaps.some(g => g.startsWith('The draft runs about')), false);
+});
+
 test('a gym that lists its machines still keeps to the equipment answer', () => {
   // The machine list says which machines the gym has; the Coach's equipment answer can be narrower
   // ("today, dumbbells only"). The validator holds a draft to both, so the draft must too.
