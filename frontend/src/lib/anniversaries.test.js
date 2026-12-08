@@ -37,6 +37,17 @@ describe('anniversaries', () => {
     expect(anniversaries(log, { now: new Date('2025-02-28T09:00:00').getTime() })).toHaveLength(1)
   })
 
+  it('names the least help on an assistance machine, the load that set the record', () => {
+    const ASSISTED = '0017' // assisted pull-up, leverage machine: the weight is help
+    const log = [
+      wo('x', '2025-06-01', [{ id: ASSISTED, sets: [done(30, 8)] }]),
+      wo('a', '2025-12-08', [{ id: ASSISTED, sets: [done(40, 8), done(20, 5)] }], [ASSISTED]),
+    ]
+    expect(anniversaries(log, { now })).toEqual([
+      { kind: 'pr', years: 1, ago: 0, d: '2025-12-08', id: 'a', exId: ASSISTED, w: 20 },
+    ])
+  })
+
   it('skips a record with no loaded set to name, and an empty history', () => {
     const log = [wo('x', '2024-01-01', []), wo('a', '2025-12-08', [{ id: SQUAT, sets: [done(0, 10)] }], [SQUAT])]
     expect(anniversaries(log, { now })).toEqual([])

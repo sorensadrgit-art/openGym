@@ -4,29 +4,18 @@
 // list the trophy in History reads). Idea from Strength Journeys, reimplemented from the
 // description; no code copied.
 import { isoOf } from './format.js'
-import { isWarmupRow, isSideSet } from './workout-model.js'
+import { bestWeightForEntry } from './history.js'
 
 /** How many days back from today count: today and the six before it. */
 export const ANNIVERSARY_DAYS = 7
 
 const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0
 
-// The heaviest done work set of an entry (either side of a per-side row), or 0.
-function topWeight(entry) {
-  let top = 0
-  for (const s of entry?.sets || []) {
-    if (!s || isWarmupRow(s)) continue
-    const rows = isSideSet(s) ? [s.sides?.L, s.sides?.R] : [s]
-    for (const r of rows) if (r?.done === true && Number(r.w) > top) top = Number(r.w)
-  }
-  return top
-}
-
 /**
  * The moments whose day, in an earlier year, is today or one of the `days` - 1 days before it,
  * nearest day first, then the first workout before records, then the longest ago.
  * `[{ kind: 'first' | 'pr', years, ago, d, id, exId?, w? }]`: `ago` days before today, `d` and
- * `id` the workout's, and for a record the exercise and its heaviest work set then.
+ * `id` the workout's, and for a record the exercise and its best work set then (least help on an assistance machine).
  * 29 February counts on the 28th in a year without one.
  */
 export function anniversaries(workouts, { now = Date.now(), days = ANNIVERSARY_DAYS } = {}) {
@@ -53,7 +42,9 @@ export function anniversaries(workouts, { now = Date.now(), days = ANNIVERSARY_D
       if (years < 1) continue
       if (w === first) found.push({ kind: 'first', years, ago, d: w.d, id: w.id })
       for (const exId of Array.isArray(w.prs) ? w.prs : []) {
-        const top = topWeight((w.entries || []).find(e => e?.id === exId))
+        // The exercise's own order: on an assistance machine the least help is the record.
+        const entry = (w.entries || []).find(e => e?.id === exId)
+        const top = entry ? bestWeightForEntry(entry) : 0
         if (top > 0) found.push({ kind: 'pr', years, ago, d: w.d, id: w.id, exId, w: top })
       }
     }
