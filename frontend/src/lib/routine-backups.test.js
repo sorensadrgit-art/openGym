@@ -49,8 +49,8 @@ describe('a backup taking the slot in one tap (#649)', () => {
 describe('plan files', () => {
   const S = ex => ({ unit: 'kg', week: {}, customEx: [{ id: 'cu1', n: 'mine', bp: 'back', custom: true }], routines: [{ id: 'r', name: 'R', ex: [ex] }] })
   const roundTrip = ex => parsePlan(JSON.stringify(buildPlanBundle(S(ex), 'Plan'))).routines[0].ex[0]
-  it('carry the catalogue backups, not someone\'s own exercises, and nothing when there are none', () => {
-    expect(roundTrip({ id: '0025', sets: 3, reps: 8, subs: ['0047', 'cu1', 'nope', '0025'] }).subs).toEqual(['0047'])
+  it('carry the catalogue backups and your own exercises with them (N20), and nothing when there are none', () => {
+    expect(roundTrip({ id: '0025', sets: 3, reps: 8, subs: ['0047', 'cu1', 'nope', '0025'] }).subs).toEqual(['0047', 'cu1'])
     expect('subs' in roundTrip({ id: '0025', sets: 3, reps: 8 })).toBe(false)
   })
 })
