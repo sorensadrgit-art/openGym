@@ -226,18 +226,23 @@ function untrainedOf(week, targets) {
   return TARGET_MUSCLES.filter(m => t[m][0] > 0 && credit[m] < 1 - 1e-9).length
 }
 
+const weekSets = week => week.reduce((n, lines) => n + lines.reduce((m, l) => m + l[1], 0), 0)
 const linesOfItems = items => items.map(i => (i.mode === 'time' ? [i.id, i.sets, i.seconds, 'time'] : [i.id, i.sets, i.reps]))
 
 /**
  * Whether the generated plan is shown instead of today's for these answers (§8): it fits the
  * minutes (or runs no longer than today's where today's runs over too), it found an exercise for
  * every slot, it leaves fewer sets short of the floors, and no more muscles under one hard set.
+ * With a limitation ticked it is also no harder than today's: no more weekly sets, no longer.
  */
 export function servedBy(gen, today, answers, targets = null) {
-  const limit = cleanAnswers(answers).minutes + 2
+  const a = cleanAnswers(answers), limit = a.minutes + 2
   if (gen.minutes > limit && !(today.minutes > limit && gen.minutes <= today.minutes)) return false
   if (gen.why.some(w => w.startsWith('no-exercise'))) return false
   const mine = gen.sessions.map(s => linesOfItems(s.items)), theirs = todayLines(today)
+  // A limitation only ever makes the plan gentler (§3): never more sets in the week, nor longer
+  // sessions, than today's gentle plan.
+  if (a.limits.length && (weekSets(mine) > weekSets(theirs) || gen.minutes > today.minutes)) return false
   return shortfallOf(mine, targets) < shortfallOf(theirs, targets) - 1e-9 && untrainedOf(mine, targets) <= untrainedOf(theirs, targets)
 }
 

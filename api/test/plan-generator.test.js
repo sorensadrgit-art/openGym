@@ -183,3 +183,15 @@ test('input order does not matter, and two runs agree', () => {
   assert.deepEqual(generatePlan(gymInput({ targets: reversed, kit: [...EVERYTHING].reverse() })), a);
   assert.deepEqual(generatePlan(gymInput({ targets })), a);
 });
+
+test('with caution, no exercise gets more sets than the gentle dose, and no muscle is filled toward its middle', () => {
+  const dose = { sets: 2, reps: 12, rest: 90 };
+  for (const days of [2, 3, 4, 5]) for (const minutes of [30, 60]) {
+    const plan = generatePlan(gymInput({ days, minutes, caution: true, dose }));
+    for (const s of plan.sessions) for (const i of s.items) assert.ok(i.sets <= dose.sets, `${days}x${minutes} ${i.id} ${i.sets}`);
+  }
+  // 5 days of an hour has room for the middle of every range; with caution it stops at the lows
+  const total = p => p.sessions.reduce((n, s) => n + s.items.reduce((m, i) => m + i.sets, 0), 0);
+  const roomy = { days: 5, minutes: 60, dose };
+  assert.ok(total(generatePlan(gymInput({ ...roomy, caution: true }))) < total(generatePlan(gymInput(roomy))) * 0.75);
+});

@@ -125,7 +125,9 @@ function shrink(ctx, items, floor) {
 function context(input, pool, floor) {
   const prefs = preferredLines(input.planId);
   const ctx = {
-    dose: input.dose, minutes: input.minutes, floor, cap: input.goal === 'strength' ? 6 : 5,
+    dose: input.dose, minutes: input.minutes, floor,
+    // With a limitation ticked, no exercise goes past the gentle dose's sets (§3: only ever gentler).
+    cap: input.caution ? Math.max(1, input.dose.sets) : input.goal === 'strength' ? 6 : 5,
     used: new Map(), missing: new Set(), byId: new Map(pool.map(e => [e.id, e])),
     prefIndex: new Map(prefs.map((p, i) => [p.id, i])), byPattern: new Map(), byMuscle: new Map(),
   };
@@ -257,7 +259,8 @@ function build(input, pool, floor) {
   if (floor === 1) cover(ctx, sessions, targets);
   frequency(ctx, sessions, targets);
   fill(ctx, sessions, targets, ([low]) => low);
-  fill(ctx, sessions, targets, ([low, high]) => (low + high) / 2);
+  // Toward the middle of each range only without a limitation: with one, the lows are enough.
+  if (!input.caution) fill(ctx, sessions, targets, ([low, high]) => (low + high) / 2);
   const coverage = coverageOf(sessions, targets, pool);
   const floored = TARGET_MUSCLES.filter(m => targets[m][0] > 0);
   // "At zero" is under one hard set: what the user asked every muscle to get (§9).

@@ -4,32 +4,32 @@ exports[`plan generator gate > is deterministic, valid for the Coach, and report
 {
   "bands": {
     "answers": 384,
-    "served": 168,
-    "shortfallGenerated": 31.4,
+    "served": 120,
+    "shortfallGenerated": 33.1,
     "shortfallToday": 37.3,
   },
   "dumbbells": {
     "answers": 384,
-    "served": 279,
-    "shortfallGenerated": 24,
+    "served": 191,
+    "shortfallGenerated": 25.6,
     "shortfallToday": 31.6,
   },
   "gym": {
     "answers": 380,
-    "served": 247,
-    "shortfallGenerated": 28.5,
+    "served": 151,
+    "shortfallGenerated": 29.3,
     "shortfallToday": 34.2,
   },
   "hotel": {
     "answers": 384,
-    "served": 214,
-    "shortfallGenerated": 34.5,
+    "served": 190,
+    "shortfallGenerated": 37.4,
     "shortfallToday": 47.4,
   },
   "none": {
     "answers": 384,
-    "served": 164,
-    "shortfallGenerated": 34.6,
+    "served": 100,
+    "shortfallGenerated": 37.4,
     "shortfallToday": 41.7,
   },
 }

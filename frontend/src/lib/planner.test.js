@@ -262,6 +262,16 @@ describe('planFor', () => {
     }
   })
 
+  it('never shows a harder plan than today\'s when a limitation is ticked', () => {
+    const weekSets = p => p.schedule.reduce((n, [, key]) => n + p.routines.find(r => r[0] === key)[3].reduce((m, l) => m + l[1], 0), 0)
+    for (const a of everyAnswer().filter((_, i) => i % 4 === 0).map(x => ({ ...x, limits: ['back'] }))) {
+      const p = planFor(a), today = starterPlanFor(a), label = JSON.stringify(a)
+      if (p.planId !== 'generated') continue
+      expect(weekSets(p), label).toBeLessThanOrEqual(weekSets(today))
+      expect(p.minutes, label).toBeLessThanOrEqual(today.minutes)
+    }
+  }, 60000)
+
   it('shows either today\'s plan exactly or a generated one that fits the minutes', () => {
     for (const a of everyAnswer().flatMap(x => [x, { ...x, limits: ['back'] }]).filter((_, i) => i % 9 === 0)) {
       const p = planFor(a), today = starterPlanFor(a), label = JSON.stringify(a)
