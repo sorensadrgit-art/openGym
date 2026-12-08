@@ -230,3 +230,19 @@ test('the grid: a draft passes the Coach validator, or there is none', () => {
               }
   assert.ok(drafts > 500);
 });
+
+test('the draft honours the active gym accessory list, including dip bars', () => {
+  const home = (equipment, accV = 4) => ({
+    equipFilterOn: true, activeEquipId: 'h',
+    equipProfiles: [{ id: 'h', equipment, accV }],
+  });
+  const profile = { ...base, equipment: ['body weight'] };
+  const bare = draftForCoach(home(['body weight']), profile);
+  const equipped = draftForCoach(home(['body weight', 'dip bars']), profile);
+  assert.ok(bare && equipped);
+  assert.equal(ids(bare).includes('0251'), false, 'no dip bars');
+  assert.ok(ids(equipped).includes('0251'), 'chest dips are available with dip bars');
+  assert.equal(ids(equipped).includes('3304'), false, 'no pull-up bar');
+  const migrated = draftForCoach(home(['body weight', 'pull-up bar'], 3), profile);
+  assert.ok(migrated && ids(migrated).includes('0251'), 'legacy gym inherits dip bars');
+});

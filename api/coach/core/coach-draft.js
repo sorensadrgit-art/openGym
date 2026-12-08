@@ -8,7 +8,7 @@ import { generatePlan } from './plan-generator.js';
 import { toCoachPlan } from './plan-coach.js';
 import { POOL } from './plan-pool-data.js';
 import { DEFAULT_REST, sessionMinutes } from './session-minutes.js';
-import { gymMachines, ownsNoDumbbells, benchKind, equipmentAllows, machineAllows } from './library.js';
+import { ACCESSORIES, gymAccessories, gymMachines, ownsNoDumbbells, benchKind, equipmentAllows, machineAllows } from './library.js';
 
 const GOALS = new Set(['strength', 'muscle', 'general', 'fatloss']);
 const EXPERIENCE = { new: 'never', returning: 'some', regular: 'regular' };
@@ -33,26 +33,16 @@ const nextOf = S => (S?.nextRestSec === 0 ? 0 : timer(S?.nextRestSec) ?? restOf(
 const round1 = n => Math.round(n * 10) / 10;
 const names = list => list.map(s => s.muscle.replace(/-/g, ' ')).join(', ');
 
-function activeProfile(S) {
-  if (!S?.equipFilterOn || !Array.isArray(S.equipProfiles)) return null;
-  return S.equipProfiles.find(p => p && p.id === S.activeEquipId) || null;
-}
-
-/* The bench, adjustable bench and pull-up bar the engine's kitFits asks for. The Coach's equipment
-   chips never hold them: the bench follows Settings (library.js benchKind), the pull-up bar the
-   active equipment profile, and without one it is assumed, as the Coach's own checks assume it. */
-function accessories(S) {
+/* The Coach's equipment chips contain catalogue equipment, not accessories. Use the same active
+   profile and migrations as the Coach library; without one, assume accessories except where the
+   person's bench setting says otherwise. */
+function kitFor(S, equipment, profileAccessories) {
+  const listed = Array.isArray(equipment) ? equipment.filter(e => typeof e === 'string' && e).map(e => e.toLowerCase()).filter(e => !ACCESSORIES.includes(e)) : [];
   const bench = benchKind(S);
-  const out = bench === 'adjustable' ? ['bench', 'adjustable bench'] : bench === 'flat' ? ['bench'] : [];
-  const prof = activeProfile(S);
-  const hasBar = !prof || (prof.accV || 0) < 1 || (Array.isArray(prof.equipment) && prof.equipment.includes('pull-up bar'));
-  if (hasBar) out.push('pull-up bar');
-  return out;
-}
-
-function kitFor(S, equipment) {
-  const listed = Array.isArray(equipment) ? equipment.filter(e => typeof e === 'string' && e).map(e => e.toLowerCase()) : [];
-  const kit = [...new Set([...(listed.length ? listed : ALL_KIT), ...accessories(S)])];
+  const accessories = (profileAccessories ?? ACCESSORIES).filter(a => a !== 'bench' && a !== 'adjustable bench');
+  if (bench === 'flat' || bench === 'adjustable') accessories.push('bench');
+  if (bench === 'adjustable') accessories.push('adjustable bench');
+  const kit = [...new Set([...(listed.length ? listed : ALL_KIT), ...accessories])];
   return ownsNoDumbbells(S) ? kit.filter(e => e !== 'dumbbell') : kit;
 }
 
@@ -131,14 +121,15 @@ export function draftForCoach(S, profile) {
     const caution = typeof profile.limitations === 'string' && profile.limitations.trim() !== '';
     const a = { goal: profile.goal, days: Math.min(asked, 5), minutes, equipment: 'gym', experience };
     const machines = gymMachines(S);
-    const input = buildInput(a, caution, { kit: kitFor(S, profile.equipment), machines, targets: targetsOf(S) }, false);
+    const profileAccessories = gymAccessories(S);
+    const input = buildInput(a, caution, { kit: kitFor(S, profile.equipment, profileAccessories), machines, targets: targetsOf(S) }, false);
     if (!input) return null;
     // No timer runs after the final set (Workout), so no rest is counted there.
     input.dose = { ...input.dose, rest: restOf(S), next: nextOf(S), end: 0 };
     // kitFits lets a machine on the gym's list stand in for its equipment value, as the app does for
     // a gym; the Coach's equipment answer can be narrower than that gym, and its validator
     // (validate.js offEquipment) holds a plan to the answer and the machine list both.
-    const pool = POOL.filter(e => equipmentAllows(profile.equipment, e.id) && machineAllows(machines, e.id));
+    const pool = POOL.filter(e => equipmentAllows(profile.equipment, e.id, profileAccessories) && machineAllows(machines, e.id));
     const gen = generatePlan(input, pool);
     const days = placeDays(gen.sessions.map(s => s.day), profile.preferredDays);
     const placed = { ...gen, sessions: gen.sessions.map((s, i) => ({ ...s, day: days[i] })) };
