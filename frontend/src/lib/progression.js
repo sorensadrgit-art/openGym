@@ -16,7 +16,7 @@
 //   · fewer sets than prescribed                       → miss
 // So a session that fell apart can never advance the load as though it had succeeded.
 
-import { modeOf, repStep, rerampWarmups, isBw, isPerSide, entryExcluded, entryRoutineId, lastAcrossRoutines, barFloor, effortOf, bandWillClimb } from './history.js'
+import { modeOf, fmtMetres, repStep, rerampWarmups, isBw, isPerSide, entryExcluded, entryRoutineId, lastAcrossRoutines, barFloor, effortOf, bandWillClimb } from './history.js'
 import { EXIDX, isAssisted, isLoadedEq, defaultIncrement } from './exercises.js'
 import { isWarmupRow, isSideSet, syncSideAggregate, makeSideSet } from './workout-model.js'
 import { normalizeRepRange } from './rep-range.js'
@@ -28,13 +28,16 @@ import { ownedWeightsFor, ownedKindFor, ownedUp, ownedDeload, ownedAround } from
 import { plateDeload } from './plates.js'
 import { layoffGapOf, layoffFactor, daysBetween, localToday } from './layoff.js'
 import { rirOf } from './effort.js'
+import { distanceStepOf, mUnitOf } from './distance.js'
 
-export const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum', 'time']
+export const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum', 'time', 'distance']
 
 // Which policies can sensibly drive which logging mode.
 export const POLICIES_FOR = {
   reps: ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum'],
   time: ['off', 'time'],
+  // A carry or a sled (N18): the distance goes up a step once every set covered it.
+  distance: ['off', 'distance'],
   cardio: ['off']
 }
 
@@ -50,7 +53,8 @@ export const POLICY_NAME = {
   density: 'Shorter rests',
   ladder: 'Skill ladder',
   sum: 'Sum of reps',
-  time: 'Add time'
+  time: 'Add time',
+  distance: 'Add distance'
 }
 export const POLICY_DESC = {
   off: 'Targets stay where you set them.',
@@ -64,7 +68,8 @@ export const POLICY_DESC = {
   density: 'Same weight, a bit less rest each time every set is clean. At your shortest rest the weight goes up and the rest starts over.',
   ladder: 'For bodyweight skills. One more rep each clean session up to the top of the range, then the next, harder variation of the ladder, back at the bottom.',
   sum: 'Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.',
-  time: 'Hold every set for the full duration and the target goes up.'
+  time: 'Hold every set for the full duration and the target goes up.',
+  distance: 'Cover the full distance in every set and the target goes up. Short of it, the same distance again.'
 }
 
 // The Epley target is a soft objective mapped onto the exercise's real load grid. Keep the
@@ -343,6 +348,18 @@ export function readSession(entry, fallback) {
       weight: loadOf(entry, sets),
       best: Math.max(0, ...held),
       ok: goal > 0 && enough && held.length > 0 && held.every(h => h >= goal)
+    }
+  }
+  // A carry or a sled (N18): each planned set has to cover the target's metres. A set planned in
+  // yards is stored in metres to four places, so a hair under the target still covered it.
+  if (mode === 'distance') {
+    const goal = Number(target.m) || 0
+    const covered = sets.map(s => (s.done ? Number(s.m) || 0 : 0))
+    return {
+      mode, target, goal, covered, ...effort,
+      weight: loadOf(entry, sets),
+      best: Math.max(0, ...covered),
+      ok: goal > 0 && enough && covered.length > 0 && covered.every(c => c >= goal - 0.001)
     }
   }
   const goal = rowGoals ? Math.max(...rowGoals) : (target.reps || 0)
@@ -649,6 +666,7 @@ export function maxRpeOf(cfg) {
 function plansMore(out, last, mode, S, cfg) {
   if (out.kind === 'up' || out.kind === 'ladder') return true
   if (mode === 'time') return out.sec != null && out.sec > (last.goal || 0)
+  if (mode === 'distance') return out.m != null && out.m > (last.goal || 0)
   if (out.weight != null && last.weight > 0 && (isAssisted(cfg) ? out.weight < last.weight : out.weight > last.weight)) return true
   if (out.reps != null && last.goal > 0 && out.reps > last.goal) return true
   const sum = a => (Array.isArray(a) ? a.reduce((x, y) => x + (Number(y) || 0), 0) : 0)
@@ -681,6 +699,7 @@ function withRpeCap(S, cfg, routine, out) {
     : ['Last time a set was RPE {0}, above your cap of {1}. Same target again.', last.topRpe, cap]
   const rpeCap = { rpe: last.topRpe, cap }
   if (mode === 'time') return { policy: out.policy, kind: 'hold', sec: last.goal || out.sec, rpeCap, why }
+  if (mode === 'distance') return { policy: out.policy, kind: 'hold', m: last.goal || out.m, rpeCap, why }
   const rows = Array.isArray(out.rowReps) && Array.isArray(last.target?.rowReps) && last.target.rowReps.length ? last.target.rowReps : null
   return {
     policy: out.policy,
@@ -841,6 +860,7 @@ function policyPrescription(S, cfg, routine) {
     // touched still carries the one it was created with, so there the history decides.
     const set = cfg.weight > 0 && last.planned && (last.planned.weight ?? null) !== cfg.weight ? { weight: cfg.weight } : null
     if (mode === 'time') return { policy, kind: 'hold', ...set, sec: cfg.sec || last.goal || undefined, why }
+    if (mode === 'distance') return { policy, kind: 'hold', ...set, m: cfg.m || last.goal || undefined, why }
     if (!set && last.weight <= 0 && climbsReps(cfg)) return { policy, kind: 'hold', weight: 0, reps: cfg.reps || undefined, why }
     // A loaded lift logged at 0 had no weight typed in (see below): the plan's, if it has one.
     const held = set || (last.weight > 0 ? { weight: last.weight } : cfg.weight > 0 ? { weight: cfg.weight } : {})
@@ -873,6 +893,20 @@ function policyPrescription(S, cfg, routine) {
       return { policy, kind: 'deload', sec, why: ['Short {0} sessions in a row. Back off to {1}s and build up again.', stalls, sec] }
     }
     return { policy, kind: 'hold', sec: last.goal || cfg.sec, why: ['Came up short last time. Same target again.'] }
+  }
+
+  // A carry or a sled (N18), the way a hold adds seconds: every set covered the distance and the
+  // next goes a step further (distanceStepOf, 5 m or 5 yd unless the exercise says), else the same
+  // distance again. No deload: a carry short of its metres is held, not cut back. Metres to four
+  // places, so steps of a yard add up exactly.
+  if (mode === 'distance') {
+    const from = last.goal || cfg.m || 0
+    if (last.ok) {
+      const step = distanceStepOf(cfg)
+      const m = Math.round((from + step) * 10000) / 10000
+      return { policy, kind: 'up', m, why: ['Covered the full distance in every set. Target goes up by {0}.', fmtMetres(step, mUnitOf(cfg))] }
+    }
+    return { policy, kind: 'hold', m: from || undefined, why: ['A set fell short of the distance last time. Same distance again.'] }
   }
 
   const w = last.weight
@@ -1321,6 +1355,7 @@ export function applyPrescription(sets, p, step = 2.5, floor = 0, assisted = fal
     if (isWarmupRow(s)) {
       if (p.reps != null && s.r != null) return { ...s, r: p.reps }
       if (p.sec != null && s.sec != null) return { ...s, sec: p.sec }
+      if (p.m != null && s.m != null) return { ...s, m: p.m }
       return s
     }
     if (isSideSet(s)) {
@@ -1337,6 +1372,7 @@ export function applyPrescription(sets, p, step = 2.5, floor = 0, assisted = fal
     if (p.weight != null) o.w = p.weight
     if (p.reps != null) o.r = p.reps
     if (p.sec != null) o.sec = p.sec
+    if (p.m != null) o.m = p.m
     return o
   })
   // A policy that decided on a set count gets to grow the list — bodyweight progression adds

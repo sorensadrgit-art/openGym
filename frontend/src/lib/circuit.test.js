@@ -291,4 +291,14 @@ describe('a distance station', () => {
     expect(entries[0].sets[0]).toMatchObject({ m: 20, w: 24, done: true })
     expect(entries[0].sets[0].r).toBeUndefined()
   })
+
+  // N18: a carry planned in yards is metres to four places; rounded to whole metres, 20 yd
+  // (18.288 m) was logged as 18 and read as short of its own target.
+  it('keeps the metres of a carry planned in yards, and says it is in yards', () => {
+    const entries = [{ id: '2133', target: { mode: 'distance', m: 18.288, mUnit: 'yd', weight: 24 }, sets: [{ m: 18.288, w: 24, done: false }] }]
+    const [st] = stationsOf(entries, [0], c => c.mode)
+    expect(st).toMatchObject({ m: 18.288, mUnit: 'yd' })
+    logStation(entries, st, 0, { reps: 0, w: 24, at: 5 })
+    expect(entries[0].sets[0].m).toBe(18.288)
+  })
 })

@@ -112,6 +112,12 @@ Phase 11 as built ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDI
 |---|---|---|
 | N23 | `lib/health-records.js` and one adapter per source (`fit-health.js`, `track-files.js`, `apple-health.js`, `health-csv.js`, `health-connect.js`, `gadgetbridge.js`); `sqlite-read.js`, `unzip.js`; `HealthImportSheet.jsx` behind the Watch or health app card | Read on the device, never uploaded. Daily vitals sync in `S.vitals` unless Keep vitals on this device only is on. No new dependency; sports-lib and fit-file-parser left the app bundle. Acceptance with real Health Connect and Gadgetbridge exports is open (D17). |
 
+N18 built (2026-12-08):
+
+| Item | Where | Note |
+|---|---|---|
+| N18 | `lib/progression.js` `distance` policy ("Add distance"), readSession's distance branch; `lib/distance.js` M_PER_YD, mUnitOf, toLen, fromLen, distanceStepOf; `lib/rule-preview.js`; the exercise settings (Metres or Yards, Step); Workout, FocusView and CircuitPlayer; the Coach's validator and payload rule lists | A carry or sled whose every planned set covered the target goes up a step next session (5 m, or 5 yd, unless the exercise sets its own), and is held when a set fell short. Yards are per exercise (`mUnit: 'yd'` on the routine slot, copied onto each session's target), shown and typed in yards, stored in metres to four places. Rulings: the rule is off unless the exercise picks it (a routine rule never applies to distance work); no deload after misses; no new synced field, so no sync change; charts and Stats stay in metres. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.

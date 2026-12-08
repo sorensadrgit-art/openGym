@@ -177,6 +177,8 @@ function planEntry(stored, cfg, routine, { noProg = false, day } = {}) {
   if (plan.weight != null) target.weight = plan.weight
   if (plan.reps != null) target.reps = plan.reps
   if (plan.sec != null) target.sec = plan.sec
+  // A carry's distance the "Add distance" rule set (N18), read back against the next session.
+  if (plan.m != null) target.m = plan.m
   if (plan.sets != null) target.sets = plan.sets
   // Triple progression's per-set aim (progression.js readSession grades by it). Only a session
   // whose prescription set it carries one: a config that picked one up from a copied target
@@ -286,7 +288,7 @@ export function plannedConfigOf(entry) {
   const { waveAt: _waveAt, ...out } = entry?.target || {}
   const planned = entry?.planned
   if (!planned) return out
-  for (const key of ['sets', 'reps', 'repsMin', 'sec']) {
+  for (const key of ['sets', 'reps', 'repsMin', 'sec', 'm']) {
     if (planned[key] != null) out[key] = planned[key]
     // A plan with no range has no bottom to keep.
     else if (key === 'repsMin') delete out.repsMin

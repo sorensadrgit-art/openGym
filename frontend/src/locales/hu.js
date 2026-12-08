@@ -6049,4 +6049,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "Az openGym nem talált Health Connect-, Apple Health- vagy Gadgetbridge-adatot ebben a fájlban.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Válassz egy FIT-, GPX-, TCX- vagy CSV-fájlt, vagy egy egészségügyi app exportját.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge vagy egy CSV.",
+  "Add distance": "Táv növelése",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Teljesítsd a teljes távot minden sorozatban, és a cél emelkedik. Ha nem jön össze, ugyanaz a táv megint.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Minden sorozatban megvolt a teljes táv. A cél {0} értékkel emelkedik.",
+  "A set fell short of the distance last time. Same distance again.": "Legutóbb egy sorozat elmaradt a távtól. Ugyanaz a táv megint.",
+  "Yards": "Yard",
+  "If every set covers the distance: {0}": "Ha minden sorozat megvan a teljes távon: {0}",
 }

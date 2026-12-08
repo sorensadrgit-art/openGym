@@ -158,8 +158,10 @@ export function stationsOf(entries, unit, modeOf) {
       reps: Math.max(0, Math.round(Number(first.r ?? target.reps) || 0)),
       w: Number(first.w) || 0,
       sec: Math.max(0, Math.round(Number(first.sec ?? target.sec) || 0)),
-      // A carry or a sled station (#1011): its metres per round.
-      m: Math.max(0, Math.round(Number(first.m ?? target.m) || 0)),
+      // A carry or a sled station (#1011): its metres per round, to four places so a carry
+      // planned in yards (N18, 20 yd is 18.288 m) is logged at its own target; and that unit.
+      m: Math.max(0, Math.round((Number(first.m ?? target.m) || 0) * 10000) / 10000),
+      ...(target.mUnit === 'yd' ? { mUnit: 'yd' } : {}),
       // Rows already ticked before the clock started (by hand, or a run before this one): the
       // run's rounds are written after them, never over them.
       base: rows.filter(s => s.done).length,

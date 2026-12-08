@@ -6039,4 +6039,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym 在這個檔案中找不到 Health Connect、Apple 健康或 Gadgetbridge 的資料。",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "請選擇 FIT、GPX、TCX 或 CSV 檔，或健康 App 的匯出檔。",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin、Apple 健康、Health Connect、Coros、Polar、Suunto、Gadgetbridge 或 CSV。",
+  "Add distance": "增加距離",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "每組都走完全程，目標就會增加。沒走完就再挑戰一次相同距離。",
+  "Covered the full distance in every set. Target goes up by {0}.": "每組都走完了全程。目標增加 {0}。",
+  "A set fell short of the distance last time. Same distance again.": "上次有一組沒走完距離。再挑戰一次相同距離。",
+  "Yards": "碼",
+  "If every set covers the distance: {0}": "如果每組都走完全程：{0}",
 }

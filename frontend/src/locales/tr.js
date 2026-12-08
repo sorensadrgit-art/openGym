@@ -6046,4 +6046,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym bu dosyada Health Connect, Apple Sağlık veya Gadgetbridge verisi bulamadı.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Bir FIT, GPX, TCX veya CSV dosyası ya da bir sağlık uygulamasının dışa aktarımını seç.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Sağlık, Health Connect, Coros, Polar, Suunto, Gadgetbridge veya bir CSV.",
+  "Add distance": "Mesafeyi artır",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Her sette tüm mesafeyi tamamla, hedef artsın. Eksik kalırsa yine aynı mesafe.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Her sette tüm mesafe tamamlandı. Hedef {0} artıyor.",
+  "A set fell short of the distance last time. Same distance again.": "Geçen sefer bir set mesafeye ulaşmadı. Yine aynı mesafe.",
+  "Yards": "Yarda",
+  "If every set covers the distance: {0}": "Her set mesafeyi tamamlarsa: {0}",
 }

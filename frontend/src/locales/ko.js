@@ -6046,4 +6046,10 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym이 이 파일에서 Health Connect, Apple 건강 또는 Gadgetbridge 데이터를 찾지 못했습니다.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "FIT, GPX, TCX, CSV 파일이나 건강 앱의 내보내기 파일을 선택하세요.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple 건강, Health Connect, Coros, Polar, Suunto, Gadgetbridge 또는 CSV.",
+  "Add distance": "거리 늘리기",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "모든 세트에서 전체 거리를 채우면 목표가 늘어나요. 모자라면 같은 거리로 한 번 더.",
+  "Covered the full distance in every set. Target goes up by {0}.": "모든 세트에서 전체 거리를 채웠어요. 목표가 {0} 늘어나요.",
+  "A set fell short of the distance last time. Same distance again.": "지난번엔 한 세트가 거리에 못 미쳤어요. 같은 거리로 한 번 더.",
+  "Yards": "야드",
+  "If every set covers the distance: {0}": "모든 세트가 거리를 채우면: {0}",
 }

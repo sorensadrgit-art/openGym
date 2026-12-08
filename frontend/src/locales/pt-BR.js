@@ -4550,5 +4550,11 @@ export const PT_BR_OVERRIDES = {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "O openGym não encontrou dados do Health Connect, Apple Saúde ou Gadgetbridge neste arquivo.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Escolha um arquivo FIT, GPX, TCX ou CSV, ou a exportação de um app de saúde.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Saúde, Health Connect, Coros, Polar, Suunto, Gadgetbridge ou um CSV.",
+  "Add distance": "Aumentar a distância",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Faça a distância toda em cada série e a meta sobe. Se ficar abaixo, a mesma distância de novo.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Você fez a distância toda em cada série. A meta sobe {0}.",
+  "A set fell short of the distance last time. Same distance again.": "Da última vez uma série ficou abaixo da distância. A mesma distância de novo.",
+  "Yards": "Jardas",
+  "If every set covers the distance: {0}": "Se todas as séries fizerem a distância: {0}",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }
