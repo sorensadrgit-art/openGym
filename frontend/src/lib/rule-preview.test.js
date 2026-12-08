@@ -48,6 +48,12 @@ describe('previewRule', () => {
     expect(out.at(-1).weight).toBeGreaterThan(60)
   })
 
+  it('meets the total on a per-side lift too, both sides counted done', () => {
+    const cfg = { ...base, prog: 'sum', reps: 10, weight: 60, sumReps: 36, side: true }
+    const out = previewRule(S(), cfg, { id: 'r', ex: [cfg] }, { today, sessions: 4 })
+    expect(out.map(s => s.weight)).toEqual([60, 62.5, 65, 67.5])
+  })
+
   it('reads each simulated session on its own day: a deload week ahead shows as one', () => {
     const cfg = { ...base, prog: 'linear' }
     // Sessions on 2, 4, 6, 8 and 10 March; the week of 9 March is a deload week of your own.

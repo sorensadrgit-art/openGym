@@ -40,7 +40,10 @@ export function previewRule(S, cfg, routine, { sessions = PREVIEW_SESSIONS, toda
     if (!entry) break
     const work = (entry.sets || []).filter(s => !isWarmupRow(s))
     out.push({ d, weight: Number(work[0]?.w) || 0, aims: work.map(s => Number(s.r) || 0), kind: entry.plan?.kind ?? null })
-    const done = (entry.sets || []).map(s => ({ ...s, done: true }))
+    // Every row done, a per-side row on both sides: its aggregate is read from them.
+    const done = (entry.sets || []).map(s => (isSideSet(s)
+      ? syncSideAggregate({ ...s, done: true, sides: { L: { ...s.sides.L, done: true }, R: { ...s.sides.R, done: true } } })
+      : { ...s, done: true }))
     // Sum of reps aims at a total, which may be more than its rows' sets × reps: "every rep done"
     // reaches it, the extra reps spread over the work sets from the first.
     if (policy === 'sum') topUp(done, sumTargetOf(cfg))
