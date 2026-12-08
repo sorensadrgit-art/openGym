@@ -805,7 +805,8 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
             // Seconds with nothing else is a hold when the name says what it is (a plank is
             // core work); a name that says nothing keeps being read as cardio, as before. Not a
             // Garmin set: it comes from a strength activity, and its name says when it is cardio.
-            || (mins && !reps && source !== 'Garmin' ? (secs > 0 ? bpFromName(name.toLowerCase()) : null) || 'cardio' : null)
+            // Nor a Flex set: Flex says so itself (its cardio exercises come with category cardio).
+            || (mins && !reps && source !== 'Garmin' && source !== 'Flex' ? (secs > 0 ? bpFromName(name.toLowerCase()) : null) || 'cardio' : null)
             || bpFromName(name.toLowerCase()) || 'upper legs',
         }
         created.set(key, c)
@@ -826,10 +827,10 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
     // not cardio is metres with a load, not a run at zero minutes.
     const ownDistance = own && cell(r, 'distanceKm') !== '' && cell(r, 'seconds') === '' && !reps && !exCardio && km > 0
     const ownCardio = own && cell(r, 'distanceKm') !== '' && !ownDistance
-    // Liftosaur's set timer is the set's own time too (lib/import-apps.js), and so is a Garmin
-    // set's duration (lib/import-fit.js, which passes it only for a set without reps).
+    // Liftosaur's set timer is the set's own time too (lib/import-apps.js), and so are a Garmin
+    // set's duration (lib/import-fit.js) and a Flex strength set's, passed only for a set without reps.
     const timed = own ? secs > 0 && !reps && !ownCardio
-      : (secs > 0 && !km && !reps && !exCardio && (source === 'Strong' || source === 'Liftosaur' || source === 'Garmin' || !!nameBp))
+      : (secs > 0 && !km && !reps && !exCardio && (source === 'Strong' || source === 'Liftosaur' || source === 'Garmin' || source === 'Flex' || !!nameBp))
         || (fnSecs > 0 && !km && !reps && !exCardio)
     const isCardio = own ? ownCardio && !timed : !timed && (km > 0 || mins > 0) && !reps
     // `u` carries the row's own unit into the conversion pass below and is dropped there —

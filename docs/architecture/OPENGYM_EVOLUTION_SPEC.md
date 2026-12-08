@@ -192,6 +192,14 @@ for review. Nothing here is implemented. Each item becomes its own plan under
   loaded only on a `.fit` and is in `OPTIONAL`. The fixtures are written to the FIT standard with
   `lib/fit-export.js` (round trip) and its encoder (subtypes, holds, unnamed sets). The
   acceptance test is still a real watch file (D5); until then the import guide says so.
+- **O8 built (2026-12-08), not yet accepted.** Flex's "Graphs" export (`graphs.csv`) was read
+  from its own source, `lib/data_portability/graph_csv.dart` exportGraphCsv (MIT, commit
+  `5e23a36`, cloned read-only; nothing of it was run or copied). `parseFlex` in
+  `lib/import-apps.js`: rows told apart by `recordType`, the format tag `flex_graphs_v2` or
+  `flexify_graphs_v2` (any other is a format error, as Flex itself has it), one openGym workout
+  per Flex workout, sets with no workout grouped by day, `loadKg` always kg, a strength set
+  without reps a hold, cardio by its `kind`. Body weights are left out. Fixtures are written to
+  that exporter's column list; a real Flex export (D5) is the acceptance test.
 
 ## Rollback
 

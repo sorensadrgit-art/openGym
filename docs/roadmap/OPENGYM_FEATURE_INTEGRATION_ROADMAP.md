@@ -25,7 +25,7 @@ under `docs/superpowers/plans/`. Agents never merge.
 | 3. Programming | O12 wave / percentage policy (#70, #153); O14 interval composer (optional) | 76, 72 | Owner approval | M, S |
 | 4. Catalogue foundations | O11 replaced-by (enables #656), O6 metadata validation, O10 provenance | 71, 66, 66 | Decisions D1, D2 | S, M (review effort), S |
 | 5. Rule-based plan generator | O7 | 70 | O6 done; separate design review | L |
-| 6. Imports | O8 Flex, O9 Garmin strength sets | 68, 66 | Sample export files (D5); FIT reader check for Garmin (done, D7). O9 built 2026-12-08 against standard FIT files; a real watch file (D5) is its acceptance test | M each |
+| 6. Imports | O8 Flex, O9 Garmin strength sets | 68, 66 | Sample export files (D5); FIT reader check for Garmin (done, D7). O9 built 2026-12-08 against standard FIT files, O8 against Flex's own exporter (MIT); a real file from each app (D5) is the acceptance test | M each |
 
 Phase 1 can run as three independent PRs, since they touch separate functions. Every PR
 carries its tests, the MCP caller check, and the locale strings.
@@ -38,7 +38,7 @@ carries its tests, the MCP caller check, and the locale strings.
 | D2 | Use flow-exercise-dataset labels as a cross-check | O6 | Not used; openGym classifies itself |
 | D3 | Layoff reduction and RPE cap: off by default, or on for new routines | Phase 1 defaults | Off by default |
 | D4 | Wording: "Wave (percentage of training max)", with "5/3/1-style" in help text only | O12 | As proposed |
-| D5 | Provide Flex and Garmin export files that may be committed as fixtures | Phase 6 | O8 waits; O9 is built but not accepted until a real Garmin strength `.fit` file reads as expected |
+| D5 | Provide Flex and Garmin export files that may be committed as fixtures | Phase 6 | O8 and O9 are built but not accepted until a real Flex `graphs.csv` and a real Garmin strength `.fit` read as expected |
 | D6 | Web Bluetooth heart rate | none (out of scope) | Stays out; it was removed on 2026-12-06 |
 | D7 | List `fit-file-parser` (MIT, already shipped inside sports-lib) as a direct frontend dependency, so O9 can read FIT set messages | O9 | **Answered 2026-12-08: yes**, pinned to the 6.2.7 already in the lockfile |
 

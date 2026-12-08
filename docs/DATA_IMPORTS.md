@@ -36,6 +36,7 @@ These exports work without any editing:
 | StrongLifts 5×5 | Settings → **Export** |
 | Fitbod | Log → ⋯ → **Export Data** (`WorkoutExport.csv`) |
 | JEFIT | jefit.com → Settings → Data Controls → **Export Data** |
+| Flex | Settings → Data management → **Export data** → **Graphs** (`graphs.csv`, see [Flex](#flex)) |
 | Garmin (strength activities) | Garmin Connect → the activity → ⚙ → **Export Original**, then the `.fit` inside (see [Garmin](#garmin)) |
 
 Other files work too, as long as they have a date, an exercise name and something measured
@@ -99,6 +100,21 @@ Export Data** and download the CSV (steps as [JeFit2Hevy](https://github.com/son
 describes them). openGym reads its exercise logs (`60x10,65x8` per exercise and
 day) and takes the time of each workout from its session. JEFIT doesn't write the unit, so weights
 are imported as written.
+
+## Flex
+
+In [Flex](https://github.com/brandonp2412/Flex), open **Settings → Data management → Export data** and pick
+**Graphs**: that saves `graphs.csv`, the file to import here (Flex's **Backup** is its database and
+isn't read). Each Flex workout comes in as one workout, with its start and end time; sets logged
+outside a workout are grouped by day. Weights are in kg in this file, whatever unit an exercise
+shows in Flex, and are converted to your unit. Set notes, timed holds and cardio (time, distance,
+incline) come along. The body weights in the file are left out: import them with your body data.
+Files from Flexify, Flex's earlier name, read the same way.
+
+> [!NOTE]
+> This reader was written from Flex's own export code (MIT), not yet tested with a file exported
+> from the app. If yours doesn't import as expected, a sample in a
+> [GitHub issue](https://github.com/DuarteSantos8/openGym/issues) helps.
 
 ## Garmin
 
@@ -238,7 +254,7 @@ One row per set. Column names are matched ignoring case and punctuation; the fir
 ## For developers
 
 The CSV parser is `frontend/src/lib/import-csv.js`. The apps whose export isn't a plain one-row-per-set
-CSV (Liftosaur, Liftoff, StrongLifts, Fitbod, JEFIT) are read in `frontend/src/lib/import-apps.js`,
+CSV (Liftosaur, Liftoff, StrongLifts, Fitbod, JEFIT, Flex) are read in `frontend/src/lib/import-apps.js`,
 which turns each file into the same rows and hands them to the CSV parser; each reader names the
 public source its format was taken from. A Garmin `.fit` file is decoded by `fit-file-parser`
 (loaded only when one is picked) in `frontend/src/lib/import-fit.js`, which builds the same rows.
