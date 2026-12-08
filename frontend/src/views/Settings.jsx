@@ -1015,6 +1015,11 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
           subtitle={t('Show the body weight card on Home.')}>
           <Switch checked={S.showWeightCard !== false} onChange={v => update(s => { s.showWeightCard = v })} />
         </Row>}
+        {/* The starred lifts with their best estimated 1RM and goal (N5, components/FavLifts.jsx). */}
+        <Row icon="starFill" iconTint="var(--yellow)" title={t('Favourite lifts')}
+          subtitle={t('Your starred lifts on Home, with their best and any goal.')}>
+          <Switch aria-label={t('Favourite lifts')} checked={S.homeFavLifts !== false} onChange={v => update(s => { s.homeFavLifts = v })} />
+        </Row>
         {/* A small card when a muscle is still recovering or has been left out a while
             (lib/recovery-hint.js). One at a time, and it can be put away for the day. */}
         {on('health') && <Row icon="figureStrength" iconTint="var(--green)" title={t('Recovery tips')}

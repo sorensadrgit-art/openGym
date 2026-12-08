@@ -6,10 +6,11 @@ import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, lastBW, setsDo
 import { streakInfo } from '../lib/streak.js'
 import { StreakFlame, StreakMeta, StreakParty } from '../components/Streak.jsx'
 import Anniversary from '../components/Anniversary.jsx'
+import FavLifts from '../components/FavLifts.jsx'
 import { StreakRuleWelcome } from '../components/StreakRule.jsx'
 import { fmtNum, fmtDate, todayISO, isoOf, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
 import { t, tn, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, workoutDetailSheet } from '../sheets.jsx'
+import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, workoutDetailSheet, exerciseHistorySheet } from '../sheets.jsx'
 import { startOrPreview, startPickerSheet } from '../components/StartSheets.jsx'
 import { daySessionsStatus } from '../lib/day-sessions.js'
 import { deriveSessionName } from '../lib/session-merge.js'
@@ -348,6 +349,9 @@ export default function Home() {
         after its first logged workout: before that there is no streak to be forgiving about, and a
         first visit already has the welcome card to read (release pass). */}
     {on('motivation') && S.streakRuleAsk === true && !S.streakRule && S.workouts.length > 0 && <StreakRuleWelcome />}
+
+    {/* The starred lifts with their best and goal (N5, components/FavLifts.jsx); its switch is in Settings → On Home. */}
+    <FavLifts S={S} onOpen={id => exerciseHistorySheet(id)} />
 
     {on('body') && S.showWeightCard !== false && <div className="card iv-home-body">
       {/* one trailing action, Log; the goal lives with the goal line and the weigh-ins below (P2) */}

@@ -4471,5 +4471,18 @@ export const PT_BR_OVERRIDES = {
   "{0} years ago: your first workout": "Há {0} anos: seu primeiro treino",
   "A year ago: {1} {2}, a record then": "Há um ano: {1} {2}, um recorde na época",
   "{0} years ago: {1} {2}, a record then": "Há {0} anos: {1} {2}, um recorde na época",
+  "Set a goal": "Definir uma meta",
+  "Goal {0} × {1}": "Meta {0} × {1}",
+  "{0}% there": "{0}% feito",
+  "best {0}": "melhor {0}",
+  "by {0}": "até {0}",
+  "was due {0}": "era para {0}",
+  "A weight to lift for a number of reps. Its progress shows in this exercise's history, and on Home for a favourite.": "Um peso para levantar em um número de repetições. O progresso aparece no histórico deste exercício e, se for favorito, no Início.",
+  "By a date (optional)": "Até uma data (opcional)",
+  "No date": "Sem data",
+  "Favourite lifts": "Exercícios favoritos",
+  "+{1} in {0} week": "+{1} em {0} semana",
+  "+{1} in {0} weeks": "+{1} em {0} semanas",
+  "Your starred lifts on Home, with their best and any goal.": "Seus exercícios favoritos no Início, com o melhor resultado e a meta.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

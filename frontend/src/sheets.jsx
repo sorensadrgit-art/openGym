@@ -4,7 +4,7 @@ import { CircuitResults } from './components/CircuitCard.jsx'
 import { normalizeTempo, repSec } from './lib/tempo.js'
 import { Fragment, Suspense, lazy, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
-import { exView, exUnitPin, exUnitOf, exUnitTag, withExUnit, profileUnit, viewTarget, storedTarget, storedBar, viewEntry, viewRow, shownWeight } from './lib/ex-unit.js'
+import { exView, exUnitPin, exUnitOf, exUnitTag, withExUnit, profileUnit, viewTarget, storedTarget, storedBar, viewEntry, viewRow, shownWeight, storedWeight } from './lib/ex-unit.js'
 import { useUI } from './store/useUI.js'
 import { EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, byCategory, smOf, searchExercises, similarExercises, exOr, isAssisted, beatsWeight, isCustomEx, staplesFirst } from './lib/exercises.js'
 import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V, kitOf, knownKit } from './lib/equipment.js'
@@ -92,6 +92,8 @@ import { isPyramid, normalizePyramid, normalizePyramidRest, normalizePyramidWeig
 import { speedUnitOf, toSpeed, fromSpeed } from './lib/speed.js'
 import { clampIncline, inclineFits, INCLINE_MAX, INCLINE_STEP, clampLevel, levelFits, LEVEL_MAX } from './lib/incline.js'
 import { savedEntryRecords, repRecordTable, liveRecordsOn, sessionRank, sessionRankText } from './lib/set-records.js'
+import { goalOf, withExGoal, goalProgress } from './lib/ex-goals.js'
+import { goalLineText } from './components/ExGoalLine.jsx'
 import { RecordBadge } from './components/SetRecord.jsx'
 import { sessionPrs, buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
 import { refillAfter } from './lib/rotation.js'
@@ -1799,7 +1801,8 @@ export const exerciseDetailSheet = ex => ui().openSheet(close => <ExerciseDetail
 function ExerciseHistory({ exId }) {
   // The exercise's sets, chart, best and 1RM in its own weight unit (#657); the volume line of a
   // session is this exercise's own, so it follows the same unit.
-  const full = exView(useStore(s => s.S), exId)
+  const raw = useStore(s => s.S)
+  const full = exView(raw, exId)
   // An exercise kept per gym (#988) can show one gym or brand at a time, or all of them.
   const places = useMemo(() => (isGymSplit(full, exId) ? placesOf(full, exId) : []), [full.workouts, full.exGym, exId])
   const [place, setPlace] = useState('')
@@ -1870,6 +1873,8 @@ function ExerciseHistory({ exId }) {
       <Icon name="trophy" style={{ fontSize: 14, color: 'var(--gold-ink)' }} />
       {t('Best:')} <b className="accent">{onRel ? fmtNum(relBest) + ' % BW' : fmtNum(onE1 ? e1Best : h.best) + ' ' + (onE1 ? st.unit : unit)}</b>
     </div>
+    {/* A weight for reps to aim at (N3, lib/ex-goals.js), read from the stored state in profile units. */}
+    {h.metric === 'weight' && <ExGoalRow S={raw} exId={exId} />}
     {onRel && <div className="small dim">{relTop ? t('Heaviest set as a share of body weight, per workout') : t('Estimated 1RM as a share of body weight, per workout')}</div>}
     {repTable.length > 0 && <RepRecords rows={repTable} unit={st.unit} assisted={isAssisted(exId)} />}
     <FormVideosSection exId={exId} />
@@ -1904,6 +1909,57 @@ function RepRecords({ rows, unit, assisted }) {
     {!assisted && shown.some(r => r.possible) && <div className="small dim" style={{ marginTop: 4 }}>{t('Possible: what your best estimated 1RM says you could do for that many reps.')}</div>}
   </>
 }
+// The goal line of the history sheet, or a way to set one; either opens the editor.
+function ExGoalRow({ S: st, exId }) {
+  const p = useMemo(() => goalProgress(st, exId), [st.workouts, st.exGoals, st.exUnit, st.dbLoad, st.unit, exId])
+  if (!p) return <Button size="sm" variant="ghost" icon="target" className="ex-goal-set" onClick={() => exGoalSheet(exId)}>{t('Set a goal')}</Button>
+  return <button type="button" className={'ex-goal-line small row' + (p.done ? ' done' : '')} aria-haspopup="dialog" onClick={() => exGoalSheet(exId)}>
+    <Icon name="target" style={{ fontSize: 14 }} /><span>{goalLineText(st, exId, p)}</span>
+  </button>
+}
+
+// Set, change or remove an exercise's goal (N3): a weight for a number of reps, by a date if you
+// like. Typed in the exercise's own unit; stored in the profile's, as every weight is.
+function ExGoalSheet({ exId, close }) {
+  const st = S()
+  const ex = exOr(exId)
+  const unit = exUnitOf(st, exId)
+  const inc = defaultIncrement(exId, unit)
+  const cur = goalOf(st, exId)
+  const start = () => {
+    if (cur) return shownWeight(st, exId, cur.w)
+    // The best done for 5 reps so far, one step up; nothing logged, one step.
+    const best = repRecordTable(st, exId, { as: currentDbLoad(st, exId), formula: formulaOf(st), max: 5 })[4]?.best?.w
+    return best > 0 ? Math.round((shownWeight(st, exId, best) + (isAssisted(exId) ? -inc : inc)) * 100) / 100 : inc
+  }
+  const [w, setW] = useState(start)
+  const [r, setR] = useState(cur?.r || 5)
+  const [by, setBy] = useState(cur?.by || '')
+  const save = () => {
+    if (!(w > 0) || !(r >= 1)) { toast(t('Enter a valid weight')); return }
+    const shownBefore = cur ? shownWeight(st, exId, cur.w) : null
+    const stored = cur && w === shownBefore ? cur.w : storedWeight(st, exId, w, cur?.w)
+    const as = currentDbLoad(st, exId)
+    update(s => { s.exGoals = withExGoal(s.exGoals, exId, { w: stored, r, ...(by ? { by } : {}), ...(as !== 'as' ? { as } : {}) }) })
+    close()
+    toast(t('Goal set: {0}', fmtWeight(w, unit) + ' × ' + r))
+  }
+  return <>
+    <h3 className={exerciseNameClass(ex)} style={{ marginBottom: 2 }}>{exerciseNameFor(ex)}</h3>
+    <div className="muted small" style={{ marginBottom: 12 }}>{t('A weight to lift for a number of reps. Its progress shows in this exercise\'s history, and on Home for a favourite.')}</div>
+    <Stepper label={t('Weight ({0})', unit)} value={w} step={inc} onChange={setW} />
+    <Stepper label={t('Reps')} value={r} step={1} min={1} max={100} decimal={false} onChange={setR} />
+    <div className="row" style={{ gap: 8, margin: '10px 0 14px', alignItems: 'center' }}>
+      <DateField value={by} min={todayISO()} onChange={setBy} label={t('By a date (optional)')} />
+      {by && <Button size="sm" variant="ghost" onClick={() => setBy('')}>{t('No date')}</Button>}
+    </div>
+    <Button variant="primary" onClick={save}>{t('Save goal')}</Button>
+    {cur && <><div style={{ height: 8 }} /><Button variant="danger" onClick={() => {
+      update(s => { s.exGoals = withExGoal(s.exGoals, exId, null) }); close(); toast(t('Goal removed'))
+    }}>{t('Remove goal')}</Button></>}
+  </>
+}
+export const exGoalSheet = exId => ui().openSheet(close => <ExGoalSheet exId={exId} close={close} />)
 export const exerciseHistorySheet = exId => ui().openSheet(close => <ExerciseHistory exId={exId} close={close} />)
 
 /* ============================ add to routine ============================ */

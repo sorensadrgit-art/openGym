@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({ nav: vi.fn() }))
 vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.nav }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
-  calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '', weighInsSheet: vi.fn(), workoutDetailSheet: vi.fn(),
+  calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '', weighInsSheet: vi.fn(), workoutDetailSheet: vi.fn(), exerciseHistorySheet: vi.fn(),
 }))
 
 let host, root
@@ -124,3 +124,18 @@ describe('anniversary on Home', () => {
   })
 })
 
+
+// N5: the favourite lifts card, for anyone with a starred lift logged; Settings can put it away.
+describe('favourite lifts on Home', () => {
+  it('lists a starred lift that has been logged', () => {
+    mountWith({}, { favEx: ['0025'] })
+    expect(heads()).toContain('Favourite lifts')
+    expect(host.querySelectorAll('.fav-lifts .fav-lift')).toHaveLength(1)
+  })
+  it('stays away with no favourites, or with its switch off', () => {
+    mountWith({}, { favEx: [] })
+    expect(host.querySelector('.fav-lifts')).toBeNull()
+    mountWith({}, { favEx: ['0025'], homeFavLifts: false })
+    expect(host.querySelector('.fav-lifts')).toBeNull()
+  })
+})
