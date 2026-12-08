@@ -5925,4 +5925,8 @@ export default {
   "aim for {0}, about {1}": "cíl {0}, asi {1}",
   "trend {0}": "trend {0}",
   "At this rate, goal by {0}": "Tímto tempem cíl do {0}",
+  "Best e1RM ever": "Nejlepší e1RM vůbec",
+  "#{0} e1RM ever": "#{0} e1RM vůbec",
+  "#{0} e1RM ever, best in 12 months": "#{0} e1RM vůbec, nejlepší za 12 měsíců",
+  "Best e1RM in 12 months": "Nejlepší e1RM za 12 měsíců",
 }

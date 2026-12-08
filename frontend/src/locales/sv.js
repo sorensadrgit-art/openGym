@@ -6006,4 +6006,8 @@ export default {
   "aim for {0}, about {1}": "sikta på {0}, cirka {1}",
   "trend {0}": "trend {0}",
   "At this rate, goal by {0}": "I den här takten nås målet {0}",
+  "Best e1RM ever": "Bästa e1RM någonsin",
+  "#{0} e1RM ever": "#{0} e1RM någonsin",
+  "#{0} e1RM ever, best in 12 months": "#{0} e1RM någonsin, bästa på 12 månader",
+  "Best e1RM in 12 months": "Bästa e1RM på 12 månader",
 }

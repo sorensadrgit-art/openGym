@@ -91,7 +91,7 @@ import { isBackoff, backoffWeights } from './lib/backoff.js'
 import { isPyramid, normalizePyramid, normalizePyramidRest, normalizePyramidWeight, pyramidFromFlat, flatFromPyramid, pyramidLabel, PYRAMID_MAX, MAX_PYRAMID_SETS, PYRAMID_PRESETS } from './lib/pyramid.js'
 import { speedUnitOf, toSpeed, fromSpeed } from './lib/speed.js'
 import { clampIncline, inclineFits, INCLINE_MAX, INCLINE_STEP, clampLevel, levelFits, LEVEL_MAX } from './lib/incline.js'
-import { savedEntryRecords, repRecordTable, liveRecordsOn } from './lib/set-records.js'
+import { savedEntryRecords, repRecordTable, liveRecordsOn, sessionRank, sessionRankText } from './lib/set-records.js'
 import { RecordBadge } from './components/SetRecord.jsx'
 import { sessionPrs, buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
 import { refillAfter } from './lib/rotation.js'
@@ -3926,6 +3926,8 @@ function WorkoutDetail({ w, close }) {
   })
   const entryRow = (e, i) => {
     const ex = EXIDX[e.id]
+    // Where this session's best estimate stands among every session of the lift (N4), with the trophies.
+    const rankText = liveRecordsOn(st) ? sessionRankText(sessionRank(st, w, e.id, { as: entryDbLoad(e), formula: formulaOf(st) })) : null
     // The row is not a button (card dismiss pass): the text opens the history, stretched over the row
     // (.tap-main), and the picture is its own button above it for the exercise's details.
     return <div key={i} className="row wd-ex tap-host" style={{ alignItems: 'flex-start' }}>
@@ -3933,6 +3935,9 @@ function WorkoutDetail({ w, close }) {
       <button type="button" className="grow item-open tap-main" aria-haspopup="dialog" onClick={() => exerciseHistorySheet(e.id)}><span className={`tt ${exerciseNameClass(ex)}`} style={{ fontWeight: 600 }}>{nameOf(e)} {w.prs && w.prs.includes(e.id) && <span className="pr"><Icon name="trophy" />PR</span>}</span>
         {/* An exercise in a unit of its own (#657) reads in it, and says which. */}
         <span className="ss">{detailSets(e)}{exUnitTag(st, e.id)}</span>
+        {rankText && <span className="small wd-rank" style={{ marginTop: 3, color: 'var(--gold-ink)' }}>
+          <Icon name="trophy" style={{ fontSize: 'var(--fs-caption)', marginInlineEnd: 4, verticalAlign: '-1px' }} />{rankText}
+        </span>}
         {times[i] > 0 && <span className="small dim" style={{ marginTop: 3 }}>
           <Icon name="timer" style={{ fontSize: 'var(--fs-caption)', marginInlineEnd: 4, verticalAlign: '-1px' }} />{fmtDur(Math.max(times[i], 60000))}
         </span>}

@@ -6014,4 +6014,8 @@ export default {
   "aim for {0}, about {1}": "استهدف {0}، حوالي {1}",
   "trend {0}": "الاتجاه {0}",
   "At this rate, goal by {0}": "بهذا المعدل، الهدف بحلول {0}",
+  "Best e1RM ever": "أفضل e1RM على الإطلاق",
+  "#{0} e1RM ever": "e1RM رقم {0} على الإطلاق",
+  "#{0} e1RM ever, best in 12 months": "e1RM رقم {0} على الإطلاق، الأفضل خلال 12 شهرًا",
+  "Best e1RM in 12 months": "أفضل e1RM خلال 12 شهرًا",
 }

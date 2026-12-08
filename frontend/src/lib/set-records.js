@@ -19,7 +19,7 @@
 import { isWarmupRow, isSideSet } from './workout-model.js'
 import { metricRowsForEntry, workoutAt, bestWeightFor } from './history.js'
 import { isAssisted, beatsWeight } from './exercises.js'
-import { estimate1RM, best1RM, weightedEstimate, FORMULAS, DEFAULT_FORMULA, REP_CAP } from './onerm.js'
+import { estimate1RM, best1RM, e1rmSeries, weightedEstimate, FORMULAS, DEFAULT_FORMULA, REP_CAP } from './onerm.js'
 import { historyAs } from './dumbbells.js'
 import { t, tn } from './i18n.js'
 
@@ -259,3 +259,44 @@ export function recordHintText(hint) {
   if (hint.pct != null) parts.push(hint.pct > 100 ? t('Beats your best e1RM') : t('{0}% of your best e1RM', hint.pct))
   return parts.length ? parts.join(' · ') : null
 }
+
+// ---- Session rank (round 2, N4) --------------------------------------------------------------
+// A veteran rarely sets an all-time record, so the trophy goes quiet just when training is going
+// well. Where a session's best estimate stands among every session of the lift, and whether
+// nothing in the twelve months before it was better, keeps that news honest and frequent.
+const YEAR_MS = 365 * 86400000
+const RANK_SHOWN = 5
+
+/**
+ * `{ rank, of, year }` for workout `w`'s best estimated 1RM of `exId` (formula and dumbbell
+ * meaning as e1rmSeries reads them): `rank` 1-based among every session with an estimate, a tie
+ * going to the earlier session; `of` how many there are; `year` whether at least one session in
+ * the 365 days before it has an estimate and none is higher. Null when `w` has no estimate for
+ * the exercise (no loaded reps, an assistance machine) or is not in the history.
+ */
+export function sessionRank(S, w, exId, { as, formula } = {}) {
+  if (!w) return null
+  const series = e1rmSeries(S, exId, formula, as)
+  const at = workoutAt(w)
+  const me = series.find(p => p.t === at && p.d === w.d)
+  if (!me) return null
+  let rank = 1, inYear = 0, beaten = false
+  for (const p of series) {
+    if (p === me) continue
+    if (p.y > me.y || (p.y === me.y && p.t < me.t)) rank++
+    if (p.t < me.t && p.t >= me.t - YEAR_MS) { inYear++; if (p.y > me.y) beaten = true }
+  }
+  return { rank, of: series.length, year: inYear > 0 && !beaten }
+}
+
+/**
+ * The words of a session rank, or null when it says nothing: fewer than 3 sessions, or a place
+ * outside the top RANK_SHOWN or the top half ("#3 of 3" is the worst session, not news).
+ */
+export function sessionRankText(r) {
+  if (!r || r.of < 3) return null
+  if (r.rank === 1) return t('Best e1RM ever')
+  if (r.rank <= RANK_SHOWN && r.rank * 2 <= r.of) return r.year ? t('#{0} e1RM ever, best in 12 months', r.rank) : t('#{0} e1RM ever', r.rank)
+  return r.year ? t('Best e1RM in 12 months') : null
+}
+

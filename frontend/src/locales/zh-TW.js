@@ -5952,4 +5952,8 @@ export default {
   "aim for {0}, about {1}": "目標 {0}，約 {1}",
   "trend {0}": "趨勢 {0}",
   "At this rate, goal by {0}": "照此速度，{0} 達到目標",
+  "Best e1RM ever": "史上最佳 e1RM",
+  "#{0} e1RM ever": "史上第 {0} 的 e1RM",
+  "#{0} e1RM ever, best in 12 months": "史上第 {0} 的 e1RM，12 個月內最佳",
+  "Best e1RM in 12 months": "12 個月內最佳 e1RM",
 }

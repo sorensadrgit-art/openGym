@@ -5959,4 +5959,8 @@ export default {
   "aim for {0}, about {1}": "लक्ष्य {0}, लगभग {1}",
   "trend {0}": "रुझान {0}",
   "At this rate, goal by {0}": "इस दर से, लक्ष्य {0} तक",
+  "Best e1RM ever": "अब तक का सबसे अच्छा e1RM",
+  "#{0} e1RM ever": "अब तक का #{0} e1RM",
+  "#{0} e1RM ever, best in 12 months": "अब तक का #{0} e1RM, 12 महीनों में सबसे अच्छा",
+  "Best e1RM in 12 months": "12 महीनों में सबसे अच्छा e1RM",
 }

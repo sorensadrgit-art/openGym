@@ -6038,4 +6038,8 @@ export default {
   "aim for {0}, about {1}": "লক্ষ্য {0}, প্রায় {1}",
   "trend {0}": "প্রবণতা {0}",
   "At this rate, goal by {0}": "এই হারে, লক্ষ্য {0} নাগাদ",
+  "Best e1RM ever": "সর্বকালের সেরা e1RM",
+  "#{0} e1RM ever": "সর্বকালের #{0} e1RM",
+  "#{0} e1RM ever, best in 12 months": "সর্বকালের #{0} e1RM, 12 মাসে সেরা",
+  "Best e1RM in 12 months": "12 মাসে সেরা e1RM",
 }

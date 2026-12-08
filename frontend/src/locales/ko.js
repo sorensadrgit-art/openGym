@@ -5959,4 +5959,8 @@ export default {
   "aim for {0}, about {1}": "목표 {0}, 약 {1}",
   "trend {0}": "추세 {0}",
   "At this rate, goal by {0}": "이 속도라면 {0}에 목표 도달",
+  "Best e1RM ever": "역대 최고 e1RM",
+  "#{0} e1RM ever": "역대 {0}위 e1RM",
+  "#{0} e1RM ever, best in 12 months": "역대 {0}위 e1RM, 12개월 중 최고",
+  "Best e1RM in 12 months": "12개월 중 최고 e1RM",
 }

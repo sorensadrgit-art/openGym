@@ -5970,4 +5970,8 @@ export default {
   "aim for {0}, about {1}": "เป้า {0} ประมาณ {1}",
   "trend {0}": "แนวโน้ม {0}",
   "At this rate, goal by {0}": "ด้วยอัตรานี้ ถึงเป้าหมาย {0}",
+  "Best e1RM ever": "e1RM ดีที่สุดตลอดกาล",
+  "#{0} e1RM ever": "e1RM อันดับ {0} ตลอดกาล",
+  "#{0} e1RM ever, best in 12 months": "e1RM อันดับ {0} ตลอดกาล ดีที่สุดใน 12 เดือน",
+  "Best e1RM in 12 months": "e1RM ดีที่สุดใน 12 เดือน",
 }

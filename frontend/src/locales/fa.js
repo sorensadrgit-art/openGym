@@ -5925,4 +5925,8 @@ export default {
   "aim for {0}, about {1}": "هدف: {0}، حدود {1}",
   "trend {0}": "روند {0}",
   "At this rate, goal by {0}": "با این روند، هدف تا {0}",
+  "Best e1RM ever": "بهترین e1RM تا امروز",
+  "#{0} e1RM ever": "رتبه {0} e1RM تا امروز",
+  "#{0} e1RM ever, best in 12 months": "رتبه {0} e1RM تا امروز، بهترین در ۱۲ ماه",
+  "Best e1RM in 12 months": "بهترین e1RM در ۱۲ ماه",
 }

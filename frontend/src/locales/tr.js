@@ -5959,4 +5959,8 @@ export default {
   "aim for {0}, about {1}": "hedef {0}, yaklaşık {1}",
   "trend {0}": "eğilim {0}",
   "At this rate, goal by {0}": "Bu hızla hedef {0}",
+  "Best e1RM ever": "Tüm zamanların en iyi e1RM'i",
+  "#{0} e1RM ever": "Tüm zamanların #{0} e1RM'i",
+  "#{0} e1RM ever, best in 12 months": "Tüm zamanların #{0} e1RM'i, 12 ayın en iyisi",
+  "Best e1RM in 12 months": "12 ayın en iyi e1RM'i",
 }

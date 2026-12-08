@@ -5899,4 +5899,8 @@ export default {
   "aim for {0}, about {1}": "gå efter {0}, ca. {1}",
   "trend {0}": "tendens {0}",
   "At this rate, goal by {0}": "I dette tempo er målet nået {0}",
+  "Best e1RM ever": "Bedste e1RM nogensinde",
+  "#{0} e1RM ever": "#{0} e1RM nogensinde",
+  "#{0} e1RM ever, best in 12 months": "#{0} e1RM nogensinde, bedste i 12 måneder",
+  "Best e1RM in 12 months": "Bedste e1RM i 12 måneder",
 }

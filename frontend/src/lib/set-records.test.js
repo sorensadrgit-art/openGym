@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { recordBaseline, recordKindsOf, entryRecords, savedEntryRecords, recordHint, repRecordTable, repsRecordAt, repFactor, liveRecordsOn, recordHintsOn, recordSoundOn } from './set-records.js'
+import { recordBaseline, recordKindsOf, entryRecords, savedEntryRecords, recordHint, repRecordTable, repsRecordAt, repFactor, liveRecordsOn, recordHintsOn, recordSoundOn, sessionRank, sessionRankText } from './set-records.js'
 import { sessionPrs, isWeightPr } from './finish-workout.js'
 import { estimate1RM } from './onerm.js'
 
@@ -165,3 +165,44 @@ describe('switches', () => {
     expect(recordSoundOn({ recordSound: false })).toBe(false)
   })
 })
+
+// N4: where a session's best estimate stands among every session of the lift, and in the last 12
+// months, so a veteran who rarely sets an all-time record still hears when a session was good.
+describe('session rank', () => {
+  const log = [
+    wo('a', '2025-01-10', [set(100, 5)]), wo('b', '2025-06-01', [set(90, 5)]), wo('c', '2026-02-01', [set(95, 5)]),
+    wo('d', '2026-06-01', [set(92, 5)]), wo('e', '2026-10-01', [set(93, 5)]), wo('f', '2026-11-01', [set(85, 5)]),
+    wo('h', '2027-03-01', [set(94, 5)]),
+  ]
+  const S = S0(log)
+  const at = id => sessionRank(S, log.find(w => w.id === id), BENCH)
+
+  it('ranks the session among all of them, ties going to the earlier one', () => {
+    expect(at('a')).toEqual({ rank: 1, of: 7, year: false })
+    expect(at('e')).toEqual({ rank: 4, of: 7, year: false })
+    const tie = S0([...log, wo('i', '2027-04-01', [set(100, 5)])])
+    expect(sessionRank(tie, tie.workouts.at(-1), BENCH).rank).toBe(2)
+  })
+
+  it('says when nothing in the 12 months before it was better', () => {
+    expect(at('h')).toEqual({ rank: 3, of: 7, year: true })
+  })
+
+  it('has nothing to rank without an estimate in that session', () => {
+    expect(sessionRank(S, wo('x', '2027-05-01', [set(0, 5)]), BENCH)).toBeNull()
+    expect(sessionRank(S0([wo('y', '2026-01-01', [set(20, 5)], ASSISTED)]), wo('y', '2026-01-01', [set(20, 5)], ASSISTED), ASSISTED)).toBeNull()
+  })
+
+  it('words the rank only when it says something', () => {
+    expect(sessionRankText({ rank: 1, of: 7, year: false })).toBe('Best e1RM ever')
+    expect(sessionRankText({ rank: 3, of: 7, year: true })).toBe('#3 e1RM ever, best in 12 months')
+    expect(sessionRankText({ rank: 4, of: 10, year: false })).toBe('#4 e1RM ever')
+    expect(sessionRankText({ rank: 4, of: 7, year: false })).toBeNull()
+    expect(sessionRankText({ rank: 2, of: 3, year: true })).toBe('Best e1RM in 12 months')
+    expect(sessionRankText({ rank: 9, of: 20, year: true })).toBe('Best e1RM in 12 months')
+    expect(sessionRankText({ rank: 9, of: 20, year: false })).toBeNull()
+    expect(sessionRankText({ rank: 1, of: 2, year: false })).toBeNull()
+    expect(sessionRankText(null)).toBeNull()
+  })
+})
+

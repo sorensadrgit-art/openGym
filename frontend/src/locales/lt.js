@@ -5950,4 +5950,8 @@ export default {
   "aim for {0}, about {1}": "tikslas: {0}, apie {1}",
   "trend {0}": "tendencija {0}",
   "At this rate, goal by {0}": "Tokiu tempu tikslas {0}",
+  "Best e1RM ever": "Geriausias e1RM per visą laiką",
+  "#{0} e1RM ever": "#{0} e1RM per visą laiką",
+  "#{0} e1RM ever, best in 12 months": "#{0} e1RM per visą laiką, geriausias per 12 mėnesių",
+  "Best e1RM in 12 months": "Geriausias e1RM per 12 mėnesių",
 }

@@ -5959,4 +5959,8 @@ export default {
   "aim for {0}, about {1}": "apunta a {0}, unos {1}",
   "trend {0}": "tendencia {0}",
   "At this rate, goal by {0}": "A este ritmo, objetivo el {0}",
+  "Best e1RM ever": "Mejor e1RM de siempre",
+  "#{0} e1RM ever": "#{0} e1RM de siempre",
+  "#{0} e1RM ever, best in 12 months": "#{0} e1RM de siempre, el mejor en 12 meses",
+  "Best e1RM in 12 months": "Mejor e1RM en 12 meses",
 }

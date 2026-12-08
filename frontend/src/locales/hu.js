@@ -5962,4 +5962,8 @@ export default {
   "aim for {0}, about {1}": "cél: {0}, kb. {1}",
   "trend {0}": "trend {0}",
   "At this rate, goal by {0}": "Ebben a tempóban cél: {0}",
+  "Best e1RM ever": "Minden idők legjobb e1RM-je",
+  "#{0} e1RM ever": "Minden idők #{0}. e1RM-je",
+  "#{0} e1RM ever, best in 12 months": "Minden idők #{0}. e1RM-je, 12 hónap legjobbja",
+  "Best e1RM in 12 months": "12 hónap legjobb e1RM-je",
 }

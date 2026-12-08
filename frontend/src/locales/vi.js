@@ -5925,4 +5925,8 @@ export default {
   "aim for {0}, about {1}": "nhắm tới {0}, khoảng {1}",
   "trend {0}": "xu hướng {0}",
   "At this rate, goal by {0}": "Với tốc độ này, đạt mục tiêu vào {0}",
+  "Best e1RM ever": "e1RM tốt nhất từ trước đến nay",
+  "#{0} e1RM ever": "e1RM hạng {0} từ trước đến nay",
+  "#{0} e1RM ever, best in 12 months": "e1RM hạng {0} từ trước đến nay, tốt nhất trong 12 tháng",
+  "Best e1RM in 12 months": "e1RM tốt nhất trong 12 tháng",
 };

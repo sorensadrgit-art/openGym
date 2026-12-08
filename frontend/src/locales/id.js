@@ -5924,4 +5924,8 @@ export default {
   "aim for {0}, about {1}": "targetkan {0}, sekitar {1}",
   "trend {0}": "tren {0}",
   "At this rate, goal by {0}": "Dengan laju ini, target pada {0}",
+  "Best e1RM ever": "e1RM terbaik sepanjang masa",
+  "#{0} e1RM ever": "e1RM ke-{0} sepanjang masa",
+  "#{0} e1RM ever, best in 12 months": "e1RM ke-{0} sepanjang masa, terbaik dalam 12 bulan",
+  "Best e1RM in 12 months": "e1RM terbaik dalam 12 bulan",
 };
