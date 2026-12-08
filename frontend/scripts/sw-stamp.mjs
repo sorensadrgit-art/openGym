@@ -12,13 +12,13 @@ const PACK = /[\\/]src[\\/](?:locales|instr|exercise-names)[\\/]/
 // opened one with a network showed no steps at all offline. exercise-desc/ is not a PACK and
 // stays in the list, English descriptions included.
 const KEEP = /[\\/]src[\\/]instr[\\/]en\.js$/
-// The Extension Lab's heavy optional libraries: ECharts (with zrender) for its one chart, about
-// 490 kB, and sports-lib for the activity-file preview, about 690 kB. Most people never open
-// either, so they are not fetched at every install; the worker's cache-first fetch keeps them
-// after the first use, offline included. Only a chunk that holds one of them and no app code but
-// the chart's own wrapper is left out: anything sharing a bundle with app code stays listed.
-// fit-file-parser, the FIT decoder sports-lib uses and the Garmin import (lib/import-fit.js) loads,
-// gets a chunk of its own (about 275 kB): it loads on the first .fit file too.
+// The Extension Lab's heavy optional library: ECharts (with zrender) for its one chart, about
+// 490 kB. Most people never open it, so it is not fetched at every install; the worker's
+// cache-first fetch keeps it after the first use, offline included. Only a chunk that holds it
+// and no app code but the chart's own wrapper is left out: anything sharing a bundle with app
+// code stays listed. sports-lib and fit-file-parser stay in the pattern for older builds: since
+// N23 the app reads activity files with its own lib/fit-decode.js and lib/track-files.js, and
+// the two libraries are development dependencies, used only by the parity tests.
 const OPTIONAL = /[\\/]node_modules[\\/](?:echarts|zrender|@sports-alliance[\\/]sports-lib|fit-file-parser)[\\/]/
 const OPTIONAL_LEAF = /[\\/]src[\\/]components[\\/]AddonTrendChart\.jsx$/
 const appCode = id => !/[\\/]node_modules[\\/]/.test(id) && !OPTIONAL_LEAF.test(id)

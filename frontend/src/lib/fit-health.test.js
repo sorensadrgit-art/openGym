@@ -7,7 +7,8 @@ import { decodeFit } from './fit-decode.js'
 import { fitRecords, fitSport } from './fit-health.js'
 import { parseFit, fitParserShape } from './import-fit.js'
 import { FIT_EXERCISE_NAMES } from './fit-exercise-names.js'
-import { previewActivityFile, activityFromPreview } from './addon-activity.js'
+import { activityFromPreview } from './addon-activity.js'
+import { legacyPreviewActivityFile } from './legacy-activity-preview.js'
 import { importRecords } from './health-records.js'
 
 const TZ = process.env.TZ
@@ -93,7 +94,7 @@ describe('activities', () => {
     process.env.TZ = 'Europe/Zurich'
     const bytes = runFile()
     const file = { name: 'Morning run.fit', size: bytes.length, arrayBuffer: async () => bytes.slice().buffer, text: async () => '' }
-    const before = activityFromPreview(await previewActivityFile(file, { DOMParserCtor: class {} }))
+    const before = activityFromPreview(await legacyPreviewActivityFile(file, { DOMParserCtor: class {} }))
     const [rec] = fitRecords(bytes, { name: 'Morning run.fit' }).records
     const S = { unit: 'kg', workouts: [], bodyweight: [], measurements: [], activities: {}, vitals: {} }
     importRecords(S, [rec], { now: 1 })
