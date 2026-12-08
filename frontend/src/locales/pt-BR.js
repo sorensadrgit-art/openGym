@@ -4550,5 +4550,18 @@ export const PT_BR_OVERRIDES = {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "O openGym não encontrou dados do Health Connect, Apple Saúde ou Gadgetbridge neste arquivo.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Escolha um arquivo FIT, GPX, TCX ou CSV, ou a exportação de um app de saúde.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Saúde, Health Connect, Coros, Polar, Suunto, Gadgetbridge ou um CSV.",
+  "Body estimates": "Estimativas corporais",
+  "Resting energy (BMR)": "Energia em repouso (TMB)",
+  "Daily energy": "Gasto energético diário",
+  "Waist-to-hip ratio": "Relação cintura-quadril",
+  "Waist-to-height ratio": "Relação cintura-altura",
+  "Activity level": "Nível de atividade",
+  "Sedentary: little or no exercise": "Sedentário: pouco ou nenhum exercício",
+  "Light: exercise 1 to 3 days a week": "Leve: exercício de 1 a 3 dias por semana",
+  "Moderate: exercise 3 to 5 days a week": "Moderado: exercício de 3 a 5 dias por semana",
+  "Very active: hard exercise 6 to 7 days a week": "Muito ativo: exercício intenso de 6 a 7 dias por semana",
+  "Extra active: hard daily exercise and a physical job": "Extremamente ativo: exercício intenso diário e um trabalho físico",
+  "Estimates from a formula, not measurements.": "Estimativas de uma fórmula, não medições.",
+  "Used for your strength levels and the body estimates. Leave it blank if you like.": "Serve para seus níveis de força e para as estimativas corporais. Pode deixar em branco.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

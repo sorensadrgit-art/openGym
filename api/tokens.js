@@ -52,6 +52,8 @@ export const KEY_CATEGORY = {
   // Body facts the Tools page and the strength levels read (v1.4.5): personal, so not a setting
   // that rides along with a plans-only token.
   heightCm: ['bodyweight', 'measurements'], birthYear: ['bodyweight', 'measurements'], sex: ['bodyweight', 'measurements'],
+  // The activity level behind the measurements screen's daily energy estimate (N16): a body fact too.
+  activityLevel: ['bodyweight', 'measurements'],
 };
 // Never in a token's read, whatever it holds: pictures and videos (their own category, not
 // offered), the Coach's conversation, the live workout, linked services, and the server's notes.

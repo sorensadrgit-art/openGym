@@ -110,6 +110,13 @@ test('scopedState: a category reads its keys, settings ride along, the never lis
   assert.deepEqual(readCategories({ workouts: 'view', plans: 'apply', notes: 'off' }), ['workouts', 'plans']);
 });
 
+test('scopedState: the activity level (N16) is a body fact like height', () => {
+  const S = { ...doc(), activityLevel: 'moderate' };
+  assert.equal('activityLevel' in scopedState(S, { plans: 'view' }), false);
+  assert.equal(scopedState(S, { bodyweight: 'view' }).activityLevel, 'moderate');
+  assert.equal(scopedState(S, { measurements: 'view' }).activityLevel, 'moderate');
+});
+
 test('scopedState: own sounds never, body facts only with body weight or measurements (v1.4.5)', () => {
   const S = { ...doc(), sounds: [{ id: 's1', name: 'mine', m: { hash: 'a'.repeat(64) } }], heightCm: 181, birthYear: 1990, sex: 'female' };
   const plans = scopedState(S, { plans: 'view' });

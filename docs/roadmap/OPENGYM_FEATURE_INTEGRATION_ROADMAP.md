@@ -70,7 +70,7 @@ Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 | D7 | List `fit-file-parser` (MIT, already shipped inside sports-lib) as a direct frontend dependency, so O9 can read FIT set messages | O9 | **Answered 2026-12-08: yes**, pinned to the 6.2.7 already in the lockfile |
 | D8 | `lib/strength-level.js` thresholds are rounded from strengthlevel.com's tables: keep, re-source from published research, or replace | none (an existing feature) | Keep as is; add no more third-party standards |
 | D9 | Friends between two profiles on one server (a feed, as LiftLog does with end-to-end encryption) | Out of round 2 | Out |
-| D10 | Show BMR, daily energy and waist ratios (N16), which reads as health guidance | N16 | Not built |
+| D10 | Show BMR, daily energy and waist ratios (N16), which reads as health guidance | N16 | **Answered 2026-12-08: the owner asked to build it**, labelled as estimates with no advice, ranges or verdicts (N16 built, below) |
 | D11 | Sign-in from a trusted reverse proxy's user header (#522) | Out of round 2 | Out; OIDC covers proxies with a login of their own |
 | D12 | The masters (40+) age factors in `lib/strength-level.js` (60: 1.30, 75: 1.79) match neither the revised McCulloch table (60: 1.340, 75: 1.835) nor USA Powerlifting's 2023 masters table (60: 1.194, 75: 1.562): keep, or re-source from one of them | none (an existing feature) | Keep as is; N13 only added the Foster factors below 23 |
 
@@ -121,3 +121,9 @@ branch it may push to). N14 to N22 wait for the owner. N23 (phase 11): the Step 
 Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).
+
+N16 built (2026-12-08, after D10 was answered):
+
+| Item | Where | Note |
+|---|---|---|
+| N16 | `lib/body-derived.js`; `views/Measurements.jsx` (Body estimates); `api/tokens.js` | BMR by Mifflin-St Jeor, or Katch-McArdle once a body-fat reading exists; daily energy as BMR × 1.2 to 1.9; waist-to-hip and waist-to-height. Tested against hand-worked textbook values. Inputs are the existing profile facts (`heightCm`, `birthYear`, `sex`, the latest weigh-in, the measurements); a missing input shows nothing. Labelled "Estimates from a formula, not measurements.", no ranges, targets, colours or verdicts. One new optional synced setting, `activityLevel` (a plain stamped scalar, so the sync merge needed no change); unset, only the BMR shows. Rulings: waist-to-hip comes from one check-in holding both lengths; Katch-McArdle uses the latest body-fat reading above 0 %; age is this year minus the year of birth, as the strength levels count it; an API token reads `activityLevel` with body weight or measurements, like height. The About you note now says these facts also feed the estimates. |
