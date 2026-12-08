@@ -117,6 +117,8 @@ jobs:
               - 'scripts/ci/**'
               - 'mcp/**'
               - 'frontend/src/lib/**'
+              # draft_plan runs the plan generator (and planner.js imports it).
+              - 'api/coach/core/**'
               # The HTTP and log_workout end-to-end tests drive the real api/server.js.
               - 'api/*.js'
             images:
