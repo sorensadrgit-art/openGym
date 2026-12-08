@@ -11,6 +11,12 @@ export const CATEGORIES = [
 // `syncs`: the lines of "What it does" in the detail sheet.
 export const CARDS = [
   {
+    // N23: any watch or health app, through the file it exports (components/HealthImportSheet.jsx).
+    id: 'watch', cat: 'training', name: 'Watch or health app', translate: true, icon: 'watch', tint: 'var(--red)',
+    desc: 'Garmin, Apple Health, Coros, Polar, Suunto, Gadgetbridge or a CSV.',
+    syncs: ['Runs, rides, sleep, resting heart rate, HRV, steps and weight.', 'Read from the file on this device, never uploaded.'],
+  },
+  {
     id: 'hevy', cat: 'training', name: 'Hevy', icon: 'key', tint: 'var(--teal)',
     desc: 'Bring your Hevy history over with a Pro API key.',
     syncs: ['Workouts, routines and weigh-ins, once.', 'The key is used for this import and then forgotten.'],
@@ -83,6 +89,8 @@ export const PILL = {
  */
 export function cardState(id, ctx) {
   switch (id) {
+    case 'watch':
+      return { status: null, action: 'import' }
     case 'hevy':
     case 'files':
       return ctx.demo && id === 'hevy' ? null : { status: null, action: 'import' }
