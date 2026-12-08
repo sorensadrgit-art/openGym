@@ -21,8 +21,8 @@ Goals:
   asked.
 - The Coach starts from the draft, keeps its muscle coverage, and changes it where the person's free
   text (likes, dislikes, limitations, notes), history or chat asks for it.
-- Same behaviour on both Coach runtimes (the api server and the phone): the draft is built in
-  `payload.build`, which both use.
+- The draft is built in `payload.build`, which builds every Coach job. Since ADR 0016 the Coach
+  runs only on the api server (`api/coach/jobs.js`); the app imports `payload.js` in tests only.
 
 Non-goals:
 - No change to the engine, the intake screen, the Coach's output contract (`coach_contract` stays 1)
@@ -49,10 +49,9 @@ What happens when the intake goes past what the engine builds (the engine: four 
 - C. The engine's caps win: the Coach holds a new lifter to 3 days. Rejected: it overrides what the
   person asked and the Coach's own rule.
 
-Where the code runs [my call]: in `payload.build` (`api/coach/core/payload.js`), for both runtimes.
-Rejected: building it only on the server (the phone runtime would miss it) and having the client
-send it (the server builds the payload from the synced state; a client-sent plan is one more thing
-to bound and distrust).
+Where the code runs [my call]: in `payload.build` (`api/coach/core/payload.js`), beside the rest of
+what the Coach is sent. Rejected: having the client send it (the server builds the payload from the
+synced state; a client-sent plan is one more thing to bound and distrust).
 
 ## 4. The mapping
 
@@ -67,12 +66,22 @@ Coach is told about.
 | experience `new` / `returning` / `regular` | `never` / `some` / `regular` | any other word |
 | `daysPerWeek` 2 to 7 | `min(days, 5)`, then the engine's cap by experience (3/4/5) | 1 day |
 | `sessionMin` | the largest of 20/30/45/60 that is not over it | under 20 |
-| `equipment` (list) | the gym bucket with this list as `kit`; `machines` from the active gym (`gymMachines`) | never (an empty list is the whole library, as the Coach treats it today) |
+| `equipment` (list) | the gym bucket with this list as `kit`, plus accessories (below); `machines` from the active gym (`gymMachines`) | never (an empty list is the whole library, as the Coach treats it today) |
 | `limitations` (free text) | `caution: true` when non-empty after trimming | never |
 | `S.muscleTargets` | `targets`, read the way Settings reads them (`targetOf`) | never |
 
+- Accessories [my call]. The Coach's equipment chips are catalogue `eq` values and never hold the
+  bench, adjustable bench or pull-up bar, but the engine's `kitFits` needs them (without them the
+  barbell bench press and every pull-up drop out). With an active equipment profile, its accessories
+  join the kit, as its machines do. Without one, all three join: the Coach's library and validator do
+  not check accessories today, so this keeps the draft to what the Coach may already propose.
+- No dumbbells [my call]. The switch removes dumbbells from the kit in every case, including an empty
+  list read as the whole library.
 - 5x5 is never handed out; those answers get the full-body plan and dose, as in MCP `draft_plan`
   (`draftInputFor`'s rule).
+- No draft either for a refine without a previous plan whose text asks for body weight only
+  (`asksForBodyweightOnly`): the library slice and the validator then hold the Coach to body-weight
+  exercises, which a draft from the profile's kit would break. [my call]
 - `likes`, `dislikes`, `notes`, history and chat are not engine inputs. They stay the Coach's to act
   on.
 
@@ -83,8 +92,9 @@ Coach is told about.
   days." Which reason is named follows the cause.
 - Minutes: when the draft's step is under what was asked: "The draft is built for S minutes a
   session; they have T. Use the extra time where it helps most, or leave it."
-- Short muscles: the engine's `short` list with weekly sets and the low end of the range, as
-  `draft_plan` reports it, and the under-one-set note.
+- Short muscles: the engine's `short` muscles with their weekly sets, and the under-one-set note.
+  The range they fall short of is left out [my call]: personal weekly targets are not among the data
+  the Coach consent sheet lists, and the Coach does not need the number to know a muscle is short.
 - Caution: "A gentler plan because they listed limitations; their limitations text still applies."
 
 ### 4.2 Weekdays [my call]
@@ -104,7 +114,7 @@ draft: {
   plan:   <toCoachPlan output: week, routines[] with ex[] id, sets, mode, reps|sec, why>,
   covers: { days: M, minutes: S },
   gaps:   [ "<sentence>", ... ],
-  short:  [ { muscle, weekly_sets, low } ]
+  short:  [ { muscle, weekly_sets } ]
 }
 ```
 
@@ -130,7 +140,10 @@ writes its own.
 - `api/coach/core/coach-draft.js` (new): `draftForCoach`, the gaps and the weekday move.
 - `payload.js`: calls it for `create`, and adds the draft's exercise ids to the library slice's
   `keep`, ahead of its size limit, so the validator sees them as offered (`pipeline.js` builds
-  `offered` from `payload.library`).
+  `offered` from `payload.library`). Offered ids skip the validator's equipment, no-dumbbells and
+  machine checks (`validate.js` `offEquipment`), so the draft has to honour those itself: a test
+  below checks it.
+- The engine runs on the whole `POOL`, as MCP `draft_plan` does.
 - `create.md` and the generated coach assets (`scripts/build-coach-assets.mjs`).
 
 ## 7. Tests
@@ -138,12 +151,16 @@ writes its own.
 Beside the code (`cd api && npm test`), plus `node scripts/build-coach-assets.mjs --check`:
 - The mapping table, row by row, including every "no draft" case.
 - A grid of intakes (4 goals × 3 experiences × days 1 to 7 × minutes 10, 20, 40, 45, 60, 90 ×
-  a few equipment lists × limitations empty or not): each gives `null` or a draft whose `plan`
-  passes `validatePlan` with the context `pipeline.js` would build, ids in the library slice.
+  a few equipment lists, with and without an equipment profile and the no-dumbbells switch ×
+  limitations empty or not): each gives `null` or a draft whose `plan` passes `validatePlan` with the
+  context `pipeline.js` would build, with `daysPerWeek` set to `covers.days` (the validator requires
+  exactly that many training days, and a capped draft has fewer than asked), ids in the library slice.
+- Every draft id would also pass the validator's equipment, no-dumbbells and machine checks if it
+  were not offered.
 - Gaps: a new lifter asking 5 days gets the 3-day cap note; 90 minutes gets the 60-minute note.
 - Weekdays: the three cases of §4.2.
-- `payload.build` puts `draft` on `create` only; `review`, `ask`, `debrief`, `adapt` and a refine
-  with a previous plan get none; the app's planner tests still pass unchanged after the move.
+- `payload.build` puts `draft` on `create` only; `review`, `ask`, `debrief`, `adapt`, a refine
+  with a previous plan and a body-weight-only refine get none; the app's planner tests still pass unchanged after the move.
 
 ## 8. Left to the builder
 
