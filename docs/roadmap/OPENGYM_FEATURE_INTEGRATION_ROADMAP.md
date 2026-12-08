@@ -46,7 +46,7 @@ third-party data or media.
 | 10. Rules and scores | N9 sum-of-reps rule, N10 rule preview, N11 video start time, N12 consistency grades, N13 more relative-strength scores | see ranking | **Approved 2026-12-08, built** | 5 × S |
 | 11. Universal health-watch connection | N23: one internal model for workouts, heart rate, resting HR, HRV, sleep, steps, weight and body fat; FIT, GPX/TCX, Apple Health, Health Connect / Gadgetbridge and CSV adapters; no Garmin cloud adapter (D15) | owner request | **Approved 2026-12-08, built** (D13 to D17 at their defaults) | L |
 
-N14 to N22 wait for the owner.
+N20 is built (below, after phase 11); N14 to N19, N21 and N22 wait for the owner.
 
 Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 
@@ -112,12 +112,18 @@ Phase 11 as built ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDI
 |---|---|---|
 | N23 | `lib/health-records.js` and one adapter per source (`fit-health.js`, `track-files.js`, `apple-health.js`, `health-csv.js`, `health-connect.js`, `gadgetbridge.js`); `sqlite-read.js`, `unzip.js`; `HealthImportSheet.jsx` behind the Watch or health app card | Read on the device, never uploaded. Daily vitals sync in `S.vitals` unless Keep vitals on this device only is on. No new dependency; sports-lib and fit-file-parser left the app bundle. Acceptance with real Health Connect and Gadgetbridge exports is open (D17). |
 
+N20 built (2026-12-08, upstream backlog #199):
+
+| Item | Where | Note |
+|---|---|---|
+| N20 | `lib/similar-exercises.js` sameTarget; `lib/exercise-substitutes.js` substituteTypeOf; `lib/backup-suggestions.js`; `lib/plan-share.js` cleanCustom, mergePlan; `lib/routine-link.js` routineLink, readRoutineBundle | Your own exercises are suggested as substitutes and backups like a catalogue one with the same muscles and type, and get catalogue suggestions of their own. Plans and links carry the definition of every custom exercise a routine uses, backups included (never its photo or video), and an import recreates them with fresh ids. Rulings: a custom exercise's type is cardio by body part, calisthenics for body weight, else strength; the reviewed movement families stay catalogue-only; "same exercise" on import is the same name and the same body part, equipment, kit and muscles, where a part only one side states does not count; a different exercise under a taken name arrives as "Name 2"; formats stay at version 1 (an older app drops the custom backups); a link over 2000 characters first leaves out the custom exercises' descriptions, other names and video links; the public routines library stays catalogue-only. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
 
 Round 2: phases 7 to 10 are built (in draft PR 237, since this fork's agent branch is the one
-branch it may push to). N14 to N22 wait for the owner. N23 (phase 11): the Step 1 audit of the
+branch it may push to). N20 is built; N14 to N19, N21 and N22 wait for the owner. N23 (phase 11): the Step 1 audit of the
 Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).
