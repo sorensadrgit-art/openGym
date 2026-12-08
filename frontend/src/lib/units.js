@@ -172,6 +172,8 @@ export function convertStateUnit(S, to) {
     out.rateGoal = { ...S.rateGoal, lo: r(S.rateGoal.lo || 0), hi: r(S.rateGoal.hi || 0) }
   }
   if (S.exWeights) out.exWeights = Object.fromEntries(Object.entries(S.exWeights).map(([k, v]) => [k, v && typeof v === 'object' ? { ...v, w: convOf(k)(v.w) } : convOf(k)(v)]))
+  // A goal per exercise (lib/ex-goals.js) is a weight like any other; a clear holds none.
+  if (S.exGoals && typeof S.exGoals === 'object') out.exGoals = Object.fromEntries(Object.entries(S.exGoals).map(([k, v]) => [k, v && typeof v === 'object' && Number(v.w) > 0 ? { ...v, w: convOf(k)(v.w) } : v]))
   if (S.barWeights) out.barWeights = convBarWeights(S.barWeights, from, to, S.barDefaults, convOf)
   // The plate inventory (S.plates) is carried over as it is, not converted: it is kept per unit
   // (lib/plates.js), because a 45 lb plate does not become a 20.4 kg one. After the switch the
