@@ -63,6 +63,14 @@ Open `exercises/<id>.json` (the browse pages link straight to it) and press the 
   Smith leg press is `smith`. The list is `MACHINE_KINDS` in
   [`scripts/catalogue/validate.mjs`](../scripts/catalogue/validate.mjs); `other` is for a machine
   no card fits, `none` for an "assisted" exercise that needs no machine (a partner, a band).
+- **level, pattern** (optional, together): the training level (`beginner`, `intermediate`,
+  `advanced`) and movement pattern (`squat`, `lunge`, `hinge`, `push-h`, `push-v`, `pull-h`,
+  `pull-v`, `core`, `isolation`). Most exercises get both from the name rules in
+  [`scripts/catalogue/seed-level.mjs`](../scripts/catalogue/seed-level.mjs) or from their form guide;
+  set them here only for one the rules miss or misplace (a muscle-up, an atlas stone). The record
+  wins over the rules, and must agree with a form guide when there is one. Carries, get-ups, jumps,
+  sled work, stretches and mobility fit none of the patterns and stay unclassified on purpose. The
+  interval builder reads the result (`frontend/src/content/exercise-levels.js`, written by `build.mjs`).
 - **muscleMap** (optional): a more precise muscle-map drawing with the body map's own muscle names
   and weights from 0 to 1. Only needed when target and secondaryMuscles don't draw it right.
 - **femaleVariant / variantOf**: links the same exercise drawn on a female figure. Leave as is.

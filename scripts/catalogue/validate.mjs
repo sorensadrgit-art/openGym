@@ -34,8 +34,13 @@ export const NEEDS = list('bench, pull-up bar')
 // The app's cards (frontend/src/lib/machine-kinds.js) hold the same list, a test compares them.
 export const MACHINE_EQUIPMENT = list('leverage machine, sled machine, smith machine, assisted')
 export const MACHINE_KINDS = list('leg-press, hack-squat, squat-machine, belt-squat, leg-extension, leg-curl, calf-raise, hip-thrust, hip-abduction, glute-machine, chest-press, pec-deck, shoulder-press, lateral-raise, triceps-machine, lat-pulldown, seated-row, t-bar-row, biceps-curl, back-extension, smith, assisted-pullup, ab-machine, push-sled, cardio, pilates, other, none')
+// An exercise's training level and movement pattern (O6), for the few the name rules in
+// seed-level.mjs cannot place. The app's lists (frontend/src/lib/experience.js LEVELS,
+// frontend/src/content/exercise-guides.js PATTERNS) hold the same words, a test compares them.
+export const LEVELS = list('beginner, intermediate, advanced')
+export const PATTERNS = list('squat, lunge, hinge, push-h, push-v, pull-h, pull-v, core, isolation')
 export const LANGS = list('ar, bn, cs, da, de, es, fa, fr, hi, hu, it, ko, pl, pt, pt-BR, ru, sv, th, tr, uk, zh, zh-TW')
-const KEYS = ['id', 'name', 'bodyPart', 'equipment', 'machineKind', 'target', 'secondaryMuscles', 'category', 'hold', 'track', 'needs', 'description', 'instructions', 'muscleMap', 'femaleVariant', 'maleVariant', 'variantOf', 'replacedBy', 'textSource']
+const KEYS = ['id', 'name', 'bodyPart', 'equipment', 'machineKind', 'target', 'secondaryMuscles', 'category', 'level', 'pattern', 'hold', 'track', 'needs', 'description', 'instructions', 'muscleMap', 'femaleVariant', 'maleVariant', 'variantOf', 'replacedBy', 'textSource']
 const I18N_KEYS = ['name', 'description', 'instructions']
 
 export function validateCatalogue(dir) {
@@ -54,6 +59,7 @@ export function validateCatalogue(dir) {
     exercises.push(e)
     // A retired exercise (O11) is only a pointer: its id keeps resolving to the replacement.
     if (e.replacedBy != null && Object.keys(e).some(k => k !== 'id' && k !== 'replacedBy')) say(file, 'a retired exercise holds only "id" and "replacedBy"')
+    if (e.variantOf != null && (e.level != null || e.pattern != null)) say(file, "a drawing takes its exercise's level and pattern, set them there")
     if (!isExercise(e)) continue // a drawing of another exercise, or a retired one: no text of its own
     if (!isText(e.name) || e.name !== e.name.toLowerCase()) say(file, '"name" must be lowercase text without surrounding spaces')
     if (!BODY_PARTS.includes(e.bodyPart)) say(file, `"bodyPart" must be one of: ${BODY_PARTS.join(', ')}`)
@@ -66,6 +72,9 @@ export function validateCatalogue(dir) {
     if (!Array.isArray(e.secondaryMuscles) || e.secondaryMuscles.some(m => !SECONDARY.includes(m)))
       say(file, `"secondaryMuscles" must be a list of: ${SECONDARY.join(', ')}`)
     if (e.category != null && !CATEGORIES.includes(e.category)) say(file, `"category" must be one of: ${CATEGORIES.join(', ')}`)
+    if ((e.level == null) !== (e.pattern == null)) say(file, '"level" and "pattern" go together: set both or neither')
+    if (e.level != null && !LEVELS.includes(e.level)) say(file, `"level" must be one of: ${LEVELS.join(', ')}`)
+    if (e.pattern != null && !PATTERNS.includes(e.pattern)) say(file, `"pattern" must be one of: ${PATTERNS.join(', ')}`)
     if (e.hold != null && e.hold !== true) say(file, '"hold" is true (an exercise only ever held, logged by time) or left out')
     // Carries, sleds and sprints planned in metres (Reddit, #1011/#1012): the app starts them by distance.
     if (e.track != null && e.track !== 'distance') say(file, '"track" is "distance" (a carry, a sled or a sprint, logged in metres) or left out')

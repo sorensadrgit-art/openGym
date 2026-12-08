@@ -9,6 +9,8 @@
     "rhomboids"
   ],
   "category": "strength",
+  "level": "beginner",
+  "pattern": "isolation",
   "needs": [
     "bench"
   ],

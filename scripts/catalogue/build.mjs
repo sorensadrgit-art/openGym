@@ -13,6 +13,7 @@
 //   frontend/src/instr/<lang>.js              instruction steps, loaded with the language
 //   frontend/src/exercise-names/<lang>.js     translated names, loaded with the language
 //   frontend/src/exercise-desc/<lang>.js      descriptions, loaded when one is shown
+//   frontend/src/content/exercise-levels.js   level and movement pattern (seed-level.mjs)
 // and then api/coach/core/library-data.js through build-coach-assets.mjs.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -20,6 +21,7 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { validateCatalogue } from './validate.mjs'
 import { isExercise, aliasMap } from './entries.mjs'
+import { levelRows, seedLevels, serialize } from './seed-level.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const CAT = path.join(ROOT, 'catalogue')
@@ -79,6 +81,10 @@ for (const e of exercises) {
   }
 }
 files['frontend/src/lib/exercise-muscle-map.json'] = JSON.stringify(muscleMap, null, 1) + '\n'
+
+// Each exercise's level and movement pattern: its own record, else its form guide, else the name
+// rules (seed-level.mjs). The interval builder reads it to pick a beginner's moves.
+files['frontend/src/content/exercise-levels.js'] = serialize(seedLevels(levelRows(exercises)).levels)
 
 const pack = (obj) => header + 'export default ' + jsonLiteral(obj) + '\n'
 const byId = (pick) => Object.fromEntries(exercises.filter(isExercise).map(e => [e.id, pick(e)]).filter(([, v]) => v && (!Array.isArray(v) || v.length)))
