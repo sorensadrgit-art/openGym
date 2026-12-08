@@ -4550,5 +4550,17 @@ export const PT_BR_OVERRIDES = {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "O openGym não encontrou dados do Health Connect, Apple Saúde ou Gadgetbridge neste arquivo.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Escolha um arquivo FIT, GPX, TCX ou CSV, ou a exportação de um app de saúde.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Saúde, Health Connect, Coros, Polar, Suunto, Gadgetbridge ou um CSV.",
+  "Shared stacks": "Pilhas compartilhadas",
+  "One stack for several exercises, like a cable tower.": "Uma pilha para vários exercícios, como uma torre de cabos.",
+  "Set up a stack once, then pick it on each exercise that uses it. Change it here and they all follow.": "Configure uma pilha uma vez e escolha-a em cada exercício que a usa. Mude-a aqui e todos acompanham.",
+  "New stack": "Nova pilha",
+  "Stack {0}": "Pilha {0}",
+  "Used by": "Usada por",
+  "No exercise uses it yet. Pick it under Weight stack on an exercise.": "Nenhum exercício a usa ainda. Escolha-a em Pilha de pesos em um exercício.",
+  "Exercises on it go back to their own lists.": "Os exercícios que a usam voltam às suas próprias listas.",
+  "Its own list": "A própria lista",
+  "From {0}. A change there applies to every exercise on it.": "De {0}. Uma mudança lá vale para todos os exercícios que a usam.",
+  "Share this list with other exercises": "Compartilhar esta lista com outros exercícios",
+  "No weights yet, so the exercises on it step by their increment as usual.": "Ainda sem pesos, então os exercícios que a usam sobem pelo incremento de sempre.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

@@ -193,6 +193,10 @@ export const DEF = {
   // A machine's own weight stack, keyed by exercise id: { unit, weights: [5, 11.3, 18.1, …], _ts }
   // (lib/dumbbells.js, issue #688). Absent or empty = the increment decides, as before.
   stackWeights: {},
+  // Named stacks shared by several exercises, keyed by id: { name, unit, weights, _ts }, or
+  // { gone: true, _ts } once removed (lib/dumbbells.js, N22). An exercise links to one with
+  // `stackId` in its stackWeights entry. Kept per gym like stackWeights.
+  stacks: {},
   // An exercise's own weight unit, keyed by exercise id: { unit: 'kg' | 'lb' | null, _ts }
   // (lib/ex-unit.js, issue #657). Shown and typed in that unit, still stored in the profile's.
   // Absent or null = the profile's unit. Stamped like dbLoad.

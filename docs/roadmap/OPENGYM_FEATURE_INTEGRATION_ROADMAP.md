@@ -121,3 +121,9 @@ branch it may push to). N14 to N22 wait for the owner. N23 (phase 11): the Step 
 Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).
+
+N22 built (one named cable stack for several exercises, upstream #671):
+
+| Item | Where | Note |
+|---|---|---|
+| N22 | `lib/dumbbells.js` stackEntryOf, stackOf, namedStacksOf, withNamedStack, withoutNamedStack, withStackRef, stackRefOf; `lib/gym-inventory.js` INV_KEYS; `sheets.jsx` StackEditor and the Shared stacks sheets; Settings, Equipment, Shared stacks | A gym names a stack once (`S.stacks[id] = { name, unit, weights, _ts }`, kept per gym like `stackWeights`) and an exercise links to it with `stackId` in its own `stackWeights` entry. stackOf is the one resolver, so rounding, steps, progression (ownedUp, ownedDeload, ownedAround), warm-ups, drops and the steppers all follow the link. `stacks` is a stamped map on both sync sides. Rulings: while linked, the named stack wins and the exercise's own list waits underneath (unlinking, or deleting or emptying the stack, brings it back); editing the own list ends the link; a removed stack is a stamped tombstone; copying one exercise's stack from another gym copies the weights it uses there as its own list, and the shared stacks themselves are not copied between gyms. |

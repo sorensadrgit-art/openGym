@@ -4,9 +4,13 @@
 // a place has. Since 1.4.4 it also keeps that place's inventories, in the same shapes the settings
 // had before (lib/plates.js, lib/dumbbells.js, lib/bar.js), as fields of the profile entry:
 //
-//   equipProfiles: [{ id, name, equipment, accV, plates, dumbbells, barDefaults, stackWeights, _ts, _f }]
+//   equipProfiles: [{ id, name, equipment, accV, plates, dumbbells, barDefaults, stackWeights, stacks, _ts, _f }]
 //
-// The top-level S.plates, S.dumbbells, S.barDefaults and S.stackWeights stay where they were and
+// `stacks` (N22) are the gym's named stacks, one cable tower shared by several exercises, which an
+// exercise's stackWeights entry links to by `stackId` (lib/dumbbells.js stackEntryOf); a gym's
+// links and its named stacks travel together.
+//
+// The top-level S.plates, S.dumbbells, S.barDefaults, S.stackWeights and S.stacks stay where they were and
 // hold the ACTIVE gym's inventory: a working copy, mirrored both ways. That is the chosen path, for
 // three reasons:
 //   - every reader (set-row plate lines, rowLoad, dumbbell steps, warm-up ramps, progression and
@@ -33,10 +37,11 @@ import { t } from './i18n-core.js'
 import { dropGrid } from './plates.js'
 import { exConverted } from './ex-unit.js'
 import { modeOf } from './history.js'
+import { stackEntryOf } from './dumbbells.js'
 
-export const INV_KEYS = ['plates', 'dumbbells', 'barDefaults', 'stackWeights']
-// The fields whose entries carry their own `_ts` (per unit, per exercise).
-const STAMPED = new Set(['plates', 'dumbbells', 'stackWeights'])
+export const INV_KEYS = ['plates', 'dumbbells', 'barDefaults', 'stackWeights', 'stacks']
+// The fields whose entries carry their own `_ts` (per unit, per exercise, per named stack).
+const STAMPED = new Set(['plates', 'dumbbells', 'stackWeights', 'stacks'])
 
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
 const list = v => (Array.isArray(v) ? v : [])
@@ -174,16 +179,17 @@ export function switchGym(S, id, now = Date.now()) {
 
 /**
  * Copies one inventory (`kind`, one of INV_KEYS) of gym `fromId` into the active one, for "Copy
- * from Home gym". With `exId`, only that exercise's machine stack. Mutates S; false when there is
- * nothing to copy.
+ * from Home gym". With `exId`, only that exercise's machine stack: the weights it uses there, as its
+ * own list, since a named stack it is linked to there (N22) is that gym's and not this one's.
+ * Mutates S; false when there is nothing to copy.
  */
 export function copyInventory(S, fromId, kind, { exId = null, now = Date.now() } = {}) {
   const from = gymsOf(S).find(p => p.id === fromId)
   if (!from || !INV_KEYS.includes(kind)) return false
   if (exId != null) {
-    const e = norm(from.stackWeights)[exId]
+    const e = stackEntryOf(gymView(S, fromId), exId)
     const next = { ...topOf(S, 'stackWeights') }
-    next[exId] = isMap(e) ? { ...clone(e), _ts: now } : { _ts: now }
+    next[exId] = e ? { ...clone(e), _ts: now } : { _ts: now }
     S.stackWeights = next
     return true
   }
@@ -206,10 +212,7 @@ export function gymView(S, gymId) {
 }
 
 /** Whether gym `id` holds a machine stack for exercise `exId` (for the stack editor's "Copy from"). */
-export const gymHasStack = (S, id, exId) => {
-  const e = norm(gymsOf(S).find(p => p.id === id)?.stackWeights)[exId]
-  return isMap(e) && Array.isArray(e.weights) && e.weights.length > 0
-}
+export const gymHasStack = (S, id, exId) => gymsOf(S).some(p => p.id === id) && !!stackEntryOf(gymView(S, id), exId)
 
 const tidy = w => Math.round(w * 1000) / 1000
 /**

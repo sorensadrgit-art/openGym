@@ -82,7 +82,7 @@ import { setTagOf, setTagName } from './lib/set-tags.js'
 import { StrengthLevelBlock } from './components/StrengthLevel.jsx'
 import { exerciseHistory } from './lib/exercise-history.js'
 import { relativeSeries } from './lib/relative-strength.js'
-import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, entryDbLoad, currentDbLoad, isOneArm, dumbbellsOf, withDumbbells, ownsNoDumbbells, withNoDumbbells, presetWeights, cleanWeights, canHaveStack, stackOf, withStack, stackFromStep, parseWeightList } from './lib/dumbbells.js'
+import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, entryDbLoad, currentDbLoad, isOneArm, dumbbellsOf, withDumbbells, ownsNoDumbbells, withNoDumbbells, presetWeights, cleanWeights, canHaveStack, stackOf, withStack, stackFromStep, parseWeightList, namedStacksOf, namedStackOf, withNamedStack, withoutNamedStack, stackRefOf, withStackRef, exercisesOnStack, STACK_NAME_MAX } from './lib/dumbbells.js'
 import { nextStep } from './lib/weight-step.js'
 import { policyFor, profileRule, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS, DENSITY_FLOOR, dupReps, maxRpeOf, MAX_RPE_MIN, MAX_RPE_MAX, waveWeeksOf, waveSettingsOf, sumTargetOf } from './lib/progression.js'
 import { previewLine } from './lib/rule-preview.js'
@@ -1234,16 +1234,64 @@ function WeightListPaste({ unit, onAdd }) {
 // selects, for this exercise everywhere. With a list, progression, deloads, warm-ups, drops and the
 // + and − buttons land on these instead of on the increment, like the dumbbell list (#376). Tap a
 // weight to take it off, the field adds one, and the quick fill writes an even stack to edit from.
+//
+// A machine can also use one of the gym's shared stacks (N22, lib/dumbbells.js): a cable tower set
+// up once in Settings, Equipment. While it is picked here the exercise steps through that stack,
+// shown read-only, and its own list waits underneath for the day the link goes.
 function StackEditor({ ex }) {
   // Listed in the exercise's own unit (#657), and kept in it: the stack carries its unit.
   const st = exView(useStore(s => s.S), ex.id)
   const unit = st.unit === 'lb' ? 'lb' : 'kg'
   const list = stackOf(st, ex.id)
+  const named = namedStacksOf(st)
+  const ref = stackRefOf(st, ex.id)
+  const shared = ref ? named.find(n => n.id === ref) : null
+  const save = ws => update(s => { s.stackWeights = withStack({ unit, stackWeights: s.stackWeights }, ex.id, ws) })
+  const link = id => update(s => { s.stackWeights = withStackRef(s, ex.id, id || null) })
+  // This list, made into a shared stack this exercise is on: the quick way to the second exercise.
+  const share = () => {
+    const id = 'st-' + uid()
+    update(s => {
+      s.stacks = withNamedStack({ unit, stacks: s.stacks }, id, { name: t('Stack {0}', named.length + 1), weights: list })
+      s.stackWeights = withStackRef(s, ex.id, id)
+    })
+    sharedStackSheet(id)
+  }
+  return <>
+    <GymOfList kind="stackWeights" exId={ex.id} />
+    {named.length > 0 && <div className="list menu-list" style={{ marginBottom: 10 }}>
+      <SelectRow icon="list" title={t('Shared stacks')} sheetTitle={t('Shared stacks')} value={ref || ''} onChange={link}
+        options={[{ value: '', label: t('Its own list') }, ...named.map(n => ({ value: n.id, label: stackName(n) }))]} />
+    </div>}
+    {shared
+      ? <>
+        <div className="small dim" style={{ marginBottom: 10 }}>{t('From {0}. A change there applies to every exercise on it.', stackName(shared))}</div>
+        <div className="chips" style={{ flexWrap: 'wrap', overflow: 'visible', touchAction: 'auto', marginBottom: 12 }}>
+          {shared.weights.map(w => <span key={w} className="chip on nocap">{fmtPlate(w)}</span>)}
+        </div>
+        {!shared.weights.length && <div className="small dim" style={{ marginBottom: 12 }}>{t('No weights yet, so the exercises on it step by their increment as usual.')}</div>}
+        <Button icon="pencil" onClick={() => sharedStackSheet(shared.id)} style={{ marginBottom: 8 }}>{t('Edit')}</Button>
+        <div style={{ height: 10 }} />
+      </>
+      : <>
+        <StackWeightsEditor list={list} unit={unit} save={save} />
+        {list.length > 0 && <Button icon="list" onClick={share} style={{ marginBottom: 8 }}>{t('Share this list with other exercises')}</Button>}
+        <div style={{ height: 10 }} />
+      </>}
+  </>
+}
+
+// What a shared stack is called: its name, else "Weight stack".
+const stackName = n => (n?.name || t('Weight stack'))
+
+// The list editor of a stack (#688, #926): the chips, one weight at a time, several pasted at once,
+// and the quick fill. For an exercise's own list and for a shared stack alike; `save` stores, and
+// `empty` is the line shown while there are no weights.
+function StackWeightsEditor({ list, unit, save, empty }) {
   const [draft, setDraft] = useState(null)
   const [first, setFirst] = useState(null)
   const [step, setStep] = useState(null)
   const [count, setCount] = useState(null)
-  const save = ws => update(s => { s.stackWeights = withStack({ unit, stackWeights: s.stackWeights }, ex.id, ws) })
   const add = () => {
     const w = cleanWeights([draft])[0]
     if (!w) { toast(t('Enter a valid weight')); return }
@@ -1259,7 +1307,6 @@ function StackEditor({ ex }) {
     if (list.length) { setFirst(null); setStep(null); setCount(null) }
   }
   return <>
-    <GymOfList kind="stackWeights" exId={ex.id} />
     <div className="small dim" style={{ marginBottom: 10 }}>
       {t('The weights this machine really has, odd steps and all. Progression, deloads, warm-ups and the + and − buttons land only on these.')}
     </div>
@@ -1268,7 +1315,7 @@ function StackEditor({ ex }) {
         {list.map(w => <button key={w} className="chip on nocap" aria-label={t('Remove {0}', fmtPlate(w) + ' ' + unit)}
           onClick={() => save(list.filter(x => x !== w))}>{fmtPlate(w)} <Icon name="xmark" /></button>)}
       </div>
-      : <div className="small dim" style={{ marginBottom: 12 }}>{t('No list yet, so this exercise steps by its increment as usual.')}</div>}
+      : <div className="small dim" style={{ marginBottom: 12 }}>{empty || t('No list yet, so this exercise steps by its increment as usual.')}</div>}
     <div className="row" style={{ gap: 8, marginBottom: 8 }}>
       {/* Named with their section for a screen reader (P4): the same sheet has a Weight and a
           Step field for progression and for the 1RM, and they would all be called the same. */}
@@ -1291,9 +1338,70 @@ function StackEditor({ ex }) {
       </div>
     </>
     {list.length > 0 && <Button variant="danger" onClick={() => save([])} style={{ marginBottom: 8 }}>{t('Clear the list')}</Button>}
-    <div style={{ height: 10 }} />
   </>
 }
+
+// Settings, Equipment, Shared stacks (N22, lib/dumbbells.js): the active gym's named stacks, one
+// cable tower set up once for every exercise on it. Each is opened to name it, edit its weights
+// and see which exercises use it; the exercises pick it under their Weight stack.
+function SharedStacksSheet({ close }) {
+  const S = useStore(s => s.S)
+  const unit = S.unit === 'lb' ? 'lb' : 'kg'
+  const named = namedStacksOf(S)
+  const add = () => {
+    const id = 'st-' + uid()
+    update(s => { s.stacks = withNamedStack(s, id, { name: t('Stack {0}', named.length + 1), weights: [] }) })
+    sharedStackSheet(id)
+  }
+  return <>
+    <h3>{t('Shared stacks')}</h3>
+    <GymOfList kind="stacks" copy={false} />
+    <div className="muted small" style={{ marginBottom: 14 }}>
+      {t('Set up a stack once, then pick it on each exercise that uses it. Change it here and they all follow.')}
+    </div>
+    {named.length > 0 && <div className="list menu-list" style={{ marginBottom: 12 }}>
+      {named.map(n => <Row key={n.id} icon="list" title={stackName(n)} accessory="chevron" onClick={() => sharedStackSheet(n.id)}
+        subtitle={[n.weights.length ? n.weights.map(fmtPlate).join(' · ') + ' ' + unit : '', exCount(exercisesOnStack(S, n.id).length)].filter(Boolean).join(' · ')} />)}
+    </div>}
+    <Button icon="plus" onClick={add} style={{ marginBottom: 8 }}>{t('New stack')}</Button>
+    <Button variant="primary" onClick={close}>{t('Done')}</Button>
+  </>
+}
+export const sharedStacksSheet = () => ui().openSheet(close => <SharedStacksSheet close={close} />)
+
+// One shared stack: its name, its weights (the same editor as a machine's own list) and the
+// exercises on it, each of which can be taken off. Deleting it sends them back to their own lists.
+function SharedStackSheet({ id, close }) {
+  const S = useStore(s => s.S)
+  const unit = S.unit === 'lb' ? 'lb' : 'kg'
+  const n = namedStackOf(S, id)
+  const [name, setName] = useState(null)
+  if (!n) return <><h3>{t('Shared stacks')}</h3><Button variant="primary" onClick={close}>{t('Done')}</Button></>
+  const save = ws => update(s => { s.stacks = withNamedStack(s, id, { weights: ws }) })
+  const rename = v => update(s => { s.stacks = withNamedStack(s, id, { name: v }) })
+  const users = exercisesOnStack(S, id)
+  const remove = () => confirmSheet({
+    title: t('Delete “{0}”?', stackName(n)), message: t('Exercises on it go back to their own lists.'), confirmText: t('Delete'), danger: true,
+    onConfirm: () => { update(s => { s.stacks = withoutNamedStack(s, id) }); close() },
+  })
+  return <>
+    <h3>{stackName(n)}</h3>
+    <TextField className="input" value={name ?? n.name} maxLength={STACK_NAME_MAX} aria-label={t('Name')} placeholder={t('Name')}
+      onChange={e => { setName(e.target.value); if (e.target.value.trim()) rename(e.target.value) }} onBlur={() => setName(null)} style={{ marginBottom: 12 }} />
+    <StackWeightsEditor list={n.weights} unit={unit} save={save}
+      empty={t('No weights yet, so the exercises on it step by their increment as usual.')} />
+    <h4 className="sec">{t('Used by')}</h4>
+    {users.length > 0
+      ? <div className="chips" style={{ flexWrap: 'wrap', overflow: 'visible', touchAction: 'auto', marginBottom: 12 }}>
+        {users.map(exId => <button key={exId} className="chip nocap" aria-label={t('Remove {0}', exerciseNameText(exOr(exId)))}
+          onClick={() => update(s => { s.stackWeights = withStackRef(s, exId, null) })}>{exerciseNameText(exOr(exId))} <Icon name="xmark" /></button>)}
+      </div>
+      : <div className="small dim" style={{ marginBottom: 12 }}>{t('No exercise uses it yet. Pick it under Weight stack on an exercise.')}</div>}
+    <Button variant="danger" icon="trash" onClick={remove} style={{ marginBottom: 8 }}>{t('Delete')}</Button>
+    <Button variant="primary" onClick={close}>{t('Done')}</Button>
+  </>
+}
+const sharedStackSheet = id => ui().openSheet(close => <SharedStackSheet id={id} close={close} />)
 
 // Mid-workout sheet behind the ⋯ menu's "Plate loading" — same values, same editor.
 function BarWeightSheet({ exId, cfg, close }) {
@@ -1324,12 +1432,13 @@ function useListUnit() {
 
 // Which gym a list belongs to (#808, lib/gym-inventory.js), and "Copy from" another gym's. Shown
 // only with gyms set up; without them the lists are simply yours. `exId` narrows the copy to that
-// exercise's machine stack, offered only from a gym that has one.
-function GymOfList({ kind, exId = null }) {
+// exercise's machine stack, offered only from a gym that has one. `copy` false shows the gym only:
+// the shared stacks (N22) are not copied whole, since this gym's exercises link to its own by id.
+function GymOfList({ kind, exId = null, copy: canCopy = true }) {
   const S = useStore(s => s.S)
   const gym = activeGym(S)
   if (!gym) return null
-  const others = gymsOf(S).filter(p => p.id !== gym.id && (exId == null || gymHasStack(S, p.id, exId)))
+  const others = canCopy ? gymsOf(S).filter(p => p.id !== gym.id && (exId == null || gymHasStack(S, p.id, exId))) : []
   const copy = from => confirmSheet({
     title: t('Copy from {0}?', gymLabel(from)), message: t('This replaces the list at {0}.', gymLabel(gym)), confirmText: t('Copy'),
     onConfirm: () => { update(s => { copyInventory(s, from.id, kind, { exId }) }); toast(t('Copied from {0}', gymLabel(from))) },
