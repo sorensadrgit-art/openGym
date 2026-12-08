@@ -145,8 +145,9 @@ export function classify({ name, target, equipment }) {
 export async function readCatalogue() {
   const rows = []
   for (const file of (await readdir(exerciseDir)).filter(name => name.endsWith('.json')).sort()) {
-    const { id, variantOf, category, name, target, equipment } = JSON.parse(await readFile(new URL(file, exerciseDir), 'utf8'))
-    rows.push({ id, variantOf, category, name, target, equipment })
+    const { id, variantOf, replacedBy, category, name, target, equipment } = JSON.parse(await readFile(new URL(file, exerciseDir), 'utf8'))
+    // A retired exercise (replacedBy) is read like a drawing: it takes its replacement's level.
+    rows.push({ id, variantOf: variantOf || replacedBy, category, name, target, equipment })
   }
   return rows
 }

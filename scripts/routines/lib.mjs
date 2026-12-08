@@ -51,7 +51,8 @@ const liteOf = e => {
   if (e.hold) o.hold = 1
   if (e.needs?.length) o.needs = e.needs
   if (e.machineKind) o.mk = e.machineKind
-  if (e.variantOf) o.v = e.variantOf
+  // A female drawing (variantOf) or a retired exercise (replacedBy, O11) stands for another.
+  if (e.variantOf || e.replacedBy) o.v = e.variantOf || e.replacedBy
   return o
 }
 /** The catalogue as the service ships it (catalogue-lite.json), the same object loadCatalogue makes. */
@@ -61,7 +62,7 @@ export function catalogueFrom(lite) {
   return {
     ex,
     has: id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(ex, id),
-    // A drawing of another exercise (variantOf) borrows that exercise's words.
+    // A drawing of another exercise (variantOf) or a retired one (replacedBy) borrows its words.
     get: id => {
       const e = ex[id]
       if (!e) return null

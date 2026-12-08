@@ -45,12 +45,13 @@ export const smOf = ex => {
 export const EXIDX = {}
 CATALOGUE.forEach(e => { EXIDX[e.id] = e })
 // The id of a drawing that is no exercise of its own (the female figure of a male exercise) looks
-// up the exercise it draws. Never stored by the app, but a plan file or an import may carry one.
+// up the exercise it draws, and a retired exercise's id (catalogue "replacedBy", O11) its
+// replacement. A plan file, an import or an older workout may carry one.
 // Not enumerable, so anything that walks the index still sees every exercise once.
 for (const [id, to] of Object.entries(EXALIAS)) {
   if (EXIDX[to]) Object.defineProperty(EXIDX, id, { value: EXIDX[to], enumerable: false, configurable: true })
 }
-// The exercise a drawing's id stands for; any other id as it is. For ids on their way in (a plan
+// The exercise a drawing's or a retired exercise's id stands for; any other id as it is. For ids on their way in (a plan
 // file, an import, the Coach's output), so the app goes on storing only exercise ids. An id
 // already in state is left alone: rewriting it would move history behind the user's back.
 export const canonicalExId = id => (typeof id === 'string' && Object.hasOwn(EXALIAS, id) && EXIDX[EXALIAS[id]] ? EXALIAS[id] : id)

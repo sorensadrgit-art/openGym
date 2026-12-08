@@ -8,6 +8,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isExercise } from './entries.mjs'
 
 const list = s => s.split(',').map(x => x.trim()).filter(Boolean)
 
@@ -34,7 +35,7 @@ export const NEEDS = list('bench, pull-up bar')
 export const MACHINE_EQUIPMENT = list('leverage machine, sled machine, smith machine, assisted')
 export const MACHINE_KINDS = list('leg-press, hack-squat, squat-machine, belt-squat, leg-extension, leg-curl, calf-raise, hip-thrust, hip-abduction, glute-machine, chest-press, pec-deck, shoulder-press, lateral-raise, triceps-machine, lat-pulldown, seated-row, t-bar-row, biceps-curl, back-extension, smith, assisted-pullup, ab-machine, push-sled, cardio, pilates, other, none')
 export const LANGS = list('ar, bn, cs, da, de, es, fa, fr, hi, hu, it, ko, pl, pt, pt-BR, ru, sv, th, tr, uk, zh, zh-TW')
-const KEYS = ['id', 'name', 'bodyPart', 'equipment', 'machineKind', 'target', 'secondaryMuscles', 'category', 'hold', 'track', 'needs', 'description', 'instructions', 'muscleMap', 'femaleVariant', 'maleVariant', 'variantOf', 'textSource']
+const KEYS = ['id', 'name', 'bodyPart', 'equipment', 'machineKind', 'target', 'secondaryMuscles', 'category', 'hold', 'track', 'needs', 'description', 'instructions', 'muscleMap', 'femaleVariant', 'maleVariant', 'variantOf', 'replacedBy', 'textSource']
 const I18N_KEYS = ['name', 'description', 'instructions']
 
 export function validateCatalogue(dir) {
@@ -51,7 +52,9 @@ export function validateCatalogue(dir) {
     if (e.id !== f.slice(0, -5)) say(file, `"id" must be "${f.slice(0, -5)}"`)
     for (const k of Object.keys(e)) if (!KEYS.includes(k)) say(file, `unknown field "${k}"`)
     exercises.push(e)
-    if (e.variantOf) continue // a drawing of another exercise: no text of its own
+    // A retired exercise (O11) is only a pointer: its id keeps resolving to the replacement.
+    if (e.replacedBy != null && Object.keys(e).some(k => k !== 'id' && k !== 'replacedBy')) say(file, 'a retired exercise holds only "id" and "replacedBy"')
+    if (!isExercise(e)) continue // a drawing of another exercise, or a retired one: no text of its own
     if (!isText(e.name) || e.name !== e.name.toLowerCase()) say(file, '"name" must be lowercase text without surrounding spaces')
     if (!BODY_PARTS.includes(e.bodyPart)) say(file, `"bodyPart" must be one of: ${BODY_PARTS.join(', ')}`)
     if (!EQUIPMENT.includes(e.equipment)) say(file, `"equipment" must be one of: ${EQUIPMENT.join(', ')}`)
@@ -94,10 +97,12 @@ export function validateCatalogue(dir) {
     if (e.femaleVariant && fem?.variantOf !== e.id && fem?.maleVariant !== e.id) say(file, `"femaleVariant" ${e.femaleVariant} must be an entry with "variantOf": "${e.id}" or "maleVariant": "${e.id}"`)
     if (e.maleVariant && ids.get(e.maleVariant)?.femaleVariant !== e.id) say(file, `"maleVariant" ${e.maleVariant} must name this entry as its "femaleVariant"`)
     if (e.variantOf && ids.get(e.variantOf)?.femaleVariant !== e.id) say(file, `"variantOf" ${e.variantOf} must name this entry as its "femaleVariant"`)
+    // The replacement is an exercise of its own: not this one, not a drawing, not retired itself.
+    if (e.replacedBy != null && (e.replacedBy === e.id || !isExercise(ids.get(e.replacedBy)))) say(file, `"replacedBy" ${e.replacedBy} is not an exercise of its own`)
   }
   const seen = new Map()
   for (const e of exercises) {
-    if (e.variantOf || typeof e.name !== 'string') continue
+    if (!isExercise(e) || typeof e.name !== 'string') continue
     if (seen.has(e.name) && e.textSource !== 'exercisedb') say(`catalogue/exercises/${e.id}.json`, `name "${e.name}" is already used by ${seen.get(e.name)}`)
     else seen.set(e.name, e.id)
   }
@@ -112,7 +117,7 @@ export function validateCatalogue(dir) {
     try { rows = JSON.parse(fs.readFileSync(path.join(i18nDir, f), 'utf8')) } catch (err) { say(file, 'not valid JSON: ' + err.message); continue }
     for (const [id, r] of Object.entries(rows)) {
       const ex = ids.get(id)
-      if (!ex || ex.variantOf) { say(file, `"${id}" is not an exercise id`); continue }
+      if (!isExercise(ex)) { say(file, `"${id}" is not an exercise id`); continue }
       for (const k of Object.keys(r)) if (!I18N_KEYS.includes(k)) say(file, `"${id}": unknown field "${k}" (use ${I18N_KEYS.join(', ')})`)
       if (r.name != null && !isText(r.name)) say(file, `"${id}".name must be text`)
       if (r.description != null && typeof r.description !== 'string') say(file, `"${id}".description must be text`)
