@@ -30,7 +30,7 @@ under `docs/superpowers/plans/`. Agents never merge.
 Phase 1 can run as three independent PRs, since they touch separate functions. Every PR
 carries its tests, the MCP caller check, and the locale strings.
 
-### Round 2 (proposed 2026-12-08, not approved)
+### Round 2 (proposed 2026-12-08; phase 7 approved and built the same day)
 
 Phases 1 to 6 are built. Round 2 scored 22 more candidates (N1 to N22) from the upstream
 backlog and six more projects: [ROUND2_SOURCES_AUDIT.md](../research/ROUND2_SOURCES_AUDIT.md),
@@ -46,6 +46,15 @@ third-party data or media.
 
 N9 to N22 wait for the owner; N13 (more relative-strength scores) and N16 (BMR and energy) are
 the cheapest of them.
+
+Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
+
+| Item | Where | Note |
+|---|---|---|
+| N1 | `lib/onerm.js` rpePct, `lib/programmes.js` rpeWeight, the progression line | Shows the weight beside a programme's RPE target ("aim for RPE 8, about 95 kg"). It does not set the session's weight, so no D3-style default was needed. |
+| N2 | `lib/bodyweight.js` weightTrend, trendLines, goalDate; LineChart `trend`; WeightRate | Smoothed line on Home and Stats, broken after a gap of over 14 days; "At this rate, goal by ..." with a weight goal, none past two years. |
+| N4 | `lib/set-records.js` sessionRank, sessionRankText; workout detail | Per lift in a saved workout, with the trophies. Ruling: "#N ever" needs the top 5 and the top half. |
+| N6 | `lib/anniversaries.js`; `components/Anniversary.jsx` on the streak card | The first workout and saved weight records, a year or more ago in the last 7 days. |
 
 ## Decisions for the owner
 
@@ -75,5 +84,5 @@ the cheapest of them.
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
 
-Round 2: on approval of phase 7, write one plan per item under `docs/superpowers/plans/`, then
-implement them test-first, one draft PR each.
+Round 2: phase 7 is built (in draft PR 237, since this fork's agent branch is the one branch it
+may push to). Phases 8 and 9 wait for the owner's approval.
