@@ -26,7 +26,9 @@ import { BUCKET_KIT } from '../../../api/coach/core/plan-kit.js'
 import { targetsFor, generatePlan } from '../../../api/coach/core/plan-generator.js'
 import { NAMES, EMOJI } from '../../../api/coach/core/plan-coach.js'
 import { TARGET_MUSCLES, POOL } from '../../../api/coach/core/plan-pool-data.js'
-import { ALL_EQUIPMENT } from './equipment.js'
+import { ALL_EQUIPMENT, activeProfile, profileEquipment } from './equipment.js'
+import { profileMachines } from './machine-kinds.js'
+import { ownsNoDumbbells } from './dumbbells.js'
 import { musclesOf } from './muscles.js'
 import { EXIDX } from './exercises.js'
 
@@ -189,6 +191,13 @@ export function inputFor(answers, opts = {}) {
     dose: doseFor(a, planId, caution) || { ...TRAINED_DEFAULT },
     targets: opts.targets || null, maxDays: MAX_DAYS[a.experience], planId,
   }
+}
+
+/** planFor's `opts` from the app state: the active equipment profile (as lib/equipment.js exAvailable reads it) and the personal targets. */
+export function planOptsFor(S) {
+  const p = activeProfile(S)
+  const kit = p ? profileEquipment(p).filter(e => !(e === 'dumbbell' && ownsNoDumbbells(S))) : null
+  return { kit, machines: p ? profileMachines(p) : null, targets: S?.muscleTargets || null }
 }
 
 /** Today's plan (planFor's result) as one list of lines per training day. */

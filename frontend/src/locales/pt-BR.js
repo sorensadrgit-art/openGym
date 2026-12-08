@@ -4448,5 +4448,16 @@ export const PT_BR_OVERRIDES = {
   "The composed session takes the place of the exercises in this routine.": "A sessão montada substitui os exercícios desta rotina.",
   "Upper body": "Parte superior",
   "Use these": "Usar estes",
+  "Every session trains the whole body, with a different main lift each day.": "Cada sessão treina o corpo todo, com um exercício principal diferente a cada dia.",
+  "An upper and a lower day, then a day each for pushing, pulling and legs, so five sessions share the work.": "Um dia de superiores e outro de inferiores, depois um dia para empurrar, outro para puxar e outro para pernas: cinco sessões dividem o trabalho.",
+  "Every muscle gets at least the low end of its weekly set target.": "Cada músculo recebe pelo menos o mínimo da sua meta semanal de séries.",
+  "In this time, these get fewer weekly sets than the low end of their target: {0}.": "Com esse tempo, estes recebem menos séries por semana do que o mínimo da meta: {0}.",
+  "Sessions of {0} min, or {1} days a week, would cover them.": "Sessões de {0} min, ou {1} dias por semana, dariam conta.",
+  "Sessions of {0} min would cover them.": "Sessões de {0} min dariam conta.",
+  "{0} days a week would cover them.": "{0} dias por semana dariam conta.",
+  "Each muscle is trained on at least two days a week.": "Cada músculo é treinado em pelo menos dois dias por semana.",
+  "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "Alguns exercícios são uma única série intensa, para que cada músculo trabalhe um pouco no tempo que você tem.",
+  "{0} reps a set to start.": "{0} repetições por série para começar.",
+  "Upper / Lower and Push / Pull / Legs": "Superior / Inferior e Push / Pull / Legs",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

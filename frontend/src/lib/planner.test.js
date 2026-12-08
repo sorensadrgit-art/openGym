@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { planFor, starterPlanFor, cleanAnswers, levelFor, sessionMinutes, everyAnswer, GOALS, EQUIPMENT, EXPERIENCE, DAYS, MINUTES, LIMITS, DEFAULT_ANSWERS } from './planner.js'
+import { planFor, planOptsFor, starterPlanFor, cleanAnswers, levelFor, sessionMinutes, everyAnswer, GOALS, EQUIPMENT, EXPERIENCE, DAYS, MINUTES, LIMITS, DEFAULT_ANSWERS } from './planner.js'
 import { STARTER_PLANS } from '../../../api/coach/core/starter-plans.js'
 import { buildPlanFrom } from './starter.js'
 import { EXIDX } from './exercises.js'
@@ -272,4 +272,14 @@ describe('planFor', () => {
       else expect(p.minutes, label).toBeLessThanOrEqual(today.minutes)
     }
   }, 60000)
+})
+
+describe('planOptsFor', () => {
+  it('reads the active gym profile, the dumbbell switch and the personal targets', () => {
+    expect(planOptsFor({})).toEqual({ kit: null, machines: null, targets: null })
+    const S = { equipProfiles: [{ id: 'p', name: 'Home', equipment: ['body weight', 'dumbbell', 'barbell'], accV: 3 }], activeEquipId: 'p', equipFilterOn: true, muscleTargets: { calves: [4, 8] } }
+    expect(planOptsFor(S)).toEqual({ kit: ['body weight', 'dumbbell', 'barbell'], machines: [], targets: { calves: [4, 8] } })
+    expect(planOptsFor({ ...S, dumbbells: { none: { on: true } } }).kit).toEqual(['body weight', 'barbell'])
+    expect(planOptsFor({ ...S, equipFilterOn: false }).kit).toBe(null)
+  })
 })
