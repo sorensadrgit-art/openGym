@@ -179,11 +179,28 @@ const TRAINED_DEFAULT = { sets: 3, reps: 10, rest: DEFAULT_REST }
  */
 export function inputFor(answers, opts = {}) {
   const a = cleanAnswers(answers)
+  return buildInput(a, a.limits.length > 0, opts, true)
+}
+
+/**
+ * The generator's input for an assistant's draft (MCP draft_plan): the quiz's fields with a
+ * `caution` flag in place of the limitation list. Where Find my plan hands out 5x5 as written,
+ * an assistant asked for a draft gets one, from the full-body preferences. Callers validate the
+ * fields; mobility gives null.
+ */
+export function draftInputFor(fields, opts = {}) {
+  const f = fields && typeof fields === 'object' ? fields : {}
+  return buildInput(cleanAnswers({ ...f, limits: [] }), f.caution === true, opts, false)
+}
+
+function buildInput(a, caution, opts, allow5x5) {
   if (a.goal === 'mobility') return null
-  const caution = a.limits.length > 0
   const days = Math.min(a.days, MAX_DAYS[a.experience])
-  const planId = planIdFor(a, days, caution)
-  if (planId === '5x5') return null
+  let planId = planIdFor(a, days, caution)
+  if (planId === '5x5') {
+    if (allow5x5) return null
+    planId = 'full-body'
+  }
   return {
     goal: a.goal, days, minutes: a.minutes,
     kit: BUCKET_KIT[a.equipment] ? [...BUCKET_KIT[a.equipment]] : [...(opts.kit || ALL_EQUIPMENT)],
