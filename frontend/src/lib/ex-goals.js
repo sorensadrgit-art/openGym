@@ -6,7 +6,7 @@
 // Progress reads the rep records (lib/set-records.js repRecordTable): the best done for that many reps,
 // and what the best estimated 1RM says is possible for them. Dated goals are an idea from
 // openScale, reimplemented from the description; no code copied.
-import { formulaOf, REP_CAP } from './onerm.js'
+import { formulaOf, REP_CAP, WEIGHTED_REP_CAP } from './onerm.js'
 import { repRecordTable } from './set-records.js'
 import { isAssisted } from './exercises.js'
 
@@ -64,7 +64,10 @@ export function goalProgress(S, exId, { now = Date.now(), formula = formulaOf(S)
   const rows = repRecordTable(S, exId, { as: goal.as ?? 'as', formula, max: goal.r })
   const row = rows[goal.r - 1] || null
   const best = row?.best || null
-  const possible = !assisted && goal.r <= REP_CAP && row?.possible > 0 ? row.possible : null
+  // Each formula says what is possible as far as its own estimate reaches: the weighted blend to
+  // 15 reps, one formula alone to 12.
+  const cap = formula === 'weighted' ? WEIGHTED_REP_CAP : REP_CAP
+  const possible = !assisted && goal.r <= cap && row?.possible > 0 ? row.possible : null
   const done = !!best && (assisted ? best.w <= goal.w : best.w >= goal.w)
   const pct = assisted ? null : done ? 1 : Math.min(1, Math.max(best?.w || 0, possible || 0) / goal.w)
   return { goal, best, possible, done, pct, daysLeft: goal.by ? daysUntil(goal.by, now) : null }

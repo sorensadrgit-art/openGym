@@ -42,6 +42,15 @@ describe('a goal per exercise', () => {
     expect(goalProgress({ ...S, dbLoad: { [DB]: 'each' } }, DB, { now }).done).toBe(true)
   })
 
+  it('reads what is possible up to the formula\'s own rep cap: 15 for the weighted blend', () => {
+    const S = { unit: 'kg', workouts: [wo('a', '2026-11-01', SQUAT, [done(100, 10)])], exGoals: withExGoal({}, SQUAT, { w: 100, r: 15 }, 1) }
+    const weighted = goalProgress(S, SQUAT, { now, formula: 'weighted' })
+    expect(weighted.possible).toBeGreaterThan(0)
+    expect(weighted.pct).toBeCloseTo(weighted.possible / 100)
+    // One formula alone stops at 12 reps, so a 15-rep goal has nothing it can say.
+    expect(goalProgress(S, SQUAT, { now, formula: 'epley' }).possible).toBeNull()
+  })
+
   it('is met by a set of at least that weight for at least that many reps', () => {
     const S = { unit: 'kg', workouts: [wo('a', '2026-11-01', SQUAT, [done(90, 5)]), wo('b', '2026-12-01', SQUAT, [done(100, 6)])], exGoals: withExGoal({}, SQUAT, { w: 100, r: 5, by: '2026-12-31' }, 1) }
     expect(goalProgress(S, SQUAT, { now })).toMatchObject({ done: true, pct: 1, best: { w: 100 }, daysLeft: 23 })
