@@ -1951,7 +1951,9 @@ function ExGoalSheet({ exId, close }) {
     if (!(w > 0) || !(r >= 1)) { toast(t('Enter a valid weight')); return }
     const shownBefore = cur ? shownWeight(st, exId, cur.w) : null
     const stored = cur && w === shownBefore ? cur.w : storedWeight(st, exId, w, cur?.w)
-    const as = currentDbLoad(st, exId)
+    // An existing goal keeps the dumbbell meaning it was set in: the editor shows its weight as
+    // stored, so taking today's meaning would turn 30 each into 30 total. A new goal takes today's.
+    const as = cur ? cur.as || 'as' : currentDbLoad(st, exId)
     update(s => { s.exGoals = withExGoal(s.exGoals, exId, { w: stored, r, ...(by ? { by } : {}), ...(as !== 'as' ? { as } : {}) }) })
     close()
     toast(t('Goal set: {0}', fmtWeight(w, unit) + ' × ' + r))

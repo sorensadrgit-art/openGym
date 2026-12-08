@@ -81,6 +81,18 @@ describe('a goal in the exercise history sheet (N3)', () => {
     expect(useStore.getState().S.exGoals[lift]).toMatchObject({ w: 100, r: 5 })
   })
 
+  it('keeps the dumbbell meaning an existing goal was set in when it is edited', () => {
+    // Set as 30 each; the exercise has since switched to logging the total. Saving must not turn
+    // the goal into 30 total (half the target).
+    setState({ dbLoad: { [lift]: 'total' }, exGoals: withExGoal({}, lift, { w: 30, r: 5, as: 'each' }, 1) })
+    exerciseHistorySheet(lift)
+    const host = mountTopSheet()
+    act(() => host.querySelector('.ex-goal-line').click())
+    const editor = mountTopSheet()
+    act(() => button(editor, 'Save goal').click())
+    expect(useStore.getState().S.exGoals[lift]).toMatchObject({ w: 30, r: 5, as: 'each' })
+  })
+
   it('removes it', () => {
     setState({ exGoals: withExGoal({}, lift, { w: 100, r: 5 }, 1) })
     exerciseHistorySheet(lift)
