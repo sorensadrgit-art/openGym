@@ -12,6 +12,9 @@
     "core"
   ],
   "category": "calisthenics",
+  "needs": [
+    "pull-up bar"
+  ],
   "description": "A weighted pull-up with a neutral hammer grip on a dip cage. It builds the lats and arms with extra load.",
   "instructions": [
     "Attach a belt or vest with weight and grip the neutral handles of the cage.",

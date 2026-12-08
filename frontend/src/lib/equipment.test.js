@@ -213,6 +213,20 @@ describe('dip bars', () => {
     expect(exAvailable(profile([]), EXIDX['0814'])).toBe(true)
   })
 
+  // The session builder's old "dips need a pull-up bar" name rule also kept out pull-ups done on a
+  // dip cage. With the rule gone, those need their bar tagged in the catalogue.
+  test('pull-ups on a dip cage still need a pull-up bar', () => {
+    for (const id of ['1865', '1866']) {
+      expect(accessoriesOf(EXIDX[id]), id).toEqual(['pull-up bar'])
+      expect(exAvailable(profile([]), EXIDX[id]), id).toBe(false)
+      expect(exAvailable(profile(['pull-up bar']), EXIDX[id]), id).toBe(true)
+    }
+    for (const id of ['2986', '2987']) {
+      expect(exAvailable(profile(['weighted']), EXIDX[id]), id).toBe(false)
+      expect(exAvailable(profile(['weighted', 'pull-up bar']), EXIDX[id]), id).toBe(true)
+    }
+  })
+
   // A profile saved before dip bars were on the list: one with a pull-up bar or gym kit almost
   // always has somewhere to dip (a power tower, a dip station) and keeps its dips until it is saved
   // again; a bare floor, a hotel room or a dumbbell rack does not.
