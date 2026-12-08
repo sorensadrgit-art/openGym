@@ -45,8 +45,13 @@ export function previewRule(S, cfg, routine, { sessions = PREVIEW_SESSIONS, toda
       ? syncSideAggregate({ ...s, done: true, sides: { L: { ...s.sides.L, done: true }, R: { ...s.sides.R, done: true } } })
       : { ...s, done: true }))
     // Sum of reps aims at a total, which may be more than its rows' sets × reps: "every rep done"
-    // reaches it, the extra reps spread over the work sets from the first.
-    if (policy === 'sum') topUp(done, sumTargetOf(cfg))
+    // reaches it, the extra reps spread over the work sets from the first. What the plan asks over
+    // its own sets × reps rides on top of the reps asked now, as lib/progression.js reads it, so an
+    // unloaded total climbs with the reps.
+    if (policy === 'sum') {
+      const extra = sumTargetOf(cfg) - Math.max(1, Math.round(cfg.sets) || 1) * Math.max(0, Math.round(cfg.reps) || 0)
+      topUp(done, Math.max(sumTargetOf(cfg), work.reduce((a, s) => a + (Number(s.r) || 0), 0) + extra))
+    }
     const logged = { ...entry, rid: r.id, sets: done, ...(brand ? { brand } : {}) }
     st = { ...st, workouts: [...st.workouts, { id: 'preview' + i, d, routineId: r.id, ...(gym != null ? { gym: { id: gym, name: '' } } : {}), entries: [logged] }] }
   }

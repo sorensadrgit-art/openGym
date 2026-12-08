@@ -48,6 +48,13 @@ describe('previewRule', () => {
     expect(out.at(-1).weight).toBeGreaterThan(60)
   })
 
+  it('keeps climbing an unloaded bodyweight sum: the total rises with the reps it asks', () => {
+    const PUSH = EXDB.find(e => e.eq === 'body weight' && !isAssisted(e.id) && e.bp !== 'cardio').id
+    const cfg = { id: PUSH, sets: 3, reps: 10, weight: 0, mode: 'reps', prog: 'sum', bodyweight: true, sumReps: 36 }
+    const out = previewRule(S(), cfg, { id: 'r', ex: [cfg] }, { today, sessions: 4 })
+    expect(line(out)).toEqual(['0:10,10,10', '0:11,11,11', '0:12,12,12', '0:13,13,13'])
+  })
+
   it('meets the total on a per-side lift too, both sides counted done', () => {
     const cfg = { ...base, prog: 'sum', reps: 10, weight: 60, sumReps: 36, side: true }
     const out = previewRule(S(), cfg, { id: 'r', ex: [cfg] }, { today, sessions: 4 })

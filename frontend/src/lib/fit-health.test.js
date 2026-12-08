@@ -181,6 +181,21 @@ describe('daily vitals', () => {
     expect(fitRecords(bytes).records).toEqual([{ kind: 'vital', source: 'fit', d: '2026-11-03', sleepMin: 480 }])
   })
 
+  it('a night across this device\'s clock change keeps its length, its stages shifted as one', () => {
+    process.env.TZ = 'Europe/Zurich'
+    // Clocks here go forward at 01:00 UTC on 29 March 2026; the watch says it is on UTC + 1 h.
+    const t = iso => fitTime(Date.parse(iso))
+    const bytes = encodeFit([
+      fileId(32),
+      { global: 103, fields: [[253, 'uint32', t('2026-03-28T22:00:00Z')], [0, 'uint32', t('2026-03-28T22:00:00Z') + 3600]] },
+      { global: 275, fields: [[253, 'uint32', t('2026-03-28T22:00:00Z')], [0, 'enum', 2]] },
+      { global: 275, fields: [[253, 'uint32', t('2026-03-28T23:30:00Z')], [0, 'enum', 3]] },
+      { global: 275, fields: [[253, 'uint32', t('2026-03-29T02:00:00Z')], [0, 'enum', 4]] },
+      { global: 275, fields: [[253, 'uint32', t('2026-03-29T05:00:00Z')], [0, 'enum', 1]] },
+    ])
+    expect(fitRecords(bytes).records).toEqual([{ kind: 'vital', source: 'fit', d: '2026-03-29', sleepMin: 420 }])
+  })
+
   it('reads a timestamp_16 against the last full one', () => {
     process.env.TZ = 'UTC'
     const full = at(10)
