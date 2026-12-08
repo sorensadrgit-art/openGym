@@ -111,7 +111,7 @@ export function benchNeedOf(id) {
   if (!e || !e.n || SELF_CONTAINED.has(e.eq)) return null;
   const n = String(e.n).toLowerCase();
   if (/\bincline\b|\bdecline\b/.test(n) && !NO_TILT_BENCH.test(n)) return 'adjustable';
-  return /\bbench\b/.test(n) ? 'flat' : null;
+  return /\bbench(es)?\b/.test(n) ? 'flat' : null;
 }
 export function benchKind(S) {
   const prof = S?.equipFilterOn && Array.isArray(S.equipProfiles) ? S.equipProfiles.find(p => p && p.id === S.activeEquipId) : null;
