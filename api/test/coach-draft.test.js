@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { draftForCoach, placeDays } from '../coach/core/coach-draft.js';
+import { sessionMinutes } from '../coach/core/session-minutes.js';
 import { validatePlan } from '../coach/core/validate.js';
 import { benchAllows, benchKind, isDumbbellLift } from '../coach/core/library.js';
 
@@ -109,6 +110,17 @@ test('week follows the placed days', () => {
   const training = Object.entries(d.plan.week).filter(([, v]) => v !== 'rest').map(([k]) => Number(k));
   assert.equal(training.length, 3);
   assert.ok(training.every(day => [1, 2, 4, 6].includes(day)));
+});
+
+test('the draft fits the time with the rest the person will take', () => {
+  // A Coach plan carries no rest, so a workout rests by the person's own timer (S.restSec, 90 s
+  // unset). The draft is fitted with that rest, not the goal's, or "they have spare time" is false.
+  const lines = r => r.ex.map(e => (e.mode === 'time' ? [e.id, e.sets, e.sec, 'time'] : [e.id, e.sets, e.reps]));
+  for (const goal of ['fatloss', 'general', 'muscle', 'strength'])
+    for (const [S, rest] of [[{}, 90], [{ restSec: 60 }, 60], [{ restSec: 120 }, 120], [{ restSec: 0 }, 90], [{ restSec: 'x' }, 90]]) {
+      const d = draftForCoach(S, { ...base, goal, sessionMin: 50 });
+      for (const r of d.plan.routines) assert.ok(sessionMinutes(lines(r), rest) <= d.covers.minutes + 2, JSON.stringify({ goal, S, r: r.id, min: sessionMinutes(lines(r), rest) }));
+    }
 });
 
 test('a gym that lists its machines still keeps to the equipment answer', () => {

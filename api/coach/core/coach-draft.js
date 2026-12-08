@@ -7,6 +7,7 @@ import { buildInput, targetsOf, MAX_DAYS } from './plan-input.js';
 import { generatePlan } from './plan-generator.js';
 import { toCoachPlan } from './plan-coach.js';
 import { POOL } from './plan-pool-data.js';
+import { DEFAULT_REST } from './session-minutes.js';
 import { gymMachines, ownsNoDumbbells, benchKind, equipmentAllows, machineAllows } from './library.js';
 
 const GOALS = new Set(['strength', 'muscle', 'general', 'fatloss']);
@@ -16,6 +17,11 @@ const MINUTE_STEPS = [20, 30, 45, 60];
 // treats it today.
 const ALL_KIT = [...new Set(POOL.map(e => e.eq).filter(Boolean))];
 const DAY_CAP_WHY = { never: 'openGym holds a new lifter to 3 days', some: 'openGym holds a returning lifter to 4 days' };
+
+// A Coach plan carries no rest (create.md), so a workout rests by the person's own timer (Settings,
+// S.restSec; 0 is "no timer", not no rest). The draft is fitted to the time with that rest.
+const MAX_REST = 600;
+const restOf = S => (Number.isFinite(S?.restSec) && S.restSec > 0 && S.restSec <= MAX_REST ? S.restSec : DEFAULT_REST);
 
 const round1 = n => Math.round(n * 10) / 10;
 const names = list => list.map(s => s.muscle.replace(/-/g, ' ')).join(', ');
@@ -113,6 +119,7 @@ export function draftForCoach(S, profile) {
     const machines = gymMachines(S);
     const input = buildInput(a, caution, { kit: kitFor(S, profile.equipment), machines, targets: targetsOf(S) }, false);
     if (!input) return null;
+    input.dose = { ...input.dose, rest: restOf(S) };
     // kitFits lets a machine on the gym's list stand in for its equipment value, as the app does for
     // a gym; the Coach's equipment answer can be narrower than that gym, and its validator
     // (validate.js offEquipment) holds a plan to the answer and the machine list both.
