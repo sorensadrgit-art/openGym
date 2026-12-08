@@ -121,4 +121,16 @@ describe('plateausOf (O13)', () => {
     const S = state(workouts, [{ id: 'r1', name: 'Push', ex: [cfg(DB, { weight: 20 })] }], { dbLoad: { [DB]: { mode: 'each', _ts: 1 } } })
     expect(plateausOf(S).map(p => [p.id, p.stalls, p.weight])).toEqual([[DB, 3, 20]])
   })
+  it('grades a sum-of-reps lift by its total, as the progression engine does', () => {
+    const sumSession = (d, reps, sumReps) => ({
+      d, routineIds: ['r1'],
+      entries: [{ id: BENCH, target: { sets: 3, reps: 5, weight: 100 }, planned: { sets: 3, reps: 5, weight: 100, ...(sumReps ? { sumReps } : {}) }, sets: reps.map(r => ({ w: 100, r, done: true })) }],
+    })
+    // Every set reached 5, but the total of 15 never reached the 18 aimed at: stalled.
+    const short = state([1, 4, 7].map(n => sumSession(`2026-11-0${n}`, [5, 5, 5], 18)), [{ id: 'r1', name: 'Push', ex: [cfg(BENCH, { prog: 'sum', sumReps: 18 })] }])
+    expect(plateausOf(short).map(p => [p.id, p.stalls, p.policy])).toEqual([[BENCH, 3, 'sum']])
+    // 6, 5 and 4 reach the 15 of 3 × 5 although one set fell short: not stalled.
+    const uneven = state([1, 4, 7].map(n => sumSession(`2026-11-0${n}`, [6, 5, 4])), [{ id: 'r1', name: 'Push', ex: [cfg(BENCH, { prog: 'sum' })] }])
+    expect(plateausOf(uneven)).toEqual([])
+  })
 })

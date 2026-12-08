@@ -468,7 +468,14 @@ const sameRows = (a, b) => JSON.stringify(a?.target?.rowReps || null) === JSON.s
 //   - A change of weight ends the streak (per pr !93). 
 //     Rationale: deload should reflect the failures in sessions with weight that earned it. Not the lighter weight that follows;
 //   - Under double progression, a session that beat its best at the current weight.
-export function stallCount(sessions, policy) {
+// `cfg` is the slot's settings: under sum of reps a session is a hit when its total reaches
+// sumTargetOf(cfg), whatever each set did, so every reader of the streak (the next prescription,
+// the plateau view) grades it the same way.
+export function stallCount(sessions, policy, cfg) {
+  if (policy === 'sum' && cfg) {
+    const aim = sumTargetOf(cfg)
+    sessions = sessions.map(s => ({ ...s, ok: sumOf(s) >= aim }))
+  }
   let n = 0
   for (let i = sessions.length - 1; i >= 0; i--) {
     if (sessions[i].ok) break
@@ -853,7 +860,7 @@ function policyPrescription(S, cfg, routine) {
     return { policy, kind: 'hold', ...held, reps: cfg.reps || undefined, why }
   }
 
-  const stalls = stallCount(sessions, policy)
+  const stalls = stallCount(sessions, policy, cfg)
   const deloadAt = DELOAD_AFTER[policy] || 3
 
   if (mode === 'time') {
@@ -1085,8 +1092,8 @@ function policyPrescription(S, cfg, routine) {
         ? ['Your sets added up to {0} reps, the target was {1}. {2} {3} less help.', total, aim, inc, unit]
         : ['Your sets added up to {0} reps, the target was {1}. {2} {3} more.', total, aim, by, unit] }
     }
-    // A session is a hit here when its total is, whatever each set did (readSession's `ok`).
-    const sumStalls = stallCount(sessions.map(s => ({ ...s, ok: sumOf(s) >= aim })), policy)
+    // A session is a hit here when its total is, whatever each set did (stallCount with cfg).
+    const sumStalls = stalls
     if (sumStalls >= deloadAt) {
       const dw = easier(w)
       return { policy, kind: 'deload', weight: dw, why: assisted

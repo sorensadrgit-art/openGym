@@ -75,6 +75,27 @@ test('a stalling exercise shows up in the aggregates the way the engine counts i
   assert.equal(ex.lastOk, false);
 });
 
+test('a sum-of-reps lift is graded by its total, as the engine grades it', () => {
+  const S = sampleState();
+  S.routines = [{ id: 'r1', name: 'A', ex: [{ id: '0001', sets: 3, reps: 10, weight: 20, prog: 'sum', sumReps: 36 }] }];
+  const day = (d, i, reps) => ({
+    id: 'w' + i, d, name: 'A', start: 0, end: 60000, entries: [{
+      id: '0001', target: { sets: 3, reps: 10, weight: 20 }, sets: reps.map(r => ({ w: 20, r, done: true }))
+    }]
+  });
+  // Every set reached 10, the total of 30 never reached 36: three misses.
+  S.workouts = ['2026-07-06', '2026-07-13', '2026-07-20'].map(D).map((d, i) => day(d, i, [10, 10, 10]));
+  let p = payload.build(S, { handle: handleFor('u1'), kind: 'review' });
+  assert.equal(p.aggregates.exercises.find(e => e.id === '0001').stalls, 3);
+  // 14, 12 and 7 reach the 33 aimed at, though the last set fell short of 10: a hit.
+  S.routines[0].ex[0].sumReps = 33;
+  S.workouts = ['2026-07-06', '2026-07-13', '2026-07-20'].map(D).map((d, i) => day(d, i, [14, 12, 7]));
+  p = payload.build(S, { handle: handleFor('u1'), kind: 'review' });
+  const ex = p.aggregates.exercises.find(e => e.id === '0001');
+  assert.equal(ex.stalls, 0);
+  assert.equal(ex.lastOk, true);
+});
+
 test('a set that was never ticked off is a miss, not a gap', () => {
   const S = sampleState();
   S.workouts = [{

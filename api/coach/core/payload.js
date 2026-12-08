@@ -194,7 +194,19 @@ function readSession(entry, fallback) {
   // Set count is the dimension bodyweight work grows once reps hit their ceiling (upstream
   // #33), so it travels alongside the reps rather than being inferred from them downstream.
   const done = logged.filter(s => s.done).length;
+  // Sum of reps (frontend progression.js sumTargetOf and stallCount): the plan's rule decides,
+  // and under it a session is a hit when its reps add up to the total, whatever each set did.
+  if (fallback?.prog === 'sum') {
+    const aim = sumTargetOf(fallback);
+    return { mode, bw, goal, count: done, ok: reps.reduce((a, r) => a + r, 0) >= aim };
+  }
   return { mode, bw, goal, count: done, ok: goal > 0 && enough && reps.length > 0 && reps.every((r, k) => r >= (rowGoals ? rowGoals[k] ?? goal : goal)) };
+}
+// The total a sum-of-reps rule aims at: frontend/src/lib/progression.js sumTargetOf, copied.
+function sumTargetOf(cfg) {
+  const n = Math.round(Number(cfg?.sumReps));
+  if (Number.isFinite(n) && n > 0) return n;
+  return Math.max(1, Math.max(1, Math.round(cfg?.sets) || 1) * Math.max(0, Math.round(cfg?.reps) || 0));
 }
 /** Consecutive misses counting back from the most recent session. */
 export function stallCount(sessions) {
