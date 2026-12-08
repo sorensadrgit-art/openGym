@@ -3801,6 +3801,30 @@ describe('Update routine, from the More menu of an exercise', () => {
     expect(mocks.S.routines[0].ex[0]).toMatchObject({ restSec: 150, note: 'pause on the chest' })
   })
 
+  it('lets you pick which changes go back, a set added included, and writes only those (N8)', async () => {
+    const target = { mode: 'reps', sets: 1, reps: 5, weight: 60, restSec: 150, note: 'pause on the chest' }
+    await mount([exercise('plain-bench', [true, false], { rid: 'A', target })], 0, { routines: [routine()] })
+    await openMore()
+    expect(item('Update routine').sub).toBe('Rest Default (1:30) → 2:30 · Note · Work sets 1 → 2')
+    item('Update routine').onClick()
+    const { choices, onConfirm } = mocks.confirmSheet.mock.calls[0][0]
+    expect(choices).toEqual([
+      { key: 'restSec', label: 'Rest Default (1:30) → 2:30' },
+      { key: 'note', label: 'Note' },
+      { key: 'sets', label: 'Work sets 1 → 2' },
+    ])
+    onConfirm(['sets'])
+    expect(mocks.S.routines[0].ex[0]).toEqual({ id: 'plain-bench', sets: 2, mode: 'reps', reps: 5, weight: 60 })
+    expect(mocks.toast).toHaveBeenCalledWith('Routine updated')
+  })
+
+  it('offers no choice for a single change', async () => {
+    await mount([ownEntry({ target: { mode: 'reps', reps: 5, weight: 60, restSec: 180 } })], 0, { routines: [routine()] })
+    await openMore()
+    item('Update routine').onClick()
+    expect(mocks.confirmSheet.mock.calls[0][0].choices).toBeUndefined()
+  })
+
   it('names a slot with no rest of its own as the default, as the wheel does', async () => {
     await mount([ownEntry({ target: { mode: 'reps', reps: 5, weight: 60, restSec: 180 } })], 0, { routines: [routine()] })
     await openMore()

@@ -5946,4 +5946,5 @@ export default {
   "+{1} in {0} weeks": "+{1} trong {0} tuần",
   "Your starred lifts on Home, with their best and any goal.": "Các bài tập gắn sao trên Trang chủ, kèm kết quả tốt nhất và mục tiêu.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Kế hoạch ghi {0}: hiệp cuối vượt mục tiêu cho đến khi cạn sức, và được tính là nỗ lực tối đa trừ khi bạn tự đánh giá.",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Chọn những gì chép vào lịch tập: hiệp bạn đã thêm hoặc bớt, các hiệp khởi động, và thời gian nghỉ cùng ghi chú từ Cài đặt bài tập. Ghi chú thêm cho hôm nay vẫn ở với buổi tập này. Lịch sử tập luyện của bạn được giữ nguyên.",
 };

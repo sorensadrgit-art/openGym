@@ -5980,4 +5980,5 @@ export default {
   "+{1} in {0} weeks": {"one": "+{1} w {0} tydzień", "few": "+{1} w {0} tygodnie", "many": "+{1} w {0} tygodni"},
   "Your starred lifts on Home, with their best and any goal.": "Twoje ulubione ćwiczenia na stronie Start, z najlepszym wynikiem i celem.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "W planie jest {0}: ostatnia seria idzie ponad cel, aż nic nie zostanie, i liczy się jako maksymalny wysiłek, chyba że sam ją ocenisz.",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Wybierz, co skopiować do rutyny: serię dodaną lub usuniętą, serie rozgrzewkowe oraz przerwę i notatkę z Ustawień ćwiczenia. Notatka dodana na dziś zostaje przy tym treningu. Historia treningów zostaje zachowana.",
 }

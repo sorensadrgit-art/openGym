@@ -5980,4 +5980,5 @@ export default {
   "+{1} in {0} weeks": "{0}주 동안 +{1}",
   "Your starred lifts on Home, with their best and any goal.": "별표한 운동을 최고 기록과 목표와 함께 홈에 보여줘요.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "계획에는 {0}로 적힙니다: 마지막 세트는 목표를 넘어 더 할 수 없을 때까지 하고, 직접 평가하지 않으면 최대 노력으로 계산됩니다.",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "루틴에 복사할 항목을 고르세요: 추가하거나 뺀 세트, 워밍업 세트, 운동 설정의 휴식과 메모. 오늘을 위해 추가한 메모는 이 운동에 남습니다. 운동 기록은 그대로 유지됩니다.",
 }

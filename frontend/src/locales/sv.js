@@ -6027,4 +6027,5 @@ export default {
   "+{1} in {0} weeks": "+{1} på {0} veckor",
   "Your starred lifts on Home, with their best and any goal.": "Dina stjärnmärkta lyft på Hem, med bästa resultat och mål.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Planen säger {0}: sista setet går förbi målet tills inget finns kvar och räknas som maximal ansträngning, om du inte bedömer det själv.",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Välj vad som kopieras till rutinen: ett set du lade till eller tog bort, uppvärmningsseten, och vilan och anteckningen från Övningsinställningar. En anteckning för i dag stannar med det här passet. Din träningshistorik behålls.",
 }

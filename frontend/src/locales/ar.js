@@ -6035,4 +6035,5 @@ export default {
   "+{1} in {0} weeks": "+{1} في {0} أسابيع",
   "Your starred lifts on Home, with their best and any goal.": "تمارينك المميزة بنجمة في الرئيسية، مع أفضل نتيجة والهدف.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "تُكتب الخطة {0}: تتجاوز المجموعة الأخيرة الهدف حتى لا يبقى شيء، وتُحتسب جهدًا كاملًا ما لم تقيّمها بنفسك.",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "اختر ما تنسخه إلى الروتين: مجموعة أضفتها أو حذفتها، ومجموعات الإحماء، والراحة والملاحظة من إعدادات التمرين. تبقى الملاحظة المضافة لليوم مع هذا التمرين. يبقى سجل تمارينك كما هو.",
 }

@@ -5946,4 +5946,5 @@ export default {
   "+{1} in {0} weeks": {"one": "+{1} za {0} týden", "few": "+{1} za {0} týdny", "other": "+{1} za {0} týdnů"},
   "Your starred lifts on Home, with their best and any goal.": "Tvé oblíbené cviky na Domů, s nejlepším výkonem a cílem.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "V plánu je {0}: poslední série jde přes cíl, dokud nic nezbude, a počítá se jako maximální úsilí, pokud ji neohodnotíš sám.",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Vyber, co zkopírovat do rutiny: sérii, kterou jsi přidal nebo odebral, zahřívací série a pauzu a poznámku z Nastavení cviku. Poznámka přidaná pro dnešek zůstává u tohoto tréninku. Historie tréninků zůstane zachována.",
 }

@@ -11,16 +11,16 @@ const entryWith = sets => [{ id: BENCH, rid: 'R', target: { sets: 3, reps: 5, we
 describe('keeping a session’s warm-ups in the routine (#525)', () => {
   it('an older ramp-set slot still counts its warm-ups', () => {
     const r = routineWith({ warmupSets: 1 })
-    const found = routineChangesFromEntry(r, entryWith([warm(30, 5), warm(45, 5), work()]), 0, 20)
+    const found = routineChangesFromEntry(r, entryWith([warm(30, 5), warm(45, 5), work(), work(), work()]), 0, 20)
     expect(found.changes).toEqual([{ key: 'warmupSets', from: 1, to: 2 }])
   })
   it('a generated block you left alone offers nothing', () => {
     const r = routineWith({ warmup: 'auto' })
-    expect(routineChangesFromEntry(r, entryWith([warm(20, 10, { wb: true }), warm(35, 3, { wp: 60 }), work()]), 0, 20)).toBeNull()
+    expect(routineChangesFromEntry(r, entryWith([warm(20, 10, { wb: true }), warm(35, 3, { wp: 60 }), work(), work(), work()]), 0, 20)).toBeNull()
   })
   it('a generated block you changed is offered as your own, and saved as one', () => {
     const r = routineWith({ warmup: 'auto' })
-    const entries = entryWith([warm(20, 12, { wb: true, edited: true }), warm(30, 8, { wp: 50 }), warm(40, 5, { edited: true }), work()])
+    const entries = entryWith([warm(20, 12, { wb: true, edited: true }), warm(30, 8, { wp: 50 }), warm(40, 5, { edited: true }), work(), work(), work()])
     const found = routineChangesFromEntry(r, entries, 0, 20)
     expect(found.changes[0]).toEqual({ key: 'warmupRows', from: null, to: [{ wb: true, r: 12 }, { wp: 50, r: 8 }, { wp: 67, r: 5 }] })
     updateRoutineFromEntry(r, entries, 0, 20)
@@ -31,7 +31,7 @@ describe('keeping a session’s warm-ups in the routine (#525)', () => {
   })
   it('“Keep these warm-ups” keeps them even untouched', () => {
     const slot = { id: BENCH }
-    expect(ownWarmupsChange(slot, entryWith([warm(20, 10), warm(40, 5), work()])[0], 20, { force: true })).toEqual([{ wb: true, r: 10 }, { wp: 67, r: 5 }])
+    expect(ownWarmupsChange(slot, entryWith([warm(20, 10), warm(40, 5), work(), work(), work()])[0], 20, { force: true })).toEqual([{ wb: true, r: 10 }, { wp: 67, r: 5 }])
   })
 })
 

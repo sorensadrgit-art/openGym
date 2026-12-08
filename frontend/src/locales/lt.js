@@ -5971,4 +5971,5 @@ export default {
   "+{1} in {0} weeks": {"one": "+{1} per {0} savaitę", "few": "+{1} per {0} savaites", "many": "+{1} per {0} savaitės", "other": "+{1} per {0} savaičių"},
   "Your starred lifts on Home, with their best and any goal.": "Tavo pažymėti pratimai pagrindiniame, su geriausiu rezultatu ir tikslu.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Plane parašyta {0}: paskutinis priėjimas eina per tikslą, kol nieko nebelieka, ir laikomas maksimaliomis pastangomis, jei pats jo neįvertini.",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Pasirink, ką nukopijuoti į rutiną: pridėtą ar išimtą priėjimą, apšilimo priėjimus ir poilsį bei pastabą iš Pratimo nustatymų. Šiandienai pridėta pastaba lieka su šia treniruote. Treniruočių istorija išsaugoma.",
 }

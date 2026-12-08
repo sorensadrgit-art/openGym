@@ -5973,4 +5973,5 @@ export default {
   "+{1} in {0} weeks": "{0} 週 +{1}",
   "Your starred lifts on Home, with their best and any goal.": "在首頁顯示加星號的動作，以及最佳成績和目標。",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "計畫寫作 {0}：最後一組超過目標做到力竭，除非你自己評分，否則算作全力。",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "選擇要複製到課表的內容：你增加或減少的一組、熱身組，以及動作設定中的休息和備註。為今天加的備註會留在這次訓練。你的訓練紀錄會保留。",
 }

@@ -5980,4 +5980,5 @@ export default {
   "+{1} in {0} weeks": "{0} haftada +{1}",
   "Your starred lifts on Home, with their best and any goal.": "Yıldızladığın hareketler Ana sayfada, en iyi sonuçları ve hedefleriyle.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Planda {0} yazar: son set, hiçbir şey kalmayana kadar hedefin ötesine geçer ve sen puanlamadıkça tam efor sayılır.",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Rutine neyin kopyalanacağını seç: eklediğin ya da çıkardığın bir set, ısınma setleri ve Egzersiz ayarlarındaki dinlenme ile not. Bugün için eklenen not bu antrenmanda kalır. Antrenman geçmişin korunur.",
 }

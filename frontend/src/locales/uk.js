@@ -5977,4 +5977,5 @@ export default {
   "+{1} in {0} weeks": {"one": "+{1} за {0} тиждень", "few": "+{1} за {0} тижні", "many": "+{1} за {0} тижнів"},
   "Your starred lifts on Home, with their best and any goal.": "Позначені вправи на головній, з найкращим результатом і ціллю.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "У плані написано {0}: останній підхід іде далі за ціль, доки не залишиться сил, і вважається максимальним зусиллям, якщо ти не оціниш його сам.",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Обери, що скопіювати в програму: підхід, який ти додав або прибрав, розминкові підходи, а також відпочинок і нотатку з налаштувань вправи. Нотатка на сьогодні лишається з цим тренуванням. Історія тренувань зберігається.",
 }

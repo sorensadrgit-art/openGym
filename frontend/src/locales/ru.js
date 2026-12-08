@@ -5984,4 +5984,5 @@ export default {
   "+{1} in {0} weeks": {"one": "+{1} за {0} неделю", "few": "+{1} за {0} недели", "many": "+{1} за {0} недель"},
   "Your starred lifts on Home, with their best and any goal.": "Отмеченные упражнения на главной, с лучшим результатом и целью.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "В плане написано {0}: последний подход идёт дальше цели, пока не останется сил, и считается максимальным усилием, если ты не оценишь его сам.",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Выбери, что скопировать в программу: подход, который ты добавил или убрал, разминочные подходы, а также отдых и заметку из настроек упражнения. Заметка на сегодня остаётся с этой тренировкой. История тренировок сохраняется.",
 }

@@ -5920,4 +5920,5 @@ export default {
   "+{1} in {0} weeks": "+{1} på {0} uger",
   "Your starred lifts on Home, with their best and any goal.": "Dine stjernemarkerede løft på Hjem, med bedste resultat og mål.",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Planen siger {0}: det sidste sæt går forbi målet, til der ikke er mere tilbage, og tæller som maksimal indsats, medmindre du selv vurderer det.",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "Vælg, hvad der skal kopieres til rutinen: et sæt, du tilføjede eller fjernede, opvarmningssættene og pausen og noten fra Øvelsesindstillinger. En note tilføjet til i dag bliver ved denne træning. Din træningshistorik bevares.",
 }

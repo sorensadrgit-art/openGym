@@ -6059,4 +6059,5 @@ export default {
   "+{1} in {0} weeks": "{0} সপ্তাহে +{1}",
   "Your starred lifts on Home, with their best and any goal.": "তারকা দেওয়া লিফট হোমে, সেরা ফল আর লক্ষ্যসহ।",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "পরিকল্পনায় লেখা থাকে {0}: শেষ সেটটি লক্ষ্য ছাড়িয়ে কিছু না থাকা পর্যন্ত চলে, এবং আপনি নিজে মূল্যায়ন না করলে সর্বোচ্চ প্রচেষ্টা হিসেবে গণ্য হয়।",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "রুটিনে কী কপি করবেন তা বেছে নিন: আপনার যোগ করা বা বাদ দেওয়া একটি সেট, ওয়ার্ম-আপ সেট, এবং এক্সারসাইজ সেটিংস থেকে বিশ্রাম ও নোট। আজকের জন্য যোগ করা নোট এই ওয়ার্কআউটেই থাকে। আপনার ওয়ার্কআউটের ইতিহাস রাখা হয়।",
 }

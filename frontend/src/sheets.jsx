@@ -147,11 +147,23 @@ const toast = m => ui().toast(m)
 /* ============================ custom confirm dialog ============================ */
 // `noCancel`: one button only, for an explainer that must lead straight to the phone's own
 // permission dialog (App Review 5.1.1(iv)); pass `locked` with it so the sheet can't be swiped away.
-function ConfirmDialog({ title, message, confirmText, cancelText, danger, noCancel, onConfirm, onCancel, close }) {
+function ConfirmDialog({ title, message, confirmText, cancelText, danger, noCancel, onConfirm, onCancel, close, choices }) {
+  // `choices` ([{ key, label }]): what the confirmation would change, a switch each and all on, so
+  // the user keeps only the ones they want (N8, Update routine). onConfirm gets the keys left on;
+  // with every switch off there is nothing to confirm.
+  const list = Array.isArray(choices) && choices.length ? choices : null
+  const [on, setOn] = useState(() => (list ? list.map(c => c.key) : null))
+  const picked = list ? list.map(c => c.key).filter(k => on.includes(k)) : null
   return <div style={{ textAlign: 'center', padding: '4px 0' }}>
     {title && <h3 style={{ marginBottom: 8 }}>{title}</h3>}
     <div className="muted" style={{ marginBottom: 18, lineHeight: 1.5 }}>{message}</div>
-    <button className={'btn ' + (danger ? 'danger' : 'primary')} onClick={() => { close(); onConfirm && onConfirm() }}>{confirmText || t('Confirm')}</button>
+    {list && <div className="list confirm-choices" style={{ textAlign: 'start', marginBottom: 14 }}>
+      {list.map(c => <Row key={c.key} title={c.label}>
+        <Switch aria-label={c.label} checked={on.includes(c.key)} onChange={v => setOn(xs => (v ? [...xs, c.key] : xs.filter(k => k !== c.key)))} />
+      </Row>)}
+    </div>}
+    <button className={'btn ' + (danger ? 'danger' : 'primary')} disabled={!!list && !picked.length}
+      onClick={() => { close(); onConfirm && (list ? onConfirm(picked) : onConfirm()) }}>{confirmText || t('Confirm')}</button>
     {!noCancel && <>
       <div style={{ height: 8 }} />
       <Button variant="ghost" className="dim" onClick={() => { close(); onCancel && onCancel() }}>{cancelText || t('Cancel')}</Button>
@@ -4956,21 +4968,33 @@ function CardioDone({ st, w }) {
 // tap adds them with today's setup; leaving the summary without it changes nothing.
 function KeepInRoutine({ additions }) {
   const [added, setAdded] = useState({})
+  // With two or more added, a switch each, all on: the user picks which ones the routine keeps (N8).
+  // Keyed `routineId:index`, so the same exercise added for two routines is two choices.
+  const [off, setOff] = useState({})
   if (!additions?.length) return null
+  const nameOf = cfg => EXIDX[cfg.id] ? exerciseNameText(EXIDX[cfg.id]) : cfg.id
+  const chosen = a => a.ex.filter((_, i) => !off[a.routineId + ':' + i])
   const keep = a => {
     let n = 0
-    update(s => { n = addToRoutine(s.routines.find(r => r.id === a.routineId), a.ex) })
+    update(s => { n = addToRoutine(s.routines.find(r => r.id === a.routineId), chosen(a)) })
     setAdded(x => ({ ...x, [a.routineId]: true }))
     if (n) ui().toast(t('Routine updated'))
   }
   return <div style={{ textAlign: 'start', marginBottom: 14 }} data-keep-in-routine>
     <h4 className="sec">{t('New in this workout')}</h4>
-    {additions.map(a => <div key={a.routineId} style={{ marginBottom: 8 }}>
-      <div className="small dim" style={{ marginBottom: 6 }}>{a.ex.map(cfg => EXIDX[cfg.id] ? exerciseNameText(EXIDX[cfg.id]) : cfg.id).join(', ')}</div>
-      {added[a.routineId]
-        ? <div className="small accent row" style={{ gap: 6 }}><Icon name="checkCircle" /><span>{t('Added to “{0}”', a.name)}</span></div>
-        : <Button icon="plusCircle" onClick={() => keep(a)}>{tn('Add it to “{1}”', 'Add them to “{1}”', a.ex.length, a.name)}</Button>}
-    </div>)}
+    {additions.map(a => {
+      const picked = chosen(a)
+      return <div key={a.routineId} style={{ marginBottom: 8 }}>
+        {a.ex.length > 1 && !added[a.routineId]
+          ? <div className="list" style={{ marginBottom: 6 }}>{a.ex.map((cfg, i) => <Row key={i} title={nameOf(cfg)}>
+            <Switch aria-label={nameOf(cfg)} checked={!off[a.routineId + ':' + i]} onChange={v => setOff(x => ({ ...x, [a.routineId + ':' + i]: !v }))} />
+          </Row>)}</div>
+          : <div className="small dim" style={{ marginBottom: 6 }}>{a.ex.map(nameOf).join(', ')}</div>}
+        {added[a.routineId]
+          ? <div className="small accent row" style={{ gap: 6 }}><Icon name="checkCircle" /><span>{t('Added to “{0}”', a.name)}</span></div>
+          : <Button icon="plusCircle" disabled={!picked.length} onClick={() => keep(a)}>{tn('Add it to “{1}”', 'Add them to “{1}”', picked.length || a.ex.length, a.name)}</Button>}
+      </div>
+    })}
   </div>
 }
 

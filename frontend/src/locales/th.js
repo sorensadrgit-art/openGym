@@ -5991,4 +5991,5 @@ export default {
   "+{1} in {0} weeks": "+{1} ใน {0} สัปดาห์",
   "Your starred lifts on Home, with their best and any goal.": "ท่าที่ติดดาวไว้บนหน้าหลัก พร้อมสถิติดีที่สุดและเป้าหมาย",
   "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "แผนเขียนว่า {0}: เซตสุดท้ายทำเกินเป้าจนหมดแรง และนับเป็นความพยายามเต็มที่ เว้นแต่คุณจะให้คะแนนเอง",
+  "Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.": "เลือกสิ่งที่จะคัดลอกไปยังรูทีน: เซตที่คุณเพิ่มหรือเอาออก เซตวอร์มอัพ และเวลาพักกับโน้ตจากการตั้งค่าท่า โน้ตที่เพิ่มสำหรับวันนี้จะอยู่กับการออกกำลังกายนี้ ประวัติการออกกำลังกายของคุณยังคงอยู่",
 }
