@@ -139,7 +139,9 @@ The API image cannot import the frontend, so some rules are hand-copied. Change 
 together: `lib/sync-merge.js` and `api/sync-stamps.js` (parity test), `lib/glyphs.js` and
 `api/coach/core/glyphs.js` (parity test), `lib/nudge.js` and `api/nudge.js`, `lib/queue.js` and
 `api/queue.js` (mirrored test cases only, nothing compares the code), `lib/equipment.js` eqAvailable
-and `api/coach/core/plan-kit.js` kitFits (parity test `lib/plan-kit-parity.test.js`). The other way round, the
+and `api/coach/core/plan-kit.js` kitFits (parity test `lib/plan-kit-parity.test.js`), `lib/equipment.js`
+profileEquipment's accessory migration and `api/coach/core/library.js` gymAccessories (parity test
+`lib/coach-accessories-parity.test.js`). The other way round, the
 app imports parts of `api/coach/core/` directly (the streak walk, the starter plans, the plan
 validator).
 

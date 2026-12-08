@@ -21,9 +21,10 @@ import { libraryHas, libraryName, needsNoEquipment, equipmentAllows, isDumbbellL
 // equipment"; a model that names a leverage machine anyway is told so on the repair round
 // instead of the plan arriving with a machine they do not own.
 // Someone who owns no dumbbells (ctx.noDumbbells) is held to it even with no equipment stated, and
-// so is a gym that lists its machines (ctx.machines, library.js gymMachines).
+// so is a gym that lists its machines (ctx.machines, library.js gymMachines), and a profile's
+// accessories (ctx.accessories, library.js gymAccessories): no chin-up without the bar.
 const offEquipment = (ctx, id) => (ctx.bodyweightOnly && !needsNoEquipment(id)) || libraryHas(id) && !(ctx.offered && ctx.offered.has(id))
-  && ((!!ctx.equipment?.length && !equipmentAllows(ctx.equipment, id)) || (ctx.noDumbbells === true && isDumbbellLift(id))
+  && (!equipmentAllows(ctx.equipment, id, ctx.accessories) || (ctx.noDumbbells === true && isDumbbellLift(id))
     || !machineAllows(ctx.machines, id));
 const OFF_EQUIPMENT = (where, id) => `${where} "${id}" needs equipment the user does not have — use an exercise from the library provided in the payload`;
 import { glyphStr } from './glyphs.js';
