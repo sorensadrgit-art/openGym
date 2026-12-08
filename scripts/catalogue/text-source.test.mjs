@@ -11,6 +11,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { validateCatalogue, TEXT_SOURCES, CLASSIC_IDS } from './validate.mjs'
+import { isExercise } from './entries.mjs'
 
 const exercise = (id, name, extra = {}) => ({
   id, name, bodyPart: 'chest', equipment: 'barbell', target: 'pectorals', secondaryMuscles: ['triceps'],
@@ -50,9 +51,11 @@ test('the catalogue marks the v1.3 exercises, and NOTICE.md counts them', () => 
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
   const { exercises, problems } = validateCatalogue(path.join(root, 'catalogue'), { classic: CLASSIC_IDS })
   assert.deepEqual(problems, [])
-  const marked = exercises.filter(e => e.textSource === 'exercisedb').length
-  assert.equal(marked, CLASSIC_IDS.size)
-  const count = marked.toLocaleString('en')
+  // Every v1.3 exercise still in the library is marked; a retired one is a pointer with no mark.
+  const live = exercises.filter(e => CLASSIC_IDS.has(e.id) && isExercise(e)).length
+  assert.equal(exercises.filter(e => e.textSource === 'exercisedb').length, live)
+  // NOTICE.md counts what openGym shipped, which retiring an exercise later does not change.
+  const count = CLASSIC_IDS.size.toLocaleString('en')
   for (const file of ['NOTICE.md', 'catalogue/README.md'])
     assert.match(fs.readFileSync(path.join(root, file), 'utf8'), new RegExp(`the (?:original )?${count}\\b`), file)
 })
