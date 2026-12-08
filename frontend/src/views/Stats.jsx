@@ -19,6 +19,8 @@ import CardioWeekCard from '../components/CardioWeek.jsx'
 import { bwSheet, goalSheet, calendarSheet, dayOverrideSheet, workoutDetailSheet, exerciseHistorySheet, WorkoutRow, bwDeltaColor, weighInsSheet } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import WeightRate from '../components/WeightRate.jsx'
+import WeighInsights from '../components/WeighInsights.jsx'
+import { unusualReadings } from '../lib/weigh-insights.js'
 import Heatmap from '../components/Heatmap.jsx'
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import Icon from '../components/Icon.jsx'
@@ -651,7 +653,13 @@ export default function Stats() {
   // The smoothed trend under the weigh-ins (N2), its value in each dot's tooltip.
   const bwShown = S.bodyweight.filter(b => range === 0 || weighInAt(b) > now - range * 86400000)
   const bwTrend = trendLines(S.bodyweight, bwShown)
-  const bwPts = bwShown.map(b => ({ t: weighInAt(b), y: b.w, d: b.d, ...(bwTrend.byDay.has(b.d) ? { note: t('trend {0}', fmtNum(Math.round(bwTrend.byDay.get(b.d) * 10) / 10)) } : {}) }))
+  // Its tooltip also says when a weigh-in looks unusual (N17, lib/weigh-insights.js).
+  const bwOdd = useMemo(() => new Set(unusualReadings(S.bodyweight).map(x => x.d)), [S.bodyweight])
+  const bwNote = d => {
+    const note = [bwTrend.byDay.has(d) ? t('trend {0}', fmtNum(Math.round(bwTrend.byDay.get(d) * 10) / 10)) : '', bwOdd.has(d) ? t('Unusual') : ''].filter(Boolean).join(' · ')
+    return note ? { note } : {}
+  }
+  const bwPts = bwShown.map(b => ({ t: weighInAt(b), y: b.w, d: b.d, ...bwNote(b.d) }))
   const bw30 = S.bodyweight.filter(b => weighInAt(b) > now - 30 * 86400000)
   const bwDelta30 = bw30.length > 1 ? bw30[bw30.length - 1].w - bw30[0].w : null
   const workouts = S.workouts
@@ -1151,6 +1159,8 @@ export default function Stats() {
       <div className="chart"><LineChart points={bwPts} h={160} unit={S.unit} goal={S.targetW} trend={bwTrend.segs} /></div>
       {/* the weekly rate and, with one set, how it sits in its corridor (#759) */}
       {S.bodyweight.length > 0 && <WeightRate S={S} />}
+      {/* the weekday pattern and the unusual weigh-ins of the last month (N17) */}
+      {S.bodyweight.length > 0 && <WeighInsights S={S} onOpen={weighInsSheet} />}
       {/* every weigh-in, week by week with its average (Discord 'Weight') */}
       {S.bodyweight.length > 0 && <div className="row" style={{ justifyContent: 'flex-end', marginTop: 4 }}>
         <Button size="sm" variant="ghost" trailingIcon="chevronRight" onClick={weighInsSheet}>{t('All weigh-ins')}</Button>

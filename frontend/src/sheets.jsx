@@ -124,6 +124,7 @@ import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing }
 import { stampWorkout } from './lib/sync-merge.js'
 import { hrLabel } from './lib/heart-rate.js'
 import { weeklyWeights } from './lib/bodyweight.js'
+import { unusualReadings } from './lib/weigh-insights.js'
 import { workoutText } from './lib/workout-text.js'
 import ShareWorkout from './components/ShareWorkout.jsx'
 import { streakWeeks } from './lib/streak-explain.js'
@@ -521,7 +522,8 @@ export function bwSheet(opts = {}) {
 // Either way the toast offers Undo (#756): the weigh-in comes back as it was, and the store
 // records it as added back (stampDeletions, or the reading stamped anew), so a device that synced
 // the removal keeps it too. `dayShown` false leaves the date out (it heads the day's group).
-function WeighInRow({ d, r, unit, confirm = false, dayShown = true }) {
+// `odd` marks a weigh-in far from the weeks before it (N17, lib/weigh-insights.js).
+function WeighInRow({ d, r, unit, confirm = false, dayShown = true, odd = false }) {
   const time = readingTime(r)
   const delEntry = () => {
     let undo = null
@@ -544,7 +546,7 @@ function WeighInRow({ d, r, unit, confirm = false, dayShown = true }) {
     <button type="button" className="bw-when-btn small muted" onClick={() => bwSheet({ edit: { d, id: r.id } })} aria-label={t('Edit weigh-in') + ', ' + whenSaid}>
       {when}{r.src && r.src !== 'import' && <Icon name="heart" className="bw-src" />}
     </button>
-    <span className="row" style={{ gap: 12 }}><b>{fmtNum(r.w)} {unit}</b>
+    <span className="row" style={{ gap: 12 }}>{odd && <OddTag />}<b>{fmtNum(r.w)} {unit}</b>
       <button className="iconbtn" data-tour="weighin-del" style={{ width: 32, height: 30, borderRadius: 8, fontSize: 'var(--fs-subhead)', color: 'var(--red)' }} onClick={confirm ? ask : delEntry} aria-label={t('Delete weigh-in') + ', ' + whenSaid}><Icon name="trash" /></button></span>
   </div>
 }
@@ -554,7 +556,9 @@ function WeighInRow({ d, r, unit, confirm = false, dayShown = true }) {
 // moved from the week before, the numbers behind the curve on the card. The chart plots the
 // weekly means, since the swing from one morning to the next is what makes a single weigh-in
 // hard to read. The weeks start on the profile's first day of the week. A day with several
-// weigh-ins (#859) lists them all with their times, under the day's value.
+// weigh-ins (#859) lists them all with their times, under the day's value. A day whose value sits
+// far from the weeks before it carries an "Unusual" tag (N17): worth a look for a typo.
+const OddTag = () => <span className="tag nocap bw-odd">{t('Unusual')}</span>
 function WeighIns() {
   const st = useStore(s => s.S)
   const ws = weekStartOf(st)
@@ -562,6 +566,7 @@ function WeighIns() {
   const points = useMemo(() => [...weeks].reverse()
     .map(w => ({ t: new Date(w.key + 'T12:00:00').getTime(), y: Math.round(w.avg * 100) / 100, d: w.key })), [weeks])
   const n = useMemo(() => allReadings(st.bodyweight).length, [st.bodyweight])
+  const odd = useMemo(() => new Set(unusualReadings(st.bodyweight).map(x => x.d)), [st.bodyweight])
   const mode = dailyModeOf(st)
   if (!n) return <>
     <h3>{t('Weigh-ins')}</h3>
@@ -570,6 +575,7 @@ function WeighIns() {
   return <>
     <h3 style={{ marginBottom: 2 }}>{t('Weigh-ins')}</h3>
     <div className="muted small" style={{ marginBottom: 10 }}>{tn('{0} weigh-in', '{0} weigh-ins', n)}</div>
+    {odd.size > 0 && <div className="small dim" style={{ marginBottom: 10 }}>{t('Unusual means far from your weigh-ins of the weeks before. Worth a look for a typo, clothes or another scale.')}</div>}
     <div className="chart"><LineChart points={points} h={140} unit={st.unit} goal={st.targetW} /></div>
     <div className="small dim" style={{ marginTop: 6 }}>{t('Weekly average')}</div>
     {weeks.map(w => {
@@ -588,11 +594,11 @@ function WeighIns() {
         </div>
         <div className="list" style={{ gap: 0 }}>{w.entries.map(b => {
           const rs = readingsOf(b)
-          if (rs.length <= 1) return rs.map(r => <WeighInRow key={b.d + '|' + r.id} d={b.d} r={r} unit={st.unit} confirm />)
+          if (rs.length <= 1) return rs.map(r => <WeighInRow key={b.d + '|' + r.id} d={b.d} r={r} unit={st.unit} confirm odd={odd.has(b.d)} />)
           return <div key={b.d} data-day={b.d}>
             <div className="row between bw-day">
               <span className="small muted">{fmtDate(b.d, true)}</span>
-              <span className="small dim">{dailyLabel(mode, fmtNum(b.w) + ' ' + st.unit)}</span>
+              <span className="small dim row" style={{ gap: 8 }}>{odd.has(b.d) && <OddTag />}{dailyLabel(mode, fmtNum(b.w) + ' ' + st.unit)}</span>
             </div>
             {rs.map(r => <WeighInRow key={b.d + '|' + r.id} d={b.d} r={r} unit={st.unit} confirm dayShown={false} />)}
           </div>

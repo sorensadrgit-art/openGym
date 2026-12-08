@@ -6046,4 +6046,11 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym 在这个文件中找不到 Health Connect、Apple 健康或 Gadgetbridge 的数据。",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "请选择 FIT、GPX、TCX 或 CSV 文件，或健康 App 的导出文件。",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin、Apple 健康、Health Connect、Coros、Polar、Suunto、Gadgetbridge 或 CSV。",
+  // --- weigh-in insights (N17) ---
+  "{0} weigh-ins run about {1} heavier": "{0}：你的体重通常重约 {1}",
+  "{0} weigh-ins run about {1} lighter": "{0}：你的体重通常轻约 {1}",
+  "{0} recent weigh-in looks unusual": "最近有 {0} 次称重不太寻常",
+  "{0} recent weigh-ins look unusual": "最近有 {0} 次称重不太寻常",
+  "Unusual": "不寻常",
+  "Unusual means far from your weigh-ins of the weeks before. Worth a look for a typo, clothes or another scale.": "不寻常表示和你前几周的称重差很多。值得检查一下：是打错字、穿着衣服，还是换了体重秤。",
 }

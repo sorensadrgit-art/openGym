@@ -6037,4 +6037,11 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym šiame faile nerado Health Connect, Apple Health ar Gadgetbridge duomenų.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Pasirinkite FIT, GPX, TCX ar CSV failą arba sveikatos programėlės eksportą.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge arba CSV.",
+  // --- weigh-in insights (N17) ---
+  "{0} weigh-ins run about {1} heavier": "{0}: jūsų svoris būna maždaug {1} didesnis",
+  "{0} weigh-ins run about {1} lighter": "{0}: jūsų svoris būna maždaug {1} mažesnis",
+  "{0} recent weigh-in looks unusual": "{0} neseniai atliktas matavimas atrodo neįprastas",
+  "{0} recent weigh-ins look unusual": { one: "{0} neseniai atliktas matavimas atrodo neįprastas", few: "{0} neseniai atlikti matavimai atrodo neįprasti", many: "{0} neseniai atlikto matavimo atrodo neįprasti", other: "{0} neseniai atliktų matavimų atrodo neįprasti" },
+  "Unusual": "Neįprastas",
+  "Unusual means far from your weigh-ins of the weeks before. Worth a look for a typo, clothes or another scale.": "Neįprastas reiškia toli nuo jūsų ankstesnių savaičių matavimų. Verta patikrinti: rašybos klaida, drabužiai ar kitos svarstyklės.",
 }

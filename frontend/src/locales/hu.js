@@ -6049,4 +6049,11 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "Az openGym nem talált Health Connect-, Apple Health- vagy Gadgetbridge-adatot ebben a fájlban.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Válassz egy FIT-, GPX-, TCX- vagy CSV-fájlt, vagy egy egészségügyi app exportját.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge vagy egy CSV.",
+  // --- weigh-in insights (N17) ---
+  "{0} weigh-ins run about {1} heavier": "{0}: a méréseid nagyjából {1} értékkel magasabbak",
+  "{0} weigh-ins run about {1} lighter": "{0}: a méréseid nagyjából {1} értékkel alacsonyabbak",
+  "{0} recent weigh-in looks unusual": "{0} friss mérés szokatlannak tűnik",
+  "{0} recent weigh-ins look unusual": "{0} friss mérés szokatlannak tűnik",
+  "Unusual": "Szokatlan",
+  "Unusual means far from your weigh-ins of the weeks before. Worth a look for a typo, clothes or another scale.": "Szokatlan: messze esik az előző hetek méréseitől. Érdemes megnézni, nem elírás, ruha vagy másik mérleg okozza-e.",
 }

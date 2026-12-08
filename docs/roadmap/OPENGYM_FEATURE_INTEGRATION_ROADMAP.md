@@ -112,6 +112,12 @@ Phase 11 as built ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDI
 |---|---|---|
 | N23 | `lib/health-records.js` and one adapter per source (`fit-health.js`, `track-files.js`, `apple-health.js`, `health-csv.js`, `health-connect.js`, `gadgetbridge.js`); `sqlite-read.js`, `unzip.js`; `HealthImportSheet.jsx` behind the Watch or health app card | Read on the device, never uploaded. Daily vitals sync in `S.vitals` unless Keep vitals on this device only is on. No new dependency; sports-lib and fit-file-parser left the app bundle. Acceptance with real Health Connect and Gadgetbridge exports is open (D17). |
 
+N17 built (2026-12-08):
+
+| Item | Where | Note |
+|---|---|---|
+| N17 | `lib/weigh-insights.js` weekdayPattern, unusualReadings, recentUnusual; `components/WeighInsights.jsx` under the weekly rate on Home and Stats; the "Unusual" tag in All weigh-ins and in the chart tooltips | "Monday weigh-ins run about 0.6 kg heavier": each weigh-in against N2's trend as it stood the day before, per weekday over the last 26 weeks, the weekdays' mean taken out (so a cut's lag cancels); at least 5 weigh-ins per weekday and 3 such weekdays; shown from 0.3 kg (0.6 lb). Unusual: \|z\| ≥ 2.5 against the 28 days before, at least 8 weigh-ins, spread floored at 0.5 % of body weight; a flagged one leaves later windows, and a weight that stays at its new level is not flagged. No new stored state. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.

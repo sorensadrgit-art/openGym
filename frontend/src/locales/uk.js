@@ -6043,4 +6043,11 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym не знайшов у цьому файлі даних Health Connect, Apple Здоров’я чи Gadgetbridge.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Виберіть файл FIT, GPX, TCX чи CSV або експорт із застосунку здоров’я.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Здоров’я, Health Connect, Coros, Polar, Suunto, Gadgetbridge або CSV.",
+  // --- weigh-in insights (N17) ---
+  "{0} weigh-ins run about {1} heavier": "{0}: твоя вага зазвичай приблизно на {1} більша",
+  "{0} weigh-ins run about {1} lighter": "{0}: твоя вага зазвичай приблизно на {1} менша",
+  "{0} recent weigh-in looks unusual": "{0} нещодавнє зважування виглядає незвично",
+  "{0} recent weigh-ins look unusual": { one: "{0} нещодавнє зважування виглядає незвично", few: "{0} нещодавні зважування виглядають незвично", many: "{0} нещодавніх зважувань виглядають незвично", other: "{0} нещодавнього зважування виглядають незвично" },
+  "Unusual": "Незвично",
+  "Unusual means far from your weigh-ins of the weeks before. Worth a look for a typo, clothes or another scale.": "Незвично означає далеко від твоїх зважувань за попередні тижні. Варто перевірити: помилка введення, одяг чи інші ваги.",
 }

@@ -6012,4 +6012,11 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym không tìm thấy dữ liệu Health Connect, Apple Health hay Gadgetbridge trong tệp này.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Chọn một tệp FIT, GPX, TCX hoặc CSV, hoặc tệp xuất từ một ứng dụng sức khỏe.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge hoặc một tệp CSV.",
+  // --- weigh-in insights (N17) ---
+  "{0} weigh-ins run about {1} heavier": "{0}: cân nặng của bạn thường cao hơn khoảng {1}",
+  "{0} weigh-ins run about {1} lighter": "{0}: cân nặng của bạn thường thấp hơn khoảng {1}",
+  "{0} recent weigh-in looks unusual": "{0} lần cân gần đây trông bất thường",
+  "{0} recent weigh-ins look unusual": "{0} lần cân gần đây trông bất thường",
+  "Unusual": "Bất thường",
+  "Unusual means far from your weigh-ins of the weeks before. Worth a look for a typo, clothes or another scale.": "Bất thường nghĩa là khác xa các lần cân trong những tuần trước. Nên kiểm tra xem có gõ nhầm, mặc quần áo hay dùng cân khác không.",
 };

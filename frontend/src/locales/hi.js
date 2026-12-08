@@ -6046,4 +6046,11 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym को इस फ़ाइल में Health Connect, Apple Health या Gadgetbridge का कोई डेटा नहीं मिला।",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "कोई FIT, GPX, TCX या CSV फ़ाइल चुनें, या किसी हेल्थ ऐप का एक्सपोर्ट।",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge या एक CSV।",
+  // --- weigh-in insights (N17) ---
+  "{0} weigh-ins run about {1} heavier": "{0}: आपका वज़न आम तौर पर लगभग {1} ज़्यादा आता है",
+  "{0} weigh-ins run about {1} lighter": "{0}: आपका वज़न आम तौर पर लगभग {1} कम आता है",
+  "{0} recent weigh-in looks unusual": "हाल का {0} वज़न मापन असामान्य लगता है",
+  "{0} recent weigh-ins look unusual": "हाल के {0} वज़न मापन असामान्य लगते हैं",
+  "Unusual": "असामान्य",
+  "Unusual means far from your weigh-ins of the weeks before. Worth a look for a typo, clothes or another scale.": "असामान्य का मतलब है पिछले हफ़्तों के आपके वज़न मापन से काफ़ी अलग। एक बार देख लें: टाइपो, कपड़े या कोई दूसरा तराज़ू।",
 }

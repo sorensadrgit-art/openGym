@@ -4550,5 +4550,12 @@ export const PT_BR_OVERRIDES = {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "O openGym não encontrou dados do Health Connect, Apple Saúde ou Gadgetbridge neste arquivo.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Escolha um arquivo FIT, GPX, TCX ou CSV, ou a exportação de um app de saúde.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Saúde, Health Connect, Coros, Polar, Suunto, Gadgetbridge ou um CSV.",
+  // --- weigh-in insights (N17) ---
+  "{0} weigh-ins run about {1} heavier": "{0}: suas pesagens ficam cerca de {1} acima",
+  "{0} weigh-ins run about {1} lighter": "{0}: suas pesagens ficam cerca de {1} abaixo",
+  "{0} recent weigh-in looks unusual": "{0} pesagem recente parece incomum",
+  "{0} recent weigh-ins look unusual": "{0} pesagens recentes parecem incomuns",
+  "Unusual": "Incomum",
+  "Unusual means far from your weigh-ins of the weeks before. Worth a look for a typo, clothes or another scale.": "Incomum quer dizer longe das suas pesagens das semanas anteriores. Vale conferir se é um erro de digitação, a roupa ou outra balança.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

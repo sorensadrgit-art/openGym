@@ -515,6 +515,9 @@ h4.sec{
 /* one line of icon, words and chevron: the words wrap inside their own box, the chevron stays at the end */
 .bw-rate{flex-wrap:nowrap}
 .bw-rate-t{min-width:0}
+/* N17: the weekday pattern is a line of text, not a button; an unusual weigh-in's tag in the list */
+.bw-insight{margin-top:0;cursor:default}
+.tag.bw-odd{color:var(--gold-ink)}
 .rate-range{display:grid;gap:8px;margin:14px 0 8px}
 
 /* ----------------------------------------------------------------- card -- */
