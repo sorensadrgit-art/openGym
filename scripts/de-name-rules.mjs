@@ -17,7 +17,10 @@ export const BODY_WEIGHT = 'body weight'
 // per-exercise fallback in exerciseNameFor keeps their English title), so that what ships is
 // only what a German speaker has actually read. Reviewing one means deleting its id here and
 // adding its name to de.json; the test enforces that the two stay in step.
-export const AWAITING_REVIEW = new Set(['0844', '2203', '2209'])
+export const AWAITING_REVIEW = new Set(['0844', '2203', '2209',
+  // Filed as body weight until the rings became its equipment (suspension trainer); its German
+  // name is still the English "Straddle Maltese" and waits for a native speaker.
+  '3314'])
 
 export const stagedExercises = EXDB =>
   EXDB.filter(exercise => exercise.eq && exercise.eq !== BODY_WEIGHT && !AWAITING_REVIEW.has(exercise.id))

@@ -134,6 +134,26 @@ describe('kit the name does not mention (catalogue "needs")', () => {
     }
   })
 
+  // Skin the cat, the levers and the hangs are tagged plain body weight and their names say no
+  // "hanging"; a bare-floor profile was offered them (sorensadrgit-art/openGym PR 226 review).
+  test('moves done hanging from a bar need a pull-up bar', () => {
+    for (const id of ['3304', '3296', '3297', '1357', '0807', '4770']) {
+      expect(accessoriesOf(EXIDX[id])).toEqual(['pull-up bar'])
+      expect(exAvailable(profile([]), EXIDX[id])).toBe(false)
+      expect(exAvailable(profile(['pull-up bar']), EXIDX[id])).toBe(true)
+    }
+  })
+
+  // Rings and suspension straps are one catalogue value, "suspension trainer" (as on ring rollout
+  // and every "suspender" row); the suspended row and ring dips were filed as body weight.
+  test('suspension and ring moves need the suspension trainer', () => {
+    for (const id of ['0808', '0806', '0805', '0809', '0498', '0677', '3314']) {
+      expect(EXIDX[id].eq).toBe('suspension trainer')
+      expect(exAvailable(profile([]), EXIDX[id])).toBe(false)
+      expect(exAvailable(profile(['suspension trainer']), EXIDX[id])).toBe(true)
+    }
+  })
+
   test('a floor pullover stays benchless', () => {
     expect(accessoriesOf(EXIDX['4318'])).toEqual([])
   })

@@ -11,6 +11,9 @@
   ],
   "category": "isometric",
   "hold": true,
+  "needs": [
+    "pull-up bar"
+  ],
   "description": "A hang from a hangboard using an open hand grip. It builds finger strength with less strain on your joints.",
   "instructions": [
     "Grip the edge with fingers extended and a slight arch.",
