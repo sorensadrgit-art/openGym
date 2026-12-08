@@ -95,8 +95,8 @@ const KIT_OF = {
   band: 'band', 'resistance band': 'band',
   'suspension trainer': 'suspension'
 }
-export const KIT = ['bodyweight', 'pull-up bar', 'bench', 'dumbbell', 'kettlebell', 'barbell', 'band', 'cable', 'machine', 'suspension', 'other']
-export const KIT_NAMES = { bodyweight: 'Nothing, just me', 'pull-up bar': 'Pull-up bar', bench: 'Bench', dumbbell: 'Dumbbells', kettlebell: 'Kettlebell', barbell: 'Barbell', band: 'Bands', cable: 'Cable', machine: 'Machines', suspension: 'Suspension trainer', other: 'Other small kit' }
+export const KIT = ['bodyweight', 'pull-up bar', 'dip bars', 'bench', 'dumbbell', 'kettlebell', 'barbell', 'band', 'cable', 'machine', 'suspension', 'other']
+export const KIT_NAMES = { bodyweight: 'Nothing, just me', 'pull-up bar': 'Pull-up bar', 'dip bars': 'Dip bars', bench: 'Bench', dumbbell: 'Dumbbells', kettlebell: 'Kettlebell', barbell: 'Barbell', band: 'Bands', cable: 'Cable', machine: 'Machines', suspension: 'Suspension trainer', other: 'Other small kit' }
 const NAME_BAR = /pull-?up|chin-?up|hanging|muscle-?up|\bbar hang/
 const NAME_BENCH = /bench|incline|decline/
 
@@ -110,6 +110,7 @@ export function kitOf(e) {
   }
   const needs = new Set(e.needs || [])
   if (needs.has('pull-up bar') || NAME_BAR.test(e.n)) out.add('pull-up bar')
+  if (needs.has('dip bars')) out.add('dip bars')
   if (needs.has('bench') || NAME_BENCH.test(e.n)) out.add('bench')
   return [...out]
 }
@@ -418,7 +419,7 @@ export function equipmentWords(r, cat) {
   r.sessions.forEach(s => s.exercises.forEach(x => {
     const e = cat.get(x.id)
     if (e?.eq && e.eq !== 'body weight') eq.add(e.eq)
-    kitOf(e).forEach(k => { if (k === 'pull-up bar' || k === 'bench') eq.add(k) })
+    kitOf(e).forEach(k => { if (k === 'pull-up bar' || k === 'dip bars' || k === 'bench') eq.add(k) })
   }))
   return [...eq].sort()
 }

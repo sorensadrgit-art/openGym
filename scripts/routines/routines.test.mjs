@@ -137,6 +137,7 @@ test('kit, volume and focus are read off the exercises', () => {
   assert.deepEqual(kitOf(cat.get('0652')), ['pull-up bar'])
   assert.deepEqual(kitOf(cat.get('0662')), [])
   assert.deepEqual(kitOf(cat.get('0025')).sort(), ['barbell', 'bench'])
+  assert.deepEqual(kitOf(cat.get('0251')), ['dip bars'], 'chest dips need dip bars, read off the catalogue\'s needs')
   const r = check(good()).routine
   const v = weeklyVolume(r, cat)
   assert.equal(v.lats, 3 * 2)               // 3 sets of pull-ups, Bar A twice a week
@@ -153,6 +154,14 @@ test('the index entry is one the app reads', () => {
   assert.deepEqual(entries[0].equipment, ['pull-up bar'])
   assert.deepEqual(entries[0].schedule, [[1, 0], [3, 1], [5, 0]])
   assert.equal(entries[0].sessions[0].exercises[1].sec, 40)
+})
+
+test('dips put dip bars on the page and in the app\'s index', () => {
+  const raw = good()
+  raw.sessions[1].exercises.push({ id: '0251', sets: 3, reps: 8 })
+  const r = check(raw).routine
+  assert.deepEqual(factsOf(r, cat).kit, ['pull-up bar', 'dip bars'])
+  assert.deepEqual(indexEntry(r, cat, 'https://opengym.ch/routines/pullup-test/').equipment, ['dip bars', 'pull-up bar'])
 })
 
 test('the plan file is the app\'s format, with the week', () => {
@@ -371,7 +380,7 @@ test('library: each option, alone, lists exactly the routines that have it', () 
   for (const g of ['strength', 'muscle', 'general', 'fatloss', 'endurance']) assert.deepEqual(real({ goal: [g] }), expect(r => r.g === g), g)
   for (const d of [1, 2, 3, 4, 5, 6, 7]) assert.deepEqual(real({ days: [String(d)] }), expect(r => r.n === d), 'days ' + d)
   for (const l of ['beginner', 'intermediate', 'advanced']) assert.deepEqual(real({ level: [l] }), expect(r => r.l === l), l)
-  for (const k of ['pull-up bar', 'bench', 'dumbbell', 'kettlebell', 'barbell', 'band', 'cable', 'machine']) {
+  for (const k of ['pull-up bar', 'dip bars', 'bench', 'dumbbell', 'kettlebell', 'barbell', 'band', 'cable', 'machine']) {
     const got = real({ kit: [k] })
     assert.deepEqual(got, expect(r => r.k.includes(k)), k)
     assert.ok(got.every(s => built.list.find(r => r.s === s).k.includes(k)), k + ': every result uses it')
