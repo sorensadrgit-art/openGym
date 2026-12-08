@@ -302,3 +302,13 @@ describe('planOptsFor', () => {
     expect(t.calves).toEqual(targetOf({}, 'calves'))
   })
 })
+
+describe('the bundle', () => {
+  // lib/starter.js is in the first load; planner.js brings the generator and its 1,209-exercise
+  // pool, which only Find my plan needs, so starter.js reads the session estimate elsewhere.
+  it('keeps the generator out of lib/starter.js', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync(new URL('./starter.js', import.meta.url), 'utf8')
+    expect(src).not.toMatch(/from '\.\/planner\.js'/)
+  })
+})

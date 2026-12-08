@@ -7,6 +7,9 @@ export const WEEKDAYS = Object.freeze({ 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5]
 
 // What the estimate assumes between sets when nothing else is said, in seconds.
 export const DEFAULT_REST = 90;
+// What the estimate assumes between sets for a starter plan used as written.
+const WRITTEN_REST = { '5x5': 180 };
+export const writtenRestFor = id => WRITTEN_REST[id] || DEFAULT_REST;
 
 const WORK_SEC = 40, SETUP_SEC = 60, WARMUP_SEC = 300;
 const isTimed = line => line[3] === 'time';

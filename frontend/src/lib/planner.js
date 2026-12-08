@@ -21,7 +21,7 @@
 // Ticking a limitation only ever makes the plan gentler. It diagnoses nothing, is never stored,
 // and two of the answers add a line asking the person to check with a professional first.
 import { STARTER_PLANS } from '../../../api/coach/core/starter-plans.js'
-import { WEEKDAYS, DEFAULT_REST, sessionMinutes } from '../../../api/coach/core/session-minutes.js'
+import { WEEKDAYS, DEFAULT_REST, sessionMinutes, writtenRestFor } from '../../../api/coach/core/session-minutes.js'
 import { BUCKET_KIT } from '../../../api/coach/core/plan-kit.js'
 import { targetsFor, generatePlan } from '../../../api/coach/core/plan-generator.js'
 import { NAMES, EMOJI } from '../../../api/coach/core/plan-coach.js'
@@ -93,9 +93,8 @@ const TRAINED_DOSE = {
   mobility: { sets: 2, reps: 12, rest: 60 },
 }
 const GENTLE_DOSE = { sets: 2, reps: 12, rest: 90 }
-// What the estimate assumes between sets when the plan is left as written.
-const WRITTEN_REST = { '5x5': 180 }
-export const writtenRestFor = id => WRITTEN_REST[id] || DEFAULT_REST
+// What the estimate assumes between sets when the plan is left as written (session-minutes.js).
+export { writtenRestFor }
 
 function doseFor(a, planId, caution) {
   if (caution) return { ...GENTLE_DOSE }
