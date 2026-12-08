@@ -76,6 +76,17 @@ describe('bench and pull-up bar', () => {
     expect(accessoriesOf({ eq: 'dumbbell' })).toEqual([])
   })
 
+  test('a neck drill, a knee stretch or a band hung off the barbell needs no bar', () => {
+    for (const id of ['3149', '5062', '5063', '4509', '1935', '3184', '3186']) {
+      expect(accessoriesOf(EXIDX[id]), EXIDX[id].n).toEqual([])
+      expect(exAvailable(profile(EXIDX[id].eq === 'body weight' ? [] : [EXIDX[id].eq]), EXIDX[id]), EXIDX[id].n).toBe(true)
+    }
+    // The bench is still read off the name.
+    expect(accessoriesOf(EXIDX['3185'])).toEqual(['bench'])
+    // Real bar work keeps its bar, a stretch included.
+    for (const id of ['0652', '1326', '0472', '5055', '0466']) expect(accessoriesOf(EXIDX[id]), EXIDX[id].n).toContain('pull-up bar')
+  })
+
   test('machines with their own bench or bar are left alone', () => {
     expect(accessoriesOf(ex('lever incline chest press', 'leverage machine'))).toEqual([])
     expect(accessoriesOf(ex('assisted pull-up', 'assisted'))).toEqual([])

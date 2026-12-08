@@ -103,6 +103,7 @@ export const KIT_NAMES = { bodyweight: 'Nothing, just me', 'pull-up bar': 'Pull-
 const SELF_CONTAINED = new Set(['leverage machine', 'sled machine', 'assisted'])
 const NO_TILT_BENCH = /push[- ]?ups?\b|pushups?\b|plank|pushdown|push press|jump|against (the |a )?wall|on (a )?box|chair|smith bar|suspender|stability ball|step[- ]?up|treadmill|walk|run\b|sprint|bike|cycl/
 const NAME_BAR = /pull-up|pull up|chin-up|\bchin\b|hanging|dead hang|muscle-up|muscle up/
+const NO_BAR = /\bchin tucks?\b|\bchin to chest\b|\bknee pull[- ]?up\b|\bhanging band\b/
 const NAME_BENCH = /\bbench(es)?\b/
 const TILT = /\bincline\b|\bdecline\b/
 
@@ -117,7 +118,7 @@ export function kitOf(e) {
   if (e.n && !SELF_CONTAINED.has(e.eq)) {
     const n = e.n.toLowerCase()
     const needs = new Set(e.needs || [])
-    if (needs.has('pull-up bar') || NAME_BAR.test(n)) out.add('pull-up bar')
+    if (needs.has('pull-up bar') || (NAME_BAR.test(n) && !NO_BAR.test(n))) out.add('pull-up bar')
     if (needs.has('dip bars')) out.add('dip bars')
     if (needs.has('bench') || needs.has('adjustable bench') || NAME_BENCH.test(n) || (TILT.test(n) && !NO_TILT_BENCH.test(n))) out.add('bench')
   }
