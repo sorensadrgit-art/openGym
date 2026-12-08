@@ -5989,4 +5989,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "세트 합계 {1}회 중 {0}회로 지난번보다 늘었습니다. 같은 무게로 다시.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "세트 합계 {1}회 중 {0}회. 같은 무게로 다시 ({3}번 중 {2}번 남음).",
   "If every rep is done: {0}": "모든 반복을 해내면: {0}",
+  "Starts at {0}": "{0}부터 시작",
 }

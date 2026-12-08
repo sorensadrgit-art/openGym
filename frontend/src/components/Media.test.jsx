@@ -58,6 +58,16 @@ describe('inline YouTube', () => {
     expect(host.querySelector('iframe')).toBeNull()
     open.mockRestore()
   })
+  it('starts the player where the pasted link starts, and says so on the card (N11)', () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    mount({ notes: 'https://youtu.be/99QhMQoxmOk?t=1m30s' })
+    expect(host.querySelector('.youtube-video .exlink-sub').textContent).toBe('Plays from YouTube, and only once you tap · Starts at 1:30')
+    act(() => host.querySelector('.youtube-video button').click())
+    expect(host.querySelector('iframe').src).toBe('https://www.youtube-nocookie.com/embed/99QhMQoxmOk?autoplay=1&playsinline=1&start=90')
+    act(() => host.querySelectorAll('.youtube-actions button')[1].click())
+    expect(open).toHaveBeenCalledWith('https://www.youtube.com/watch?v=99QhMQoxmOk&t=90s', '_blank', 'noopener,noreferrer')
+    open.mockRestore()
+  })
   it('says on the card that the video comes from YouTube, and only after the tap', () => {
     mount({ notes: url })
     expect(host.querySelector('.youtube-video .exlink-sub').textContent).toBe('Plays from YouTube, and only once you tap')

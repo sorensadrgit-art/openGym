@@ -15,6 +15,23 @@ export function youtubeId(value) {
   } catch { return null }
 }
 
+// Where a pasted link starts (N11, backlog #1015): `t=90`, `t=90s`, `t=1m30s`, `t=1h2m3s` or
+// `start=90`, in the query or after #. Whole seconds, at most a day; 0 when there is none, it is
+// malformed, or the link is not a YouTube video. Only a number crosses into the player's URL.
+const MAX_START = 86400
+export function youtubeStart(value) {
+  if (!youtubeId(value)) return 0
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value)
+    const hash = new URLSearchParams(url.hash.replace(/^#/, ''))
+    const raw = url.searchParams.get('t') ?? url.searchParams.get('start') ?? hash.get('t') ?? hash.get('start')
+    const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(String(raw ?? '').trim())
+    if (!raw || !m) return 0
+    const sec = (Number(m[1]) || 0) * 3600 + (Number(m[2]) || 0) * 60 + (Number(m[3]) || 0)
+    return sec > 0 && sec <= MAX_START ? sec : 0
+  } catch { return 0 }
+}
+
 export function youtubeLinks(notes = '') {
   return [...new Map((String(notes).match(/https?:\/\/[^\s<>";]+/g) || [])
     .map(url => [youtubeId(url), url]).filter(([id]) => id)).values()]

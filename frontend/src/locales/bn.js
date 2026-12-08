@@ -6068,4 +6068,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "আপনার সেটগুলো মিলে {1}-এর মধ্যে {0} রেপ, আগের চেয়ে বেশি। আবার একই ওজন।",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "আপনার সেটগুলো মিলে {1}-এর মধ্যে {0} রেপ। আবার একই ওজন ({3}-এর মধ্যে {2} বাকি)।",
   "If every rep is done: {0}": "প্রতিটি রেপ করা হলে: {0}",
+  "Starts at {0}": "{0} থেকে শুরু",
 }

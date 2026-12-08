@@ -6000,4 +6000,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "เซ็ตของคุณรวมได้ {0} จาก {1} ครั้ง มากกว่าครั้งก่อน ใช้น้ำหนักเดิมอีกครั้ง",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "เซ็ตของคุณรวมได้ {0} จาก {1} ครั้ง ใช้น้ำหนักเดิมอีกครั้ง (เหลือ {2} จาก {3})",
   "If every rep is done: {0}": "ถ้าทำครบทุกครั้ง: {0}",
+  "Starts at {0}": "เริ่มที่ {0}",
 }

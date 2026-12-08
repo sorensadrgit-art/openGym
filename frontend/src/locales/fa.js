@@ -5955,4 +5955,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "ست‌هایتان روی هم {0} از {1} تکرار شد، بیشتر از قبل. دوباره همان وزن.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "ست‌هایتان روی هم {0} از {1} تکرار شد. دوباره همان وزن ({2} از {3} مانده).",
   "If every rep is done: {0}": "اگر همهٔ تکرارها انجام شود: {0}",
+  "Starts at {0}": "شروع از {0}",
 }

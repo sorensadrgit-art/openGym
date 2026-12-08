@@ -5989,4 +5989,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "आपके सेट मिलाकर {1} में से {0} रेप्स हुए, पहले से ज़्यादा। फिर वही वज़न।",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "आपके सेट मिलाकर {1} में से {0} रेप्स हुए। फिर वही वज़न ({3} में से {2} बाकी)।",
   "If every rep is done: {0}": "अगर हर रेप पूरा हो: {0}",
+  "Starts at {0}": "{0} से शुरू",
 }

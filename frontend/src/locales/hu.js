@@ -5992,4 +5992,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "A sorozataid összesen {0}/{1} ismétlést adtak, többet, mint korábban. Újra ugyanaz a súly.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "A sorozataid összesen {0}/{1} ismétlést adtak. Újra ugyanaz a súly (még {2}/{3}).",
   "If every rep is done: {0}": "Ha minden ismétlés megvan: {0}",
+  "Starts at {0}": "Kezdés: {0}",
 }

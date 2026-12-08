@@ -5954,4 +5954,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Set Anda berjumlah {0} dari {1} repetisi, lebih banyak dari sebelumnya. Beban yang sama lagi.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Set Anda berjumlah {0} dari {1} repetisi. Beban yang sama lagi ({2} dari {3} tersisa).",
   "If every rep is done: {0}": "Jika setiap repetisi selesai: {0}",
+  "Starts at {0}": "Mulai dari {0}",
 };

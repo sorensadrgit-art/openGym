@@ -6044,4 +6044,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "مجموع مجموعاتك {0} من {1} تكرارًا، أكثر من قبل. الوزن نفسه مرة أخرى.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "مجموع مجموعاتك {0} من {1} تكرارًا. الوزن نفسه مرة أخرى (متبقٍ {2} من {3}).",
   "If every rep is done: {0}": "إذا أُنجز كل تكرار: {0}",
+  "Starts at {0}": "يبدأ عند {0}",
 }

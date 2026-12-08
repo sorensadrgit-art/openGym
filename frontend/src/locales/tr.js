@@ -5989,4 +5989,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Setlerin toplam {1} tekrarın {0} tanesini etti, öncekinden fazla. Yine aynı ağırlık.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Setlerin toplam {1} tekrarın {0} tanesini etti. Yine aynı ağırlık ({3} içinden {2} kaldı).",
   "If every rep is done: {0}": "Her tekrar yapılırsa: {0}",
+  "Starts at {0}": "{0} anından başlar",
 }

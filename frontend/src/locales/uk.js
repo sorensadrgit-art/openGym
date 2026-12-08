@@ -5986,4 +5986,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Ваші підходи дали в сумі {0} з {1} повторень, більше, ніж раніше. Та сама вага знову.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Ваші підходи дали в сумі {0} з {1} повторень. Та сама вага знову (лишилося {2} з {3}).",
   "If every rep is done: {0}": "Якщо зробити всі повторення: {0}",
+  "Starts at {0}": "Починається з {0}",
 }

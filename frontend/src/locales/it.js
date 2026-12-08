@@ -5999,4 +5999,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Le tue serie hanno sommato {0} ripetizioni su {1}, più di prima. Di nuovo lo stesso peso.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Le tue serie hanno sommato {0} ripetizioni su {1}. Di nuovo lo stesso peso (mancano {2} su {3}).",
   "If every rep is done: {0}": "Se fai ogni ripetizione: {0}",
+  "Starts at {0}": "Parte da {0}",
 }

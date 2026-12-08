@@ -5989,4 +5989,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "各组合计 {0}/{1} 次，比上次多。再用同样的重量。",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "各组合计 {0}/{1} 次。再用同样的重量（还剩 {2}/{3}）。",
   "If every rep is done: {0}": "如果每次都完成：{0}",
+  "Starts at {0}": "从 {0} 开始",
 }

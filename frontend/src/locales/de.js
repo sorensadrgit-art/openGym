@@ -6009,4 +6009,5 @@ export default {
   "Your sets added up to {0} of {1} reps, more than before. Same weight again.": "Deine Sätze ergaben zusammen {0} von {1} Wiederholungen, mehr als zuvor. Noch einmal dasselbe Gewicht.",
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Deine Sätze ergaben zusammen {0} von {1} Wiederholungen. Noch einmal dasselbe Gewicht (noch {2} von {3}).",
   "If every rep is done: {0}": "Wenn jede Wiederholung gelingt: {0}",
+  "Starts at {0}": "Beginnt bei {0}",
 }
