@@ -5956,4 +5956,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "일부 운동은 힘든 1세트만 해서, 주어진 시간 안에 모든 근육이 조금씩 운동하게 합니다.",
   "{0} reps a set to start.": "처음에는 세트당 {0}회로 시작합니다.",
   "Upper / Lower and Push / Pull / Legs": "상체 / 하체 및 푸시 / 풀 / 레그",
+  "aim for {0}, about {1}": "목표 {0}, 약 {1}",
 }

@@ -5922,4 +5922,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "بعضی تمرین‌ها فقط یک ست سنگین است تا هر عضله در زمانی که دارید کمی کار بگیرد.",
   "{0} reps a set to start.": "برای شروع، هر ست {0} تکرار.",
   "Upper / Lower and Push / Pull / Legs": "بالاتنه / پایین‌تنه و پوش / پول / پا",
+  "aim for {0}, about {1}": "هدف: {0}، حدود {1}",
 }

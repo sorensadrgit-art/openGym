@@ -5956,4 +5956,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "有些动作只做一组高强度组，让每块肌肉在你有的时间内都练到一些。",
   "{0} reps a set to start.": "先从每组 {0} 次开始。",
   "Upper / Lower and Push / Pull / Legs": "上半身 / 下半身与推 / 拉 / 腿",
+  "aim for {0}, about {1}": "目标 {0}，约 {1}",
 }

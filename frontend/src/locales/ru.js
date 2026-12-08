@@ -5960,4 +5960,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "Некоторые упражнения выполняются в один тяжёлый подход, чтобы за доступное время каждая мышца получила хоть какую-то нагрузку.",
   "{0} reps a set to start.": "Для начала {0} повторений в подходе.",
   "Upper / Lower and Push / Pull / Legs": "Верх / Низ и Push / Pull / Ноги",
+  "aim for {0}, about {1}": "цель {0}, около {1}",
 }

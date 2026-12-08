@@ -5956,4 +5956,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "कुछ एक्सरसाइज़ सिर्फ़ एक कठिन सेट हैं, ताकि आपके पास जितना समय है उसमें हर मांसपेशी को कुछ काम मिले।",
   "{0} reps a set to start.": "शुरुआत के लिए हर सेट में {0} रेप्स।",
   "Upper / Lower and Push / Pull / Legs": "ऊपरी / निचला और पुश / पुल / लेग्स",
+  "aim for {0}, about {1}": "लक्ष्य {0}, लगभग {1}",
 }

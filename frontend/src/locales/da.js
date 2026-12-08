@@ -5896,4 +5896,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "Nogle øvelser er ét hårdt sæt, så hver muskel får noget arbejde på den tid, du har.",
   "{0} reps a set to start.": "{0} gentagelser pr. sæt til at starte med.",
   "Upper / Lower and Push / Pull / Legs": "Overkrop / Underkrop og Push / Pull / Ben",
+  "aim for {0}, about {1}": "gå efter {0}, ca. {1}",
 }

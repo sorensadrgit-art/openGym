@@ -5959,4 +5959,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "Néhány gyakorlat egyetlen kemény sorozat, hogy a rendelkezésedre álló időben minden izom kapjon valamennyi munkát.",
   "{0} reps a set to start.": "Kezdésnek {0} ismétlés sorozatonként.",
   "Upper / Lower and Push / Pull / Legs": "Felső / Alsó és Push / Pull / Legs",
+  "aim for {0}, about {1}": "cél: {0}, kb. {1}",
 }

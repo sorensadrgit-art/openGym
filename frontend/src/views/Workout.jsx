@@ -1105,7 +1105,9 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
     {guidance && onProgressionSettings && <button type="button" className={'progline' + (plan.kind === 'deload' ? ' warn' : '')}
       onClick={onProgressionSettings}>
       <Icon name={plan.kind === 'up' ? 'arrowUp' : plan.kind === 'deload' || plan.prog?.deload || plan.layoff ? 'arrowDown' : plan.kind === 'programme' ? 'calendar' : 'lightbulb'} />
-      <span><strong>{t(guidance.policyLabel)}</strong> · {t(...guidance.why)}{guidance.prog?.rpe != null && <> · {t('aim for {0}', (r => `${r.k} ${fmtNum(r.v)}`)(rpeAs(guidance.prog.rpe, effortOf(S))))}</>}</span>
+      <span><strong>{t(guidance.policyLabel)}</strong> · {t(...guidance.why)}{guidance.prog?.rpe != null && <> · {(r => guidance.prog.rpeW > 0
+        ? t('aim for {0}, about {1}', `${r.k} ${fmtNum(r.v)}`, fmtWeight(guidance.prog.rpeW, S.unit))
+        : t('aim for {0}', `${r.k} ${fmtNum(r.v)}`))(rpeAs(guidance.prog.rpe, effortOf(S)))}</>}</span>
       <span className="vh">{inEx(t('Open exercise settings'))}</span>
     </button>}
     {/* The skill ladder (lib/ladders.js): the next rung, and one tap to put it in the routine. */}

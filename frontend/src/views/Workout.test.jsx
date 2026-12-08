@@ -1151,6 +1151,19 @@ describe('progression guidance', () => {
       .toContain('Linear progression · Every rep last time. 2.5 kg more.')
   })
 
+  it('puts the weight a programme\'s RPE target comes to beside it (N1)', async () => {
+    await mount([exercise('plain-bench', [false, false, false], {
+      plan: {
+        policy: 'linear', kind: 'programme',
+        why: ['Week {0} of {1}', 1, 3],
+        prog: { week: 1, weeks: 3, rpe: 8, rpeW: 95 },
+      },
+    })])
+
+    expect(container.querySelector('.progline')?.textContent)
+      .toContain('Programme · Week 1 of 3 · aim for RPE 8, about 95 kg')
+  })
+
   it('is a keyboard-accessible button that opens settings for the pressed grouped entry', async () => {
     const plan = {
       policy: 'linear', kind: 'up', weight: 62.5,

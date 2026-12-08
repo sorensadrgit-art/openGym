@@ -6035,4 +6035,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "কিছু এক্সারসাইজ একটিমাত্র কঠিন সেট, যাতে আপনার হাতে থাকা সময়ে প্রতিটি পেশি কিছু কাজ পায়।",
   "{0} reps a set to start.": "শুরুতে প্রতি সেটে {0} রেপ।",
   "Upper / Lower and Push / Pull / Legs": "আপার / লোয়ার এবং পুশ / পুল / লেগস",
+  "aim for {0}, about {1}": "লক্ষ্য {0}, প্রায় {1}",
 }

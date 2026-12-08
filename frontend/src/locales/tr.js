@@ -5956,4 +5956,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "Bazı hareketler tek bir zorlu settir, böylece elindeki sürede her kas biraz iş alır.",
   "{0} reps a set to start.": "Başlangıç için set başına {0} tekrar.",
   "Upper / Lower and Push / Pull / Legs": "Üst / Alt ve Push / Pull / Bacak",
+  "aim for {0}, about {1}": "hedef {0}, yaklaşık {1}",
 }

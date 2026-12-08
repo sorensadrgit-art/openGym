@@ -6003,4 +6003,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "Vissa övningar är ett enda tungt set, så att varje muskel får lite arbete på den tid du har.",
   "{0} reps a set to start.": "{0} repetitioner per set till att börja med.",
   "Upper / Lower and Push / Pull / Legs": "Överkropp / Underkropp och Push / Pull / Ben",
+  "aim for {0}, about {1}": "sikta på {0}, cirka {1}",
 }

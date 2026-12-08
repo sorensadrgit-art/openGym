@@ -11,7 +11,7 @@ import { backoffStepOf, applyBackoff } from './backoff.js'
 import { dbLoadFor, historyAs, ownedWeightsFor, withMeaning } from './dumbbells.js'
 import { isAssisted } from './exercises.js'
 import { sessionHistory } from './backfill.js'
-import { programmeSlot, pctWeight, programmeStatus } from './programmes.js'
+import { programmeSlot, pctWeight, rpeWeight, programmeStatus } from './programmes.js'
 import { isDeloadDay, deloadSets } from './deload-cycle.js'
 import { todayISO } from './format.js'
 import { exConverted, exView, viewTarget, storedTarget, storedRow } from './ex-unit.js'
@@ -246,13 +246,17 @@ export function programmePlan(st, cfg, plan, slot, step) {
     const base = plan.weight ?? cfg.weight
     if (base > 0) weight = deloadTo(base, step, DELOAD_FACTOR)
   }
+  // An RPE with no %1RM: the weight those reps at that RPE come to, shown as a suggestion (N1).
+  // The reps are the routine's under a programme, as for a %1RM.
+  const rpeW = reps && slot.pct == null && slot.rpe != null && !slot.deload && cfg.reps > 0
+    ? rpeWeight(st, cfg.id, cfg.reps, slot.rpe, { step, owned, floor: barFloor(st, cfg.id) }) : null
   const why = [slot.pct != null && weight != null ? 'Week {0} of {1}: {2}% of your best 1RM' : slot.deload ? 'Week {0} of {1}: deload week' : 'Week {0} of {1}',
     slot.week, slot.weeks, slot.pct]
   return {
     policy: plan.policy, kind: 'programme', why,
     // Without a weight of its own the policy's stands, so the weight still moves as it would have.
     ...(weight != null ? { weight } : plan.weight != null ? { weight: plan.weight } : {}),
-    prog: { week: slot.week, weeks: slot.weeks, ...(slot.pct != null ? { pct: slot.pct } : {}), ...(slot.rpe != null ? { rpe: slot.rpe } : {}), ...(slot.deload ? { deload: true } : {}) },
+    prog: { week: slot.week, weeks: slot.weeks, ...(slot.pct != null ? { pct: slot.pct } : {}), ...(slot.rpe != null ? { rpe: slot.rpe } : {}), ...(rpeW != null ? { rpeW } : {}), ...(slot.deload ? { deload: true } : {}) },
   }
 }
 

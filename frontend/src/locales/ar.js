@@ -6011,4 +6011,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "بعض التمارين مجموعة واحدة صعبة، لتحصل كل عضلة على بعض العمل في الوقت المتاح لك.",
   "{0} reps a set to start.": "{0} تكرارًا في المجموعة للبداية.",
   "Upper / Lower and Push / Pull / Legs": "علوي / سفلي مع دفع / سحب / أرجل",
+  "aim for {0}, about {1}": "استهدف {0}، حوالي {1}",
 }

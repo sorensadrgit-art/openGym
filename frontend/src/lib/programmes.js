@@ -27,12 +27,13 @@
 // (onerm.js best1RM, the profile's formula), snapped to the exercise's own step or to the weights
 // you own (dumbbells, a machine's stack): that weight replaces whatever the progression policy or
 // "Your last session" would have opened with, and the reps are the routine's. An RPE target is
-// shown with it and leaves the weight to the policy. A deload week without a %1RM takes the policy's
+// shown with it and leaves the weight to the policy; without a %1RM, the weight that reps at that
+// RPE come to (rpeWeight) is shown beside it as a suggestion. A deload week without a %1RM takes the policy's
 // weight down by the usual deload factor, and none of its sessions count for progression.
 import { isoOf, todayISO, uid, weekKey, MONDAY, SUNDAY } from './format.js'
 import { queueOf } from './queue.js'
 import { REST, saveRotation, startPass, stopPass, chooseFixedWeek } from './rotation.js'
-import { best1RM } from './onerm.js'
+import { best1RM, rpePct } from './onerm.js'
 import { t } from './i18n-core.js'
 
 export const MAX_WEEKS = 16
@@ -352,6 +353,16 @@ export function pctWeight(S, exId, pct, { step = 2.5, owned = null, floor = 0 } 
     w = step > 0 ? round1(Math.round(ideal / step) * step) : round1(ideal)
   }
   return Math.max(w, floor || 0)
+}
+
+/**
+ * What `reps` at a target `rpe` come to on the bar (N1): the RTS share of the best estimated 1RM
+ * (onerm.js rpePct), loaded the way pctWeight loads a %1RM. Null without an estimate, or for reps
+ * and an RPE the table does not cover. A suggestion only: the session keeps the policy's weight.
+ */
+export function rpeWeight(S, exId, reps, rpe, opts = {}) {
+  const pct = rpePct(reps, rpe)
+  return pct == null ? null : pctWeight(S, exId, pct, opts)
 }
 
 /** The RPE as the profile logs effort: "RPE 8", or "RIR 2" for a profile that logs reps in reserve. */

@@ -5947,4 +5947,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "Kai kurie pratimai yra viena sunki serija, kad per jūsų turimą laiką kiekvienas raumuo gautų šiek tiek darbo.",
   "{0} reps a set to start.": "Pradžiai {0} kartojimų serijoje.",
   "Upper / Lower and Push / Pull / Legs": "Viršutinė / Apatinė ir Stumti / Traukti / Kojos",
+  "aim for {0}, about {1}": "tikslas: {0}, apie {1}",
 }

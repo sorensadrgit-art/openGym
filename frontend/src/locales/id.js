@@ -5921,4 +5921,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "Beberapa latihan hanya satu set berat, agar setiap otot tetap mendapat kerja dalam waktu yang kamu punya.",
   "{0} reps a set to start.": "{0} repetisi per set untuk memulai.",
   "Upper / Lower and Push / Pull / Legs": "Atas / Bawah dan Push / Pull / Leg",
+  "aim for {0}, about {1}": "targetkan {0}, sekitar {1}",
 };

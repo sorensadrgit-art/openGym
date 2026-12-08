@@ -5922,4 +5922,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "Některé cviky mají jen jednu těžkou sérii, aby každý sval dostal v čase, který máš, aspoň nějakou práci.",
   "{0} reps a set to start.": "Na začátek {0} opakování v sérii.",
   "Upper / Lower and Push / Pull / Legs": "Horní / dolní polovina a Push / Pull / Nohy",
+  "aim for {0}, about {1}": "cíl {0}, asi {1}",
 }

@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from 'vitest
 import {
   normalizeProgramme, programmesOf, newProgramme, saveProgramme, deleteProgramme, resizeWeeks, stepWeek,
   programmeStatus, startProgramme, pauseProgramme, resumeProgramme, endProgramme, repeatProgramme,
-  programmeSlot, pctWeight, importedProgramme, bundleProgramme, programmeRoutineIds, MAX_WEEKS, rpeAs, cleanWeek,
+  programmeSlot, pctWeight, rpeWeight, importedProgramme, bundleProgramme, programmeRoutineIds, MAX_WEEKS, rpeAs, cleanWeek,
   IMPORT_MAX_SEQUENCE, IMPORT_MAX_TARGETS, IMPORT_MAX_PROGRAMMES,
 } from './programmes.js'
 import { buildSessionEntries } from './session-start.js'
@@ -236,6 +236,15 @@ describe('the target of one exercise', () => {
     expect(pctWeight(s, BENCH, 30, { floor: 40 })).toBe(40)
     expect(pctWeight(state(), BENCH, 75)).toBeNull()
   })
+
+  it('a reps-and-RPE target comes to a weight from the best estimate (N1)', () => {
+    const s = state({ workouts: [logged('2026-10-01', BENCH, 100, 5)] })   // Epley: 116.7
+    expect(rpeWeight(s, BENCH, 5, 8)).toBe(95)          // 81.1% = 94.6
+    expect(rpeWeight(s, BENCH, 1, 10, { step: 5 })).toBe(115)
+    expect(rpeWeight(s, BENCH, 5, 8, { owned: [90, 96] })).toBe(96)
+    expect(rpeWeight(s, BENCH, 20, 6)).toBeNull()       // past the table
+    expect(rpeWeight(state(), BENCH, 5, 8)).toBeNull()  // nothing to take it from
+  })
 })
 
 // The session builder reads "today" off the clock (todayISO, local). Each case runs at instants
@@ -277,9 +286,10 @@ describe.each(CLOCKS)('a session in a running programme (session-start.js), %s',
     expect(bench.target.weight).toBe(87.5)
     expect(bench.plan).toMatchObject({ kind: 'programme', prog: { week: 1, weeks: 3, pct: 75, rpe: 7 } })
     expect(progressionGuidance(bench.plan)).toMatchObject({ policyLabel: 'Programme', prog: { rpe: 7 } })
-    // An RPE alone leaves the weight to the policy.
+    // An RPE alone leaves the weight to the policy, and says what it comes to (N1):
+    // 120 × 5 is a 140 estimate; 5 reps at RPE 7 is 78.6% of it, 110 on the bar.
     expect(work(squat).map(x => x.w)).toEqual(work(buildSessionEntries({ ...s, programme: null }, routine(s, 'A'))[1]).map(x => x.w))
-    expect(squat.plan.prog).toEqual({ week: 1, weeks: 3, rpe: 7 })
+    expect(squat.plan.prog).toEqual({ week: 1, weeks: 3, rpe: 7, rpeW: 110 })
     expect(bench.noProg).toBeUndefined()
   })
 

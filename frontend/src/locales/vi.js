@@ -5922,4 +5922,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "Một số bài chỉ có một hiệp nặng, để mỗi nhóm cơ đều được tập một chút trong thời gian bạn có.",
   "{0} reps a set to start.": "Bắt đầu với {0} lần mỗi hiệp.",
   "Upper / Lower and Push / Pull / Legs": "Upper / Lower và Push / Pull / Legs",
+  "aim for {0}, about {1}": "nhắm tới {0}, khoảng {1}",
 };

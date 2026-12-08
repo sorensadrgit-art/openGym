@@ -5967,4 +5967,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "บางท่าทำเพียงเซ็ตหนักเซ็ตเดียว เพื่อให้กล้ามเนื้อทุกมัดได้ทำงานบ้างในเวลาที่คุณมี",
   "{0} reps a set to start.": "เริ่มต้นที่เซ็ตละ {0} ครั้ง",
   "Upper / Lower and Push / Pull / Legs": "บน / ล่าง และ Push / Pull / Legs",
+  "aim for {0}, about {1}": "เป้า {0} ประมาณ {1}",
 }

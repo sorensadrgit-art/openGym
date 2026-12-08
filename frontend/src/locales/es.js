@@ -5956,4 +5956,5 @@ export default {
   "Some exercises are a single hard set, so every muscle gets some work in the time you have.": "Algunos ejercicios son una sola serie intensa, para que cada músculo reciba algo de trabajo en el tiempo que tienes.",
   "{0} reps a set to start.": "{0} repeticiones por serie para empezar.",
   "Upper / Lower and Push / Pull / Legs": "Superior / Inferior y Push / Pull / Piernas",
+  "aim for {0}, about {1}": "apunta a {0}, unos {1}",
 }
