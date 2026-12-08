@@ -6048,4 +6048,5 @@ export default {
   "Your best estimated bench press 1RM.": "Ditt bästa uppskattade 1RM i bänkpress.",
   "Your bench press.": "Din bänkpress.",
   "Equipped changes the IPF GL score only.": "Utrustat ändrar bara IPF GL-poängen.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Kroppsvikt: dina set blev {0} av {1} reps. Samma mål igen.",
 }

@@ -6012,4 +6012,5 @@ export default {
   "Your best estimated bench press 1RM.": "1RM เบนช์เพรสที่ประเมินได้ดีที่สุดของคุณ",
   "Your bench press.": "เบนช์เพรสของคุณ",
   "Equipped changes the IPF GL score only.": "ใส่อุปกรณ์เปลี่ยนเฉพาะคะแนน IPF GL",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "น้ำหนักตัว: เซ็ตของคุณรวมได้ {0} จาก {1} ครั้ง ใช้เป้าหมายเดิมอีกครั้ง",
 }

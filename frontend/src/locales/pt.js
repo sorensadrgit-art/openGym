@@ -6001,4 +6001,5 @@ export default {
   "Your best estimated bench press 1RM.": "O teu melhor 1RM estimado no supino.",
   "Your bench press.": "O teu supino.",
   "Equipped changes the IPF GL score only.": "Equipado muda só a pontuação IPF GL.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Peso do corpo: as suas séries somaram {0} de {1} repetições. O mesmo objetivo outra vez.",
 }

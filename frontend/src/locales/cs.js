@@ -5967,4 +5967,5 @@ export default {
   "Your best estimated bench press 1RM.": "Tvé nejlepší odhadované 1RM v benchi.",
   "Your bench press.": "Tvůj bench.",
   "Equipped changes the IPF GL score only.": "Výstroj mění jen skóre IPF GL.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Vlastní váha: vaše série daly dohromady {0} z {1} opakování. Znovu stejný cíl.",
 }

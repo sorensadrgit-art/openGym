@@ -5966,4 +5966,5 @@ export default {
   "Your best estimated bench press 1RM.": "1RM bench press perkiraan terbaikmu.",
   "Your bench press.": "Bench press-mu.",
   "Equipped changes the IPF GL score only.": "Berperlengkapan hanya mengubah skor IPF GL.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Bodyweight: set Anda berjumlah {0} dari {1} repetisi. Target yang sama lagi.",
 };

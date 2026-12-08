@@ -24,6 +24,31 @@ function train(st, reps, r = routine) {
 const fresh = () => { day = 0; return { unit: 'kg', workouts: [], exWeights: {}, routines: [routine] } }
 const weightOf = entry => work(entry.sets)[0].w
 
+describe('sum of reps on bodyweight work with nothing added', () => {
+  const PUSH = EXDB.find(e => e.eq === 'body weight' && !isAssisted(e.id) && e.bp !== 'cardio').id
+  const bw = { id: PUSH, sets: 3, reps: 10, weight: 0, mode: 'reps', prog: 'sum', bodyweight: true }
+  const bwRoutine = { id: 'b', name: 'B', ex: [bw] }
+  const start = () => { day = 0; return { unit: 'kg', workouts: [], exWeights: {}, routines: [bwRoutine] } }
+  const repsOf = entry => work(entry.sets).map(s => s.r)
+
+  it('climbs only once the total is reached, however the reps fall', () => {
+    const aimed = { ...bw, sumReps: 36 }
+    const r = { ...bwRoutine, ex: [aimed] }
+    let { st } = train({ ...start(), routines: [r] }, [10, 10, 10], r)
+    // Every set hit 10, but 30 is short of 36: the same target again.
+    const held = buildSessionEntries(st, r)[0]
+    expect(repsOf(held)).toEqual([10, 10, 10])
+    expect(held.plan.why).toEqual(['Bodyweight: your sets added up to {0} of {1} reps. Same target again.', 30, 36])
+    ;({ st } = train(st, [14, 12, 10], r))
+    expect(repsOf(buildSessionEntries(st, r)[0])).toEqual([11, 11, 11])
+  })
+
+  it('counts an uneven session that reaches the total as done', () => {
+    const { st } = train(start(), [12, 10, 8], bwRoutine)
+    expect(repsOf(buildSessionEntries(st, bwRoutine)[0])).toEqual([11, 11, 11])
+  })
+})
+
 describe('sum of reps is a policy like the others', () => {
   it('is offered for rep work with a name, an explanation and the usual deload', () => {
     expect(POLICIES).toContain('sum')

@@ -6001,4 +6001,5 @@ export default {
   "Your best estimated bench press 1RM.": "En iyi tahmini bench press 1RM'in.",
   "Your bench press.": "Bench press'in.",
   "Equipped changes the IPF GL score only.": "Ekipmanlı yalnızca IPF GL puanını değiştirir.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Vücut ağırlığı: setlerin toplam {1} tekrarın {0} tanesini etti. Yine aynı hedef.",
 }

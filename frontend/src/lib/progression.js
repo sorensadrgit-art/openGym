@@ -891,7 +891,10 @@ function policyPrescription(S, cfg, routine) {
     const planSets = Math.max(1, cfg.sets || 1)
     const reached = last.planned ? Math.max(planSets, (last.target && last.target.sets) || 0) : planSets
     const keep = reached > planSets ? { sets: reached } : {}
-    if (!last.ok || goal <= 0) return { policy, kind: 'hold', weight: 0, reps: goal || undefined, ...keep, why: ['Bodyweight: same target again until every set is clean.'] }
+    // Sum of reps is done when the total is, however the reps fell across the sets.
+    const clean = policy === 'sum' ? sumOf(last) >= sumTargetOf(cfg) : last.ok
+    if (!clean && policy === 'sum' && goal > 0) return { policy, kind: 'hold', weight: 0, reps: goal, ...keep, why: ['Bodyweight: your sets added up to {0} of {1} reps. Same target again.', sumOf(last), sumTargetOf(cfg)] }
+    if (!clean || goal <= 0) return { policy, kind: 'hold', weight: 0, reps: goal || undefined, ...keep, why: ['Bodyweight: same target again until every set is clean.'] }
     // A ceiling turns "+1 rep forever" into a plan (issue #33). Past the top of the range the
     // reps go back to the bottom and a set is added instead, which is how bodyweight work
     // actually progresses once a set of 30 push-ups stops being a strength stimulus.

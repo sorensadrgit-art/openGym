@@ -6056,4 +6056,5 @@ export default {
   "Your best estimated bench press 1RM.": "أفضل 1RM تقديري لك في ضغط الصدر.",
   "Your bench press.": "ضغط الصدر لديك.",
   "Equipped changes the IPF GL score only.": "خيار المعدات يغيّر نتيجة IPF GL فقط.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "وزن الجسم: مجموع مجموعاتك {0} من {1} تكرارًا. نفس الهدف مجددًا.",
 }

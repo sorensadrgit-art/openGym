@@ -5998,4 +5998,5 @@ export default {
   "Your best estimated bench press 1RM.": "Твій найкращий розрахунковий 1ПМ у жимі лежачи.",
   "Your bench press.": "Твій жим лежачи.",
   "Equipped changes the IPF GL score only.": "Екіпірування змінює лише очки IPF GL.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Власна вага: ваші підходи дали в сумі {0} з {1} повторень. Та сама ціль знову.",
 }

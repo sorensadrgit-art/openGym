@@ -6004,4 +6004,5 @@ export default {
   "Your best estimated bench press 1RM.": "A legjobb becsült fekvenyomó 1RM-ed.",
   "Your bench press.": "A fekvenyomásod.",
   "Equipped changes the IPF GL score only.": "A felszerelés csak az IPF GL pontszámot változtatja.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Testsúly: a sorozataid összesen {0}/{1} ismétlést adtak. Újra ugyanaz a cél.",
 }

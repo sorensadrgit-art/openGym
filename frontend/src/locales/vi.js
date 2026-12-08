@@ -5967,4 +5967,5 @@ export default {
   "Your best estimated bench press 1RM.": "1RM đẩy ngực ước tính tốt nhất của bạn.",
   "Your bench press.": "Mức đẩy ngực của bạn.",
   "Equipped changes the IPF GL score only.": "Có đồ hỗ trợ chỉ thay đổi điểm IPF GL.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Thể trọng: các hiệp của bạn cộng lại được {0}/{1} lần. Lại giữ nguyên mục tiêu.",
 };

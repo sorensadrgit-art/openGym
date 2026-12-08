@@ -4505,5 +4505,6 @@ export const PT_BR_OVERRIDES = {
   "Your best estimated bench press 1RM.": "Seu melhor 1RM estimado no supino.",
   "Your bench press.": "Seu supino.",
   "Equipped changes the IPF GL score only.": "Equipado muda só a pontuação IPF GL.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Peso corporal: suas séries somaram {0} de {1} repetições. A mesma meta de novo.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

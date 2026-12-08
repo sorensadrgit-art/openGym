@@ -6021,4 +6021,5 @@ export default {
   "Your best estimated bench press 1RM.": "Dein bestes geschätztes 1RM im Bankdrücken.",
   "Your bench press.": "Dein Bankdrücken.",
   "Equipped changes the IPF GL score only.": "Equipped ändert nur den IPF-GL-Wert.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Körpergewicht: Deine Sätze ergaben zusammen {0} von {1} Wiederholungen. Noch einmal die gleiche Vorgabe.",
 }

@@ -6001,4 +6001,5 @@ export default {
   "Your best estimated bench press 1RM.": "벤치프레스 최고 추정 1RM입니다.",
   "Your bench press.": "내 벤치프레스.",
   "Equipped changes the IPF GL score only.": "장비 선택은 IPF GL 점수만 바꿉니다.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "맨몸 운동: 세트 합계 {1}회 중 {0}회. 같은 목표로 다시.",
 }

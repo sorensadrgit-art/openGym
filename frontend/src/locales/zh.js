@@ -6001,4 +6001,5 @@ export default {
   "Your best estimated bench press 1RM.": "你卧推的最佳估算 1RM。",
   "Your bench press.": "你的卧推。",
   "Equipped changes the IPF GL score only.": "装备只影响 IPF GL 分数。",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "徒手动作：各组合计 {0}/{1} 次。保持同样的目标再做一次。",
 }

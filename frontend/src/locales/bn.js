@@ -6080,4 +6080,5 @@ export default {
   "Your best estimated bench press 1RM.": "আপনার বেঞ্চ প্রেসের সেরা আনুমানিক 1RM।",
   "Your bench press.": "আপনার বেঞ্চ প্রেস।",
   "Equipped changes the IPF GL score only.": "সরঞ্জামসহ বাছলে শুধু IPF GL স্কোর বদলায়।",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "শরীরের ওজন: আপনার সেটগুলো মিলে {1}-এর মধ্যে {0} রেপ। আবার একই লক্ষ্য।",
 }

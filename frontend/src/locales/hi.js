@@ -6001,4 +6001,5 @@ export default {
   "Your best estimated bench press 1RM.": "बेंच प्रेस में आपका सबसे अच्छा अनुमानित 1RM।",
   "Your bench press.": "आपका बेंच प्रेस।",
   "Equipped changes the IPF GL score only.": "इक्विप्ड सिर्फ़ IPF GL स्कोर बदलता है।",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "बॉडीवेट: आपके सेट मिलाकर {1} में से {0} रेप्स हुए। फिर वही लक्ष्य।",
 }

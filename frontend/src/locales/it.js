@@ -6011,4 +6011,5 @@ export default {
   "Your best estimated bench press 1RM.": "Il tuo miglior 1RM stimato di panca.",
   "Your bench press.": "La tua panca.",
   "Equipped changes the IPF GL score only.": "Equipaggiato cambia solo il punteggio IPF GL.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Corpo libero: le tue serie hanno sommato {0} ripetizioni su {1}. Di nuovo lo stesso obiettivo.",
 }

@@ -5967,4 +5967,5 @@ export default {
   "Your best estimated bench press 1RM.": "بهترین 1RM تخمینی شما در پرس سینه.",
   "Your bench press.": "پرس سینه شما.",
   "Equipped changes the IPF GL score only.": "گزینه تجهیزات فقط امتیاز IPF GL را تغییر می‌دهد.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "وزن بدن: ست‌هایتان روی هم {0} از {1} تکرار شد. دوباره همان هدف.",
 }

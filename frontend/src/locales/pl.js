@@ -6001,4 +6001,5 @@ export default {
   "Your best estimated bench press 1RM.": "Twój najlepszy szacowany 1RM w wyciskaniu.",
   "Your bench press.": "Twoje wyciskanie.",
   "Equipped changes the IPF GL score only.": "Sprzęt zmienia tylko wynik IPF GL.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Masa własna: twoje serie dały razem {0} z {1} powtórzeń. Znowu ten sam cel.",
 }

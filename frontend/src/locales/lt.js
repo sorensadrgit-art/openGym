@@ -5992,4 +5992,5 @@ export default {
   "Your best estimated bench press 1RM.": "Tavo geriausias įvertintas spaudimo gulint 1RM.",
   "Your bench press.": "Tavo spaudimas gulint.",
   "Equipped changes the IPF GL score only.": "Ekipiruotė keičia tik IPF GL balą.",
+  "Bodyweight: your sets added up to {0} of {1} reps. Same target again.": "Kūno svoris: jūsų serijos sudėjus davė {0} iš {1} pakartojimų. Vėl tas pats tikslas.",
 }
