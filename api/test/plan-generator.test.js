@@ -216,3 +216,16 @@ test('with caution, no exercise gets more sets than the gentle dose, and no musc
   const roomy = { days: 5, minutes: 60, dose };
   assert.ok(total(generatePlan(gymInput({ ...roomy, caution: true }))) < total(generatePlan(gymInput(roomy))) * 0.75);
 });
+
+test('sessionMinutes: a rest into the next exercise replaces each exercise\'s last rest', () => {
+  const list = [['a', 3, 8], ['b', 2, 30, 'time']];
+  assert.equal(sessionMinutes(list, 60), sessionMinutes(list, 60, 60));
+  // Two exercises: only the first leads into another, trading one 60 s rest for 240 s. Nothing
+  // follows the last, so no transition is counted after it.
+  assert.equal(sessionMinutes(list, 60, 240) - sessionMinutes(list, 60), 3);
+  assert.equal(sessionMinutes([['a', 3, 8]], 60, 900), sessionMinutes([['a', 3, 8]], 60));
+  // `end`, the rest after the final set: by default the work rest, as the estimate always had it;
+  // 0 when nothing follows the workout (the Coach draft).
+  assert.equal(sessionMinutes(list, 60, 60, 60), sessionMinutes(list, 60));
+  assert.equal(sessionMinutes(list, 60) - sessionMinutes(list, 60, 60, 0), 1);
+});

@@ -58,7 +58,8 @@ export function preferredLines(planId) {
 }
 
 const linesOf = items => items.map(i => (i.mode === 'time' ? [i.id, i.sets, i.seconds, 'time'] : [i.id, i.sets, i.reps]));
-const minutesOf = (items, rest) => sessionMinutes(linesOf(items), rest);
+// A dose may carry `next`, the rest into the next exercise (the Coach draft: the person's setting).
+const minutesOf = (items, dose) => sessionMinutes(linesOf(items), dose.rest, dose.next ?? dose.rest, dose.end ?? dose.rest);
 
 // The pool this input may use (§5.5): the kit, and the level rule.
 const usable = (input, pool) => pool.filter(e => kitFits(e, input.kit, input.machines) &&
@@ -115,7 +116,7 @@ function compounds(ctx, split, floor) {
 }
 
 function shrink(ctx, items, floor) {
-  const over = () => minutesOf(items, ctx.dose.rest) > ctx.minutes + GRACE;
+  const over = () => minutesOf(items, ctx.dose) > ctx.minutes + GRACE;
   while (over() && items.some(i => i.sets > floor)) for (const i of items) if (i.sets > floor) i.sets--;
   const core = items.findIndex(i => i.why === 'pattern:core');
   if (over() && core >= 0 && items.length > MIN_EXERCISES) items.splice(core, 1);
@@ -175,7 +176,7 @@ export function coverageOf(sessions, targets, pool = POOL) {
 const POOL_BY_ID = new Map(POOL.map(e => [e.id, e]));
 const creditOn = (items, m, byId) => items.reduce((n, i) => n + i.sets * ((byId.get(i.id) || { mu: {} }).mu[m] || 0), 0);
 const creditOf = (ctx, sessions, m) => sessions.reduce((n, s) => n + creditOn(s.items, m, ctx.byId), 0);
-const left = (ctx, s) => ctx.minutes + GRACE - minutesOf(s.items, ctx.dose.rest);
+const left = (ctx, s) => ctx.minutes + GRACE - minutesOf(s.items, ctx.dose);
 // Sessions with the most minutes left first; ties keep the week's order.
 const roomiest = (ctx, sessions) => sessions.map((s, i) => [left(ctx, s), i, s]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
 
@@ -291,7 +292,7 @@ export function generatePlan(input, pool = POOL) {
   return {
     sessions: b.sessions,
     dose: { ...input.dose },
-    minutes: Math.max(...b.sessions.map(s => minutesOf(s.items, input.dose.rest))),
+    minutes: Math.max(...b.sessions.map(s => minutesOf(s.items, input.dose))),
     coverage: b.coverage,
     share: b.share,
     short: b.floored.filter(m => b.coverage[m].sets < b.coverage[m].low).map(m => ({ muscle: m, sets: b.coverage[m].sets, low: b.coverage[m].low })),
