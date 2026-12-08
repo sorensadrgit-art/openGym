@@ -433,6 +433,17 @@ describe('Flex graphs CSV', () => {
     expect(p.customEx.map(c => c.bp)).toEqual(['upper legs', 'cardio'])
   })
 
+  it('keeps a cardio exercise cardio when its name matches a catalogue exercise that is not', () => {
+    // "Swimming" matches a catalogue exercise that is not cardio; Flex says it is.
+    const p = parseImportFile(flexCsv(
+      flexRow('exercise', { id: 1, name: 'Swimming', kind: 'cardio', displayUnit: 'km' }),
+      flexRow('exerciseSet', { id: 1, exerciseId: 1, timestamp: '2026-11-03T18:05:00.000', durationMs: 1200000 }),
+    ), { unit: 'kg' })
+    const set = p.workouts[0].entries[0].sets[0]
+    expect(set.min).toBe(20)
+    expect(set.sec).toBeUndefined()
+  })
+
   it('reads the earlier Flexify tag the same way', () => {
     const old = FLEX.replace(/flex_graphs_v2/g, 'flexify_graphs_v2')
     expect(parseImportFile(old, { unit: 'kg' }).workouts).toHaveLength(2)

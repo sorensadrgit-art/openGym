@@ -821,7 +821,10 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
     // catalogue match decides; any other file also needs the name to say what it is, because a
     // loose match ("Walking" → walking lunge) would turn a walk into a hold.
     const nameBp = bpFromName(name.toLowerCase())
+    // A row whose own category says cardio is cardio, whatever its name matched in the catalogue
+    // (Flex's "Swimming" matches a swimming drill that is not cardio).
     const exCardio = isCardioEx(id) || (created.get(key) || prior.get(key))?.bp === 'cardio' || nameBp === 'cardio'
+      || CATEGORY_BP[cell(r, 'category').toLowerCase()] === 'cardio'
     // Ours says it outright: a cardio row always has a distance, "0" included, a timed one none.
     // A carry or a sled of ours (Reddit, #1011): a distance with no seconds on an exercise that is
     // not cardio is metres with a load, not a run at zero minutes.
