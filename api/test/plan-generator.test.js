@@ -199,6 +199,8 @@ test('with caution, no exercise gets more sets than the gentle dose, and no musc
 test('sessionMinutes: a rest into the next exercise replaces each exercise\'s last rest', () => {
   const list = [['a', 3, 8], ['b', 2, 30, 'time']];
   assert.equal(sessionMinutes(list, 60), sessionMinutes(list, 60, 60));
-  // Two exercises, each trading one 60 s rest for 240 s: six minutes more.
-  assert.equal(sessionMinutes(list, 60, 240) - sessionMinutes(list, 60), 6);
+  // Two exercises: only the first leads into another, trading one 60 s rest for 240 s. Nothing
+  // follows the last, so no transition is counted after it.
+  assert.equal(sessionMinutes(list, 60, 240) - sessionMinutes(list, 60), 3);
+  assert.equal(sessionMinutes([['a', 3, 8]], 60, 900), sessionMinutes([['a', 3, 8]], 60));
 });
