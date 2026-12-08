@@ -17,7 +17,7 @@ import { lengthUnitOf } from '../lib/measurements.js'
 import { distUnitOf, distLabel } from '../lib/distance.js'
 import { isoRun } from '../lib/bidi.js'
 import {
-  LB_PER_KG, CM_PER_IN, percentTable, rpeLoad, dots, wilks, ipfGl, bmi, bmiBand, ffmi, navyBodyFat,
+  LB_PER_KG, CM_PER_IN, percentTable, rpeLoad, dots, wilks, wilks2020, ipfGl, bmi, bmiBand, ffmi, navyBodyFat,
   pace, timeAt, RACES, fmtClock, parseClock,
 } from '../lib/calculators.js'
 
@@ -140,15 +140,19 @@ function SexPicker({ value, onChange }) {
 }
 
 function ScoresCard({ S, unit, toKg, bwNow, formula }) {
+  const [event, setEvent] = useState('full')
+  const [kit, setKit] = useState('classic')
+  const bench = event === 'bench'
   const fromLog = useMemo(() => {
     let total = 0
-    for (const ids of Object.values(TOTAL_LIFTS)) {
+    for (const [lift, ids] of Object.entries(TOTAL_LIFTS)) {
+      if (bench && lift !== 'bench') continue
       const best = Math.max(0, ...ids.map(id => best1RM(S, id, formula)?.est || 0))
       if (!(best > 0)) return null
       total += best
     }
     return Math.round(total * 2) / 2
-  }, [S.workouts, formula]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [S.workouts, formula, bench]) // eslint-disable-line react-hooks/exhaustive-deps
   const [total, setTotal] = useState(null)
   const [bw, setBw] = useState(null)
   const [sex, setSex] = useState(sexOf(S) || 'male')
@@ -158,21 +162,28 @@ function ScoresCard({ S, unit, toKg, bwNow, formula }) {
   const scores = [
     { id: 'dots', label: 'DOTS', v: dots(kgT, kgB, sex) },
     { id: 'wilks', label: 'Wilks', v: wilks(kgT, kgB, sex) },
-    { id: 'gl', label: 'IPF GL', v: ipfGl(kgT, kgB, sex) },
+    { id: 'wilks2', label: 'Wilks 2020', v: wilks2020(kgT, kgB, sex) },
+    { id: 'gl', label: 'IPF GL', v: ipfGl(kgT, kgB, sex, { equipped: kit === 'equipped', bench }) },
   ]
+  const pickEvent = v => { setEvent(v); setTotal(null) }
   return <section className="card tools-card" aria-labelledby="tools-scores">
     <h2 id="tools-scores" className="tools-h"><Icon name="trophy" />{t('Strength scores')}</h2>
-    <div className="row cfgrow" style={{ marginBottom: 8 }}>
+    <Segmented className="seg-inline tools-event" value={event} onChange={pickEvent}
+      options={[{ value: 'full', label: t('Full power') }, { value: 'bench', label: t('Bench only') }]} />
+    <div className="row cfgrow" style={{ margin: '8px 0' }}>
       <Stepper label={t('Total ({0})', unit)} value={tot} step={unit === 'lb' ? 5 : 2.5} onChange={setTotal} />
       <Stepper label={t('Body weight ({0})', unit)} value={body} step={0.5} onChange={setBw} />
     </div>
     <SexPicker value={sex} onChange={setSex} />
+    <Segmented className="seg-inline tools-kit" value={kit} onChange={setKit}
+      options={[{ value: 'classic', label: t('Classic') }, { value: 'equipped', label: t('Equipped') }]} />
     <div className="small dim" style={{ margin: '6px 0 10px' }}>{fromLog != null && total == null
-      ? t('Squat, bench and deadlift from your best estimated 1RMs.')
-      : t('Your squat, bench and deadlift added up.')}</div>
+      ? (bench ? t('Your best estimated bench press 1RM.') : t('Squat, bench and deadlift from your best estimated 1RMs.'))
+      : (bench ? t('Your bench press.') : t('Your squat, bench and deadlift added up.'))}</div>
     <div className="tiles tools-tiles">
       {scores.map(s => <div key={s.id} className="tile"><div className="l">{s.label}</div><div className="v v-sm">{s.v == null ? '–' : fmtNum(Math.round(s.v * 10) / 10)}</div></div>)}
     </div>
+    <div className="small dim" style={{ marginTop: 6 }}>{t('Equipped changes the IPF GL score only.')}</div>
   </section>
 }
 

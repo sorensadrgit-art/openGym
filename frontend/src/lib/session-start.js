@@ -3,7 +3,8 @@
 // to identical entries, or the two paths drift apart the first time a prescription rule changes.
 // Imports both history.js and progression.js (which itself imports history.js); nothing in
 // either imports this file, so there is no cycle.
-import { buildSets, applyIntensifierPlan, applyFailurePlan, modeOf, barFloor, isBw, isPerSide, lastEntryFor, insertWarmupRow, bandClimbReps } from './history.js'
+import { buildSets, applyIntensifierPlan, applyFailurePlan, modeOf, barFloor, isBw, isPerSide, sideReps, lastEntryFor, insertWarmupRow, bandClimbReps } from './history.js'
+import { gymSplitView } from './gym-split.js'
 import { isWarmupRow, isSideSet, syncSideAggregate } from './workout-model.js'
 import { nextPrescription, applyPrescription, defaultIncrement, weightIncrement, plannedOf, deloadTo, DELOAD_FACTOR, sessionsFor } from './progression.js'
 import { dropGrid } from './plates.js'
@@ -11,10 +12,10 @@ import { backoffStepOf, applyBackoff } from './backoff.js'
 import { dbLoadFor, historyAs, ownedWeightsFor, withMeaning } from './dumbbells.js'
 import { isAssisted } from './exercises.js'
 import { sessionHistory } from './backfill.js'
-import { programmeSlot, pctWeight, programmeStatus } from './programmes.js'
+import { programmeSlot, pctWeight, rpeWeight, programmeStatus } from './programmes.js'
 import { isDeloadDay, deloadSets } from './deload-cycle.js'
 import { todayISO } from './format.js'
-import { exConverted, exView, viewTarget, storedTarget, storedRow } from './ex-unit.js'
+import { exConverted, exView, viewTarget, storedTarget, storedRow, storedPlan } from './ex-unit.js'
 import { warmupSource, warmupModeOf, withWarmupBlock } from './warmup-ramp.js'
 import { withSessionTarget } from './session-targets.js'
 
@@ -106,7 +107,9 @@ function planEntry(stored, cfg, routine, { noProg = false, day } = {}) {
   const meaning = dbLoadFor(stored, cfg)
   const st = historyAs(stored, cfg.id, meaning)
   // `plan` is kept on the entry purely so the workout can explain the number it chose.
-  let plan = noProg ? { policy: 'off', kind: 'off' } : nextPrescription(st, cfg, routine, { today: day || stored?.active?.d || todayISO() })
+  // The day the session is built for: the one asked for, else the running session's, else today.
+  const iso = day || stored?.active?.d || todayISO()
+  let plan = noProg ? { policy: 'off', kind: 'off' } : nextPrescription(st, cfg, routine, { today: iso })
   // The warm-up ramp and the prescription snap to the exercise's own increment (1.25 kg
   // plates exist), not the unit default; a timed exercise's `inc` is seconds, so it keeps the
   // default for its optional load.
@@ -114,11 +117,10 @@ function planEntry(stored, cfg, routine, { noProg = false, day } = {}) {
   // A running programme's target for this exercise this week (lib/programmes.js) replaces the
   // policy's prescription: the weight from the %1RM, the reps from the routine, so neither the
   // policy nor "Your last session" moves numbers the programme set.
-  const slot = noProg ? null : programmeSlot(stored, routine?.id, cfg.id, stored?.active?.d || todayISO())
+  const slot = noProg ? null : programmeSlot(stored, routine?.id, cfg.id, iso)
   // A deload week of your own (lib/deload-cycle.js), with no programme running: fewer work sets,
   // the weight and reps where they were, and the session kept out of progression (the caller
   // reads `deload`). Only a lifting exercise of a routine; a timed hold or cardio trains as usual.
-  const iso = stored?.active?.d || todayISO()
   const cycle = !noProg && !slot && !!routine && modeOf(cfg) === 'reps' && !(Array.isArray(cfg.pyramid) && cfg.pyramid.length)
     && isDeloadDay(stored, iso, !!programmeStatus(stored, iso)?.current)
   if (cycle) {
@@ -228,6 +230,7 @@ function inExUnit(stored, cfg, build) {
     ...out,
     target: storedTarget(stored, id, out.target, cfg),
     ...(out.planned ? { planned: storedTarget(stored, id, out.planned, plannedOf(cfg)) } : {}),
+    ...(out.plan ? { plan: storedPlan(stored, id, out.plan) } : {}),
     sets: (out.sets || []).map(s => storedRow(stored, id, s)),
   }
 }
@@ -241,18 +244,29 @@ function inExUnit(stored, cfg, build) {
 export function programmePlan(st, cfg, plan, slot, step) {
   const reps = modeOf(cfg) === 'reps' && !isBw(cfg) && !isAssisted(cfg)
   const owned = reps ? ownedWeightsFor(st, cfg) : null
-  let weight = reps && slot.pct != null ? pctWeight(st, cfg.id, slot.pct, { step, owned, floor: barFloor(st, cfg.id) }) : null
+  // `st`'s history is already in the routine's dumbbell meaning (planEntry); read the 1RM in it.
+  const as = dbLoadFor(st, cfg)
+  // The 1RM it is taken from is this gym's for an exercise kept per gym (lib/gym-split.js), as the
+  // progression engine reads it: another gym's pulleys are another weight.
+  const here = gymSplitView(st, cfg.id)
+  let weight = reps && slot.pct != null ? pctWeight(here, cfg.id, slot.pct, { step, owned, floor: barFloor(st, cfg.id), as }) : null
   if (weight == null && slot.deload && reps) {
     const base = plan.weight ?? cfg.weight
     if (base > 0) weight = deloadTo(base, step, DELOAD_FACTOR)
   }
+  // An RPE with no %1RM: the weight those reps at that RPE come to, shown as a suggestion (N1).
+  // The reps are the routine's under a programme, as for a %1RM. A per-side slot's reps count both
+  // sides and its 1RM is estimated a side (lib/onerm.js), so the RPE is read for one side's reps.
+  const rpeReps = isPerSide(cfg) ? sideReps(cfg.reps) : cfg.reps
+  const rpeW = reps && slot.pct == null && slot.rpe != null && !slot.deload && rpeReps > 0
+    ? rpeWeight(here, cfg.id, rpeReps, slot.rpe, { step, owned, floor: barFloor(st, cfg.id), as }) : null
   const why = [slot.pct != null && weight != null ? 'Week {0} of {1}: {2}% of your best 1RM' : slot.deload ? 'Week {0} of {1}: deload week' : 'Week {0} of {1}',
     slot.week, slot.weeks, slot.pct]
   return {
     policy: plan.policy, kind: 'programme', why,
     // Without a weight of its own the policy's stands, so the weight still moves as it would have.
     ...(weight != null ? { weight } : plan.weight != null ? { weight: plan.weight } : {}),
-    prog: { week: slot.week, weeks: slot.weeks, ...(slot.pct != null ? { pct: slot.pct } : {}), ...(slot.rpe != null ? { rpe: slot.rpe } : {}), ...(slot.deload ? { deload: true } : {}) },
+    prog: { week: slot.week, weeks: slot.weeks, ...(slot.pct != null ? { pct: slot.pct } : {}), ...(slot.rpe != null ? { rpe: slot.rpe } : {}), ...(rpeW != null ? { rpeW } : {}), ...(slot.deload ? { deload: true } : {}) },
   }
 }
 

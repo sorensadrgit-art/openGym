@@ -36,6 +36,8 @@ These exports work without any editing:
 | StrongLifts 5×5 | Settings → **Export** |
 | Fitbod | Log → ⋯ → **Export Data** (`WorkoutExport.csv`) |
 | JEFIT | jefit.com → Settings → Data Controls → **Export Data** |
+| Flex | Settings → Data management → **Export data** → **Graphs** (`graphs.csv`, see [Flex](#flex)) |
+| Garmin (strength activities) | Garmin Connect → the activity → ⚙ → **Export Original**, then the `.fit` inside (see [Garmin](#garmin)) |
 
 Other files work too, as long as they have a date, an exercise name and something measured
 (weight and reps, a time or a distance). See [your own CSV](#your-own-csv) below.
@@ -98,6 +100,76 @@ Export Data** and download the CSV (steps as [JeFit2Hevy](https://github.com/son
 describes them). openGym reads its exercise logs (`60x10,65x8` per exercise and
 day) and takes the time of each workout from its session. JEFIT doesn't write the unit, so weights
 are imported as written.
+
+## Flex
+
+In [Flex](https://github.com/brandonp2412/Flex), open **Settings → Data management → Export data** and pick
+**Graphs**: that saves `graphs.csv`, the file to import here (Flex's **Backup** is its database and
+isn't read). Each Flex workout comes in as one workout, with its start and end time; sets logged
+outside a workout are grouped by day. Weights are in kg in this file, whatever unit an exercise
+shows in Flex, and are converted to your unit. Set notes, timed holds and cardio (time, distance,
+incline) come along. The body weights in the file are left out: import them with your body data.
+Files from Flexify, Flex's earlier name, read the same way.
+
+> [!NOTE]
+> This reader was written from Flex's own export code (MIT), not yet tested with a file exported
+> from the app. If yours doesn't import as expected, a sample in a
+> [GitHub issue](https://github.com/DuarteSantos8/openGym/issues) helps.
+
+## Garmin
+
+A strength activity recorded on a Garmin watch keeps each set in its `.fit` file: the exercise,
+the reps, the weight and how long the set took. In Garmin Connect open the activity, then
+⚙ → **Export Original**; that downloads a `.zip`, and the `.fit` inside is the file to import. The
+file can also be copied off the watch over USB (`GARMIN/Activity`).
+
+One file is one workout, starting when the activity started. Rests are left out. A set without
+reps (a plank) comes in as a timed hold. Garmin names exercises from its own list ("Barbell bench
+press", "Goblet squat"); most common lifts match the catalogue, and the others come in as your own
+exercises, which you can point at a catalogue exercise in **Check and choose**. A set the watch
+could not name comes in as "Unknown exercise". Weights are stored in kg in the file and converted
+to your unit. Cardio activities (a run, a ride) have no sets, so there is nothing to import from
+them.
+
+> [!NOTE]
+> This reader was tested with files written to the FIT standard, including openGym's own
+> **Export as .fit file**, but not yet with a file from a real watch. If a watch file doesn't
+> import as expected, a sample in a [GitHub issue](https://github.com/DuarteSantos8/openGym/issues)
+> helps.
+
+## A watch or a health app
+
+**Settings → Integrations → Watch or health app** reads runs, rides, sleep, resting heart rate,
+HRV, steps, weight and body fat from a file your watch or health app exports. The file is read in
+the browser and never uploaded; you see what it holds, and how much of it is new, before anything
+is saved. Pick where the file is from:
+
+| Source | The file |
+| --- | --- |
+| Garmin, Coros, Polar, Suunto, Wahoo | A `.fit`, `.gpx` or `.tcx` file of one activity (Garmin Connect: ⚙ → **Export Original**) |
+| Apple Health | Your picture → **Export All Health Data**; choose `export.zip`, or `export.xml` from inside it |
+| Health Connect (Android) | Export your data from Health Connect in Android's settings, then choose the `.zip` it saves |
+| Gadgetbridge | **Data management → Export DB**, then choose the database file (it may have no extension) |
+| Any app | A CSV: you tell openGym which column is which, and the next file with the same columns is read the same way |
+
+Activities land in your activity history, weigh-ins and body fat where the rest of yours are, and
+one entry per day of sleep, resting heart rate, HRV and steps feeds the Daily form card. The same
+run read twice, or read from two sources (a Garmin file and Health Connect's copy of it), is kept
+once: two activities starting within two minutes of each other and about as long are one. A day of
+vitals you removed is never brought back.
+
+Those daily values sync to your server like the rest of your data (one number per day, never the
+raw samples). **Keep vitals on this device only**, on the same screen, keeps them in this browser
+instead and clears the synced copy.
+
+Opening a zip needs a browser that can decompress one (Safari 16.4 or later, any current Chrome,
+Edge or Firefox). On an older one, unzip the export first and choose the file inside it.
+
+> [!NOTE]
+> The Health Connect and Gadgetbridge readers were built from their open source database schemas
+> and tested with files made to those schemas, not yet with an export from a real phone. If one
+> doesn't import as expected, a sample (with your numbers changed) in a
+> [GitHub issue](https://github.com/DuarteSantos8/openGym/issues) helps.
 
 ## Not supported (yet)
 
@@ -216,9 +288,20 @@ One row per set. Column names are matched ignoring case and punctuation; the fir
 ## For developers
 
 The CSV parser is `frontend/src/lib/import-csv.js`. The apps whose export isn't a plain one-row-per-set
-CSV (Liftosaur, Liftoff, StrongLifts, Fitbod, JEFIT) are read in `frontend/src/lib/import-apps.js`,
+CSV (Liftosaur, Liftoff, StrongLifts, Fitbod, JEFIT, Flex) are read in `frontend/src/lib/import-apps.js`,
 which turns each file into the same rows and hands them to the CSV parser; each reader names the
-public source its format was taken from. Exercise names are matched through the curated alias
+public source its format was taken from. A Garmin `.fit` file is decoded by the hand-written
+reader in `frontend/src/lib/fit-decode.js` and turned into the same rows by
+`frontend/src/lib/import-fit.js`. The exercise names come from `frontend/src/lib/fit-exercise-names.js`,
+generated from the FIT profile that ships with the `fit-file-parser` dev dependency by
+`frontend/scripts/fit-exercise-names.mjs`; a test fails when the package moves and the file is
+stale. The app itself loads neither `fit-file-parser` nor `sports-lib`.
+
+The watch and health-app import is `frontend/src/lib/health-import.js`: each adapter reads its
+file into the records of `health-records.js` (FIT `fit-health.js`, GPX and TCX `track-files.js`,
+Apple Health `apple-health.js`, CSV `health-csv.js`, Health Connect `health-connect.js`,
+Gadgetbridge `gadgetbridge.js`), which previews and writes them. The two database exports are read
+by `sqlite-read.js`, a read-only SQLite reader, and zips by `unzip.js`; neither is a dependency. Exercise names are matched through the curated alias
 table in `import-csv.js` (`ALIAS_EX`, plus `NO_MATCH` for names that must stay custom), then by
 words. The Hevy API import and a detected Hevy CSV
 resolve exercises through the same generated lookup, `frontend/src/lib/hevy-id-map.js` (template id

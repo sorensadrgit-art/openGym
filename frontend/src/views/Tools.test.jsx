@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import Tools from './Tools.jsx'
 import { DEF, useStore } from '../store/useStore.js'
 import { estimate1RM } from '../lib/onerm.js'
-import { dots } from '../lib/calculators.js'
+import { dots, ipfGl, wilks2020 } from '../lib/calculators.js'
 
 vi.mock('../lib/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -41,6 +41,24 @@ describe('Tools page', () => {
     const total = Math.round((estimate1RM(140, 5) + estimate1RM(100, 5) + estimate1RM(180, 5)) * 2) / 2
     const tiles = [...container.querySelectorAll('[aria-labelledby="tools-scores"] .tile')]
     expect(tiles[0].textContent).toContain(String(Math.round(dots(total, 90) * 10) / 10))
+  })
+  it('scores bench only and equipped totals with the matching IPF GL table, beside Wilks 2020', () => {
+    mount()
+    const card = container.querySelector('[aria-labelledby="tools-scores"]')
+    const tile = label => [...card.querySelectorAll('.tile')].find(el => el.querySelector('.l').textContent === label).querySelector('.v').textContent
+    const press = name => act(() => [...card.querySelectorAll('.seg button')].find(b => b.textContent === name).click())
+    const full = Math.round((estimate1RM(140, 5) + estimate1RM(100, 5) + estimate1RM(180, 5)) * 2) / 2
+    const r1 = v => String(Math.round(v * 10) / 10)
+    expect(tile('Wilks 2020')).toBe(r1(wilks2020(full, 90)))
+    expect(tile('IPF GL')).toBe(r1(ipfGl(full, 90)))
+    press('Equipped')
+    expect(tile('IPF GL')).toBe(r1(ipfGl(full, 90, 'male', { equipped: true })))
+    press('Bench only')
+    const bench = Math.round(estimate1RM(100, 5) * 2) / 2
+    expect(card.textContent).toContain('Your best estimated bench press 1RM.')
+    expect(tile('IPF GL')).toBe(r1(ipfGl(bench, 90, 'male', { equipped: true, bench: true })))
+    press('Classic')
+    expect(tile('IPF GL')).toBe(r1(ipfGl(bench, 90, 'male', { bench: true })))
   })
   it('asks for a height before the body numbers, and uses one when stored', () => {
     mount()

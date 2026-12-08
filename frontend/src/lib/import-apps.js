@@ -1,5 +1,5 @@
 // Workout history (and, where the export has them, routines) from the apps whose export is not
-// one CSV row per set: Liftosaur, Liftoff, StrongLifts 5×5, Fitbod and JEFIT (#862).
+// one CSV row per set: Liftosaur, Liftoff, StrongLifts 5×5, Fitbod, JEFIT (#862) and Flex.
 //
 // Each reader turns its file into the rows lib/import-csv.js already understands
 // (parseWorkoutRows), so matching, units, warm-ups, timed and cardio sets, dedupe by day and the
@@ -35,12 +35,13 @@ export function localStamp(ms) {
 
 // The table parseWorkoutRows reads: one column per field it knows (lib/import-csv.js COLUMNS).
 const FIELDS = ['date', 'endTime', 'session', 'workoutName', 'workoutNote', 'exercise', 'matchName', 'weight',
-  'weightUnit', 'reps', 'seconds', 'distanceKm', 'incline', 'setType', 'rpe', 'note']
+  'weightUnit', 'reps', 'seconds', 'distanceKm', 'incline', 'setType', 'rpe', 'note', 'category']
 const MAP = Object.fromEntries(FIELDS.map((f, i) => [f, i]))
 const toRow = o => FIELDS.map(f => (o[f] == null ? '' : String(o[f])))
 const table = rows => [FIELDS, ...rows.map(toRow)]
 
-function workouts(rows, source, opts, skipped = 0) {
+// Exported for lib/import-fit.js (Garmin .fit), which is loaded only when a .fit file is picked.
+export function workouts(rows, source, opts, skipped = 0) {
   return parseWorkoutRows(table(rows), MAP, source, { ...opts, skipped })
 }
 
@@ -547,6 +548,59 @@ function parseFitbod(rows, opts) {
   return workouts(out, 'Fitbod', opts, skipped)
 }
 
+/* ------------------------------------------------------------------- Flex -- */
+// Flex (github.com/brandonp2412/Flex, MIT): Settings → Export data → Graphs writes graphs.csv,
+// lib/data_portability/graph_csv.dart exportGraphCsv. One header for every row; each row is one
+// record, told apart by recordType: an exercise (id, name, kind 'strength' or 'cardio'), a workout
+// (id, startedAt, endedAt), an exerciseSet (exerciseId, workoutId, timestamp, reps, loadKg,
+// durationMs, distanceMetres, incline, notes) or a bodyWeight. The format column says which
+// version wrote it: flex_graphs_v2, or flexify_graphs_v2 from before the app was renamed; Flex
+// itself refuses any other. Times are Dart's toIso8601String of a local time, without a zone,
+// so they are read on this device's clock. Weights are always kilograms, whatever displayUnit
+// the exercise shows. A set with no workout (Flex logs those too) joins the others of its day.
+// Body weights stay out: they have an import of their own.
+const FLEX_FORMATS = new Set(['flex_graphs_v2', 'flexify_graphs_v2'])
+const isFlex = head => ['format', 'recordtype', 'exerciseid', 'workoutid', 'loadkg'].every(h => head.includes(h))
+// Dart writes microseconds ("…:00.123456"); a date parser may stop at milliseconds.
+const flexTime = v => str(v).replace(/(\.\d{3})\d+/, '$1')
+
+function parseFlex(rows, opts) {
+  const head = rows[0].map(norm)
+  const c = Object.fromEntries(['format', 'recordtype', 'id', 'exerciseid', 'workoutid', 'name', 'kind', 'category', 'notes',
+    'timestamp', 'reps', 'loadkg', 'durationms', 'distancemetres', 'incline', 'startedat', 'endedat'].map(h => [h, head.indexOf(h)]))
+  const cell = (r, k) => (c[k] < 0 ? '' : str(r[c[k]]))
+  const body = rows.slice(1).filter(r => r.some(v => str(v)))
+  if (body.some(r => !FLEX_FORMATS.has(cell(r, 'format')))) return { error: 'format', app: 'Flex' }
+  const exercises = new Map(), sessions = new Map()
+  for (const r of body) {
+    const type = cell(r, 'recordtype')
+    if (type === 'exercise') exercises.set(cell(r, 'id'), { name: cell(r, 'name'), cardio: cell(r, 'kind') === 'cardio', category: cell(r, 'category') })
+    else if (type === 'workout') sessions.set(cell(r, 'id'), { start: localStamp(flexTime(cell(r, 'startedat'))), end: localStamp(flexTime(cell(r, 'endedat'))) })
+  }
+  const out = []
+  let skipped = 0
+  for (const r of body) {
+    if (cell(r, 'recordtype') !== 'exerciseSet') continue
+    const ex = exercises.get(cell(r, 'exerciseid'))
+    const at = localStamp(flexTime(cell(r, 'timestamp')))
+    if (!ex?.name || !at) { skipped++; continue }
+    const w = sessions.get(cell(r, 'workoutid'))
+    const day = at.slice(0, 10)
+    const reps = Math.round(numOr(cell(r, 'reps')))
+    const secs = numOr(cell(r, 'durationms')) / 1000
+    out.push({
+      date: w?.start || day, endTime: w?.end || '', session: w ? 'workout ' + cell(r, 'workoutid') : 'day ' + day,
+      exercise: ex.name, category: ex.cardio ? 'cardio' : ex.category,
+      reps: reps || '', weight: roundWeight(numOr(cell(r, 'loadkg'))), weightUnit: KG,
+      // A strength set's duration is the set itself only for a hold, which has no reps.
+      seconds: ex.cardio || !reps ? Math.round(secs) || '' : '',
+      distanceKm: numOr(cell(r, 'distancemetres')) / 1000 || '', incline: numOr(cell(r, 'incline')) || '',
+      note: cell(r, 'notes'),
+    })
+  }
+  return workouts(out, 'Flex', opts, skipped)
+}
+
 /* ------------------------------------------------------------------ JEFIT -- */
 // JEFIT (jefit.com → Settings → Data Controls → Export Data): one file of "### NAME ###"
 // sections, each a CSV with its own header. Read as github.com/sondrealf/JeFit2Hevy
@@ -617,7 +671,7 @@ export function parseImportFile(text, opts = {}) {
   if (!/^\s*</.test(s) && !s.includes('HKQuantityTypeIdentifier')) {
     const nl = s.search(/\r?\n/)
     const head = parseCSV(nl < 0 ? s : s.slice(0, nl))[0]?.map(norm) || []
-    const app = isLiftosaurCsv(head) ? parseLiftosaurCsv : isStrongLifts(head) ? parseStrongLifts : isFitbod(head) ? parseFitbod : null
+    const app = isLiftosaurCsv(head) ? parseLiftosaurCsv : isStrongLifts(head) ? parseStrongLifts : isFitbod(head) ? parseFitbod : isFlex(head) ? parseFlex : null
     if (app) {
       const rows = parseCSV(s)
       if (rows.length < 2) return { error: 'empty' }

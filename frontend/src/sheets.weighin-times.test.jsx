@@ -3,7 +3,7 @@
 // the list shows every weigh-in of a day with its time under the day's value, and each one can
 // be edited or deleted (with Undo) on its own.
 import React, { act } from 'react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { DEF, useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
@@ -34,6 +34,11 @@ const LOG = [
 ]
 const S = () => useStore.getState().S
 const dayOf = d => S().bodyweight.find(b => b.d === d)
+
+// The clock stands still at a local noon: a test that read "now" in the sheet and again in its
+// assertion failed whenever a minute (or midnight) passed in between. Only Date is faked.
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 11, 8, 12, 0, 30)) })
+afterAll(() => { vi.useRealTimers() })
 
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true

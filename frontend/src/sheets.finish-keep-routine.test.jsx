@@ -64,6 +64,21 @@ describe('finish summary: keep an added exercise in the routine', () => {
     expect(JSON.stringify(S().workouts.at(-1))).not.toContain('addedInSession')
   })
 
+  it('with two added, a switch each picks which ones the routine keeps (N8)', async () => {
+    const row = { id: '0027', rid: 'r1', addedInSession: true, target: { sets: 3, reps: 8, weight: 50 }, sets: [{ w: 50, r: 8, done: true }] }
+    install([clone(bench), clone(raise), clone(row)])
+    act(() => finishWorkoutNow())
+    renderTopSheet()
+    await settle()
+    const keep = host.querySelector('[data-keep-in-routine]')
+    const switches = [...keep.querySelectorAll('[role="switch"]')]
+    expect(switches.map(s => s.getAttribute('aria-checked'))).toEqual(['true', 'true'])
+    expect(button('Add them to “Push A”')).toBeTruthy()
+    act(() => switches[0].click())
+    act(() => button('Add it to “Push A”').click())
+    expect(S().routines[0].ex.map(x => x.id)).toEqual(['0025', '0027'])
+  })
+
   it('says nothing when the session added nothing', async () => {
     install([clone(bench)])
     act(() => finishWorkoutNow())

@@ -23,6 +23,7 @@ import Heatmap from '../components/Heatmap.jsx'
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import Icon from '../components/Icon.jsx'
 import { StreakCard } from '../components/Streak.jsx'
+import ConsistencyCard from '../components/ConsistencyCard.jsx'
 import { ChallengesStatsCard } from '../components/Challenges.jsx'
 import { wrappedYears } from '../lib/wrapped.js'
 import DailyFormCard from '../components/DailyFormCard.jsx'
@@ -42,7 +43,7 @@ import { fatigueStateOf, fatigueRecoveryMs, fmtRecoveryIn, recoveryEtas, fmtReco
 import { e1rmSeries, best1RM, formulaOf } from '../lib/onerm.js'
 import { currentDbLoad, workoutAs } from '../lib/dumbbells.js'
 import { maxRepsSeries } from '../lib/pyramid.js'
-import { weighInAt } from '../lib/bodyweight.js'
+import { weighInAt, trendLines } from '../lib/bodyweight.js'
 import { perSetSessions, perSetLines, dropOffSet } from '../lib/per-set.js'
 import { relativeSeries } from '../lib/relative-strength.js'
 import {
@@ -647,8 +648,10 @@ export default function Stats() {
   const on = id => isOn(S, id)
   const effortOn = on('effort'), bodyOn = on('body'), motivationOn = on('motivation')
 
-  const bwPts = S.bodyweight.filter(b => range === 0 || weighInAt(b) > now - range * 86400000)
-    .map(b => ({ t: weighInAt(b), y: b.w, d: b.d }))
+  // The smoothed trend under the weigh-ins (N2), its value in each dot's tooltip.
+  const bwShown = S.bodyweight.filter(b => range === 0 || weighInAt(b) > now - range * 86400000)
+  const bwTrend = trendLines(S.bodyweight, bwShown)
+  const bwPts = bwShown.map(b => ({ t: weighInAt(b), y: b.w, d: b.d, ...(bwTrend.byDay.has(b.d) ? { note: t('trend {0}', fmtNum(Math.round(bwTrend.byDay.get(b.d) * 10) / 10)) } : {}) }))
   const bw30 = S.bodyweight.filter(b => weighInAt(b) > now - 30 * 86400000)
   const bwDelta30 = bw30.length > 1 ? bw30[bw30.length - 1].w - bw30[0].w : null
   const workouts = S.workouts
@@ -1103,6 +1106,8 @@ export default function Stats() {
     </div>
 
     {workouts.length > 0 && motivationOn && <StreakCard info={streak} onHelp={() => calendarSheet(undefined, { help: true })} />}
+    {/* A letter per window against the week plan (N12, lib/consistency-grade.js). */}
+    {workouts.length > 0 && motivationOn && <ConsistencyCard S={S} />}
     {/* The month's challenges and the trophy shelf (lib/challenges.js), folded to one line. */}
     {workouts.length > 0 && motivationOn && <ChallengesStatsCard S={S} />}
     {/* Daily form (v1.4.5): vitals from the phone's health store and what the check-ins say. */}
@@ -1143,7 +1148,7 @@ export default function Stats() {
       </div>
       <Segmented className="seg-range" of={t('Body weight')} value={range} onChange={setRange}
         options={rangeOptions()} />
-      <div className="chart"><LineChart points={bwPts} h={160} unit={S.unit} goal={S.targetW} /></div>
+      <div className="chart"><LineChart points={bwPts} h={160} unit={S.unit} goal={S.targetW} trend={bwTrend.segs} /></div>
       {/* the weekly rate and, with one set, how it sits in its corridor (#759) */}
       {S.bodyweight.length > 0 && <WeightRate S={S} />}
       {/* every weigh-in, week by week with its average (Discord 'Weight') */}

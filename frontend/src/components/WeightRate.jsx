@@ -1,12 +1,14 @@
 // The weekly rate under the body-weight chart (#759), on Home and in Stats: the trend through the
 // last three weeks of weigh-ins (lib/bodyweight.js weightRate), in the profile's unit and in
 // percent of body weight, and, with a corridor set, whether it is on pace. Tapping it sets the
-// corridor. Without one and without enough weigh-ins it stays out of the way.
+// corridor. Without one and without enough weigh-ins it stays out of the way. With a weight goal
+// it also says when the trend gets there at this rate (round 2, N2).
 import { useMemo, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, dateLocale } from '../lib/i18n.js'
-import { weightRate, rateCorridor, rateStatus } from '../lib/bodyweight.js'
+import { fmtDate } from '../lib/format.js'
+import { weightRate, rateCorridor, rateStatus, weightTrend, goalDate } from '../lib/bodyweight.js'
 import Icon from './Icon.jsx'
 import { Button, NumberField, Segmented } from './ui.jsx'
 
@@ -25,12 +27,14 @@ export const rateText = (rate, unit) => t('Trend {0} a week ({1})', signed(rate.
 
 export default function WeightRate({ S }) {
   const rate = useMemo(() => weightRate(S.bodyweight), [S.bodyweight])
+  const trendNow = useMemo(() => weightTrend(S.bodyweight).at(-1)?.trend, [S.bodyweight])
   const corridor = rateCorridor(S.rateGoal)
   if (!rate.enough && !corridor) return null
   const status = rateStatus(rate, S.rateGoal)
+  const when = rate.enough && S.targetW ? goalDate(rate, trendNow, S.targetW) : null
   return <button type="button" className="bw-rate small" onClick={rateGoalSheet} aria-label={t('Weekly rate')}>
     <Icon name="chartLine" style={{ fontSize: 'var(--fs-footnote)' }} />
-    <span className="bw-rate-t">{rate.enough ? rateText(rate, S.unit) : t('A few more weigh-ins, spread over the next days, and you get a weekly trend.')}</span>
+    <span className="bw-rate-t">{rate.enough ? rateText(rate, S.unit) : t('A few more weigh-ins, spread over the next days, and you get a weekly trend.')}{when ? ' · ' + t('At this rate, goal by {0}', fmtDate(when)) : ''}</span>
     {status && <b style={{ color: STATUS[status].color }}>{STATUS[status].text(corridor.dir)}</b>}
     <Icon name="chevronRight" className="dim" style={{ fontSize: 'var(--fs-caption2)', marginInlineStart: 'auto' }} />
   </button>

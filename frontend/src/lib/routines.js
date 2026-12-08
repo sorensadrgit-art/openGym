@@ -1,5 +1,6 @@
 import { uid } from './format.js'
-import { defaultConfig, isBw, modeOf, MAX_PLANNED_WARMUPS, NOTE_MAX } from './history.js'
+import { defaultConfig, isBw, modeOf, MAX_PLANNED_WARMUPS, NOTE_MAX, setsFromRows } from './history.js'
+import { isPyramid } from './pyramid.js'
 import { isAssisted, isBodyweightEq, isCardio } from './exercises.js'
 import { sessionsFor } from './progression.js'
 import { isWarmupRow } from './workout-model.js'
@@ -262,7 +263,26 @@ export function routineChangesFromEntry(routine, entries, idx, floor = 0) {
     const from = key === 'note' ? String(slot.note || '').trim() : key === 'restSec' ? restOf(slot) : Math.max(0, Math.round(Number(slot[key])) || 0)
     if (from !== now[key]) changes.push({ key, from, to: now[key] })
   }
+  const sets = setCountChange(slot, entries[idx])
+  if (sets) changes.push(sets)
   return changes.length ? { at, changes } : null
+}
+
+// A set added or taken away in the workout (N8). Offered only when the session was built with
+// the routine's own count: a deload, a wave or a rule that planned another count is the plan
+// speaking, not the user. Rep and hold slots only; a pyramid and a set range have their own shape,
+// and rest-pause is trained as one work set whatever the count says (history.js), so its rows
+// never tell what the user changed.
+function setCountChange(slot, entry) {
+  const target = entry?.target || {}
+  const mode = modeOf({ ...target, id: entry?.id })
+  if (mode !== 'reps' && mode !== 'time') return null
+  if (isPyramid(slot) || isPyramid(target) || slot.setsMax > 0 || target.setsMax > 0) return null
+  if (slot.intensifier?.type === 'restpause' || target.intensifier?.type === 'restpause') return null
+  const from = Math.round(Number(slot.sets)) || 1
+  if ((Math.round(Number(target.sets)) || 0) !== from) return null
+  const to = setsFromRows(target, (entry.sets || []).filter(s => !isWarmupRow(s)).length)
+  return to > 0 && to !== from ? { key: 'sets', from, to } : null
 }
 
 /**
@@ -270,11 +290,14 @@ export function routineChangesFromEntry(routine, entries, idx, floor = 0) {
  * does: a key is only stored when it has a value, so "no warm-ups" removes it instead of leaving
  * a 0 that no plan file ever had. Returns the changes it applied, or null.
  */
-export function updateRoutineFromEntry(routine, entries, idx, floor = 0) {
+export function updateRoutineFromEntry(routine, entries, idx, floor = 0, keys = null) {
   const found = routineChangesFromEntry(routine, entries, idx, floor)
   if (!found) return null
+  // The ones the user kept ticked (N8); without a choice, all of them, as before.
+  const chosen = Array.isArray(keys) ? found.changes.filter(c => keys.includes(c.key)) : found.changes
+  if (!chosen.length) return null
   const slot = routine.ex[found.at]
-  for (const { key, to } of found.changes) {
+  for (const { key, to } of chosen) {
     // A block of your own replaces whatever the slot warmed up with before.
     if (key === 'warmupRows') { keepOwnWarmups(slot, to); continue }
     // "No timer" is stored as restOff, never as a negative rest an older app would misread.
@@ -283,7 +306,7 @@ export function updateRoutineFromEntry(routine, entries, idx, floor = 0) {
     else if (to) slot[key] = to
     else delete slot[key]
   }
-  return found.changes
+  return chosen
 }
 
 /** The slot warms up with `rows` from now on: its own block, the older count gone. */

@@ -183,6 +183,23 @@ for review. Nothing here is implemented. Each item becomes its own plan under
   gains the declaration. O9 should load it lazily, as `addon-activity.js` loads sports-lib, and
   add it to `OPTIONAL` in `frontend/scripts/sw-stamp.mjs` so it stays out of the precache. O9
   still waits on a real Garmin strength FIT export (D5).
+- **O9 built (2026-12-08), not yet accepted.** `lib/import-fit.js` reads a `.fit` picked in
+  Settings → Import from another app: one file is one workout, active sets become the rows
+  `lib/import-csv.js` reads (source `Garmin`), rests are dropped, a set without reps is a timed
+  hold. fit-file-parser leaves `category_subtype` a number, so the names come from
+  `lib/fit-exercise-names.js`, generated from the package's FIT profile by
+  `frontend/scripts/fit-exercise-names.mjs` and checked against it by a test. The decoder is
+  loaded only on a `.fit` and is in `OPTIONAL`. The fixtures are written to the FIT standard with
+  `lib/fit-export.js` (round trip) and its encoder (subtypes, holds, unnamed sets). The
+  acceptance test is still a real watch file (D5); until then the import guide says so.
+- **O8 built (2026-12-08), not yet accepted.** Flex's "Graphs" export (`graphs.csv`) was read
+  from its own source, `lib/data_portability/graph_csv.dart` exportGraphCsv (MIT, commit
+  `5e23a36`, cloned read-only; nothing of it was run or copied). `parseFlex` in
+  `lib/import-apps.js`: rows told apart by `recordType`, the format tag `flex_graphs_v2` or
+  `flexify_graphs_v2` (any other is a format error, as Flex itself has it), one openGym workout
+  per Flex workout, sets with no workout grouped by day, `loadKg` always kg, a strength set
+  without reps a hold, cardio by its `kind`. Body weights are left out. Fixtures are written to
+  that exporter's column list; a real Flex export (D5) is the acceptance test.
 
 ## Rollback
 

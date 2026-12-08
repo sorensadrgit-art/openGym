@@ -96,6 +96,21 @@ describe('plan fingerprint', () => {
     }
   })
 
+  it('moves for a sum-of-reps total, and a plan with none keeps the fingerprint it had (N9)', () => {
+    const S = state()
+    const a = state(); a.routines[0].ex[2] = { ...a.routines[0].ex[2], prog: 'sum', sumReps: 36 }
+    const b = state(); b.routines[0].ex[2] = { ...b.routines[0].ex[2], prog: 'sum', sumReps: 40 }
+    expect(planHash(a)).not.toBe(planHash(b))
+    expect(planHash(a)).toBe(serverHashPlan(serverPayload.canonicalPlan(a)))
+    expect(canonicalPlan(a)).toEqual(serverPayload.canonicalPlan(a))
+    // A plan without one hashes as it did before the field existed, so no proposal turns stale
+    // on the upgrade: the canonical shape without the key gives the same fingerprint.
+    const old = canonicalPlan(S)
+    for (const r of old.routines) for (const e of r.ex) delete e.sumReps
+    expect(hashPlan(old)).toBe(planHash(S))
+    expect(serverHashPlan(old)).toBe(serverHashPlan(serverPayload.canonicalPlan(S)))
+  })
+
   it('agrees with the server, field for field', () => {
     const withFlags = state()
     withFlags.routines[0].ex[0] = { ...withFlags.routines[0].ex[0], repsMin: 8, repsMax: 20, bodyweight: true }

@@ -147,3 +147,19 @@ describe('LineChart x axis', () => {
     expect(new Set(edge).size).toBe(edge.length)
   })
 })
+
+// N2: the smoothed body-weight trend drawn over the weigh-ins, broken where readings stopped.
+describe('trend line', () => {
+  it('draws one thin line per segment and counts it into the y range', () => {
+    const trend = [[{ t: firstPoints[0].t, y: 80 }, { t: firstPoints[1].t, y: 81 }], [{ t: nextPoints[0].t, y: 70 }, { t: nextPoints[1].t, y: 71 }]]
+    act(() => root.render(<LineChart points={[...firstPoints, ...nextPoints]} axes unit="kg" trend={trend} />))
+    expect(container.querySelectorAll('polyline.trend')).toHaveLength(2)
+    expect(container.textContent).toContain('70')
+  })
+
+  it('draws no trend line without one', () => {
+    renderChart(firstPoints)
+    expect(container.querySelector('polyline.trend')).toBeNull()
+  })
+})
+

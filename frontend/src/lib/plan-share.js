@@ -144,6 +144,8 @@ function cleanEx(e) {
   if (e.repsMin != null) o.repsMin = e.repsMin
   // Triple progression's set ceiling (progression.js tripleSetsOf), rep work only.
   if (mode === 'reps' && e.setsMax > 0) o.setsMax = Math.min(MAX_TRIPLE_SETS, Math.round(e.setsMax))
+  // The total a sum-of-reps rule aims at (progression.js sumTargetOf), rep work only.
+  if (mode === 'reps' && e.sumReps > 0) o.sumReps = Math.round(e.sumReps)
   if (e.repsMax != null) o.repsMax = e.repsMax
   // The wave's training max and its weeks (progression.js wavePrescription), rep work only.
   if (mode === 'reps' && Number(e.tm) > 0) o.tm = Number(e.tm)

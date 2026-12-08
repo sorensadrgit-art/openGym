@@ -29,6 +29,7 @@ import { WC_DEFAULT } from '../lib/workout-controls.js'
 import { sanitizeAccent, NEW_ACCENT } from '../lib/accent.js'
 import { registerExerciseAliases } from '../lib/exercise-aliases.js'
 import { forgetBodyFocus } from '../lib/body-photo.js'
+import { clearLocalVitals } from '../lib/health-import.js'
 
 const KEY = 'gym_state_v1'
 // Where the saved copy stands with the server: the revision it descends from, and its own `_ts`
@@ -196,6 +197,13 @@ export const DEF = {
   // (lib/ex-unit.js, issue #657). Shown and typed in that unit, still stored in the profile's.
   // Absent or null = the profile's unit. Stamped like dbLoad.
   exUnit: {},
+  // Goals per exercise (lib/ex-goals.js), a stamped map like exUnit.
+  exGoals: {},
+  // A watch's or health app's daily resting heart rate, HRV, sleep and steps, one stamped entry
+  // per day (lib/health-records.js, N23). With vitalsLocal on they stay in this device's storage
+  // instead and S.vitals holds only the stamped clears.
+  vitals: {},
+  vitalsLocal: false,
   // Gym check-in cards (see views/CheckIn.jsx). Each is a membership
   // code shown as a QR/barcode at the gym's turnstile — added by typing it, importing a photo
   // of the card, or scanning it. We only ever keep the code's VALUE, never a photo: the image
@@ -1580,6 +1588,8 @@ export const useStore = create((set, get) => {
       if (!get().user && !readOwner()) {
         try { localStorage.removeItem(GUEST_KEY) } catch { /* the next sign-in refreshes this copy */ }
       }
+      // The vitals kept on this device only go too; another profile's on this device stay.
+      clearLocalVitals()
       get().replaceState(S, !!get().user)
       if (!get().user) return Promise.resolve()
       const tok = currentSession()
@@ -1753,9 +1763,10 @@ export const useStore = create((set, get) => {
             const guest = get().S
             // Keep the guest's local activity history, including removals, without changing
             // which records the signed-in profile may adopt or push.
-            const activityHistory = guest.activities && typeof guest.activities === 'object' &&
-              !Array.isArray(guest.activities) && Object.keys(guest.activities).length > 0
-            if (hasData(guest) || activityHistory || keptHashes(guest).size) localStorage.setItem(GUEST_KEY, stateJson(guest))
+            const anyKey = m => !!m && typeof m === 'object' && !Array.isArray(m) && Object.keys(m).length > 0
+            const activityHistory = anyKey(guest.activities)
+            // N23: imported days of sleep, heart rate and steps (and their removals) the same way.
+            if (hasData(guest) || activityHistory || anyKey(guest.vitals) || keptHashes(guest).size) localStorage.setItem(GUEST_KEY, stateJson(guest))
             else localStorage.removeItem(GUEST_KEY)
           } catch {
             // Keep the guest copy in place. Boot must end the new cookie before it can adopt data.

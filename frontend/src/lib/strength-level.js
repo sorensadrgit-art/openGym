@@ -52,8 +52,13 @@ export const liftOf = exId => BY_ID[exId] || null
 
 // McCulloch's masters coefficients at the ages they are tabled, interpolated in between.
 const AGE_COEF = [[40, 1], [45, 1.06], [50, 1.13], [55, 1.21], [60, 1.3], [65, 1.43], [70, 1.59], [75, 1.79], [80, 2.03]]
+// Below 23, Foster's teen and junior coefficients (N13), from USA Powerlifting's own table ('Age
+// Coefficients Used In USA Powerlifting', 2023), the same for men and women: 1.23 at 14 down to 1
+// at 23. Younger than 14 takes the youngest tabled value rather than a guess beyond the table.
+const FOSTER = { 14: 1.23, 15: 1.18, 16: 1.13, 17: 1.08, 18: 1.06, 19: 1.04, 20: 1.03, 21: 1.02, 22: 1.01 }
 export function ageCoefficient(age) {
   const a = Number(age)
+  if (Number.isFinite(a) && a > 0 && a < 23) return FOSTER[Math.max(14, Math.floor(a))]
   if (!Number.isFinite(a) || a <= 40) return 1
   if (a >= 80) return 2.03
   for (let i = 1; i < AGE_COEF.length; i++) {

@@ -4,10 +4,10 @@ import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from 'vitest
 import {
   normalizeProgramme, programmesOf, newProgramme, saveProgramme, deleteProgramme, resizeWeeks, stepWeek,
   programmeStatus, startProgramme, pauseProgramme, resumeProgramme, endProgramme, repeatProgramme,
-  programmeSlot, pctWeight, importedProgramme, bundleProgramme, programmeRoutineIds, MAX_WEEKS, rpeAs, cleanWeek,
+  programmeSlot, pctWeight, rpeWeight, importedProgramme, bundleProgramme, programmeRoutineIds, MAX_WEEKS, rpeAs, cleanWeek,
   IMPORT_MAX_SEQUENCE, IMPORT_MAX_TARGETS, IMPORT_MAX_PROGRAMMES,
 } from './programmes.js'
-import { buildSessionEntries } from './session-start.js'
+import { buildSessionEntries, programmePlan } from './session-start.js'
 import { buildCompletedWorkout } from './finish-workout.js'
 import { isWarmupRow } from './workout-model.js'
 import { queueOf } from './queue.js'
@@ -236,6 +236,36 @@ describe('the target of one exercise', () => {
     expect(pctWeight(s, BENCH, 30, { floor: 40 })).toBe(40)
     expect(pctWeight(state(), BENCH, 75)).toBeNull()
   })
+
+  it('a reps-and-RPE target comes to a weight from the best estimate (N1)', () => {
+    const s = state({ workouts: [logged('2026-10-01', BENCH, 100, 5)] })   // Epley: 116.7
+    expect(rpeWeight(s, BENCH, 5, 8)).toBe(95)          // 81.1% = 94.6
+    expect(rpeWeight(s, BENCH, 1, 10, { step: 5 })).toBe(115)
+    expect(rpeWeight(s, BENCH, 5, 8, { owned: [90, 96] })).toBe(96)
+    expect(rpeWeight(s, BENCH, 20, 6)).toBeNull()       // past the table
+    expect(rpeWeight(state(), BENCH, 5, 8)).toBeNull()  // nothing to take it from
+  })
+
+  it('reads a per-side slot\'s reps a side, as its 1RM is estimated a side', () => {
+    // 50 × 5 on each side; the slot asks for 10 reps, 5 a side, at RPE 8.
+    const side = { w: 50, r: 5, done: true }
+    const s = state({ workouts: [{ d: '2026-10-01', routineId: 'A', entries: [{ id: BENCH, rid: 'A', target: { side: true }, sets: [{ sides: { L: side, R: side } }] }] }] })
+    const cfg = { id: BENCH, side: true, sets: 3, reps: 10, weight: 40, mode: 'reps' }
+    const plan = programmePlan(s, cfg, { policy: 'linear', weight: 40 }, { week: 1, weeks: 3, rpe: 8 }, 2.5)
+    expect(plan.prog.rpeW).toBe(rpeWeight(s, BENCH, 5, 8))
+    expect(plan.prog.rpeW).not.toBe(rpeWeight(s, BENCH, 10, 8))
+  })
+
+  it('reads an exercise kept per gym from this gym\'s history alone', () => {
+    const at = (gym, w) => ({ d: '2026-10-01', gym: { id: gym, name: gym }, routineId: 'A', entries: [{ id: BENCH, rid: 'A', sets: [{ w, r: 5, done: true }] }] })
+    const s = state({ activeEquipId: 'a', exGym: { [BENCH]: { split: true } }, workouts: [at('a', 40), at('b', 100)] })
+    const here = state({ workouts: [at('a', 40)] })
+    const cfg = { id: BENCH, sets: 3, reps: 5, weight: 40, mode: 'reps' }
+    const rpe = programmePlan(s, cfg, { policy: 'linear', weight: 40 }, { week: 1, weeks: 3, rpe: 8 }, 2.5)
+    expect(rpe.prog.rpeW).toBe(rpeWeight(here, BENCH, 5, 8))
+    const pct = programmePlan(s, cfg, { policy: 'linear', weight: 40 }, { week: 1, weeks: 3, pct: 75 }, 2.5)
+    expect(pct.weight).toBe(pctWeight(here, BENCH, 75))
+  })
 })
 
 // The session builder reads "today" off the clock (todayISO, local). Each case runs at instants
@@ -277,9 +307,10 @@ describe.each(CLOCKS)('a session in a running programme (session-start.js), %s',
     expect(bench.target.weight).toBe(87.5)
     expect(bench.plan).toMatchObject({ kind: 'programme', prog: { week: 1, weeks: 3, pct: 75, rpe: 7 } })
     expect(progressionGuidance(bench.plan)).toMatchObject({ policyLabel: 'Programme', prog: { rpe: 7 } })
-    // An RPE alone leaves the weight to the policy.
+    // An RPE alone leaves the weight to the policy, and says what it comes to (N1):
+    // 120 × 5 is a 140 estimate; 5 reps at RPE 7 is 78.6% of it, 110 on the bar.
     expect(work(squat).map(x => x.w)).toEqual(work(buildSessionEntries({ ...s, programme: null }, routine(s, 'A'))[1]).map(x => x.w))
-    expect(squat.plan.prog).toEqual({ week: 1, weeks: 3, rpe: 7 })
+    expect(squat.plan.prog).toEqual({ week: 1, weeks: 3, rpe: 7, rpeW: 110 })
     expect(bench.noProg).toBeUndefined()
   })
 

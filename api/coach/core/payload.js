@@ -87,7 +87,7 @@ const weekday = d => (typeof d === 'number' ? d : typeof d === 'string' && /^\d$
 // any id an import or an older build ever wrote, and no room for a paragraph.
 export const ID_MAX = 64;
 // The progression engine's policies (frontend/src/lib/progression.js POLICIES, validate.js).
-const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'time'];
+const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum', 'time'];
 const ident = v => (typeof v === 'string' ? v.slice(0, ID_MAX) : typeof v === 'number' && Number.isFinite(v) ? v : null);
 const policy = v => (POLICIES.includes(v) ? v : null);
 // A finite number, or a number written as a short string (the app writes numbers, but a
@@ -194,7 +194,19 @@ function readSession(entry, fallback) {
   // Set count is the dimension bodyweight work grows once reps hit their ceiling (upstream
   // #33), so it travels alongside the reps rather than being inferred from them downstream.
   const done = logged.filter(s => s.done).length;
+  // Sum of reps (frontend progression.js sumTargetOf and stallCount): the plan's rule decides,
+  // and under it a session is a hit when its reps add up to the total, whatever each set did.
+  if (fallback?.prog === 'sum') {
+    const aim = sumTargetOf(fallback);
+    return { mode, bw, goal, count: done, ok: reps.reduce((a, r) => a + r, 0) >= aim };
+  }
   return { mode, bw, goal, count: done, ok: goal > 0 && enough && reps.length > 0 && reps.every((r, k) => r >= (rowGoals ? rowGoals[k] ?? goal : goal)) };
+}
+// The total a sum-of-reps rule aims at: frontend/src/lib/progression.js sumTargetOf, copied.
+function sumTargetOf(cfg) {
+  const n = Math.round(Number(cfg?.sumReps));
+  if (Number.isFinite(n) && n > 0) return n;
+  return Math.max(1, Math.max(1, Math.round(cfg?.sets) || 1) * Math.max(0, Math.round(cfg?.reps) || 0));
 }
 /** Consecutive misses counting back from the most recent session. */
 export function stallCount(sessions) {
@@ -220,6 +232,8 @@ function cleanEx(e) {
   put('repsMax', e.repsMax);
   // Triple progression's set ceiling: `sets` is where its cycle starts, `setsMax` where it ends.
   put('setsMax', e.setsMax);
+  // The total a sum-of-reps rule aims at.
+  put('sumReps', e.sumReps);
   // The wave's training max.
   put('tm', e.tm);
   // Written out only when they disagree with the catalogue, matching plan-share.js — an
@@ -329,6 +343,8 @@ export function canonicalPlan(S) {
           speed: mode === 'cardio' ? (e.speed || 0) : 0,
           weight: mode === 'cardio' ? 0 : (e.weight || 0),
           prog: e.prog || '', inc: e.inc || 0, repsMin: e.repsMin || 0, repsMax: e.repsMax || 0,
+          // The total a sum-of-reps rule aims at (N9): changing it changes what counts as a success.
+          sumReps: e.sumReps > 0 ? e.sumReps : 0,
           // Resolved rather than copied: the fingerprint has to change when a plan starts
           // disagreeing with the catalogue, and `bodyweight: undefined` and an exercise the
           // dataset already calls bodyweight are the same plan and must hash the same.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { estimate1RM, bestSetOf, e1rmSeries, best1RM, is1RMRecord, REP_CAP, WEIGHTED_REP_CAP, FORMULAS, calculate1RMAccuracy, formulaOf } from './onerm.js'
+import { estimate1RM, bestSetOf, e1rmSeries, best1RM, is1RMRecord, REP_CAP, WEIGHTED_REP_CAP, FORMULAS, calculate1RMAccuracy, formulaOf, rpePct } from './onerm.js'
 
 describe('estimate1RM', () => {
   it('returns the load unchanged for a single rep', () => {
@@ -370,5 +370,26 @@ describe('the formula a profile picked (Settings, Discord request)', () => {
     expect(best1RM(S, 'x').est).toBe(estimate1RM(100, 8, 'epley'))
     expect(best1RM({ ...S, oneRmFormula: 'brzycki' }, 'x').est).toBe(estimate1RM(100, 8, 'brzycki'))
     expect(best1RM({ ...S, oneRmFormula: 'brzycki' }, 'x').est).toBeLessThan(best1RM(S, 'x').est)
+  })
+})
+
+// N1: the RTS table read the other way, from reps and a target RPE to a share of the 1RM.
+describe('rpePct', () => {
+  it('reads reps plus reps in reserve off the RTS table', () => {
+    expect(rpePct(1, 10)).toBe(100)
+    expect(rpePct(5, 8)).toBe(81.1)     // 5 reps, 2 in reserve: 7 to failure
+    expect(rpePct(3, 9)).toBe(89.2)
+  })
+
+  it('takes a half point between the two whole ones', () => {
+    expect(rpePct(5, 7.5)).toBeCloseTo((81.1 + 78.6) / 2, 5)
+  })
+
+  it('says nothing outside the table or for a bad input', () => {
+    expect(rpePct(15, 6)).toBeNull()     // 19 to failure: past the table
+    expect(rpePct(0, 8)).toBeNull()
+    expect(rpePct(5, 11)).toBeNull()
+    expect(rpePct(5, null)).toBeNull()
+    expect(rpePct('x', 8)).toBeNull()
   })
 })

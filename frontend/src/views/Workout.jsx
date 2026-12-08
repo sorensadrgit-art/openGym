@@ -1105,7 +1105,9 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
     {guidance && onProgressionSettings && <button type="button" className={'progline' + (plan.kind === 'deload' ? ' warn' : '')}
       onClick={onProgressionSettings}>
       <Icon name={plan.kind === 'up' ? 'arrowUp' : plan.kind === 'deload' || plan.prog?.deload || plan.layoff ? 'arrowDown' : plan.kind === 'programme' ? 'calendar' : 'lightbulb'} />
-      <span><strong>{t(guidance.policyLabel)}</strong> · {t(...guidance.why)}{guidance.prog?.rpe != null && <> · {t('aim for {0}', (r => `${r.k} ${fmtNum(r.v)}`)(rpeAs(guidance.prog.rpe, effortOf(S))))}</>}</span>
+      <span><strong>{t(guidance.policyLabel)}</strong> · {t(...guidance.why)}{guidance.prog?.rpe != null && <> · {(r => guidance.prog.rpeW > 0
+        ? t('aim for {0}, about {1}', `${r.k} ${fmtNum(r.v)}`, fmtWeight(guidance.prog.rpeW, S.unit))
+        : t('aim for {0}', `${r.k} ${fmtNum(r.v)}`))(rpeAs(guidance.prog.rpe, effortOf(S)))}</>}</span>
       <span className="vh">{inEx(t('Open exercise settings'))}</span>
     </button>}
     {/* The skill ladder (lib/ladders.js): the next rung, and one tap to put it in the routine. */}
@@ -1837,7 +1839,7 @@ function ActiveWorkout() {
   // from inside it, belong to this session only: the routine is the plan, and finishing never
   // edits it (lib/session-routines.js). This is the explicit way to keep them — an item in the
   // exercise's ⋯ menu, there only while the routine's slot says something else than the session
-  // did. Sets, reps and weight are not part of it (routineChangesFromEntry).
+  // did. Reps and weight are not part of it; a set added or taken away is (routineChangesFromEntry).
   const restWord = v => (Number(v) > 0 ? fmtRest(v) : Number(v) < 0 ? t('No timer') : t('Default ({0})', fmtRest(S.restSec)))
   const routineUpdateFor = idx => {
     const entry = A.entries[idx]
@@ -1846,23 +1848,30 @@ function ActiveWorkout() {
     if (!found) return null
     const activeId = A.id
     const entryId = entry.id
+    // A rest reads as the wheel shows it: "3:00", and 0 (no rest of its own) as the default.
+    const labelOf = c => c.key === 'note' ? t('Note')
+      : c.key === 'warmupRows' ? t('Warm-ups') + ' → ' + ownRowsLine(c.to, t('Bar'))
+      : c.key === 'warmupSets' ? t('Warm-up sets') + ' ' + c.from + ' → ' + c.to
+      : c.key === 'sets' ? t('Work sets') + ' ' + c.from + ' → ' + c.to
+      : t('Rest') + ' ' + restWord(c.from) + ' → ' + restWord(c.to)
+    const choices = found.changes.map(c => ({ key: c.key, label: labelOf(c) }))
     return {
-      // A rest reads as the wheel shows it: "3:00", and 0 (no rest of its own) as the default.
-      sub: found.changes.map(c => c.key === 'note' ? t('Note')
-        : c.key === 'warmupRows' ? t('Warm-ups') + ' → ' + ownRowsLine(c.to, t('Bar'))
-        : c.key === 'warmupSets' ? t('Warm-up sets') + ' ' + c.from + ' → ' + c.to
-        : t('Rest') + ' ' + restWord(c.from) + ' → ' + restWord(c.to)).join(' · '),
+      sub: choices.map(c => c.label).join(' · '),
       run: () => confirmSheet({
         title: t('Update “{0}”?', routine.name),
-        message: t('Copy this exercise’s warm-up sets, and the rest and note from its Exercise settings, into the routine. A note added for today stays with this workout. Your workout history is kept.'),
+        message: choices.length > 1
+          ? t('Pick what to copy into the routine: a set you added or took away, the warm-up sets, and the rest and note from Exercise settings. A note added for today stays with this workout. Your workout history is kept.')
+          : t('Copy this exercise’s warm-up sets, and the rest and note from its Exercise settings, into the routine. A note added for today stays with this workout. Your workout history is kept.'),
         confirmText: t('Update routine'),
-        onConfirm: () => {
+        // More than one change: a switch each, so only the ones kept go into the routine (N8).
+        ...(choices.length > 1 ? { choices } : {}),
+        onConfirm: keys => {
           let applied = null
           update(s => {
             // The sheet can outlive the workout, or the exercise at this index: fail closed.
             const target = s.routines.find(r => r.id === routine.id)
             if (!target || s.active?.id !== activeId || s.active.entries?.[idx]?.id !== entryId) return
-            applied = updateRoutineFromEntry(target, s.active.entries, idx, barFloor(s, entryId))
+            applied = updateRoutineFromEntry(target, s.active.entries, idx, barFloor(s, entryId), Array.isArray(keys) ? keys : null)
           })
           if (applied) useUI.getState().toast(t('Routine updated'))
         },

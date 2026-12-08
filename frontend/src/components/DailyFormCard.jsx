@@ -1,12 +1,14 @@
-// Stats → Overview → Daily form (v1.4.5, gm-insights): the vitals the phone's health store has
-// (lib/vitals.js: last night's sleep, resting heart rate, HRV, today's steps, each next to your own
-// usual), and what your check-ins and sleep say about how the workouts went (lib/form-insights.js).
+// Stats → Overview → Daily form (v1.4.5, gm-insights): the vitals imported from a watch or health
+// app (N23, lib/health-records.js vitalsStore; lib/vitals.js: last night's sleep, resting heart
+// rate, HRV, today's steps, each next to your own usual), and what your check-ins and sleep say about how the workouts went (lib/form-insights.js).
 // Patterns only once there is enough to compare, with the counts on both sides and a plain word on
 // how sure it is. Shown with the Health module on, once there is a check-in or a vital to show.
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { t, tn } from '../lib/i18n.js'
 import { fmtNum, todayISO } from '../lib/format.js'
 import { vitalsSummary } from '../lib/vitals.js'
+import { vitalsStore } from '../lib/health-records.js'
+import { loadLocalVitals } from '../lib/health-import.js'
 import { formDays, formScore, offerCheckin } from '../lib/daily-form.js'
 import { useStore } from '../store/useStore.js'
 import { Button } from './ui.jsx'
@@ -59,9 +61,10 @@ export function cachedPerformance(S) {
 }
 
 export default function DailyFormCard({ S }) {
-  const [h, setH] = useState(null)
-  const [platform, setPlatform] = useState(null)
-  const vitals = h?.readVitals ? h.vitals : null
+  // N23: what was imported from a watch or health app; with "Keep vitals on this device only",
+  // this account's copy on this device (lib/health-import.js).
+  const local = S.vitalsLocal === true
+  const vitals = useMemo(() => vitalsStore(S, local ? loadLocalVitals() : null), [S.vitals, local]) // eslint-disable-line react-hooks/exhaustive-deps
   const today = todayISO()
   const days = formDays(S)
   const vs = vitals ? vitalsSummary(vitals, today) : null
@@ -104,10 +107,10 @@ export default function DailyFormCard({ S }) {
       <div className="dfc-vitals">
         {vs.sleep && <Vital label={t('Sleep')} value={hm(vs.sleep.v)} usual={usual(vs.sleep.usual, hm)} />}
         {vs.rhr && <Vital label={t('Resting heart rate')} value={fmtNum(vs.rhr.v)} unit="bpm" usual={usual(vs.rhr.usual, v => fmtNum(v))} />}
-        {vs.hrv && <Vital label={vitals.hrvKind === 'sdnn' ? t('HRV (SDNN)') : t('HRV (RMSSD)')} value={fmtNum(vs.hrv.v)} unit="ms" usual={usual(vs.hrv.usual, v => fmtNum(v))} />}
+        {vs.hrv && <Vital label={vitals.hrvKind === 'sdnn' ? t('HRV (SDNN)') : vitals.hrvKind === 'rmssd' ? t('HRV (RMSSD)') : t('HRV')} value={fmtNum(vs.hrv.v)} unit="ms" usual={usual(vs.hrv.usual, v => fmtNum(v))} />}
         {vs.steps && <Vital label={vs.steps.d === today ? t('Steps today') : t('Steps')} value={fmtNum(vs.steps.v)} usual={usual(vs.steps.usual, v => fmtNum(v))} />}
       </div>
-      <div className="small dim dfc-src">{platform === 'ios' ? t('From Apple Health, read-only, on this phone only.') : t('From Health Connect, read-only, on this phone only.')}</div>
+      <div className="small dim dfc-src">{local ? t('From your watch and health app files, kept on this device only.') : t('From your watch and health app files.')}</div>
     </>}
     {shown.length > 0 && <div className="dfc-ins" data-insights>
       {shown.map(x => { const w = insightWords(x, S); return <div className="dfc-in" key={x.factor + x.metric}>

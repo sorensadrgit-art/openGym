@@ -11,6 +11,7 @@ import { coachAvailable } from '../lib/coach.js'
 import { directory, cardState, PILL, WEBHOOK_EVENTS, webhookUrlProblem, normalizeWebhookUrl } from '../lib/integrations.js'
 import { importFromApp, importFromHevy, confirmSheet } from '../sheets.jsx'
 import { csvExportSheet } from '../components/CsvExportSheet.jsx'
+import { healthImportSheet } from '../components/HealthImportSheet.jsx'
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import { Section, Row, Switch, Button, TextField } from '../components/ui.jsx'
@@ -133,6 +134,7 @@ export default function IntegrationsPage() {
   const act = card => {
     const { action, status } = card.state
     switch (card.id) {
+      case 'watch': return healthImportSheet()
       case 'hevy': return importFromHevy()
       case 'files': return fileRef.current?.click()
       case 'csv': return csvExportSheet()

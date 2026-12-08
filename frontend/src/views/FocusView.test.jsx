@@ -111,6 +111,20 @@ describe('Focus workout view', () => {
     expect(summary.textContent).not.toContain('today')
   })
 
+  it('writes the last set of an AMRAP slot as "5+ Reps", and only that set', () => {
+    const target = { sets: 3, reps: 5, weight: 95, lastToFailure: true }
+    mount({
+      id: SQUAT, target,
+      sets: [{ w: 95, r: 5, done: true }, { w: 95, r: 5, done: true }, { w: 95, r: 5, done: false, failure: true }],
+    })
+    expect(container.querySelector('.focus-prescription').textContent).toContain('5+ Reps')
+    act(() => root.unmount()); container.remove()
+    mount({ id: SQUAT, target, sets: [{ w: 95, r: 5, done: false }, { w: 95, r: 5, done: false }, { w: 95, r: 5, done: false, failure: true }] })
+    const text = container.querySelector('.focus-prescription').textContent
+    expect(text).toContain('5 Reps')
+    expect(text).not.toContain('5+')
+  })
+
   it('offers the per-exercise progression switch and marks the current exercise', () => {
     mount({ id: SQUAT, target: { sets: 1, reps: 5, weight: 95 }, sets: [{ w: 95, r: 5, done: false }] })
 

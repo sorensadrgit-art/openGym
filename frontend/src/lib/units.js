@@ -93,6 +93,12 @@ export const mapTargetWeights = (cfg, c, prev, cInc = c) => {
   if (Array.isArray(out.pyramidWeight)) out.pyramidWeight = out.pyramidWeight.map((w, i) => (w > 0 ? c(w, p.pyramidWeight?.[i]) : w))
   return out
 }
+// The weight a programme's RPE target suggests (session-start.js programmePlan, N1) is a load
+// like any other on the entry; the rest of the plan is reps, words and percentages.
+export const mapPlanWeights = (plan, c, prev) => {
+  if (!(plan?.prog?.rpeW > 0)) return plan
+  return { ...plan, prog: { ...plan.prog, rpeW: c(plan.prog.rpeW, prev?.prog?.rpeW) } }
+}
 export const mapEntryWeights = (e, c, prev, cInc = c) => {
   if (!e || typeof e !== 'object') return e
   const p = prev && typeof prev === 'object' ? prev : {}
@@ -102,6 +108,7 @@ export const mapEntryWeights = (e, c, prev, cInc = c) => {
     ...(e.target ? { target: mapTargetWeights(e.target, c, p.target, cInc) } : {}),
     // The plan the entry was built from (lib/session-start.js) carries the routine's weight too.
     ...(e.planned ? { planned: mapTargetWeights(e.planned, c, p.planned, cInc) } : {}),
+    ...(e.plan ? { plan: mapPlanWeights(e.plan, c, p.plan) } : {}),
     ...(Array.isArray(e.sets) ? { sets: e.sets.map((s, i) => mapSetWeights(s, c, p.sets?.[i])) } : {}),
   }
 }
@@ -165,6 +172,8 @@ export function convertStateUnit(S, to) {
     out.rateGoal = { ...S.rateGoal, lo: r(S.rateGoal.lo || 0), hi: r(S.rateGoal.hi || 0) }
   }
   if (S.exWeights) out.exWeights = Object.fromEntries(Object.entries(S.exWeights).map(([k, v]) => [k, v && typeof v === 'object' ? { ...v, w: convOf(k)(v.w) } : convOf(k)(v)]))
+  // A goal per exercise (lib/ex-goals.js) is a weight like any other; a clear holds none.
+  if (S.exGoals && typeof S.exGoals === 'object') out.exGoals = Object.fromEntries(Object.entries(S.exGoals).map(([k, v]) => [k, v && typeof v === 'object' && Number(v.w) > 0 ? { ...v, w: convOf(k)(v.w) } : v]))
   if (S.barWeights) out.barWeights = convBarWeights(S.barWeights, from, to, S.barDefaults, convOf)
   // The plate inventory (S.plates) is carried over as it is, not converted: it is kept per unit
   // (lib/plates.js), because a 45 lb plate does not become a 20.4 kg one. After the switch the

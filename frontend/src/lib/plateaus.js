@@ -45,7 +45,7 @@ export function plateausOf(S, { minStalls = 3 } = {}) {
       // another's sessions (borrowed) still shows the lift's history, as above.
       const { restart, borrowed } = planRestarts(view, cfg, routine, last)
       if (restart && !borrowed) continue
-      const stalls = stallCount(sessions, policy)
+      const stalls = stallCount(sessions, policy, cfg)
       if (stalls < minStalls) continue
       const key = (own ? routine.id : '') + '|' + cfg.id
       const prev = byKey.get(key)

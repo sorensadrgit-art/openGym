@@ -1,9 +1,14 @@
 import { describe, it, expect, vi } from 'vitest'
-import { Window } from 'happy-dom'
-import { SportsLib } from '@sports-alliance/sports-lib'
+
+const TZ = process.env.TZ
 import { fileProblem, previewActivityFile, activityFromPreview } from './addon-activity.js'
 import { mergeImportedActivities, activitiesOf, readActivity } from './activities.js'
-import { workoutFit } from './fit-export.js'
+import { workoutFit, encodeFit, fitTime } from './fit-export.js'
+
+// A small TCX in the shape Garmin Connect writes: one Activity per session.
+const tcxDoc = (activities, { offset = 'Z' } = {}) => `<?xml version="1.0"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities>${activities.map(({ sport = 'Running', start = '2026-11-10T10:00:00', secs = 1800, m = 5000 }) =>
+  `<Activity Sport="${sport}"><Id>${start}${offset}</Id><Lap StartTime="${start}${offset}"><TotalTimeSeconds>${secs}</TotalTimeSeconds><DistanceMeters>${m}</DistanceMeters></Lap></Activity>`).join('')}</Activities></TrainingCenterDatabase>`
+const textFile = (name, text) => ({ name, size: text.length, text: async () => text })
 
 const gpx = '<?xml version="1.0"?><gpx version="1.1" creator="test" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Walk</name><trkseg><trkpt lat="40.0" lon="-74.0"><time>2026-11-10T10:00:00Z</time></trkpt><trkpt lat="40.005" lon="-74.0"><time>2026-11-10T10:10:00Z</time></trkpt></trkseg></trk></gpx>'
 
@@ -18,57 +23,52 @@ describe('local activity preview', () => {
 
   it('parses a real GPX file without uploading it and produces honest units', async () => {
     const file = { name: 'morning.gpx', size: gpx.length, text: async () => gpx }
-    const result = await previewActivityFile(file, {
-      loadLibrary: async () => ({ SportsLib }), DOMParserCtor: (new Window()).DOMParser
-    })
+    const result = await previewActivityFile(file)
     expect(result.kind).toBe('GPX')
     expect(result.distanceKm).toBeCloseTo(0.56, 1)
     expect(result.durationMinutes).toBe(10)
     expect(result.filename).toBe('morning.gpx')
     expect(result.localOnly).toBe(true)
-    // The real parser's start, not the import date (sports-lib: the startDate property).
+    // The file's own start, not the import date.
     expect(result.startedAt).toBe(Date.parse('2026-11-10T10:00:00Z'))
     const record = activityFromPreview(result, { now: new Date('2026-12-01T12:00:00Z'), timeZone: 'UTC' })
     expect(record).toMatchObject({ d: '2026-11-10', at: Date.parse('2026-11-10T10:00:00Z') })
   })
 
-  it('reads the sport the real parser recognised (sports-lib: the type property)', async () => {
+  it('reads the sport the file names (the GPX type)', async () => {
     const run = gpx.replace('<trk><name>Walk</name>', '<trk><name>Run</name><type>running</type>')
-    const result = await previewActivityFile({ name: 'run.gpx', size: run.length, text: async () => run }, {
-      loadLibrary: async () => ({ SportsLib }), DOMParserCtor: (new Window()).DOMParser
-    })
+    const result = await previewActivityFile(textFile('run.gpx', run))
     expect(result.sport).toBe('run')
   })
 
-  it('passes TCX and FIT to their appropriate library importers', async () => {
-    const event = { getFirstActivity: () => ({
-      getDistance: () => ({ getValue: () => 1000 }),
-      getDuration: () => ({ getValue: () => 120 })
-    }) }
-    const imports = { importFromTCX: vi.fn(async () => event), importFromFit: vi.fn(async () => event) }
-    const opts = { loadLibrary: async () => ({ SportsLib: imports }), DOMParserCtor: (new Window()).DOMParser }
-    const tcx = await previewActivityFile({ name: 'trip.tcx', size: 20, text: async () => '<TrainingCenterDatabase />' }, opts)
-    expect(tcx.durationMinutes).toBe(2)
-    expect(imports.importFromTCX).toHaveBeenCalledTimes(1)
-    const fit = await previewActivityFile({ name: 'watch.fit', size: 10, arrayBuffer: async () => new ArrayBuffer(10) }, opts)
-    expect(fit.distanceKm).toBe(1)
-    expect(imports.importFromFit).toHaveBeenCalledTimes(1)
+  it('reads a TCX file: its sport, start, duration and distance', async () => {
+    const tcx = await previewActivityFile(textFile('trip.tcx', tcxDoc([{ sport: 'Biking', secs: 120, m: 1000 }])))
+    expect(tcx).toMatchObject({ kind: 'TCX', sport: 'ride', durationMinutes: 2, distanceKm: 1, startedAt: Date.parse('2026-11-10T10:00:00Z') })
+  })
+
+  it('a FIT file cut short is refused, never offered as a shorter activity', async () => {
+    const T = fitTime(Date.UTC(2026, 10, 10, 6))
+    const msgs = [{ global: 0, fields: [[0, 'enum', 4], [1, 'uint16', 1], [2, 'uint16', 3415], [3, 'uint32z', 99], [4, 'uint32', T]] }]
+    for (let i = 0; i <= 40; i++) msgs.push({ global: 20, fields: [[253, 'uint32', T + i * 60], [3, 'uint8', 150], [5, 'uint32', i * 20000]] })
+    msgs.push({ global: 18, fields: [[253, 'uint32', T + 2400], [2, 'uint32', T], [5, 'enum', 1], [7, 'uint32', 2400000], [8, 'uint32', 2400000], [9, 'uint32', 800000]] })
+    const whole = encodeFit(msgs)
+    const cut = whole.slice(0, Math.floor(whole.length / 2))
+    const fitFile = bytes => ({ name: 'run.fit', size: bytes.length, arrayBuffer: async () => bytes.slice().buffer })
+    expect((await previewActivityFile(fitFile(whole))).durationMinutes).toBe(40)
+    await expect(previewActivityFile(fitFile(cut))).rejects.toThrow(/could not be read/)
+  })
+
+  it('a file with no activity in it is refused with a plain message', async () => {
+    await expect(previewActivityFile(textFile('empty.tcx', '<TrainingCenterDatabase />'))).rejects.toThrow(/No completed activity/)
+    await expect(previewActivityFile(textFile('notes.gpx', 'just some words'))).rejects.toThrow(/No completed activity/)
   })
 })
 
 describe('importing a previewed activity into S.activities (ADR 0001/0002)', () => {
   const preview = over => ({ kind: 'FIT', filename: 'watch.fit', distanceM: 5000, durationS: 1800, startedAt: Date.parse('2026-11-10T10:00:00Z'), sport: 'run', distanceKm: 5, durationMinutes: 30, localOnly: true, ...over })
 
-  it('extracts sport and start date from the library activity', async () => {
-    // The shape sports-lib's Activity really has: properties, not getters.
-    const event = { getFirstActivity: () => ({
-      getDistance: () => ({ getValue: () => 5000 }),
-      getDuration: () => ({ getValue: () => 1800 }),
-      type: 'Road Running',
-      startDate: new Date('2026-11-10T10:00:00Z'),
-    }) }
-    const opts = { loadLibrary: async () => ({ SportsLib: { importFromFit: async () => event } }), DOMParserCtor: (new Window()).DOMParser }
-    const r = await previewActivityFile({ name: 'watch.fit', size: 10, arrayBuffer: async () => new ArrayBuffer(10) }, opts)
+  it('carries the sport, start, duration and distance the file holds', async () => {
+    const r = await previewActivityFile(textFile('watch.tcx', tcxDoc([{}])))
     expect(r.sport).toBe('run')
     expect(r.startedAt).toBe(Date.parse('2026-11-10T10:00:00Z'))
     expect(r.durationS).toBe(1800)
@@ -124,14 +124,16 @@ describe('importing a previewed activity into S.activities (ADR 0001/0002)', () 
   })
 
   it('walking is other, not a guessed hike', async () => {
-    const event = { getFirstActivity: () => ({
-      getDistance: () => ({ getValue: () => 1000 }),
-      getDuration: () => ({ getValue: () => 1800 }),
-      type: 'Walking',
-    }) }
-    const opts = { loadLibrary: async () => ({ SportsLib: { importFromFit: async () => event } }), DOMParserCtor: (new Window()).DOMParser }
-    const r = await previewActivityFile({ name: 'walk.fit', size: 10, arrayBuffer: async () => new ArrayBuffer(10) }, opts)
+    const walk = gpx.replace('<trk><name>Walk</name>', '<trk><name>Walk</name><type>walking</type>')
+    const r = await previewActivityFile(textFile('walk.gpx', walk))
     expect(r.sport).toBe('other')
+  })
+
+  it('keeps the heart rate and the reader it came through', async () => {
+    const hr = gpx.replace(/<time>(.*?)<\/time><\/trkpt>/g, '<time>$1</time><extensions><hr>150</hr></extensions></trkpt>')
+    const r = await previewActivityFile(textFile('hr.gpx', hr))
+    expect(r.hr).toEqual({ avg: 150, max: 150 })
+    expect(activityFromPreview(r, { timeZone: 'UTC' })).toMatchObject({ hr: { avg: 150, max: 150 }, via: 'gpx' })
   })
 
   it('a removed activity is not brought back by re-import', () => {
@@ -165,21 +167,14 @@ describe('importing a previewed activity into S.activities (ADR 0001/0002)', () 
     expect(activityFromPreview(preview({ startedAt: null }), { timeZone: 'UTC' })).toBe(null)
   })
 
-  it('recognises the same offset-free TCX file when the parser uses a different local time zone', async () => {
-    const tcx = '<TrainingCenterDatabase><Lap StartTime="2026-11-10T10:00:00" /></TrainingCenterDatabase>'
-    const file = { name: 'trip.tcx', size: tcx.length, text: async () => tcx }
-    const read = async (startDate, timeZone) => {
-      const result = await previewActivityFile(file, {
-        loadLibrary: async () => ({ SportsLib: { importFromTCX: async () => ({
-          getFirstActivity: () => ({ startDate: new Date(startDate), getDuration: () => ({ getValue: () => 600 }) })
-        }) } }),
-        DOMParserCtor: (new Window()).DOMParser,
-      })
-      return activityFromPreview(result, { timeZone })
+  it('recognises the same offset-free TCX file whatever time zone the device reads it in', async () => {
+    const tcx = tcxDoc([{ secs: 600 }], { offset: '' })
+    const read = async timeZone => {
+      process.env.TZ = timeZone
+      try { return activityFromPreview(await previewActivityFile(textFile('trip.tcx', tcx)), { timeZone }) } finally { process.env.TZ = TZ }
     }
-    const first = await read('2026-11-10T10:00:00Z', 'UTC')
-    const second = await read('2026-11-10T15:00:00Z', 'America/New_York')
-    expect(second.at).not.toBe(first.at)
+    const first = await read('UTC')
+    const second = await read('America/New_York')
     expect(second.id).toBe(first.id)
     const S = {}
     expect(mergeImportedActivities(S, [first])).toBe(1)
@@ -189,11 +184,9 @@ describe('importing a previewed activity into S.activities (ADR 0001/0002)', () 
   })
 
   it('fingerprints the file and counts every activity it holds', async () => {
-    const one = { getDistance: () => ({ getValue: () => 1000 }), getDuration: () => ({ getValue: () => 600 }) }
-    const event = { getFirstActivity: () => one, getActivities: () => [one, one, one] }
-    const opts = { loadLibrary: async () => ({ SportsLib: { importFromTCX: async () => event } }), DOMParserCtor: (new Window()).DOMParser }
-    const a = await previewActivityFile({ name: 'a.tcx', size: 20, text: async () => '<TrainingCenterDatabase>a</TrainingCenterDatabase>' }, opts)
-    const b = await previewActivityFile({ name: 'b.tcx', size: 20, text: async () => '<TrainingCenterDatabase>b</TrainingCenterDatabase>' }, opts)
+    const three = [{}, { start: '2026-11-10T12:00:00' }, { start: '2026-11-10T14:00:00' }]
+    const a = await previewActivityFile(textFile('a.tcx', tcxDoc(three)))
+    const b = await previewActivityFile(textFile('b.tcx', tcxDoc([{ m: 4000 }])))
     expect(a.activityCount).toBe(3)
     expect(a.fileKey).toBeTruthy()
     expect(a.fileKey).not.toBe(b.fileKey)
@@ -208,12 +201,11 @@ describe('FIT round-trip with fit-export.js (pack 3.2: where representable)', ()
     id: 'rt1', d: '2026-11-10', start: T0, end: T0 + 30 * 60000,
     entries: [{ id: 'run', target: { mode: 'cardio' }, sets: [{ min: 30, km: 5, done: true, at: T0 + 30 * 60000 }] }],
   }
-  const fitOpts = { loadLibrary: async () => ({ SportsLib }), DOMParserCtor: (new Window()).DOMParser }
   const fitFile = bytes => ({ name: 'roundtrip.fit', size: bytes.length, arrayBuffer: async () => bytes.buffer })
 
   it('a workout exported to FIT imports back as the same run, duration, distance and day', async () => {
     const bytes = workoutFit(runWorkout, { unit: 'kg', version: '1.4.0', exOf: () => ({ n: 'Outdoor Run', bp: 'cardio', eq: '' }) })
-    const result = await previewActivityFile(fitFile(bytes), fitOpts)
+    const result = await previewActivityFile(fitFile(bytes))
     expect(result.kind).toBe('FIT')
     expect(result.sport).toBe('run')
     expect(result.durationMinutes).toBe(30)
@@ -225,19 +217,19 @@ describe('FIT round-trip with fit-export.js (pack 3.2: where representable)', ()
     // Re-importing the exported file is recognised, never a second activity.
     const S = {}
     expect(mergeImportedActivities(S, [record])).toBe(1)
-    const again = activityFromPreview(await previewActivityFile(fitFile(bytes), fitOpts), { timeZone: 'UTC' })
+    const again = activityFromPreview(await previewActivityFile(fitFile(bytes)), { timeZone: 'UTC' })
     expect(again.id).toBe(record.id)
     expect(mergeImportedActivities(S, [again])).toBe(0)
   })
 
   it('a corrupt FIT (right extension, garbage bytes) is refused, not crashed on', async () => {
     const garbage = new Uint8Array([0x0e, 0x10, 0xd4, 0x08, 0xff, 0xff, 0xff, 0xff, 0x2e, 0x46, 0x49, 0x54, 0x00, 0x00, 1, 2, 3, 4])
-    await expect(previewActivityFile(fitFile(garbage), fitOpts)).rejects.toThrow()
+    await expect(previewActivityFile(fitFile(garbage))).rejects.toThrow()
   })
 
   it('a truncated FIT (header cut short) is refused, not crashed on', async () => {
     const bytes = workoutFit(runWorkout, { exOf: () => ({ n: 'Outdoor Run', bp: 'cardio' }) })
     const cut = bytes.slice(0, 6)   // half a header: no complete .FIT container
-    await expect(previewActivityFile({ name: 'cut.fit', size: cut.length, arrayBuffer: async () => cut.buffer }, fitOpts)).rejects.toThrow()
+    await expect(previewActivityFile({ name: 'cut.fit', size: cut.length, arrayBuffer: async () => cut.buffer })).rejects.toThrow()
   })
 })

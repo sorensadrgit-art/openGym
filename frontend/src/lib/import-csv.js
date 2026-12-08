@@ -803,8 +803,10 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
           id: fileId || importId('im', source + '|' + name.toLowerCase()), n: own ? name : name.toLowerCase(), custom: true, eq: 'custom', tg: '', desc: '',
           bp: CATEGORY_BP[cell(r, 'category').toLowerCase()] || (km ? 'cardio' : null)
             // Seconds with nothing else is a hold when the name says what it is (a plank is
-            // core work); a name that says nothing keeps being read as cardio, as before.
-            || (mins && !reps ? (secs > 0 ? bpFromName(name.toLowerCase()) : null) || 'cardio' : null)
+            // core work); a name that says nothing keeps being read as cardio, as before. Not a
+            // Garmin set: it comes from a strength activity, and its name says when it is cardio.
+            // Nor a Flex set: Flex says so itself (its cardio exercises come with category cardio).
+            || (mins && !reps && source !== 'Garmin' && source !== 'Flex' ? (secs > 0 ? bpFromName(name.toLowerCase()) : null) || 'cardio' : null)
             || bpFromName(name.toLowerCase()) || 'upper legs',
         }
         created.set(key, c)
@@ -819,15 +821,19 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
     // catalogue match decides; any other file also needs the name to say what it is, because a
     // loose match ("Walking" → walking lunge) would turn a walk into a hold.
     const nameBp = bpFromName(name.toLowerCase())
+    // A row whose own category says cardio is cardio, whatever its name matched in the catalogue
+    // (Flex's "Swimming" matches a swimming drill that is not cardio).
     const exCardio = isCardioEx(id) || (created.get(key) || prior.get(key))?.bp === 'cardio' || nameBp === 'cardio'
+      || CATEGORY_BP[cell(r, 'category').toLowerCase()] === 'cardio'
     // Ours says it outright: a cardio row always has a distance, "0" included, a timed one none.
     // A carry or a sled of ours (Reddit, #1011): a distance with no seconds on an exercise that is
     // not cardio is metres with a load, not a run at zero minutes.
     const ownDistance = own && cell(r, 'distanceKm') !== '' && cell(r, 'seconds') === '' && !reps && !exCardio && km > 0
     const ownCardio = own && cell(r, 'distanceKm') !== '' && !ownDistance
-    // Liftosaur's set timer is the set's own time too (lib/import-apps.js).
+    // Liftosaur's set timer is the set's own time too (lib/import-apps.js), and so are a Garmin
+    // set's duration (lib/import-fit.js) and a Flex strength set's, passed only for a set without reps.
     const timed = own ? secs > 0 && !reps && !ownCardio
-      : (secs > 0 && !km && !reps && !exCardio && (source === 'Strong' || source === 'Liftosaur' || !!nameBp))
+      : (secs > 0 && !km && !reps && !exCardio && (source === 'Strong' || source === 'Liftosaur' || source === 'Garmin' || source === 'Flex' || !!nameBp))
         || (fnSecs > 0 && !km && !reps && !exCardio)
     const isCardio = own ? ownCardio && !timed : !timed && (km > 0 || mins > 0) && !reps
     // `u` carries the row's own unit into the conversion pass below and is dropped there —

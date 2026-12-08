@@ -25,6 +25,14 @@ describe('strength level per lift', () => {
     const S = base({ workouts: [wk('2026-10-02', DB_BENCH, 60, 1, { target: { mode: 'reps', dbLoad: 'total' } })] })
     expect(strengthLevel(S, DB_BENCH)).toMatchObject({ e1rm: 30, perBell: true })
   })
+  // N13: USA Powerlifting, 'Age Coefficients Used In USA Powerlifting' (2023), Foster table.
+  test('under 23 eases the lines by the Foster coefficients, the same for men and women', () => {
+    expect([14, 15, 16, 17, 18, 19, 20, 21, 22, 23].map(ageCoefficient)).toEqual([1.23, 1.18, 1.13, 1.08, 1.06, 1.04, 1.03, 1.02, 1.01, 1])
+    // Younger than the table: its youngest age, not a guess beyond it.
+    expect(ageCoefficient(12)).toBe(1.23)
+    expect(ageCoefficient(25)).toBe(1)
+    expect(thresholdsFor('bench', { age: 16 })[2]).toBeCloseTo(thresholdsFor('bench', {})[2] / 1.13, 3)
+  })
   test('age from 40 eases the lines by the masters coefficients', () => {
     expect(ageCoefficient(30)).toBe(1)
     expect(ageCoefficient(60)).toBeCloseTo(1.3)

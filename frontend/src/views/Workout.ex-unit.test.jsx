@@ -50,6 +50,12 @@ const tapIn = (unit, label) => act(() => container.querySelectorAll('.wl-unit')[
 const LB = { exUnit: withExUnit({}, BENCH, 'lb', 1) }
 
 describe('a pinned exercise in a running session', () => {
+  it('shows a programme RPE target\'s suggested weight in its own unit (N1)', () => {
+    const plan = { policy: 'linear', kind: 'programme', why: ['Week {0} of {1}', 1, 3], prog: { week: 1, weeks: 3, rpe: 8, rpeW: 61.235 } }
+    mount([{ ...entry(BENCH, [work(61.235)]), plan }], LB)
+    expect(container.querySelector('.progline').textContent).toContain('aim for RPE 8, about 135 lb')
+  })
+
   it('labels and shows its own unit, next to an exercise in the profile’s', () => {
     mount([entry(BENCH, [work(61.235)]), entry(SQUAT, [work(100)])], LB)
     expect(heads()).toEqual(['Weight (lb)', 'Weight (kg)'])

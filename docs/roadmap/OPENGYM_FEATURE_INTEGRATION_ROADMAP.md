@@ -25,10 +25,37 @@ under `docs/superpowers/plans/`. Agents never merge.
 | 3. Programming | O12 wave / percentage policy (#70, #153); O14 interval composer (optional) | 76, 72 | Owner approval | M, S |
 | 4. Catalogue foundations | O11 replaced-by (enables #656), O6 metadata validation, O10 provenance | 71, 66, 66 | Decisions D1, D2 | S, M (review effort), S |
 | 5. Rule-based plan generator | O7 | 70 | O6 done; separate design review | L |
-| 6. Imports | O8 Flex, O9 Garmin strength sets | 68, 66 | Sample export files (D5); FIT reader check for Garmin (done, D7) | M each |
+| 6. Imports | O8 Flex, O9 Garmin strength sets | 68, 66 | Sample export files (D5); FIT reader check for Garmin (done, D7). O9 built 2026-12-08 against standard FIT files, O8 against Flex's own exporter (MIT); a real file from each app (D5) is the acceptance test | M each |
 
 Phase 1 can run as three independent PRs, since they touch separate functions. Every PR
 carries its tests, the MCP caller check, and the locale strings.
+
+### Round 2 (proposed 2026-12-08; phases 7 to 9 approved and built the same day)
+
+Phases 1 to 6 are built. Round 2 scored 22 more candidates (N1 to N22) from the upstream
+backlog and six more projects: [ROUND2_SOURCES_AUDIT.md](../research/ROUND2_SOURCES_AUDIT.md),
+[ROUND2_OPPORTUNITY_RANKING.md](../research/ROUND2_OPPORTUNITY_RANKING.md). All are
+reimplementations from descriptions or textbook formulas; none needs a dependency, a migration,
+third-party data or media.
+
+| Phase | Items | Score | Gate | Size |
+|---|---|---|---|---|
+| 7. Use what is logged | N1 weight for a reps-and-RPE target, N2 smoothed weight trend and goal date, N4 top-N rank of a set, N6 anniversaries | 86, 86, 82, 81 | Owner approval; D3-style default for N1 (off until chosen) | 4 × S |
+| 8. Goals | N3 goals per exercise, N5 favourite lifts on Home | 83, 81 | Owner approval; one new synced field (both sync sides change together) | M, S |
+| 9. Session shape | N7 general AMRAP set, N8 choose which session edits go back into the routine | 80, 78 | Owner approval | S, M |
+| 10. Rules and scores | N9 sum-of-reps rule, N10 rule preview, N11 video start time, N12 consistency grades, N13 more relative-strength scores | see ranking | **Approved 2026-12-08, built** | 5 × S |
+| 11. Universal health-watch connection | N23: one internal model for workouts, heart rate, resting HR, HRV, sleep, steps, weight and body fat; FIT, GPX/TCX, Apple Health, Health Connect / Gadgetbridge and CSV adapters; no Garmin cloud adapter (D15) | owner request | **Approved 2026-12-08, built** (D13 to D17 at their defaults) | L |
+
+N14 to N22 wait for the owner.
+
+Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
+
+| Item | Where | Note |
+|---|---|---|
+| N1 | `lib/onerm.js` rpePct, `lib/programmes.js` rpeWeight, the progression line | Shows the weight beside a programme's RPE target ("aim for RPE 8, about 95 kg"). It does not set the session's weight, so no D3-style default was needed. |
+| N2 | `lib/bodyweight.js` weightTrend, trendLines, goalDate; LineChart `trend`; WeightRate | Smoothed line on Home and Stats, broken after a gap of over 14 days; "At this rate, goal by ..." with a weight goal, none past two years. |
+| N4 | `lib/set-records.js` sessionRank, sessionRankText; workout detail | Per lift in a saved workout, with the trophies. Ruling: "#N ever" needs the top 5 and the top half. |
+| N6 | `lib/anniversaries.js`; `components/Anniversary.jsx` on the streak card | The first workout and saved weight records, a year or more ago in the last 7 days. |
 
 ## Decisions for the owner
 
@@ -38,9 +65,14 @@ carries its tests, the MCP caller check, and the locale strings.
 | D2 | Use flow-exercise-dataset labels as a cross-check | O6 | Not used; openGym classifies itself |
 | D3 | Layoff reduction and RPE cap: off by default, or on for new routines | Phase 1 defaults | Off by default |
 | D4 | Wording: "Wave (percentage of training max)", with "5/3/1-style" in help text only | O12 | As proposed |
-| D5 | Provide Flex and Garmin export files that may be committed as fixtures | Phase 6 | Phase 6 waits |
+| D5 | Provide Flex and Garmin export files that may be committed as fixtures | Phase 6 | O8 and O9 are built but not accepted until a real Flex `graphs.csv` and a real Garmin strength `.fit` read as expected |
 | D6 | Web Bluetooth heart rate | none (out of scope) | Stays out; it was removed on 2026-12-06 |
 | D7 | List `fit-file-parser` (MIT, already shipped inside sports-lib) as a direct frontend dependency, so O9 can read FIT set messages | O9 | **Answered 2026-12-08: yes**, pinned to the 6.2.7 already in the lockfile |
+| D8 | `lib/strength-level.js` thresholds are rounded from strengthlevel.com's tables: keep, re-source from published research, or replace | none (an existing feature) | Keep as is; add no more third-party standards |
+| D9 | Friends between two profiles on one server (a feed, as LiftLog does with end-to-end encryption) | Out of round 2 | Out |
+| D10 | Show BMR, daily energy and waist ratios (N16), which reads as health guidance | N16 | Not built |
+| D11 | Sign-in from a trusted reverse proxy's user header (#522) | Out of round 2 | Out; OIDC covers proxies with a login of their own |
+| D12 | The masters (40+) age factors in `lib/strength-level.js` (60: 1.30, 75: 1.79) match neither the revised McCulloch table (60: 1.340, 75: 1.835) nor USA Powerlifting's 2023 masters table (60: 1.194, 75: 1.562): keep, or re-source from one of them | none (an existing feature) | Keep as is; N13 only added the Foster factors below 23 |
 
 ## Out of scope
 
@@ -50,7 +82,42 @@ carries its tests, the MCP caller check, and the locale strings.
 - RepDB, RepForge's Fitify catalogue, the GetFitPro GIF mirror, and free-exercise-db-api.
 - Paid or remote services, telemetry, and device integrations the owner removed.
 
+Phase 8 as built (plan `docs/superpowers/plans/2026-12-08-exercise-goals.md`):
+
+| Item | Where | Note |
+|---|---|---|
+| N3 | `lib/ex-goals.js`; the exercise history sheet (`ExGoalRow`, `ExGoalSheet`) | A weight for a number of reps, optionally by a date. New synced stamped map `exGoals` (both sync sides, the unit switch, the exercise merge). Rulings: a clear is a stamped entry, so it reaches other devices; a goal on an assisted lift shows reached or best, never a percentage; a pinned-unit lift sets and shows its goal in that unit. |
+| N5 | `lib/fav-lifts.js`; `components/FavLifts.jsx` on Home | Starred lifts (up to 5) with their best estimated 1RM, the gain in 8 weeks and any goal. Rulings: lifts with no estimated 1RM (assisted, timed, never logged) are left out; an "On Home" switch, on by default, hides the card. |
+
+Phase 9 as built (plan `docs/superpowers/plans/2026-12-08-amrap-and-routine-choice.md`):
+
+| Item | Where | Note |
+|---|---|---|
+| N7 | `lib/history.js` setsRepsText; FocusView's badge; the Last set to failure switch | A slot whose last set goes to failure reads "3 × 5+", "3 × 8–12+", "2 × 0:45+" everywhere the plan is written. Ruling: notation only, built on the existing `lastToFailure` flag; the progression is unchanged (Greyskull keeps its double jump). |
+| N8 | `lib/routines.js` routineChangesFromEntry / updateRoutineFromEntry; the confirmation's `choices`; the finish summary's KeepInRoutine | Update routine also offers a set added or taken away, and with two or more changes the user keeps only the ones left on. Rulings: the set count is offered only when the session was built with the routine's own count (never a deload, wave or rule), and not for pyramids, set ranges or cardio; reps and weight stay out, as before. |
+
+Phase 10 as built:
+
+| Item | Where | Note |
+|---|---|---|
+| N9 | `lib/progression.js` `sum` policy, sumTargetOf; the rule picker's "Total reps" stepper; the Coach's validator and payload | Every rep of every set counts toward one total (default sets × reps); reach it and the weight goes up. Rulings: the total is part of the plan, so editing it restarts the rule; a stall is a plain deload after 3, no Epley. A new parity test pins the Coach's copy of the rule list. |
+| N10 | `lib/rule-preview.js` previewRule, previewText; the rule picker | "If every rep is done: 3 × 5 @ 100 → ... kg" for the next 4 sessions. Ruling: reps-based work only. |
+| N11 | `lib/youtube.js` youtubeStart; YouTubeVideo, CustomMedia | A `t=` or `start=` in a YouTube link (90, 90s, 1m30s) starts the embed there and shows "Starts at m:ss". Ruling: YouTube links only, not uploaded clips. |
+| N12 | `lib/consistency-grade.js`; `components/ConsistencyCard.jsx` on Stats | A to F over 4, 13, 26 and 52 weeks against the plan's days a week (or 3). Partial credit per week; short weeks tagged sick, travel or injured are left out; the current week never counts. Ruling: no cap on excused weeks. |
+| N13 | `lib/calculators.js` ipfGl events, wilks2020; `lib/strength-level.js` Foster; Tools | IPF GL for classic and equipped, full power and bench only; Wilks 2020; Foster age factors 14 to 22 (below 14 uses 14's). Constants from the IPF and USA Powerlifting publications, checked in tests. The new GL events are checked against the IPF formula; no published meet score was found to compare. |
+
+Phase 11 as built ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md) §6 lists each commit):
+
+| Item | Where | Note |
+|---|---|---|
+| N23 | `lib/health-records.js` and one adapter per source (`fit-health.js`, `track-files.js`, `apple-health.js`, `health-csv.js`, `health-connect.js`, `gadgetbridge.js`); `sqlite-read.js`, `unzip.js`; `HealthImportSheet.jsx` behind the Watch or health app card | Read on the device, never uploaded. Daily vitals sync in `S.vitals` unless Keep vitals on this device only is on. No new dependency; sports-lib and fit-file-parser left the app bundle. Acceptance with real Health Connect and Gadgetbridge exports is open (D17). |
+
 ## Next step
 
-On approval of phase 1, write three plans under `docs/superpowers/plans/` (one per item, in the
-`EP-xx` format already used there), then implement them test-first, one draft PR each.
+Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
+
+Round 2: phases 7 to 10 are built (in draft PR 237, since this fork's agent branch is the one
+branch it may push to). N14 to N22 wait for the owner. N23 (phase 11): the Step 1 audit of the
+Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
+steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
+Gadgetbridge database to confirm the readers (D17).

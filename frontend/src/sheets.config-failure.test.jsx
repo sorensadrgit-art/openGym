@@ -50,6 +50,8 @@ describe('exercise settings: last set to failure', () => {
     const host = open({}, onSave)
     act(() => rowNamed(host, 'Last set to failure').querySelector('[role="switch"]').click())
     expect(host.textContent).toContain('counts as all-out effort unless you rate it')
+    // N7: the plan is written the way programmes write an AMRAP set.
+    expect(host.textContent).toContain('The plan reads 3 × 5+')
     save(host)
     expect(onSave.mock.calls[0][0].lastToFailure).toBe(true)
   })
