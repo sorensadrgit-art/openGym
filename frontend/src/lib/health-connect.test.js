@@ -102,7 +102,7 @@ describe('healthConnectRecords', () => {
     const [run] = byKind(records, 'session')
     expect(run).toEqual({
       kind: 'session', source: 'healthconnect', id: healthActivityId({ id: uuidText(uuid) }, 'hc'),
-      start: T('2026-11-10T06:00:00Z'), min: 42, sport: 'run', km: 8.251, kcal: 512, hr: { avg: 154, max: 172 }, title: 'Morning run',
+      start: T('2026-11-10T06:00:00Z'), d: '2026-11-10', min: 42, sport: 'run', km: 8.251, kcal: 512, hr: { avg: 154, max: 172 }, title: 'Morning run',
     })
   })
 
@@ -167,6 +167,20 @@ describe('healthConnectRecords', () => {
     const vitals = Object.fromEntries(byKind(healthConnectRecords(db).records, 'vital').map(({ d, ...v }) => [d, v]))
     expect(vitals['2026-11-11']).toEqual({ kind: 'vital', source: 'healthconnect', steps: 7600, rhr: 52, hrv: 46, hrvKind: 'rmssd', sleepMin: 165 + 90 + 170 })
     expect(vitals['2026-11-12']).toEqual({ kind: 'vital', source: 'healthconnect', steps: 500, sleepMin: 420 })
+  })
+
+  it('dates a session by the clock it was recorded on, not this device\'s', () => {
+    const tz = process.env.TZ
+    process.env.TZ = 'UTC'
+    try {
+      // 15:30 UTC is 00:30 the next day in Tokyo, where the run was recorded.
+      const db = hcDb(add => {
+        const s = T('2026-11-09T15:30:00Z')
+        add('exercise_session_record_table', { app: 'com.watch', start_time: s, end_time: s + 40 * 60000, start_zone_offset: 9 * H, end_zone_offset: 9 * H, exercise_type: 33 })
+      })
+      const [run] = byKind(healthConnectRecords(db).records, 'session')
+      expect(run.d).toBe('2026-11-10')
+    } finally { process.env.TZ = tz }
   })
 
   it('a night across the clock change here keeps its length', () => {

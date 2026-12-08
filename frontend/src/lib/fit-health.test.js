@@ -169,6 +169,18 @@ describe('daily vitals', () => {
     expect(fitRecords(bytes).records[0]).toMatchObject({ d: '2026-11-03', steps: 500 })
   })
 
+  it('puts sleep on the watch\'s clock when the file gives it, keeping its length', () => {
+    process.env.TZ = 'UTC'
+    // 14:00 to 22:00 UTC is 23:00 to 07:00 on a watch 9 h ahead: the night ends on the 3rd there.
+    const bytes = encodeFit([
+      fileId(32),
+      { global: 103, fields: [[253, 'uint32', at(14)], [0, 'uint32', at(14) + 9 * 3600]] },
+      { global: 275, fields: [[253, 'uint32', at(14)], [0, 'enum', 2]] },
+      { global: 275, fields: [[253, 'uint32', at(22)], [0, 'enum', 1]] },
+    ])
+    expect(fitRecords(bytes).records).toEqual([{ kind: 'vital', source: 'fit', d: '2026-11-03', sleepMin: 480 }])
+  })
+
   it('reads a timestamp_16 against the last full one', () => {
     process.env.TZ = 'UTC'
     const full = at(10)

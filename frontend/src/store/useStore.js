@@ -29,6 +29,7 @@ import { WC_DEFAULT } from '../lib/workout-controls.js'
 import { sanitizeAccent, NEW_ACCENT } from '../lib/accent.js'
 import { registerExerciseAliases } from '../lib/exercise-aliases.js'
 import { forgetBodyFocus } from '../lib/body-photo.js'
+import { clearLocalVitals } from '../lib/health-import.js'
 
 const KEY = 'gym_state_v1'
 // Where the saved copy stands with the server: the revision it descends from, and its own `_ts`
@@ -1587,6 +1588,8 @@ export const useStore = create((set, get) => {
       if (!get().user && !readOwner()) {
         try { localStorage.removeItem(GUEST_KEY) } catch { /* the next sign-in refreshes this copy */ }
       }
+      // The vitals kept on this device only go too; another profile's on this device stay.
+      clearLocalVitals()
       get().replaceState(S, !!get().user)
       if (!get().user) return Promise.resolve()
       const tok = currentSession()

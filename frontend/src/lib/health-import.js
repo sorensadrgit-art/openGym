@@ -130,6 +130,8 @@ const vitalsKey = () => { let owner = null; try { owner = store()?.getItem('gym_
 export const loadLocalVitals = () => readJson(vitalsKey())
 /** Stores this account's device-only vitals: whether this device stored them. */
 export const saveLocalVitals = map => writeJson(vitalsKey(), map && typeof map === 'object' ? map : {})
+/** Forgets this account's device-only vitals (Settings → reset). */
+export const clearLocalVitals = () => { try { store()?.removeItem(vitalsKey()) } catch { /* nothing kept */ } }
 
 const MAPS_KEY = 'gym_csv_maps_v1'
 /** The CSV mappings confirmed on this device, by header (lib/health-csv.js headerKey). */

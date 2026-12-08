@@ -140,7 +140,13 @@ function vitals(msgs) {
   const stretches = []
   for (let i = 0; i + 1 < levels.length; i++) {
     const [s, level] = levels[i]
-    if (level >= 1 && level <= 4) stretches.push({ s, e: levels[i + 1][0], a: level === 1 ? 1 : 0 })
+    if (!(level >= 1 && level <= 4)) continue
+    // sleepByDay reads hours on this device's clock: when the watch said its own, move each
+    // stretch so this device reads the watch's time, its length unchanged.
+    let e = levels[i + 1][0]
+    const len = e - s
+    if (offset != null) { const w = e + offset * 1000; e = w + new Date(w).getTimezoneOffset() * 60000 }
+    stretches.push({ s: e - len, e, a: level === 1 ? 1 : 0 })
   }
   for (const [d, min] of Object.entries(sleepByDay(stretches))) put(d, 'sleepMin', min)
 

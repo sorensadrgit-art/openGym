@@ -82,13 +82,15 @@ export function healthConnectRecords(db) {
 
   // Sessions.
   const sessions = []
-  for (const r of rows('exercise_session_record_table', ['uuid', 'app_info_id', 'client_record_id', 'start_time', 'end_time', 'exercise_type', 'title'])) {
+  for (const r of rows('exercise_session_record_table', ['uuid', 'app_info_id', 'client_record_id', 'start_time', 'start_zone_offset', 'end_time', 'exercise_type', 'title'])) {
     const start = num(r.start_time), end = num(r.end_time)
     const sp = HC_SPORT[r.exercise_type] || 'other'
     const min = Math.round((end - start) / 60000)
     if (isOwnRecord({ clientId: r.client_record_id, origin: apps.get(r.app_info_id) }) || NOT_ACTIVITY.has(sp)
       || !(start > 0) || !(end > start) || !(min >= 5)) { skipped++; continue }
     const s = { kind: 'session', source: 'healthconnect', id: healthActivityId({ id: uuidText(r.uuid) || `${start}|${sp}` }, 'hc'), start, end, min, sport: sp }
+    // Its day where it was recorded, not on this device's clock.
+    if (r.start_zone_offset != null) s.d = wall(start, r.start_zone_offset).d
     if (typeof r.title === 'string' && r.title.trim()) s.title = r.title.trim()
     sessions.push(s)
   }
