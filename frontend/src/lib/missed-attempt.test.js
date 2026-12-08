@@ -73,6 +73,11 @@ describe('load records', () => {
   it('a missed heavier attempt is not a load PR', () => {
     expect(sessionPrs(S, [{ id: BENCH, sets: [set(100, 5), set(120, 0)] }]).prs).toEqual([])
   })
+  it('a per-side row with one side missed is judged by the side lifted, so a repeat is no PR', () => {
+    const row = () => ({ w: 34, r: 8, done: true, sides: { L: set(30, 8), R: set(34, 0) } })
+    const H = S0([wo('a', '2026-10-01', [row()])])
+    expect(sessionPrs(H, [{ id: BENCH, sets: [row()] }]).prs).toEqual([])
+  })
   it('a lifted heavier set still is', () => {
     expect(sessionPrs(S, [{ id: BENCH, sets: [set(100, 5), set(105, 1), set(120, 0)] }]).prs).toEqual([BENCH])
   })
@@ -82,6 +87,17 @@ describe('load records', () => {
       wo('b', '2026-10-05', [set(95, 3), set(110, 0)]),
     ]), '2026-10')
     expect(st.records).toEqual([expect.objectContaining({ id: BENCH, w: 95, gain: 5 })])
+  })
+})
+
+describe('the month story reads a per-side row side by side', () => {
+  it('a missed side is not the weight the month lifted', () => {
+    const row = { w: 34, r: 8, done: true, sides: { L: set(32, 8), R: set(34, 0) } }
+    const st = monthStats(S0([
+      wo('a', '2026-09-20', [set(30, 5)]),
+      wo('b', '2026-10-05', [row], BENCH, { prs: [BENCH] }),
+    ]), '2026-10')
+    expect(st.records).toEqual([expect.objectContaining({ id: BENCH, w: 32, gain: 2 })])
   })
 })
 
