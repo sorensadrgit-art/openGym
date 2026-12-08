@@ -83,6 +83,14 @@ describe('GPX', () => {
     expect(r).toMatchObject({ kind: 'session', start: Date.UTC(2026, 10, 10, 6, 0), durS: 149999 * 60, hr: { max: 149 } })
   })
 
+  it('a long TCX with no lap distance reads its distance off the trackpoints (150,000 of them)', () => {
+    const t0 = Date.UTC(2026, 10, 10, 6, 0)
+    const pts = Array.from({ length: 150000 }, (_, i) => `<Trackpoint><Time>${new Date(t0 + i * 100).toISOString()}</Time><DistanceMeters>${i / 10}</DistanceMeters></Trackpoint>`).join('')
+    const tcx = `<?xml version="1.0"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running"><Id>${new Date(t0).toISOString()}</Id><Lap StartTime="${new Date(t0).toISOString()}"><Track>${pts}</Track></Lap></Activity></Activities></TrainingCenterDatabase>`
+    const [r] = trackRecords(tcx).records
+    expect(r).toMatchObject({ kind: 'session', start: t0, km: 15 })
+  })
+
   it('a route with no times is not a session', () => {
     const route = '<gpx version="1.1"><trk><trkseg><trkpt lat="1" lon="1"></trkpt><trkpt lat="1.1" lon="1"></trkpt></trkseg></trk></gpx>'
     expect(trackRecords(route)).toMatchObject({ records: [], skipped: 1 })

@@ -92,7 +92,7 @@ function tcxSessions(s) {
     if (!(durS > 0)) { const ts = points.map(p => p.t).filter(t => t != null); durS = ts.length > 1 ? (hi(ts) - lo(ts)) / 1000 : 0 }
     if (start == null || !(durS > 0)) { skipped++; continue }
     const lapM = laps.reduce((a, l) => a + l.m, 0)
-    const m = lapM > 0 ? lapM : Math.max(0, ...points.map(p => p.m).filter(Number.isFinite))
+    const m = lapM > 0 ? lapM : Math.max(0, hi(points.map(p => p.m).filter(Number.isFinite)))
     const timed = laps.filter(l => l.avg > 0 && l.secs > 0)
     const hr = timed.length
       ? { avg: Math.round(timed.reduce((a, l) => a + l.avg * l.secs, 0) / timed.reduce((a, l) => a + l.secs, 0)), ...(laps.some(l => l.max > 0) ? { max: hi(laps.map(l => l.max || 0)) } : {}) }
