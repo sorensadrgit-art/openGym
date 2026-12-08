@@ -5923,4 +5923,6 @@ export default {
   "{0} reps a set to start.": "Na začátek {0} opakování v sérii.",
   "Upper / Lower and Push / Pull / Legs": "Horní / dolní polovina a Push / Pull / Nohy",
   "aim for {0}, about {1}": "cíl {0}, asi {1}",
+  "trend {0}": "trend {0}",
+  "At this rate, goal by {0}": "Tímto tempem cíl do {0}",
 }

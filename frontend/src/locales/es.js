@@ -5957,4 +5957,6 @@ export default {
   "{0} reps a set to start.": "{0} repeticiones por serie para empezar.",
   "Upper / Lower and Push / Pull / Legs": "Superior / Inferior y Push / Pull / Piernas",
   "aim for {0}, about {1}": "apunta a {0}, unos {1}",
+  "trend {0}": "tendencia {0}",
+  "At this rate, goal by {0}": "A este ritmo, objetivo el {0}",
 }

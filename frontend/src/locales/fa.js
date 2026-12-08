@@ -5923,4 +5923,6 @@ export default {
   "{0} reps a set to start.": "برای شروع، هر ست {0} تکرار.",
   "Upper / Lower and Push / Pull / Legs": "بالاتنه / پایین‌تنه و پوش / پول / پا",
   "aim for {0}, about {1}": "هدف: {0}، حدود {1}",
+  "trend {0}": "روند {0}",
+  "At this rate, goal by {0}": "با این روند، هدف تا {0}",
 }

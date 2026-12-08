@@ -5923,4 +5923,6 @@ export default {
   "{0} reps a set to start.": "Bắt đầu với {0} lần mỗi hiệp.",
   "Upper / Lower and Push / Pull / Legs": "Upper / Lower và Push / Pull / Legs",
   "aim for {0}, about {1}": "nhắm tới {0}, khoảng {1}",
+  "trend {0}": "xu hướng {0}",
+  "At this rate, goal by {0}": "Với tốc độ này, đạt mục tiêu vào {0}",
 };

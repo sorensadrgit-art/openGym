@@ -5950,4 +5950,6 @@ export default {
   "{0} reps a set to start.": "先從每組 {0} 下開始。",
   "Upper / Lower and Push / Pull / Legs": "上半身 / 下半身與推 / 拉 / 腿",
   "aim for {0}, about {1}": "目標 {0}，約 {1}",
+  "trend {0}": "趨勢 {0}",
+  "At this rate, goal by {0}": "照此速度，{0} 達到目標",
 }

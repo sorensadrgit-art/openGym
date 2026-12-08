@@ -6036,4 +6036,6 @@ export default {
   "{0} reps a set to start.": "শুরুতে প্রতি সেটে {0} রেপ।",
   "Upper / Lower and Push / Pull / Legs": "আপার / লোয়ার এবং পুশ / পুল / লেগস",
   "aim for {0}, about {1}": "লক্ষ্য {0}, প্রায় {1}",
+  "trend {0}": "প্রবণতা {0}",
+  "At this rate, goal by {0}": "এই হারে, লক্ষ্য {0} নাগাদ",
 }

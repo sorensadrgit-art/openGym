@@ -5948,4 +5948,6 @@ export default {
   "{0} reps a set to start.": "Pradžiai {0} kartojimų serijoje.",
   "Upper / Lower and Push / Pull / Legs": "Viršutinė / Apatinė ir Stumti / Traukti / Kojos",
   "aim for {0}, about {1}": "tikslas: {0}, apie {1}",
+  "trend {0}": "tendencija {0}",
+  "At this rate, goal by {0}": "Tokiu tempu tikslas {0}",
 }

@@ -5968,4 +5968,6 @@ export default {
   "{0} reps a set to start.": "เริ่มต้นที่เซ็ตละ {0} ครั้ง",
   "Upper / Lower and Push / Pull / Legs": "บน / ล่าง และ Push / Pull / Legs",
   "aim for {0}, about {1}": "เป้า {0} ประมาณ {1}",
+  "trend {0}": "แนวโน้ม {0}",
+  "At this rate, goal by {0}": "ด้วยอัตรานี้ ถึงเป้าหมาย {0}",
 }

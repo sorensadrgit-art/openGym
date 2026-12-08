@@ -6012,4 +6012,6 @@ export default {
   "{0} reps a set to start.": "{0} تكرارًا في المجموعة للبداية.",
   "Upper / Lower and Push / Pull / Legs": "علوي / سفلي مع دفع / سحب / أرجل",
   "aim for {0}, about {1}": "استهدف {0}، حوالي {1}",
+  "trend {0}": "الاتجاه {0}",
+  "At this rate, goal by {0}": "بهذا المعدل، الهدف بحلول {0}",
 }

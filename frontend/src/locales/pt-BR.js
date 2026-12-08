@@ -4461,5 +4461,7 @@ export const PT_BR_OVERRIDES = {
   "{0} reps a set to start.": "{0} repetições por série para começar.",
   "Upper / Lower and Push / Pull / Legs": "Superior / Inferior e Push / Pull / Legs",
   "aim for {0}, about {1}": "mire em {0}, cerca de {1}",
+  "trend {0}": "tendência {0}",
+  "At this rate, goal by {0}": "Nesse ritmo, meta em {0}",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

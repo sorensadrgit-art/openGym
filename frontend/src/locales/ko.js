@@ -5957,4 +5957,6 @@ export default {
   "{0} reps a set to start.": "처음에는 세트당 {0}회로 시작합니다.",
   "Upper / Lower and Push / Pull / Legs": "상체 / 하체 및 푸시 / 풀 / 레그",
   "aim for {0}, about {1}": "목표 {0}, 약 {1}",
+  "trend {0}": "추세 {0}",
+  "At this rate, goal by {0}": "이 속도라면 {0}에 목표 도달",
 }

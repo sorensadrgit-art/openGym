@@ -5960,4 +5960,6 @@ export default {
   "{0} reps a set to start.": "Kezdésnek {0} ismétlés sorozatonként.",
   "Upper / Lower and Push / Pull / Legs": "Felső / Alsó és Push / Pull / Legs",
   "aim for {0}, about {1}": "cél: {0}, kb. {1}",
+  "trend {0}": "trend {0}",
+  "At this rate, goal by {0}": "Ebben a tempóban cél: {0}",
 }

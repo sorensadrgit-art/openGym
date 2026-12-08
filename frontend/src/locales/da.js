@@ -5897,4 +5897,6 @@ export default {
   "{0} reps a set to start.": "{0} gentagelser pr. sæt til at starte med.",
   "Upper / Lower and Push / Pull / Legs": "Overkrop / Underkrop og Push / Pull / Ben",
   "aim for {0}, about {1}": "gå efter {0}, ca. {1}",
+  "trend {0}": "tendens {0}",
+  "At this rate, goal by {0}": "I dette tempo er målet nået {0}",
 }

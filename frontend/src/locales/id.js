@@ -5922,4 +5922,6 @@ export default {
   "{0} reps a set to start.": "{0} repetisi per set untuk memulai.",
   "Upper / Lower and Push / Pull / Legs": "Atas / Bawah dan Push / Pull / Leg",
   "aim for {0}, about {1}": "targetkan {0}, sekitar {1}",
+  "trend {0}": "tren {0}",
+  "At this rate, goal by {0}": "Dengan laju ini, target pada {0}",
 };

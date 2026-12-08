@@ -6004,4 +6004,6 @@ export default {
   "{0} reps a set to start.": "{0} repetitioner per set till att börja med.",
   "Upper / Lower and Push / Pull / Legs": "Överkropp / Underkropp och Push / Pull / Ben",
   "aim for {0}, about {1}": "sikta på {0}, cirka {1}",
+  "trend {0}": "trend {0}",
+  "At this rate, goal by {0}": "I den här takten nås målet {0}",
 }

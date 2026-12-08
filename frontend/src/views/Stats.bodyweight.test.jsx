@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({ charts: [], S: null }))
 vi.mock('../store/useStore.js', () => ({ useStore: selector => selector({ S: mocks.S }) }))
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
 vi.mock('../sheets.jsx', () => ({
-  bwSheet: () => {}, goalSheet: () => {}, calendarSheet: () => {}, workoutDetailSheet: () => {}, exerciseHistorySheet: () => {},
+  bwSheet: () => {}, weighInsSheet: () => {}, goalSheet: () => {}, calendarSheet: () => {}, workoutDetailSheet: () => {}, exerciseHistorySheet: () => {},
   WorkoutRow: () => null, bwDeltaColor: () => 'inherit',
 }))
 vi.mock('../components/LineChart.jsx', () => ({ default: props => { mocks.charts.push(props); return null } }))
@@ -125,3 +125,21 @@ describe('Stats: Bodyweight view of exercise progress', () => {
     expect(lastChart().points).toHaveLength(2)
   })
 })
+
+// N2: the body-weight chart gets the smoothed trend, and each dot's tooltip its trend value.
+describe('Stats: body-weight trend', () => {
+  it('passes the trend of the shown weigh-ins to the chart', () => {
+    const day = ago => new Date(Date.now() - ago * DAY).toISOString().slice(0, 10)
+    mocks.S = { body: 'male', effort: 'none', unit: 'kg', targetW: null, routines: [], exWeights: {}, workouts: [],
+      bodyweight: [{ d: day(3), w: 80 }, { d: day(2), w: 81 }, { d: day(1), w: 80 }] }
+    host = document.createElement('div')
+    document.body.appendChild(host)
+    root = createRoot(host)
+    act(() => root.render(<Stats />))
+    const chart = mocks.charts.find(c => c.h === 160)
+    expect(chart.trend).toHaveLength(1)
+    expect(chart.trend[0].map(p => Math.round(p.y * 100) / 100)).toEqual([80, 80.1, 80.09])
+    expect(chart.points.map(p => p.note)).toEqual(['trend 80', 'trend 80.1', 'trend 80.1'])
+  })
+})
+

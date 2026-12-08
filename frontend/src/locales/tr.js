@@ -5957,4 +5957,6 @@ export default {
   "{0} reps a set to start.": "Başlangıç için set başına {0} tekrar.",
   "Upper / Lower and Push / Pull / Legs": "Üst / Alt ve Push / Pull / Bacak",
   "aim for {0}, about {1}": "hedef {0}, yaklaşık {1}",
+  "trend {0}": "eğilim {0}",
+  "At this rate, goal by {0}": "Bu hızla hedef {0}",
 }

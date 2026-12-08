@@ -5957,4 +5957,6 @@ export default {
   "{0} reps a set to start.": "शुरुआत के लिए हर सेट में {0} रेप्स।",
   "Upper / Lower and Push / Pull / Legs": "ऊपरी / निचला और पुश / पुल / लेग्स",
   "aim for {0}, about {1}": "लक्ष्य {0}, लगभग {1}",
+  "trend {0}": "रुझान {0}",
+  "At this rate, goal by {0}": "इस दर से, लक्ष्य {0} तक",
 }
