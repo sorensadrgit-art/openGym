@@ -22,9 +22,12 @@ const SELF_CONTAINED = new Set(['leverage machine', 'sled machine', 'assisted'])
 const NO_TILT_BENCH = /push[- ]?ups?\b|pushups?\b|plank|pushdown|push press|jump|against (the |a )?wall|on (a )?box|chair|smith bar|suspender|stability ball|step[- ]?up|treadmill|walk|run\b|sprint|bike|cycl/
 
 // Names that read like bar work and are not: a neck drill ("chin tuck", "chin to chest stretch"),
-// a stretch that pulls the knee up, and the "hanging band technique", where weights hang off the
-// barbell on bands. None of them needs a pull-up bar.
-const NO_BAR = /\bchin tucks?\b|\bchin to chest\b|\bknee pull[- ]?up\b|\bhanging band\b/
+// a stretch that pulls the knee up, the "hanging band technique", where weights hang off the
+// barbell on bands, a dip on a "dip-pull-up cage" (it needs the dip bars, from the catalogue's
+// "needs"), and work "between chairs", where a broomstick across two chairs is the bar, as for the
+// rows between chairs. None of them needs a pull-up bar. A pull-up on a dip cage still does: the
+// catalogue's "needs" says so.
+const NO_BAR = /\bchin tucks?\b|\bchin to chest\b|\bknee pull[- ]?up\b|\bhanging band\b|\bdip-pull-up cage\b|\bbetween (\d )?chairs\b/
 
 // Which accessories an exercise needs, e.g. ['bench', 'adjustable bench'] for "dumbbell incline
 // bench press" and ['bench'] for "dumbbell bench press". Incline and decline work on a bench needs
