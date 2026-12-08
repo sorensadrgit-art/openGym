@@ -79,6 +79,8 @@ export async function previewActivityFile(file) {
     const { trackRecords } = await import('./track-files.js')
     res = trackRecords(source, { name: file.name })
   }
+  // A FIT file cut short or damaged would read as a shorter activity than it was: refuse it.
+  if (kind === 'FIT' && (res.partial || (res.error && res.error !== 'unrecognised'))) throw new Error('This file could not be read. It may be damaged, or not what its name says.')
   const sessions = (res.records || []).filter(r => r.kind === 'session')
   if (!sessions.length) throw new Error('No completed activity found in this file')
   const first = sessions[0]

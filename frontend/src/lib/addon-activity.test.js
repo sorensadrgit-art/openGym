@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 const TZ = process.env.TZ
 import { fileProblem, previewActivityFile, activityFromPreview } from './addon-activity.js'
 import { mergeImportedActivities, activitiesOf, readActivity } from './activities.js'
-import { workoutFit } from './fit-export.js'
+import { workoutFit, encodeFit, fitTime } from './fit-export.js'
 
 // A small TCX in the shape Garmin Connect writes: one Activity per session.
 const tcxDoc = (activities, { offset = 'Z' } = {}) => `<?xml version="1.0"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities>${activities.map(({ sport = 'Running', start = '2026-11-10T10:00:00', secs = 1800, m = 5000 }) =>
@@ -44,6 +44,18 @@ describe('local activity preview', () => {
   it('reads a TCX file: its sport, start, duration and distance', async () => {
     const tcx = await previewActivityFile(textFile('trip.tcx', tcxDoc([{ sport: 'Biking', secs: 120, m: 1000 }])))
     expect(tcx).toMatchObject({ kind: 'TCX', sport: 'ride', durationMinutes: 2, distanceKm: 1, startedAt: Date.parse('2026-11-10T10:00:00Z') })
+  })
+
+  it('a FIT file cut short is refused, never offered as a shorter activity', async () => {
+    const T = fitTime(Date.UTC(2026, 10, 10, 6))
+    const msgs = [{ global: 0, fields: [[0, 'enum', 4], [1, 'uint16', 1], [2, 'uint16', 3415], [3, 'uint32z', 99], [4, 'uint32', T]] }]
+    for (let i = 0; i <= 40; i++) msgs.push({ global: 20, fields: [[253, 'uint32', T + i * 60], [3, 'uint8', 150], [5, 'uint32', i * 20000]] })
+    msgs.push({ global: 18, fields: [[253, 'uint32', T + 2400], [2, 'uint32', T], [5, 'enum', 1], [7, 'uint32', 2400000], [8, 'uint32', 2400000], [9, 'uint32', 800000]] })
+    const whole = encodeFit(msgs)
+    const cut = whole.slice(0, Math.floor(whole.length / 2))
+    const fitFile = bytes => ({ name: 'run.fit', size: bytes.length, arrayBuffer: async () => bytes.slice().buffer })
+    expect((await previewActivityFile(fitFile(whole))).durationMinutes).toBe(40)
+    await expect(previewActivityFile(fitFile(cut))).rejects.toThrow(/could not be read/)
   })
 
   it('a file with no activity in it is refused with a plain message', async () => {
