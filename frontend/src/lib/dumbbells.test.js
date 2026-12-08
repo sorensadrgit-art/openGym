@@ -9,7 +9,8 @@ import {
 import { workoutVolume, setLabel, bestWeightFor, freestyleConfig } from './history.js'
 import { best1RM, is1RMRecord, e1rmSeries } from './onerm.js'
 import { exerciseHistory, bestSetFor } from './exercise-history.js'
-import { buildPlannedEntry } from './session-start.js'
+import { buildPlannedEntry, programmePlan } from './session-start.js'
+import { pctWeight } from './programmes.js'
 import { mergeStates, stampChange } from './sync-merge.js'
 import { buildPlanBundle, parsePlan } from './plan-share.js'
 import { EXIDX } from './exercises.js'
@@ -193,6 +194,18 @@ describe('a session', () => {
     const built = buildPlannedEntry(S, { id: BENCH, sets: 2, reps: 8, weight: 0, mode: 'reps', dbLoad: 'each', inc: 2 }, null)
     expect(built.sets.map(s => s.w)).toEqual([22, 22])
     expect(built.target.dbLoad).toBe('each')
+  })
+
+  it('a programme reads its %1RM and RPE weight in the routine\'s meaning, not the exercise default', () => {
+    // Logged as 40 total; the exercise's own default is per bell, the routine logs totals.
+    const S = state([workout('2026-10-01', [entry(BENCH, [set(40, 5)], { dbLoad: 'total', reps: 5, sets: 1 })])], { dbLoad: withDbLoad({}, BENCH, 'each', 1) })
+    const st = historyAs(S, BENCH, 'total')
+    const total = best1RM(S, BENCH, undefined, 'total').est
+    expect(pctWeight(st, BENCH, 100, { step: 1, as: 'total' })).toBe(Math.round(total))
+    const cfg = { id: BENCH, sets: 1, reps: 5, mode: 'reps', dbLoad: 'total' }
+    const plan = programmePlan(st, cfg, { policy: 'linear' }, { week: 1, weeks: 3, rpe: 8 }, 1)
+    expect(plan.prog.rpeW).toBeGreaterThan(30)
+    expect(programmePlan(st, cfg, { policy: 'linear' }, { week: 1, weeks: 3, pct: 100 }, 1).weight).toBe(Math.round(total))
   })
 
   it('keeps today\'s numbers for an exercise that never chose', () => {

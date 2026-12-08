@@ -20,7 +20,7 @@ import { isWarmupRow, isSideSet } from './workout-model.js'
 import { metricRowsForEntry, workoutAt, bestWeightFor } from './history.js'
 import { isAssisted, beatsWeight } from './exercises.js'
 import { estimate1RM, best1RM, e1rmSeries, weightedEstimate, FORMULAS, DEFAULT_FORMULA, REP_CAP } from './onerm.js'
-import { historyAs } from './dumbbells.js'
+import { historyAs, currentDbLoad } from './dumbbells.js'
 import { t, tn } from './i18n.js'
 
 export const RECORD_KINDS = ['weight', 'reps', 'e1rm', 'volume']
@@ -276,17 +276,21 @@ const RANK_SHOWN = 5
  */
 export function sessionRank(S, w, exId, { as, formula } = {}) {
   if (!w) return null
-  const series = e1rmSeries(S, exId, formula, as)
-  const at = workoutAt(w)
-  const me = series.find(p => p.t === at && p.d === w.d)
+  // The workout is found by its id, not its time: two backfilled sessions can share a start.
+  const ws = Array.isArray(S?.workouts) ? S.workouts : []
+  const same = x => x === w || (w.id != null && x?.id === w.id)
+  const mine = ws.find(same)
+  if (!mine) return null
+  const meaning = as ?? currentDbLoad(S, exId)
+  const me = e1rmSeries({ ...S, workouts: [mine] }, exId, formula, meaning)[0]
   if (!me) return null
+  const others = e1rmSeries({ ...S, workouts: ws.filter(x => !same(x)) }, exId, formula, meaning)
   let rank = 1, inYear = 0, beaten = false
-  for (const p of series) {
-    if (p === me) continue
+  for (const p of others) {
     if (p.y > me.y || (p.y === me.y && p.t < me.t)) rank++
     if (p.t < me.t && p.t >= me.t - YEAR_MS) { inYear++; if (p.y > me.y) beaten = true }
   }
-  return { rank, of: series.length, year: inYear > 0 && !beaten }
+  return { rank, of: others.length + 1, year: inYear > 0 && !beaten }
 }
 
 /**

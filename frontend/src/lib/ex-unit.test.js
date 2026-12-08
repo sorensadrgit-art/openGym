@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   exUnitOf, exConverted, withExUnit, shownWeight, storedWeight, exView, viewTarget, storedTarget,
-  viewRow, storedRow, viewEntry, storedEntry, storedBar,
+  viewRow, storedRow, viewEntry, storedEntry, storedBar, storedPlan,
 } from './ex-unit.js'
 import { convertStateUnit, convertExact, convertStep } from './units.js'
 import { buildPlannedEntry, buildSessionEntry } from './session-start.js'
@@ -210,6 +210,13 @@ describe('the exercise as it sees the state', () => {
     expect(stackOf(exView(stacked, FLY), FLY)).toEqual([10, 20, 30])
     // The profile's own reading of it is the kg equivalent, to the tenth.
     expect(stackOf(stacked, FLY)).toEqual([4.5, 9.1, 13.6])
+  })
+
+  it('a programme RPE target\'s suggested weight, built in the pinned unit, is stored in the profile\'s (N1)', () => {
+    const S = pin('kg', BENCH, 'lb')
+    const plan = storedPlan(S, BENCH, { kind: 'programme', prog: { week: 1, weeks: 3, rpe: 8, rpeW: 135 } })
+    expect(plan.prog.rpeW).toBe(storedWeight(S, BENCH, 135))
+    expect(storedPlan(pin('kg', BENCH, 'kg'), BENCH, plan)).toBe(plan)
   })
 
   it('a programme’s %1RM rounds to the pinned unit’s step', () => {

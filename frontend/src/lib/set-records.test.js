@@ -184,6 +184,13 @@ describe('session rank', () => {
     expect(sessionRank(tie, tie.workouts.at(-1), BENCH).rank).toBe(2)
   })
 
+  it('tells apart two sessions that share a start time', () => {
+    const same = [wo('p', '2027-01-01', [set(75, 5)]), { ...wo('q', '2027-02-01', [set(100, 5)]) }, { ...wo('r', '2027-02-01', [set(50, 5)]) }]
+    const T = S0(same)
+    expect(sessionRank(T, same[1], BENCH).rank).toBe(1)
+    expect(sessionRank(T, same[2], BENCH).rank).toBe(3)
+  })
+
   it('says when nothing in the 12 months before it was better', () => {
     expect(at('h')).toEqual({ rank: 3, of: 7, year: true })
   })

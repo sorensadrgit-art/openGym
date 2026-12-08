@@ -14,7 +14,7 @@ import { sessionHistory } from './backfill.js'
 import { programmeSlot, pctWeight, rpeWeight, programmeStatus } from './programmes.js'
 import { isDeloadDay, deloadSets } from './deload-cycle.js'
 import { todayISO } from './format.js'
-import { exConverted, exView, viewTarget, storedTarget, storedRow } from './ex-unit.js'
+import { exConverted, exView, viewTarget, storedTarget, storedRow, storedPlan } from './ex-unit.js'
 import { warmupSource, warmupModeOf, withWarmupBlock } from './warmup-ramp.js'
 import { withSessionTarget } from './session-targets.js'
 
@@ -228,6 +228,7 @@ function inExUnit(stored, cfg, build) {
     ...out,
     target: storedTarget(stored, id, out.target, cfg),
     ...(out.planned ? { planned: storedTarget(stored, id, out.planned, plannedOf(cfg)) } : {}),
+    ...(out.plan ? { plan: storedPlan(stored, id, out.plan) } : {}),
     sets: (out.sets || []).map(s => storedRow(stored, id, s)),
   }
 }
@@ -241,7 +242,9 @@ function inExUnit(stored, cfg, build) {
 export function programmePlan(st, cfg, plan, slot, step) {
   const reps = modeOf(cfg) === 'reps' && !isBw(cfg) && !isAssisted(cfg)
   const owned = reps ? ownedWeightsFor(st, cfg) : null
-  let weight = reps && slot.pct != null ? pctWeight(st, cfg.id, slot.pct, { step, owned, floor: barFloor(st, cfg.id) }) : null
+  // `st`'s history is already in the routine's dumbbell meaning (planEntry); read the 1RM in it.
+  const as = dbLoadFor(st, cfg)
+  let weight = reps && slot.pct != null ? pctWeight(st, cfg.id, slot.pct, { step, owned, floor: barFloor(st, cfg.id), as }) : null
   if (weight == null && slot.deload && reps) {
     const base = plan.weight ?? cfg.weight
     if (base > 0) weight = deloadTo(base, step, DELOAD_FACTOR)
@@ -249,7 +252,7 @@ export function programmePlan(st, cfg, plan, slot, step) {
   // An RPE with no %1RM: the weight those reps at that RPE come to, shown as a suggestion (N1).
   // The reps are the routine's under a programme, as for a %1RM.
   const rpeW = reps && slot.pct == null && slot.rpe != null && !slot.deload && cfg.reps > 0
-    ? rpeWeight(st, cfg.id, cfg.reps, slot.rpe, { step, owned, floor: barFloor(st, cfg.id) }) : null
+    ? rpeWeight(st, cfg.id, cfg.reps, slot.rpe, { step, owned, floor: barFloor(st, cfg.id), as }) : null
   const why = [slot.pct != null && weight != null ? 'Week {0} of {1}: {2}% of your best 1RM' : slot.deload ? 'Week {0} of {1}: deload week' : 'Week {0} of {1}',
     slot.week, slot.weeks, slot.pct]
   return {

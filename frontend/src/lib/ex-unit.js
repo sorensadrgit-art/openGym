@@ -18,7 +18,7 @@
 // An exercise that is not pinned, or pinned to the profile's own unit, gets the state itself back
 // from every helper here: nothing changes for it. Older apps do not know the map and show the
 // stored numbers in the profile unit, which is what they are.
-import { convertExact, convertStep, exUnitPin, mapEntryWeights, mapSetWeights, mapTargetWeights, EXACT_STORE, EXACT_VIEW } from './units.js'
+import { convertExact, convertStep, exUnitPin, mapEntryWeights, mapPlanWeights, mapSetWeights, mapTargetWeights, EXACT_STORE, EXACT_VIEW } from './units.js'
 
 export { exUnitPin }
 
@@ -109,6 +109,11 @@ export function storedRow(S, exId, row, prev) {
   if (!row || !exConverted(S, exId)) return row
   const known = knownOf(S, exId, prev, (r, c) => mapSetWeights(r, c))
   return mapSetWeights(row, backKnown(storeFns(S, exId)[0], known), prev)
+}
+/** A session plan built in the exercise's unit (its suggested RPE weight), back in the profile's. */
+export function storedPlan(S, exId, plan) {
+  if (!plan || !exConverted(S, exId)) return plan
+  return mapPlanWeights(plan, storeFns(S, exId)[0])
 }
 /** A session entry in the exercise's unit. */
 export function viewEntry(S, entry) {
