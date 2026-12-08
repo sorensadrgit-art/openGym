@@ -9,6 +9,8 @@
     "quadriceps"
   ],
   "category": "strength",
+  "level": "intermediate",
+  "pattern": "hinge",
   "needs": [
     "bench"
   ],

@@ -141,7 +141,8 @@ jobs:
               - 'frontend/src/instr/**'
               - 'frontend/src/exercise-names/**'
               - 'frontend/src/exercise-desc/**'
-              # Read by seed-level.test.mjs: a new form guide changes the seeded levels.
+              # Read by seed-level.test.mjs and build.mjs: a new form guide changes the seeded levels.
+              - 'frontend/src/lib/experience.js'
               - 'frontend/src/content/exercise-guides.js'
               - 'frontend/src/content/exercise-levels.js'
               # Read by replaced-by.test.mjs.
@@ -461,6 +462,8 @@ jobs:
         run: node --test scripts/catalogue/replaced-by.test.mjs
       - name: Exercise levels are seeded from the catalogue and the guides (content/exercise-levels.js)
         run: node --test scripts/catalogue/seed-level.test.mjs
+      - name: A catalogue record's own level and pattern (O6)
+        run: node --test scripts/catalogue/level-fields.test.mjs
 
   # The community routines (opengym.ch/routines): every file checked the way the submit service
   # checks a submission, the site built once, and the tests of the build, filters and service.
