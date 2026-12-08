@@ -12,6 +12,7 @@ import {
   sessionsFromPlan, slugify, imageInfo, kitOf, weeklyVolume, focusOf, dayLink
 } from './lib.mjs'
 import { normalizeIndex, cleanEntry } from '../../api/coach/core/routine-library.js'
+import { LIB_BY_ID } from '../../api/coach/core/library.js'
 import * as F from '../../website/routines/filter.mjs'
 import { createApp, moderationText, keyboard, envTag, Limiter, routineFromRequest, planFromRequest } from './service/server.mjs'
 
@@ -144,6 +145,24 @@ test('kit, volume and focus are read off the exercises', () => {
   assert.deepEqual(focusOf(v), ['core'])   // a plank twice a week is a quarter of this little week
   assert.deepEqual(focusOf({ quads: 6, hamstrings: 4, chest: 4, lats: 6, 'front delts': 5.5, biceps: 4, triceps: 3.5, glutes: 4, abs: 3.5 }), [], 'a balanced week leans on nothing')
   assert.deepEqual(factsOf(r, cat).kit, ['pull-up bar'])
+})
+
+// kitOf reads accessories off the name with a hand copy of the app's rule (equipment.js
+// accessoriesOf, as library-data.js carries it in `acc`). Over the whole catalogue they must agree,
+// with an adjustable bench written as a bench.
+test('kit: the site reads the same accessories as the app, exercise for exercise', () => {
+  const words = ['pull-up bar', 'dip bars', 'bench']
+  const off = []
+  for (const id of Object.keys(cat.ex)) {
+    const lib = LIB_BY_ID.get(id)
+    if (!lib) continue
+    const app = words.filter(w => (lib.acc || []).some(a => a === w || (w === 'bench' && a === 'adjustable bench')))
+    const site = words.filter(w => kitOf(cat.get(id)).includes(w))
+    if (app.join() !== site.join()) off.push(`${id} ${lib.n}: app ${app} site ${site}`)
+  }
+  assert.deepEqual(off, [])
+  assert.deepEqual(kitOf(cat.get('0813')), ['bench'], 'between benches is a bench')
+  assert.deepEqual(kitOf(cat.get('1299')), ['machine'], 'a lever incline press brings its own seat')
 })
 
 test('the index entry is one the app reads', () => {

@@ -640,7 +640,7 @@ const ROWS = [
   {"id":"0809","tier":1,"level":"intermediate","pattern":"lunge","eq":"suspension trainer","mu":{"quadriceps":1,"hamstring":0.4,"gluteal":0.4,"calves":0.4}},
   {"id":"0811","tier":1,"level":"intermediate","pattern":"hinge","eq":"trap bar","mu":{"quadriceps":0.4,"hamstring":1,"gluteal":1,"calves":0.4,"abs":0.4}},
   {"id":"0812","tier":1,"level":"intermediate","pattern":"push-v","eq":"body weight","mu":{"chest":0.4,"front-delts":0.4,"triceps":1},"acc":["bench"]},
-  {"id":"0813","tier":1,"level":"intermediate","pattern":"push-v","eq":"body weight","mu":{"chest":0.4,"front-delts":0.4,"triceps":1}},
+  {"id":"0813","tier":1,"level":"intermediate","pattern":"push-v","eq":"body weight","mu":{"chest":0.4,"front-delts":0.4,"triceps":1},"acc":["bench"]},
   {"id":"0814","tier":1,"level":"intermediate","pattern":"push-v","eq":"body weight","mu":{"chest":0.4,"front-delts":0.4,"triceps":1}},
   {"id":"0816","tier":1,"level":"beginner","pattern":"isolation","eq":"body weight","mu":{"front-delts":0.4,"triceps":1}},
   {"id":"0818","tier":1,"level":"intermediate","pattern":"pull-v","eq":"cable","mu":{"lats":1,"rear-delts":0.4,"biceps":0.4}},
