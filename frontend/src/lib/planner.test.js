@@ -3,6 +3,7 @@ import { planFor, planOptsFor, starterPlanFor, cleanAnswers, levelFor, sessionMi
 import { STARTER_PLANS } from '../../../api/coach/core/starter-plans.js'
 import { buildPlanFrom } from './starter.js'
 import { EXIDX } from './exercises.js'
+import { targetOf } from './muscle-targets.js'
 
 const base = { goal: 'general', days: 3, minutes: 45, equipment: 'gym', experience: 'never', limits: [] }
 
@@ -288,8 +289,16 @@ describe('planOptsFor', () => {
   it('reads the active gym profile, the dumbbell switch and the personal targets', () => {
     expect(planOptsFor({})).toEqual({ kit: null, machines: null, targets: null })
     const S = { equipProfiles: [{ id: 'p', name: 'Home', equipment: ['body weight', 'dumbbell', 'barbell'], accV: 3 }], activeEquipId: 'p', equipFilterOn: true, muscleTargets: { calves: [4, 8] } }
-    expect(planOptsFor(S)).toEqual({ kit: ['body weight', 'dumbbell', 'barbell'], machines: [], targets: { calves: [4, 8] } })
+    expect(planOptsFor(S)).toMatchObject({ kit: ['body weight', 'dumbbell', 'barbell'], machines: [] })
+    expect(planOptsFor(S).targets.calves).toEqual([4, 8])
     expect(planOptsFor({ ...S, dumbbells: { none: { on: true } } }).kit).toEqual(['body weight', 'barbell'])
     expect(planOptsFor({ ...S, equipFilterOn: false }).kit).toBe(null)
+  })
+  it('reads personal targets the way the rest of the app does', () => {
+    const S = { muscleTargets: { deltoids: [14, 20], chest: ['12', '20'] } }
+    const t = planOptsFor(S).targets
+    for (const m of ['side-delts', 'rear-delts', 'chest']) expect(t[m], m).toEqual(targetOf(S, m))
+    expect(t.chest).toEqual([12, 20])
+    expect(t.calves).toEqual(targetOf({}, 'calves'))
   })
 })

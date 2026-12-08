@@ -29,6 +29,7 @@ import { TARGET_MUSCLES, POOL } from '../../../api/coach/core/plan-pool-data.js'
 import { ALL_EQUIPMENT, activeProfile, profileEquipment } from './equipment.js'
 import { profileMachines } from './machine-kinds.js'
 import { ownsNoDumbbells } from './dumbbells.js'
+import { targetOf } from './muscle-targets.js'
 import { musclesOf } from './muscles.js'
 import { EXIDX } from './exercises.js'
 
@@ -197,7 +198,10 @@ export function inputFor(answers, opts = {}) {
 export function planOptsFor(S) {
   const p = activeProfile(S)
   const kit = p ? profileEquipment(p).filter(e => !(e === 'dumbbell' && ownsNoDumbbells(S))) : null
-  return { kit, machines: p ? profileMachines(p) : null, targets: S?.muscleTargets || null }
+  // Each muscle's range as Settings and Stats show it (lib/muscle-targets.js targetOf: older keys,
+  // numbers typed as text, the limits), so the plan aims at the ranges the person sees.
+  const targets = S?.muscleTargets ? Object.fromEntries(TARGET_MUSCLES.map(m => [m, targetOf(S, m)])) : null
+  return { kit, machines: p ? profileMachines(p) : null, targets }
 }
 
 /** Today's plan (planFor's result) as one list of lines per training day. */
