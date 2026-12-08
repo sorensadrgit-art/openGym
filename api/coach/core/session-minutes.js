@@ -17,12 +17,13 @@ const isTimed = line => line[3] === 'time';
 /** Roughly how long a session takes, in minutes: the sets, the rests, moving between exercises and a warm-up.
  *  `list` is [id, sets, reps] or [id, sets, seconds, 'time'] lines. `next`, the rest into the next
  *  exercise (Settings, S.nextRestSec), takes the place of the last rest of each exercise another
- *  follows; it defaults to `rest`. */
-export function sessionMinutes(list, rest = DEFAULT_REST, next = rest) {
+ *  follows; it defaults to `rest`. `end`, the rest after the final set, defaults to `rest` too, as
+ *  this estimate always had it; the Coach draft passes 0, since a workout starts no timer there. */
+export function sessionMinutes(list, rest = DEFAULT_REST, next = rest, end = rest) {
   let sec = WARMUP_SEC;
   list.forEach((line, i) => {
     sec += line[1] * ((isTimed(line) ? line[2] : WORK_SEC) + rest) + SETUP_SEC;
-    if (i < list.length - 1) sec += next - rest;
+    sec += (i < list.length - 1 ? next : end) - rest;
   });
   return Math.round(sec / 60);
 }

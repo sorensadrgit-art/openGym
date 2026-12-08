@@ -93,7 +93,9 @@ Coach is told about.
 - Minutes: when the draft's step is under what was asked: "The draft is built for S minutes a
   session; they have T. Use the extra time where it helps most, or leave it." When a session
   runs more than 2 minutes over T instead (the engine keeps a floor of exercises and sets, and
-  the draft is fitted with the person's own rest timer, since a Coach plan carries no rest):
+  the draft is fitted with the person's own rest timers, between sets and into the next exercise,
+  since a Coach plan carries no rest; no rest is counted after the final set, where the workout
+  starts no timer):
   "These sessions run over their T minutes: r1 about R1, r2 about R2. Trim them to fit: fewer
   sets, or supersets.", naming only the sessions that run over. [added after review]
 - Short muscles: the engine's `short` muscles with their weekly sets, and the under-one-set note.

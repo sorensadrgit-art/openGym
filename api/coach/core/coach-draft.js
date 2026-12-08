@@ -104,7 +104,7 @@ function gapsOf(asked, input, minutes, sessionMin, gen, caution, experience, pla
   // The engine keeps a floor of exercises and sets, so a long rest and little time can run over; it
   // may run up to GRACE minutes over the answer without a word, as Find my plan does.
   // Only the sessions that run over are named, each with its own estimate.
-  const over = plan.routines.map(r => [r.id, sessionMinutes(linesOf(r), input.dose.rest, input.dose.next)]).filter(([, m]) => m > sessionMin + GRACE);
+  const over = plan.routines.map(r => [r.id, sessionMinutes(linesOf(r), input.dose.rest, input.dose.next, input.dose.end)]).filter(([, m]) => m > sessionMin + GRACE);
   if (over.length) gaps.push(`These sessions run over their ${sessionMin} minutes: ${over.map(([id, m]) => `${id} about ${m}`).join(', ')}. Trim them to fit: fewer sets, or supersets.`);
   else if (sessionMin > minutes) gaps.push(`The draft is built for ${minutes} minutes a session; they have ${sessionMin}. Use the extra time where it helps most, or leave it.`);
   if (gen.short.length) gaps.push(`With this time and equipment, these get fewer weekly sets than their target: ${names(gen.short)}.`);
@@ -133,7 +133,8 @@ export function draftForCoach(S, profile) {
     const machines = gymMachines(S);
     const input = buildInput(a, caution, { kit: kitFor(S, profile.equipment), machines, targets: targetsOf(S) }, false);
     if (!input) return null;
-    input.dose = { ...input.dose, rest: restOf(S), next: nextOf(S) };
+    // No timer runs after the final set (Workout), so no rest is counted there.
+    input.dose = { ...input.dose, rest: restOf(S), next: nextOf(S), end: 0 };
     // kitFits lets a machine on the gym's list stand in for its equipment value, as the app does for
     // a gym; the Coach's equipment answer can be narrower than that gym, and its validator
     // (validate.js offEquipment) holds a plan to the answer and the machine list both.

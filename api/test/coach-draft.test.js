@@ -120,7 +120,7 @@ test('the draft fits the time with the rest the person will take', () => {
   for (const goal of ['fatloss', 'general', 'muscle', 'strength'])
     for (const [S, rest] of [[{}, 90], [{ restSec: 60 }, 60], [{ restSec: 120 }, 120], [{ restSec: 0 }, 90], [{ restSec: 'x' }, 90]]) {
       const d = draftForCoach(S, { ...base, goal, sessionMin: 50 });
-      for (const r of d.plan.routines) assert.ok(sessionMinutes(lines(r), rest) <= d.covers.minutes + 2, JSON.stringify({ goal, S, r: r.id, min: sessionMinutes(lines(r), rest) }));
+      for (const r of d.plan.routines) assert.ok(sessionMinutes(lines(r), rest, rest, 0) <= d.covers.minutes + 2, JSON.stringify({ goal, S, r: r.id, min: sessionMinutes(lines(r), rest, rest, 0) }));
     }
 });
 
@@ -131,13 +131,13 @@ test('the rest into the next exercise and long timers count too', () => {
   const lines = r => r.ex.map(e => (e.mode === 'time' ? [e.id, e.sets, e.sec, 'time'] : [e.id, e.sets, e.reps]));
   for (const goal of ['strength', 'muscle', 'fatloss'])
     for (const sessionMin of [30, 45, 60])
-      for (const [S, rest, next] of [[{ restSec: 60, nextRestSec: 180 }, 60, 180], [{ restSec: 90, nextRestSec: 0 }, 90, 0], [{ restSec: 300, nextRestSec: 0 }, 300, 0], [{ restSec: 840 }, 840, 840], [{ restSec: 60, nextRestSec: 900 }, 60, 900]]) {
+      for (const [S, rest, next] of [[{ restSec: 60, nextRestSec: 180 }, 60, 180], [{ restSec: 90, nextRestSec: 0 }, 90, 0], [{ restSec: 300, nextRestSec: 0 }, 300, 0], [{ restSec: 840 }, 840, 840], [{ restSec: 60, nextRestSec: 900 }, 60, 900], [{ restSec: 900, nextRestSec: 60 }, 900, 60]]) {
         const d = draftForCoach(S, { ...base, goal, sessionMin });
-        const over = d.plan.routines.map(r => [r.id, sessionMinutes(lines(r), rest, next)]).filter(([, m]) => m > sessionMin + 2);
+        const over = d.plan.routines.map(r => [r.id, sessionMinutes(lines(r), rest, next, 0)]).filter(([, m]) => m > sessionMin + 2);
         const label = JSON.stringify({ goal, sessionMin, S, over, gaps: d.gaps });
         if (over.length) assert.ok(d.gaps.includes(overNote(sessionMin, over)), label);
         else {
-          assert.ok(d.plan.routines.every(r => sessionMinutes(lines(r), rest, next) <= d.covers.minutes + 2), label);
+          assert.ok(d.plan.routines.every(r => sessionMinutes(lines(r), rest, next, 0) <= d.covers.minutes + 2), label);
           assert.equal(d.gaps.some(g => g.startsWith('These sessions run over')), false, label);
         }
       }
@@ -154,24 +154,31 @@ test('no timer into the next exercise is no rest there', () => {
       const profile = { ...base, goal, sessionMin };
       const off = draftForCoach({ restSec: 300, nextRestSec: 0 }, profile);
       if (JSON.stringify(off) !== JSON.stringify(draftForCoach({ restSec: 300 }, profile))) differs++;
-      if (!off.gaps.some(g => g.startsWith('These sessions run over'))) for (const r of off.plan.routines) assert.ok(sessionMinutes(lines(r), 300, 0) <= off.covers.minutes + 2);
+      if (!off.gaps.some(g => g.startsWith('These sessions run over'))) for (const r of off.plan.routines) assert.ok(sessionMinutes(lines(r), 300, 0, 0) <= off.covers.minutes + 2);
     }
   assert.ok(differs >= 3, String(differs));
+});
+
+test('no rest is counted after the last set', () => {
+  // A workout starts no timer after its final set, so a long timer must not make a session that
+  // fits read as over (five 60-minute muscle days, 15-minute rests, 1 minute into the next).
+  const d = draftForCoach({ restSec: 900, nextRestSec: 60 }, { ...base, daysPerWeek: 5 });
+  assert.equal(d.gaps.some(g => g.startsWith('These sessions run over')), false, JSON.stringify(d.gaps));
 });
 
 test('a draft that cannot fit the time says so', () => {
   // The engine keeps a floor of exercises and sets, so a long rest timer and little time can run
   // over. The Coach must hear it, and must not be told there is time to spare.
-  const d = draftForCoach({ restSec: 180 }, { ...base, sessionMin: 20 });
-  assert.ok(d.gaps.includes('These sessions run over their 20 minutes: r1 about 30, r2 about 30, r3 about 30. Trim them to fit: fewer sets, or supersets.'), JSON.stringify(d.gaps));
+  const d = draftForCoach({ restSec: 240 }, { ...base, sessionMin: 20 });
+  assert.ok(d.gaps.includes('These sessions run over their 20 minutes: r1 about 32, r2 about 32, r3 about 32. Trim them to fit: fewer sets, or supersets.'), JSON.stringify(d.gaps));
   // Only the sessions that run over are named: a five-day week can mix both.
-  const mixed = draftForCoach({ restSec: 120 }, { ...base, daysPerWeek: 5, sessionMin: 20 });
+  const mixed = draftForCoach({ restSec: 180 }, { ...base, daysPerWeek: 5, sessionMin: 20 });
   const note = mixed.gaps.find(g => g.startsWith('These sessions run over'));
   const lines = r => r.ex.map(e => (e.mode === 'time' ? [e.id, e.sets, e.sec, 'time'] : [e.id, e.sets, e.reps]));
-  const fits = mixed.plan.routines.filter(r => sessionMinutes(lines(r), 120) <= 22).map(r => r.id);
+  const fits = mixed.plan.routines.filter(r => sessionMinutes(lines(r), 180, 180, 0) <= 22).map(r => r.id);
   assert.ok(note && fits.length, JSON.stringify(mixed.gaps));
   for (const id of fits) assert.equal(note.includes(id + ' about'), false, note);
-  const spare = draftForCoach({ restSec: 180 }, { ...base, sessionMin: 25 });
+  const spare = draftForCoach({ restSec: 240 }, { ...base, sessionMin: 25 });
   assert.equal(spare.gaps.some(g => g.startsWith('The draft is built for')), false, JSON.stringify(spare.gaps));
   // Within the engine's two minutes of grace, nothing is said.
   assert.equal(draftForCoach({}, { ...base, sessionMin: 20 }).gaps.some(g => g.startsWith('These sessions run over')), false);

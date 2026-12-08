@@ -203,4 +203,8 @@ test('sessionMinutes: a rest into the next exercise replaces each exercise\'s la
   // follows the last, so no transition is counted after it.
   assert.equal(sessionMinutes(list, 60, 240) - sessionMinutes(list, 60), 3);
   assert.equal(sessionMinutes([['a', 3, 8]], 60, 900), sessionMinutes([['a', 3, 8]], 60));
+  // `end`, the rest after the final set: by default the work rest, as the estimate always had it;
+  // 0 when nothing follows the workout (the Coach draft).
+  assert.equal(sessionMinutes(list, 60, 60, 60), sessionMinutes(list, 60));
+  assert.equal(sessionMinutes(list, 60) - sessionMinutes(list, 60, 60, 0), 1);
 });
