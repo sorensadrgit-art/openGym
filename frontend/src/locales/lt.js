@@ -5981,4 +5981,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Jūsų serijos sudėjus davė {0} iš {1} pakartojimų. Vėl tas pats svoris (liko {2} iš {3}).",
   "If every rep is done: {0}": "Jei atliksite kiekvieną pakartojimą: {0}",
   "Starts at {0}": "Prasideda nuo {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "Kiekviena savaitė skaičiuojama pagal tai, kokią tikslo dalį treniravotės. Savaitė, kuri neįvykdyta ir turi ligos, kelionės ar traumos pastabą, neįskaičiuojama.",
+  "Last {0} weeks": "Paskutinės savaitės: {0}",
+  "Target: 1 workout a week, from your week plan": "Tikslas: 1 treniruotė per savaitę, pagal jūsų savaitės planą",
+  "Target: a workout every week": "Tikslas: treniruotė kiekvieną savaitę",
+  "Target: {0} workouts a week, from your week plan": "Tikslas: treniruočių per savaitę: {0}, pagal jūsų savaitės planą",
 }

@@ -5956,4 +5956,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "ست‌هایتان روی هم {0} از {1} تکرار شد. دوباره همان وزن ({2} از {3} مانده).",
   "If every rep is done: {0}": "اگر همهٔ تکرارها انجام شود: {0}",
   "Starts at {0}": "شروع از {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "هر هفته به اندازهٔ سهمی از هدف که تمرین کرده‌اید حساب می‌شود. هفته‌ای که کم آمده و یادداشت بیماری، سفر یا آسیب دارد کنار گذاشته می‌شود.",
+  "Last {0} weeks": "{0} هفتهٔ اخیر",
+  "Target: 1 workout a week, from your week plan": "هدف: ۱ تمرین در هفته، از برنامهٔ هفتگی شما",
+  "Target: a workout every week": "هدف: یک تمرین در هر هفته",
+  "Target: {0} workouts a week, from your week plan": "هدف: {0} تمرین در هفته، از برنامهٔ هفتگی شما",
 }

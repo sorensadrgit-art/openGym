@@ -6037,4 +6037,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Dina set blev {0} av {1} reps. Samma vikt igen ({2} av {3} kvar).",
   "If every rep is done: {0}": "Om varje repetition går: {0}",
   "Starts at {0}": "Börjar vid {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "Varje vecka räknas som den andel av målet du tränade. En vecka som inte nådde dit och har en anteckning om sjukdom, resa eller skada räknas bort.",
+  "Last {0} weeks": "Senaste {0} veckorna",
+  "Target: 1 workout a week, from your week plan": "Mål: 1 pass i veckan, från din veckoplan",
+  "Target: a workout every week": "Mål: ett pass varje vecka",
+  "Target: {0} workouts a week, from your week plan": "Mål: {0} pass i veckan, från din veckoplan",
 }

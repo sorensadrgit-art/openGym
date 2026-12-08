@@ -5987,4 +5987,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Ваші підходи дали в сумі {0} з {1} повторень. Та сама вага знову (лишилося {2} з {3}).",
   "If every rep is done: {0}": "Якщо зробити всі повторення: {0}",
   "Starts at {0}": "Починається з {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "Кожен тиждень зараховується часткою цілі, яку ви виконали. Тиждень нижче цілі з нотаткою про хворобу, поїздку чи травму не враховується.",
+  "Last {0} weeks": "Останні тижні: {0}",
+  "Target: 1 workout a week, from your week plan": "Ціль: 1 тренування на тиждень, за вашим планом тижня",
+  "Target: a workout every week": "Ціль: тренування щотижня",
+  "Target: {0} workouts a week, from your week plan": "Ціль: тренувань на тиждень: {0}, за вашим планом тижня",
 }

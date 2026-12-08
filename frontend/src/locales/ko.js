@@ -5990,4 +5990,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "세트 합계 {1}회 중 {0}회. 같은 무게로 다시 ({3}번 중 {2}번 남음).",
   "If every rep is done: {0}": "모든 반복을 해내면: {0}",
   "Starts at {0}": "{0}부터 시작",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "각 주는 목표 중 훈련한 비율로 계산됩니다. 목표에 못 미치고 아픔, 여행, 부상 메모가 있는 주는 제외됩니다.",
+  "Last {0} weeks": "최근 {0}주",
+  "Target: 1 workout a week, from your week plan": "목표: 주 1회 운동, 주간 계획 기준",
+  "Target: a workout every week": "목표: 매주 한 번 운동",
+  "Target: {0} workouts a week, from your week plan": "목표: 주 {0}회 운동, 주간 계획 기준",
 }

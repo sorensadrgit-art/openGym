@@ -5990,4 +5990,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "各组合计 {0}/{1} 次。再用同样的重量（还剩 {2}/{3}）。",
   "If every rep is done: {0}": "如果每次都完成：{0}",
   "Starts at {0}": "从 {0} 开始",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "每周按完成目标的比例计算。未达标且有生病、出行或受伤备注的那一周不计入。",
+  "Last {0} weeks": "最近 {0} 周",
+  "Target: 1 workout a week, from your week plan": "目标：每周 1 次训练，来自你的每周计划",
+  "Target: a workout every week": "目标：每周一次训练",
+  "Target: {0} workouts a week, from your week plan": "目标：每周 {0} 次训练，来自你的每周计划",
 }

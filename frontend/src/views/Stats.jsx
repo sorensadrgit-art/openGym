@@ -23,6 +23,7 @@ import Heatmap from '../components/Heatmap.jsx'
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import Icon from '../components/Icon.jsx'
 import { StreakCard } from '../components/Streak.jsx'
+import ConsistencyCard from '../components/ConsistencyCard.jsx'
 import { ChallengesStatsCard } from '../components/Challenges.jsx'
 import { wrappedYears } from '../lib/wrapped.js'
 import DailyFormCard from '../components/DailyFormCard.jsx'
@@ -1105,6 +1106,8 @@ export default function Stats() {
     </div>
 
     {workouts.length > 0 && motivationOn && <StreakCard info={streak} onHelp={() => calendarSheet(undefined, { help: true })} />}
+    {/* A letter per window against the week plan (N12, lib/consistency-grade.js). */}
+    {workouts.length > 0 && motivationOn && <ConsistencyCard S={S} />}
     {/* The month's challenges and the trophy shelf (lib/challenges.js), folded to one line. */}
     {workouts.length > 0 && motivationOn && <ChallengesStatsCard S={S} />}
     {/* Daily form (v1.4.5): vitals from the phone's health store and what the check-ins say. */}

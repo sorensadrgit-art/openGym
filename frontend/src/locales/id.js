@@ -5955,4 +5955,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Set Anda berjumlah {0} dari {1} repetisi. Beban yang sama lagi ({2} dari {3} tersisa).",
   "If every rep is done: {0}": "Jika setiap repetisi selesai: {0}",
   "Starts at {0}": "Mulai dari {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "Setiap minggu dihitung sebagai bagian target yang Anda latih. Minggu yang kurang dengan catatan sakit, bepergian, atau cedera tidak dihitung.",
+  "Last {0} weeks": "{0} minggu terakhir",
+  "Target: 1 workout a week, from your week plan": "Target: 1 latihan per minggu, dari rencana mingguan Anda",
+  "Target: a workout every week": "Target: satu latihan setiap minggu",
+  "Target: {0} workouts a week, from your week plan": "Target: {0} latihan per minggu, dari rencana mingguan Anda",
 };

@@ -6001,4 +6001,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "เซ็ตของคุณรวมได้ {0} จาก {1} ครั้ง ใช้น้ำหนักเดิมอีกครั้ง (เหลือ {2} จาก {3})",
   "If every rep is done: {0}": "ถ้าทำครบทุกครั้ง: {0}",
   "Starts at {0}": "เริ่มที่ {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "แต่ละสัปดาห์นับตามสัดส่วนของเป้าหมายที่คุณฝึกได้ สัปดาห์ที่ไม่ถึงเป้าและมีบันทึกว่าป่วย เดินทาง หรือบาดเจ็บจะไม่ถูกนับ",
+  "Last {0} weeks": "{0} สัปดาห์ล่าสุด",
+  "Target: 1 workout a week, from your week plan": "เป้าหมาย: 1 ครั้งต่อสัปดาห์ จากแผนรายสัปดาห์ของคุณ",
+  "Target: a workout every week": "เป้าหมาย: ออกกำลังกายทุกสัปดาห์",
+  "Target: {0} workouts a week, from your week plan": "เป้าหมาย: {0} ครั้งต่อสัปดาห์ จากแผนรายสัปดาห์ของคุณ",
 }

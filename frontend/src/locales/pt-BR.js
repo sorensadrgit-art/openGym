@@ -4494,5 +4494,10 @@ export const PT_BR_OVERRIDES = {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Suas séries somaram {0} de {1} repetições. O mesmo peso de novo (faltam {2} de {3}).",
   "If every rep is done: {0}": "Se você fizer todas as repetições: {0}",
   "Starts at {0}": "Começa em {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "Cada semana conta a parte da meta que você treinou. Uma semana que ficou abaixo com uma nota de doença, viagem ou lesão fica de fora.",
+  "Last {0} weeks": "Últimas {0} semanas",
+  "Target: 1 workout a week, from your week plan": "Meta: 1 treino por semana, do seu plano semanal",
+  "Target: a workout every week": "Meta: um treino toda semana",
+  "Target: {0} workouts a week, from your week plan": "Meta: {0} treinos por semana, do seu plano semanal",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

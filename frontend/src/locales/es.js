@@ -5990,4 +5990,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Tus series sumaron {0} de {1} repeticiones. El mismo peso otra vez (quedan {2} de {3}).",
   "If every rep is done: {0}": "Si haces todas las repeticiones: {0}",
   "Starts at {0}": "Empieza en {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "Cada semana cuenta la parte del objetivo que entrenaste. Una semana que se quedó corta con una nota de enfermedad, viaje o lesión no cuenta.",
+  "Last {0} weeks": "Últimas {0} semanas",
+  "Target: 1 workout a week, from your week plan": "Objetivo: 1 entrenamiento a la semana, según tu plan semanal",
+  "Target: a workout every week": "Objetivo: un entrenamiento cada semana",
+  "Target: {0} workouts a week, from your week plan": "Objetivo: {0} entrenamientos a la semana, según tu plan semanal",
 }

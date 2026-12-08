@@ -5993,4 +5993,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "A sorozataid összesen {0}/{1} ismétlést adtak. Újra ugyanaz a súly (még {2}/{3}).",
   "If every rep is done: {0}": "Ha minden ismétlés megvan: {0}",
   "Starts at {0}": "Kezdés: {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "Minden hét a célból teljesített részarányával számít. A cél alatt maradt hét betegség, utazás vagy sérülés jegyzettel kimarad.",
+  "Last {0} weeks": "Utolsó {0} hét",
+  "Target: 1 workout a week, from your week plan": "Cél: heti 1 edzés, a heti terved alapján",
+  "Target: a workout every week": "Cél: minden héten egy edzés",
+  "Target: {0} workouts a week, from your week plan": "Cél: heti {0} edzés, a heti terved alapján",
 }

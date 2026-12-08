@@ -6045,4 +6045,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "مجموع مجموعاتك {0} من {1} تكرارًا. الوزن نفسه مرة أخرى (متبقٍ {2} من {3}).",
   "If every rep is done: {0}": "إذا أُنجز كل تكرار: {0}",
   "Starts at {0}": "يبدأ عند {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "يُحتسب لكل أسبوع نصيبه من الهدف الذي تدربت عليه. الأسبوع الذي قصّر وفيه ملاحظة مرض أو سفر أو إصابة لا يُحتسب.",
+  "Last {0} weeks": "آخر {0} أسابيع",
+  "Target: 1 workout a week, from your week plan": "الهدف: تمرين واحد في الأسبوع، من خطة أسبوعك",
+  "Target: a workout every week": "الهدف: تمرين كل أسبوع",
+  "Target: {0} workouts a week, from your week plan": "الهدف: {0} تمارين في الأسبوع، من خطة أسبوعك",
 }

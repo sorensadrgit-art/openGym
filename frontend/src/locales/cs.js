@@ -5956,4 +5956,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Vaše série daly dohromady {0} z {1} opakování. Znovu stejná váha (zbývá {2} z {3}).",
   "If every rep is done: {0}": "Když zvládnete každé opakování: {0}",
   "Starts at {0}": "Začíná v {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "Každý týden se počítá podílem cíle, který jste odtrénovali. Týden, který nevyšel a má poznámku nemoc, cesta nebo zranění, se vynechá.",
+  "Last {0} weeks": "Posledních týdnů: {0}",
+  "Target: 1 workout a week, from your week plan": "Cíl: 1 trénink týdně, podle vašeho týdenního plánu",
+  "Target: a workout every week": "Cíl: trénink každý týden",
+  "Target: {0} workouts a week, from your week plan": "Cíl: tréninků týdně: {0}, podle vašeho týdenního plánu",
 }

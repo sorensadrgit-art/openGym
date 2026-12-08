@@ -5990,4 +5990,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "आपके सेट मिलाकर {1} में से {0} रेप्स हुए। फिर वही वज़न ({3} में से {2} बाकी)।",
   "If every rep is done: {0}": "अगर हर रेप पूरा हो: {0}",
   "Starts at {0}": "{0} से शुरू",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "हर हफ़्ता लक्ष्य के उतने हिस्से के रूप में गिना जाता है जितना आपने ट्रेन किया। बीमारी, यात्रा या चोट के नोट वाला अधूरा हफ़्ता छोड़ दिया जाता है।",
+  "Last {0} weeks": "पिछले {0} हफ़्ते",
+  "Target: 1 workout a week, from your week plan": "लक्ष्य: हफ़्ते में 1 वर्कआउट, आपकी साप्ताहिक योजना से",
+  "Target: a workout every week": "लक्ष्य: हर हफ़्ते एक वर्कआउट",
+  "Target: {0} workouts a week, from your week plan": "लक्ष्य: हफ़्ते में {0} वर्कआउट, आपकी साप्ताहिक योजना से",
 }

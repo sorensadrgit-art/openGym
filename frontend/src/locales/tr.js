@@ -5990,4 +5990,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Setlerin toplam {1} tekrarın {0} tanesini etti. Yine aynı ağırlık ({3} içinden {2} kaldı).",
   "If every rep is done: {0}": "Her tekrar yapılırsa: {0}",
   "Starts at {0}": "{0} anından başlar",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "Her hafta, hedefin antrenman yaptığın payı kadar sayılır. Hedefin altında kalıp hastalık, seyahat ya da sakatlık notu olan bir hafta dışarıda bırakılır.",
+  "Last {0} weeks": "Son {0} hafta",
+  "Target: 1 workout a week, from your week plan": "Hedef: haftada 1 antrenman, haftalık planından",
+  "Target: a workout every week": "Hedef: her hafta bir antrenman",
+  "Target: {0} workouts a week, from your week plan": "Hedef: haftada {0} antrenman, haftalık planından",
 }

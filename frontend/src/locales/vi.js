@@ -5956,4 +5956,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Các hiệp của bạn cộng lại được {0}/{1} lần. Lại cùng mức tạ (còn {2}/{3}).",
   "If every rep is done: {0}": "Nếu làm đủ mọi lần lặp: {0}",
   "Starts at {0}": "Bắt đầu từ {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "Mỗi tuần được tính theo phần mục tiêu bạn đã tập. Tuần chưa đạt mà có ghi chú ốm, đi xa hoặc chấn thương sẽ không được tính.",
+  "Last {0} weeks": "{0} tuần gần nhất",
+  "Target: 1 workout a week, from your week plan": "Mục tiêu: 1 buổi tập mỗi tuần, theo kế hoạch tuần của bạn",
+  "Target: a workout every week": "Mục tiêu: một buổi tập mỗi tuần",
+  "Target: {0} workouts a week, from your week plan": "Mục tiêu: {0} buổi tập mỗi tuần, theo kế hoạch tuần của bạn",
 };

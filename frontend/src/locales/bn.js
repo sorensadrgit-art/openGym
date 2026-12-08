@@ -6069,4 +6069,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "আপনার সেটগুলো মিলে {1}-এর মধ্যে {0} রেপ। আবার একই ওজন ({3}-এর মধ্যে {2} বাকি)।",
   "If every rep is done: {0}": "প্রতিটি রেপ করা হলে: {0}",
   "Starts at {0}": "{0} থেকে শুরু",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "প্রতিটি সপ্তাহে লক্ষ্যের যতটা অংশ ট্রেনিং হয়েছে ততটা গোনা হয়। অসুস্থতা, ভ্রমণ বা চোটের নোট থাকা অপূর্ণ সপ্তাহ বাদ যায়।",
+  "Last {0} weeks": "শেষ {0} সপ্তাহ",
+  "Target: 1 workout a week, from your week plan": "লক্ষ্য: সপ্তাহে ১টি ওয়ার্কআউট, আপনার সাপ্তাহিক পরিকল্পনা থেকে",
+  "Target: a workout every week": "লক্ষ্য: প্রতি সপ্তাহে একটি ওয়ার্কআউট",
+  "Target: {0} workouts a week, from your week plan": "লক্ষ্য: সপ্তাহে {0}টি ওয়ার্কআউট, আপনার সাপ্তাহিক পরিকল্পনা থেকে",
 }

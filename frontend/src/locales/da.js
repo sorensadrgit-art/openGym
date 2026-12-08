@@ -5930,4 +5930,9 @@ export default {
   "Your sets added up to {0} of {1} reps. Same weight again ({2} of {3} to go).": "Dine sæt gav {0} af {1} gentagelser. Samme vægt igen ({2} af {3} tilbage).",
   "If every rep is done: {0}": "Hvis hver gentagelse bliver taget: {0}",
   "Starts at {0}": "Starter ved {0}",
+  "Each week counts the share of the target it trained. A week that fell short with a sick, travel or injured note is left out.": "Hver uge tæller den andel af målet, du trænede. En uge, der kom til kort med en note om sygdom, rejse eller skade, er udeladt.",
+  "Last {0} weeks": "Seneste {0} uger",
+  "Target: 1 workout a week, from your week plan": "Mål: 1 træning om ugen, fra din ugeplan",
+  "Target: a workout every week": "Mål: en træning hver uge",
+  "Target: {0} workouts a week, from your week plan": "Mål: {0} træninger om ugen, fra din ugeplan",
 }
