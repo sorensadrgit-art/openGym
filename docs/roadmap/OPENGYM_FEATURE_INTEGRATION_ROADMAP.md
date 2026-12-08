@@ -52,7 +52,8 @@ no new field). It stays in the history and still reads the session as missed, bu
 record, heaviest weight, record baseline, month-story record or Coach working weight, and
 progression reads a session at the load lifted (at the load tried only when every set was missed).
 The 1RM and rep records already left it out. Ruling: a row with no reps entered is not a miss, so
-older and imported records read as before. The other items of N14 to N22 wait for the owner.
+older and imported records read as before.
+N20 is built (below, after phase 11).
 
 Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 
@@ -124,12 +125,18 @@ N17 built (2026-12-08):
 |---|---|---|
 | N17 | `lib/weigh-insights.js` weekdayPattern, unusualReadings, recentUnusual; `components/WeighInsights.jsx` under the weekly rate on Home and Stats; the "Unusual" tag in All weigh-ins and in the chart tooltips | "Monday weigh-ins run about 0.6 kg heavier": each weigh-in against N2's trend as it stood the day before, per weekday over the last 26 weeks, the weekdays' mean taken out (so a cut's lag cancels); at least 5 weigh-ins per weekday and 3 such weekdays; shown from 0.3 kg (0.6 lb). Unusual: \|z\| ≥ 2.5 against the 28 days before, at least 8 weigh-ins, spread floored at 0.5 % of body weight; a flagged one leaves later windows, and a weight that stays at its new level is not flagged. No new stored state. |
 
+N20 built (2026-12-08, upstream backlog #199):
+
+| Item | Where | Note |
+|---|---|---|
+| N20 | `lib/similar-exercises.js` sameTarget; `lib/exercise-substitutes.js` substituteTypeOf; `lib/backup-suggestions.js`; `lib/plan-share.js` cleanCustom, mergePlan; `lib/routine-link.js` routineLink, readRoutineBundle | Your own exercises are suggested as substitutes and backups like a catalogue one with the same muscles and type, and get catalogue suggestions of their own. Plans and links carry the definition of every custom exercise a routine uses, backups included (never its photo or video), and an import recreates them with fresh ids. Rulings: a custom exercise's type is cardio by body part, calisthenics for body weight, else strength; the reviewed movement families stay catalogue-only; "same exercise" on import is the same name and the same body part, equipment, kit and muscles, where a part only one side states does not count; a different exercise under a taken name arrives as "Name 2"; formats stay at version 1 (an older app drops the custom backups); a link over 2000 characters first leaves out the custom exercises' descriptions, other names and video links; the public routines library stays catalogue-only. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
 
 Round 2: phases 7 to 10 are built (in draft PR 237, since this fork's agent branch is the one
-branch it may push to). N15 is built; the rest of N14 to N22 wait for the owner. N23 (phase 11): the Step 1 audit of the
+branch it may push to). N15, N17 and N20 are built. N23 (phase 11): the Step 1 audit of the
 Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).

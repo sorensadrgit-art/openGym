@@ -129,6 +129,30 @@ describe('routine links: size fallback', () => {
   it('an empty routine has nothing to share', () => {
     expect(() => routineLinkBundle(state(), { id: 'e', name: 'Empty', ex: [] })).toThrow()
   })
+
+  // N20: your own exercise's description can be most of a link on its own. Rather than give up on
+  // the link, it leaves out the words about the exercise (description, other names, the link to a
+  // video) and keeps what it is: name, body part, kit, muscles.
+  it('leaves out a custom exercise\'s words before giving up on the link', async () => {
+    let seed = 7
+    const noise = () => Array.from({ length: 1000 }, () => { seed = (seed * 1103515245 + 12345) % 2147483648; return 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(seed / 65536) % 36] }).join('')
+    const wordy = { ...custom, desc: noise(), aliases: ['ZC'], url: 'https://youtu.be/abc', tg: 'quadriceps', primaries: ['quadriceps'], mv: 2, kit: ['Zercher harness'] }
+    const other = { id: 'cx3', n: 'Sled drag', bp: 'upper legs', eq: 'sled machine', desc: noise(), custom: true }
+    const routine = { ...push, ex: [...push.ex, { id: 'cx3', sets: 3, reps: 10 }] }
+    const full = await encodePayload(routineLinkBundle(state({ customEx: [wordy, other] }), routine, { weights: true }))
+    expect(linkFor(full).length).toBeGreaterThan(MAX_LINK)
+    const link = await routineLink(state({ customEx: [wordy, other] }), routine, { weights: true })
+    expect(link.tooLong).toBeUndefined()
+    expect(link.length).toBeLessThanOrEqual(MAX_LINK)
+    const back = (await decodePayload(link.payload)).customEx[0]
+    expect(back).toMatchObject({ id: 'cx1', n: 'Zercher carry ü 💪', bp: 'upper legs', eq: 'barbell', kit: ['Zercher harness'], primaries: ['quadriceps'] })
+    expect(back.desc).toBeUndefined()
+    expect(back.aliases).toBeUndefined()
+    expect(back.url).toBeUndefined()
+    // A short description still travels whole.
+    const short = await routineLink(state({ customEx: [{ ...wordy, desc: 'Bar in the elbows' }] }), push, { weights: true })
+    expect((await decodePayload(short.payload)).customEx[0]).toMatchObject({ desc: 'Bar in the elbows', aliases: ['ZC'], url: 'https://youtu.be/abc' })
+  })
 })
 
 describe('routine links: reading a link', () => {
@@ -225,6 +249,32 @@ describe('routine links: importing', () => {
     importRoutineLink(friend, readRoutineBundle(data, 'kg'))
     expect(friend.routines.map(r => r.name)).toEqual(['A'])
     expect(friend.week).toEqual({})
+  })
+
+  // N20 (#199): a backup of your own rides along and arrives as one.
+  it('carries a custom backup and points it at the exercise it creates', async () => {
+    const own = { id: 'cx2', n: 'Band press', bp: 'chest', eq: 'band', tg: 'chest', primaries: ['chest'], mv: 2, custom: true }
+    const routine = { id: 'r2', name: 'Chest', ex: [{ id: BENCH, sets: 3, reps: 8, subs: ['cx2', '0047'] }] }
+    registerCustom([own])
+    const data = await decoded(state({ customEx: [own] }), routine)
+    registerCustom([])
+    expect(data.customEx.map(c => c.id)).toEqual(['cx2'])
+    const friend = { unit: 'kg', routines: [], week: {}, customEx: [] }
+    const id = importRoutineLink(friend, readRoutineBundle(data, 'kg'))
+    expect(friend.customEx).toHaveLength(1)
+    expect(friend.customEx[0]).toMatchObject({ n: 'Band press', eq: 'band', primaries: ['chest'], custom: true })
+    expect(friend.routines.find(r => r.id === id).ex[0].subs).toEqual([friend.customEx[0].id, '0047'])
+  })
+
+  it('creates only the exercises of the routine it adds, not those of one a hand-made link left out', () => {
+    const data = {
+      opengym_plan: 1,
+      customEx: [{ id: 'a1', n: 'Mine A', bp: 'back' }, { id: 'b1', n: 'Mine B', bp: 'back' }],
+      routines: [{ id: 'a', name: 'A', ex: [{ id: 'a1', sets: 1, reps: 1 }] }, { id: 'b', name: 'B', ex: [{ id: 'b1', sets: 1, reps: 1 }] }],
+    }
+    const friend = { unit: 'kg', routines: [], week: {}, customEx: [] }
+    importRoutineLink(friend, readRoutineBundle(data, 'kg'))
+    expect(friend.customEx.map(c => c.n)).toEqual(['Mine A'])
   })
 })
 
