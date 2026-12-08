@@ -80,8 +80,11 @@ Open `exercises/<id>.json` (the browse pages link straight to it) and press the 
   import that names it still finds the replacement. The replacement must be an exercise of its
   own, and nothing else may point at the retired id. A retired id is never reused. History logged
   under the old id stays under it; someone who wants it joined uses Merge (#656) in the app.
-- **textSource: "exercisedb"**: the original 1,324 entries. Their text came under MIT (see NOTICE.md).
-  You can still improve them.
+- **textSource**: where the text came from. `"exercisedb"` marks the original 1,324 entries, the
+  ones openGym shipped before v1.4.0 (`frontend/src/lib/catalogue-v13-ids.json`): their names,
+  muscles and first steps came under MIT (see NOTICE.md). You can still improve them, and the mark
+  stays, since the name and muscles still came from there. Everything else is `"opengym"`. The
+  validator checks the mark against the v1.3 list, so it never drifts.
 
 ## Translating
 
