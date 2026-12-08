@@ -2,7 +2,7 @@
 // exercise the exact shape the UI writes without mounting React or mutating store state.
 import { stopAt, pauseSpans, pausedBetween } from './workout-pause.js'
 import { bestWeightForEntry, bestWeightFor, cleanupSg } from './history.js'
-import { hasCompletedWork, isSideSet, isWarmupRow } from './workout-model.js'
+import { hasCompletedWork, isSideSet, isWarmupRow, isMissedAttempt } from './workout-model.js'
 import { beatsWeight, betterWeight } from './exercises.js'
 import { is1RMRecord } from './onerm.js'
 import { entryDbLoad } from './dumbbells.js'
@@ -107,7 +107,8 @@ export function sessionPrs(H, entries, { formula } = {}) {
   const prs = []
   const e1prs = []
   ;(entries || []).forEach(e => {
-    const loads = (e.sets || []).filter(s => s.done && !isWarmupRow(s)).map(s => s.w).filter(w => w > 0)
+    // A missed attempt (N15) is no load record: the weight was tried, not lifted.
+    const loads = (e.sets || []).filter(s => s.done && !isWarmupRow(s) && !isMissedAttempt(s, e.target)).map(s => s.w).filter(w => w > 0)
     const mx = loads.length ? loads.reduce((a, b) => betterWeight(e.id, a, b)) : 0
     if (isWeightPr(H, e.id, mx, entryDbLoad(e))) prs.push(e.id)
     const rec = formula ? is1RMRecord(H, e.id, e, formula) : is1RMRecord(H, e.id, e)

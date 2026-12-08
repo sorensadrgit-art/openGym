@@ -163,6 +163,26 @@ export const isWarmupSet = s => {
   if (ph) return ph === 'warmup' || ph === 'warm-up' || ph === 'warm_up';
   return s?.warmup === true;
 };
+// Mirror of frontend/src/lib/workout-model.js isMissedAttempt (N15), for a row read without its
+// plan: a done work set logged at exactly 0 reps was tried, not lifted, so it is no weight the
+// athlete has handled. A timed hold or a cardio row carries no reps on purpose and is no miss.
+// Pinned by api/test/payload-parity.test.js.
+const SET_MODES = ['reps', 'time', 'cardio', 'distance'];
+const tokenOf = v => (typeof v === 'string' ? v.trim().toLowerCase() : '');
+function setMode(s) {
+  const m = tokenOf(s.mode);
+  if (SET_MODES.includes(m)) return m;
+  const u = tokenOf(s.unit);
+  if (['rep', 'reps', 'repetition', 'repetitions'].includes(u)) return 'reps';
+  if (['sec', 'secs', 'second', 'seconds'].includes(u)) return 'time';
+  if (['min', 'mins', 'minute', 'minutes'].includes(u)) return 'cardio';
+  if (m === 'amrap') return 'reps';
+  if (s.min != null || s.speed != null) return 'cardio';
+  if (s.sec != null || s.seconds != null || s.durationSec != null) return 'time';
+  return 'reps';
+}
+export const isMissedSet = s => !!s && typeof s === 'object' && s.done === true && !isWarmupSet(s)
+  && s.r != null && s.r !== '' && Number(s.r) === 0 && setMode(s) === 'reps';
 function readSession(entry, fallback) {
   const target = (entry && entry.target) || fallback || {};
   const ex = LIB_BY_ID.get(entry?.id);
@@ -818,7 +838,7 @@ export function build(S, opts = {}) {
     // start from evidence rather than optimism (B2/FR-20).
     const best = {};
     (S.workouts || []).forEach(w => (w.entries || []).forEach(en => en.sets?.forEach(s => {
-      if (s.done && s.w > 0 && !isWarmupSet(s)) best[en.id] = Math.max(best[en.id] || 0, s.w);
+      if (s.done && s.w > 0 && !isWarmupSet(s) && !isMissedSet(s)) best[en.id] = Math.max(best[en.id] || 0, s.w);
     })));
     if (Object.keys(best).length) {
       p.history = {

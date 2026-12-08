@@ -230,6 +230,20 @@ export function markWarmupEdited(row, field) {
   return row.edited ? row : { ...row, edited: true }
 }
 
+/**
+ * A missed attempt (N15): a done work set (or one side of a per-side row) logged at exactly 0
+ * reps. It stays in the history, but it was not lifted, so no reader of the heaviest weight, a
+ * load record or the load a session ran at counts it. A row with no reps entered at all is not a
+ * miss (older and imported records), and neither is a timed hold or a cardio row: `target` is the
+ * entry's plan, which may say "seconds" for a row that carries no time of its own.
+ */
+export function isMissedAttempt(set, target = {}) {
+  const source = objectOf(set)
+  if (source.done !== true || isWarmupRow(source)) return false
+  if (source.r == null || source.r === '' || Number(source.r) !== 0) return false
+  return modeForSet(source, target) === 'reps'
+}
+
 /** Includes a completed limb even when its partner is still unchecked. */
 export const hasCompletedWork = set => isSideSet(set)
   ? set.sides.L.done === true || set.sides.R.done === true

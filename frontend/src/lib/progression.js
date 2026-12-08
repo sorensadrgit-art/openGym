@@ -18,7 +18,7 @@
 
 import { modeOf, repStep, rerampWarmups, isBw, isPerSide, entryExcluded, entryRoutineId, lastAcrossRoutines, barFloor, effortOf, bandWillClimb } from './history.js'
 import { EXIDX, isAssisted, isLoadedEq, defaultIncrement } from './exercises.js'
-import { isWarmupRow, isSideSet, syncSideAggregate, makeSideSet } from './workout-model.js'
+import { isWarmupRow, isSideSet, syncSideAggregate, makeSideSet, isMissedAttempt } from './workout-model.js'
 import { normalizeRepRange } from './rep-range.js'
 import { nextRung } from './ladders.js'
 import { gymSplitView } from './gym-split.js'
@@ -292,8 +292,12 @@ export function planChanged(planned, cfg) {
 // The load the session is judged by. On an assistance machine less is harder, so the set that
 // counts is the one with the least help — and a 0 there means "no load logged", not "best ever"
 // (issue #232).
-function loadOf(entry, sets) {
-  const done = sets.filter(s => s.done).map(s => s.w || 0)
+// A missed attempt (N15) is not the load the session ran at, unless every set was missed: then
+// the session was tried at that load and missed there, which is what the stall count must see.
+function loadOf(entry, sets, target) {
+  const tried = sets.filter(s => s.done)
+  const lifted = tried.filter(s => !isMissedAttempt(s, target))
+  const done = (lifted.length ? lifted : tried).map(s => s.w || 0)
   if (!isAssisted(entry && entry.id ? { id: entry.id } : entry)) return Math.max(0, ...done)
   const loaded = done.filter(w => w > 0)
   return loaded.length ? Math.min(...loaded) : 0
@@ -340,7 +344,7 @@ export function readSession(entry, fallback) {
     const held = sets.map(s => (s.done ? (s.sec || 0) : 0))
     return {
       mode, target, goal, held, ...effort,
-      weight: loadOf(entry, sets),
+      weight: loadOf(entry, sets, target),
       best: Math.max(0, ...held),
       ok: goal > 0 && enough && held.length > 0 && held.every(h => h >= goal)
     }
@@ -359,7 +363,7 @@ export function readSession(entry, fallback) {
   const reps = sets.map((s, k) => (s.done && heavyEnough(s, k) ? (s.r || 0) : 0))
   return {
     mode, target, goal, reps, ...effort,
-    weight: loadOf(entry, sets),
+    weight: loadOf(entry, sets, target),
     // A wave grades its closing set by that set's own load (wavePrescription), not the heaviest.
     ...(target.waveAt && sets.length ? { lastW: Number(sets[sets.length - 1].w) || 0 } : {}),
     count: reps.length,                                   // the dimension bodyweight work grows (#33)

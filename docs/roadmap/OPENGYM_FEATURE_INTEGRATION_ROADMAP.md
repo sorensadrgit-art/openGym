@@ -46,7 +46,13 @@ third-party data or media.
 | 10. Rules and scores | N9 sum-of-reps rule, N10 rule preview, N11 video start time, N12 consistency grades, N13 more relative-strength scores | see ranking | **Approved 2026-12-08, built** | 5 × S |
 | 11. Universal health-watch connection | N23: one internal model for workouts, heart rate, resting HR, HRV, sleep, steps, weight and body fat; FIT, GPX/TCX, Apple Health, Health Connect / Gadgetbridge and CSV adapters; no Garmin cloud adapter (D15) | owner request | **Approved 2026-12-08, built** (D13 to D17 at their defaults) | L |
 
-N14 to N22 wait for the owner.
+N15 (missed attempts kept out of 1RM, records and progression, score 73): **approved 2026-12-08, built.**
+A done work set logged at exactly 0 reps is a missed attempt (`lib/workout-model.js` isMissedAttempt;
+no new field). It stays in the history and still reads the session as missed, but it is no load
+record, heaviest weight, record baseline, month-story record or Coach working weight, and
+progression reads a session at the load lifted (at the load tried only when every set was missed).
+The 1RM and rep records already left it out. Ruling: a row with no reps entered is not a miss, so
+older and imported records read as before. The other items of N14 to N22 wait for the owner.
 
 Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 
@@ -117,7 +123,7 @@ Phase 11 as built ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDI
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
 
 Round 2: phases 7 to 10 are built (in draft PR 237, since this fork's agent branch is the one
-branch it may push to). N14 to N22 wait for the owner. N23 (phase 11): the Step 1 audit of the
+branch it may push to). N15 is built; the rest of N14 to N22 wait for the owner. N23 (phase 11): the Step 1 audit of the
 Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).
