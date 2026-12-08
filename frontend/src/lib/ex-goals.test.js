@@ -4,6 +4,7 @@ import { mergeStates, STAMPED_MAPS } from './sync-merge.js'
 import { STAMPED_MAPS as API_STAMPED_MAPS } from '../../../api/sync-stamps.js'
 import { convertStateUnit, convertWeight } from './units.js'
 import { mergeExercise } from './exercise-merge.js'
+import { EXDB, isAssisted } from './exercises.js'
 
 // N3: a weight for reps per exercise, optionally by a date (S.exGoals, a stamped map).
 const SQUAT = '0043', BENCH = '0025'
@@ -29,6 +30,16 @@ describe('a goal per exercise', () => {
     const p = goalProgress(S, SQUAT, { now })
     expect(p).toMatchObject({ goal: { w: 100, r: 5 }, best: { w: 90, r: 5, d: '2026-11-01' }, possible: 90, done: false, daysLeft: null })
     expect(p.pct).toBeCloseTo(0.9)
+  })
+
+  it('keeps reading a goal set as entered as entered, whatever the dumbbells now log', () => {
+    // 30 × 5 set with nothing logged (as entered), 40 × 5 then logged as the total of both bells.
+    // Switching the exercise to "each" later does not halve that set for this goal.
+    const DB = EXDB.find(e => e.eq === 'dumbbell' && !isAssisted(e.id)).id
+    const logged = { id: 'a', d: '2026-11-01', start: Date.parse('2026-11-01T10:00:00'), entries: [{ id: DB, target: { mode: 'reps', dbLoad: 'total' }, sets: [done(40, 5)] }] }
+    const S = { unit: 'kg', workouts: [logged], exGoals: withExGoal({}, DB, { w: 30, r: 5 }, 1) }
+    expect(goalProgress(S, DB, { now }).done).toBe(true)
+    expect(goalProgress({ ...S, dbLoad: { [DB]: 'each' } }, DB, { now }).done).toBe(true)
   })
 
   it('is met by a set of at least that weight for at least that many reps', () => {

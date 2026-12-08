@@ -8,7 +8,6 @@
 // openScale, reimplemented from the description; no code copied.
 import { formulaOf, REP_CAP } from './onerm.js'
 import { repRecordTable } from './set-records.js'
-import { currentDbLoad } from './dumbbells.js'
 import { isAssisted } from './exercises.js'
 
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -60,7 +59,9 @@ export function goalProgress(S, exId, { now = Date.now(), formula = formulaOf(S)
   const goal = goalOf(S, exId)
   if (!goal) return null
   const assisted = isAssisted(exId)
-  const rows = repRecordTable(S, exId, { as: goal.as ?? currentDbLoad(S, exId), formula, max: goal.r })
+  // A goal with no meaning of its own was set as entered (withExGoal drops 'as'), and stays that:
+  // a later switch of the exercise's dumbbell meaning does not reread the history for it.
+  const rows = repRecordTable(S, exId, { as: goal.as ?? 'as', formula, max: goal.r })
   const row = rows[goal.r - 1] || null
   const best = row?.best || null
   const possible = !assisted && goal.r <= REP_CAP && row?.possible > 0 ? row.possible : null
