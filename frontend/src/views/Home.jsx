@@ -35,6 +35,8 @@ import { glyphOf } from '../lib/glyphs.js'
 import { dayNoteOf } from '../lib/day-notes.js'
 import { weighInAt, trendLines } from '../lib/bodyweight.js'
 import WeightRate from '../components/WeightRate.jsx'
+import WeighInsights from '../components/WeighInsights.jsx'
+import { unusualReadings } from '../lib/weigh-insights.js'
 import { programmeChip } from '../lib/programmes.js'
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import { WrappedHomeCard } from '../components/WrappedEntry.jsx'
@@ -172,7 +174,13 @@ export default function Home() {
   // The smoothed trend under the weigh-ins (N2), its value in each dot's tooltip.
   const bwShown = S.bodyweight.slice(-30)
   const bwTrend = trendLines(S.bodyweight, bwShown)
-  const bwPoints = bwShown.map(b => ({ t: weighInAt(b), y: b.w, d: b.d, ...(bwTrend.byDay.has(b.d) ? { note: t('trend {0}', fmtNum(Math.round(bwTrend.byDay.get(b.d) * 10) / 10)) } : {}) }))
+  // Its tooltip also says when a weigh-in looks unusual (N17, lib/weigh-insights.js).
+  const bwOdd = useMemo(() => new Set(unusualReadings(S.bodyweight).map(x => x.d)), [S.bodyweight])
+  const bwNote = d => {
+    const note = [bwTrend.byDay.has(d) ? t('trend {0}', fmtNum(Math.round(bwTrend.byDay.get(d) * 10) / 10)) : '', bwOdd.has(d) ? t('Unusual') : ''].filter(Boolean).join(' · ')
+    return note ? { note } : {}
+  }
+  const bwPoints = bwShown.map(b => ({ t: weighInAt(b), y: b.w, d: b.d, ...bwNote(b.d) }))
 
   // today's session shown right under the week strip
   const onToday = () => { if (S.active) nav('/workout'); else if (todayRoutines.length) startOrPreview(effectiveRoutineIds(S, todayISO())); else dayOverrideSheet(todayISO()) }
@@ -373,6 +381,8 @@ export default function Home() {
         <div className="chart" style={{ marginTop: 8 }}><LineChart points={bwPoints} h={130} unit={S.unit} goal={S.targetW} trend={bwTrend.segs} /></div>
         {/* the weekly rate and, with one set, how it sits in its corridor (#759) */}
         <WeightRate S={S} />
+        {/* the weekday pattern and the unusual weigh-ins of the last month (N17) */}
+        <WeighInsights S={S} onOpen={weighInsSheet} />
         {/* every weigh-in, week by week with its average (Discord 'Weight') */}
         <div className="row between" style={{ marginTop: 4 }}>
           <Button size="sm" variant="ghost" icon="target" className="bw-goal" style={S.targetW ? { color: 'var(--gold-ink)' } : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
