@@ -2585,7 +2585,6 @@ export default {
   'Taken to failure': 'حتى الفشل العضلي',
   'Nothing left in the tank': 'لم يبقَ شيء في الخزان',
   'Last set to failure': 'المجموعة الأخيرة حتى الفشل',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'تستمر المجموعة الأخيرة حتى لا يبقى شيء، وتُحسب كأقصى جهد ما لم تقيّمها بنفسك.',
   'Plan the final set as an all-out one.': 'خطّط للمجموعة الأخيرة بكل ما لديك.',
   // --- triple progression (issue #179) ---
   'Triple progression': 'التدرّج الثلاثي',
@@ -6035,4 +6034,5 @@ export default {
   "+{1} in {0} week": "+{1} في {0} أسبوع",
   "+{1} in {0} weeks": "+{1} في {0} أسابيع",
   "Your starred lifts on Home, with their best and any goal.": "تمارينك المميزة بنجمة في الرئيسية، مع أفضل نتيجة والهدف.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "تُكتب الخطة {0}: تتجاوز المجموعة الأخيرة الهدف حتى لا يبقى شيء، وتُحتسب جهدًا كاملًا ما لم تقيّمها بنفسك.",
 }

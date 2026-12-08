@@ -317,13 +317,17 @@ export function setsRepsOf(cfg) {
 function setsRepsText(cfg) {
   const mode = modeOf(cfg)
   const n = cfg.sets || 1
+  // A last set taken to failure (applyFailurePlan) is written the way programmes write an AMRAP
+  // set (N7, #154): "3 × 5+", at least the target and then as many as you can. A hold reads the
+  // same, "2 × 0:45+". Notation only: the rows and the progression read what they always did.
+  const plus = cfg.lastToFailure === true ? '+' : ''
   if (mode === 'cardio') return `${n} × ${cfg.min || 20} min`
-  if (mode === 'time') return `${n} × ${fmtSec(cfg.sec || 45)}`
+  if (mode === 'time') return `${n} × ${fmtSec(cfg.sec || 45)}${plus}`
   if (mode === 'distance') return `${n} × ${fmtMetres(cfg.m || 20)}`
   if (isPyramid(cfg)) return pyramidLabel(cfg.pyramid)
   // Triple progression's set range reads as a range too: "3–5 × 8–12".
   const sets = cfg.setsMax > n ? `${n}–${cfg.setsMax}` : n
-  return `${sets} × ${repsOf(cfg)}`
+  return `${sets} × ${repsOf(cfg)}${plus}`
 }
 
 // One-line summary of a planned exercise ("3 × 10 · 60 kg"), shared by the routine editor

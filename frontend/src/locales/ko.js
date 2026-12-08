@@ -2530,7 +2530,6 @@ export default {
   'Taken to failure': '실패 지점까지',
   'Nothing left in the tank': '남은 힘 없음',
   'Last set to failure': '마지막 세트는 실패 지점까지',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': '마지막 세트는 힘이 남지 않을 때까지 하고, 직접 평가하지 않으면 최대 노력으로 계산돼요.',
   'Plan the final set as an all-out one.': '마지막 세트를 전력으로 계획해요.',
   // --- triple progression (issue #179) ---
   'Triple progression': '삼중 점증',
@@ -5980,4 +5979,5 @@ export default {
   "+{1} in {0} week": "{0}주 동안 +{1}",
   "+{1} in {0} weeks": "{0}주 동안 +{1}",
   "Your starred lifts on Home, with their best and any goal.": "별표한 운동을 최고 기록과 목표와 함께 홈에 보여줘요.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "계획에는 {0}로 적힙니다: 마지막 세트는 목표를 넘어 더 할 수 없을 때까지 하고, 직접 평가하지 않으면 최대 노력으로 계산됩니다.",
 }

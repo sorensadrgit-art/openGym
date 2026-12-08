@@ -2464,7 +2464,6 @@ export default {
   'Taken to failure': 'Do selhání',
   'Nothing left in the tank': 'V rezervě nic nezbylo',
   'Last set to failure': 'Poslední série do selhání',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'Poslední série jde, dokud nic nezbyde, a pokud ji neohodnotíš, počítá se jako maximální náročnost.',
   'Plan the final set as an all-out one.': 'Naplánuj poslední sérii naplno.',
   'Triple progression': 'Trojitá progrese',
   'Reps climb to the top of the range, then a set is added, up to your most sets. All of them at the top and the weight goes up, back to your first sets and reps.': 'Opakování rostou k horní hranici rozsahu, pak přibude série, až do tvého maxima sérií. Když jsou všechny na horní hranici, váha jde nahoru a vracíš se k výchozímu počtu sérií a opakování.',
@@ -5946,4 +5945,5 @@ export default {
   "+{1} in {0} week": {"one": "+{1} za {0} týden", "few": "+{1} za {0} týdny", "other": "+{1} za {0} týdnů"},
   "+{1} in {0} weeks": {"one": "+{1} za {0} týden", "few": "+{1} za {0} týdny", "other": "+{1} za {0} týdnů"},
   "Your starred lifts on Home, with their best and any goal.": "Tvé oblíbené cviky na Domů, s nejlepším výkonem a cílem.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "V plánu je {0}: poslední série jde přes cíl, dokud nic nezbude, a počítá se jako maximální úsilí, pokud ji neohodnotíš sám.",
 }

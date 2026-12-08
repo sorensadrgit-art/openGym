@@ -2522,7 +2522,6 @@ export default {
   "Taken to failure": "Til failure",
   "Nothing left in the tank": "Intet tilbage i tanken",
   "Last set to failure": "Sidste sæt til failure",
-  "The last set goes until nothing is left, and counts as all-out effort unless you rate it.": "Det sidste sæt kører, til der intet er tilbage, og tæller som maksimal indsats, medmindre du vurderer det.",
   "Plan the final set as an all-out one.": "Planlæg det sidste sæt som et all-out-sæt.",
   "Triple progression": "Tredobbelt progression",
   "Reps climb to the top of the range, then a set is added, up to your most sets. All of them at the top and the weight goes up, back to your first sets and reps.": "Gentagelserne stiger til toppen af intervallet, så lægges et sæt til, op til dit højeste antal sæt. Er alle i toppen, går vægten op, og du starter forfra med dine første sæt og gentagelser.",
@@ -5920,4 +5919,5 @@ export default {
   "+{1} in {0} week": "+{1} på {0} uge",
   "+{1} in {0} weeks": "+{1} på {0} uger",
   "Your starred lifts on Home, with their best and any goal.": "Dine stjernemarkerede løft på Hjem, med bedste resultat og mål.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Planen siger {0}: det sidste sæt går forbi målet, til der ikke er mere tilbage, og tæller som maksimal indsats, medmindre du selv vurderer det.",
 }

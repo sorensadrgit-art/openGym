@@ -2530,7 +2530,6 @@ export default {
   'Taken to failure': 'Tükenişe kadar',
   'Nothing left in the tank': 'Depoda bir şey kalmadı',
   'Last set to failure': 'Son set tükenişe kadar',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'Son set hiçbir şey kalmayana kadar sürer ve sen puanlamadıkça tam efor sayılır.',
   'Plan the final set as an all-out one.': 'Son seti tam gaz planla.',
   // --- triple progression (issue #179) ---
   'Triple progression': 'Üçlü ilerleme',
@@ -5980,4 +5979,5 @@ export default {
   "+{1} in {0} week": "{0} haftada +{1}",
   "+{1} in {0} weeks": "{0} haftada +{1}",
   "Your starred lifts on Home, with their best and any goal.": "Yıldızladığın hareketler Ana sayfada, en iyi sonuçları ve hedefleriyle.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Planda {0} yazar: son set, hiçbir şey kalmayana kadar hedefin ötesine geçer ve sen puanlamadıkça tam efor sayılır.",
 }

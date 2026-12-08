@@ -2465,7 +2465,6 @@ export default {
   "Taken to failure": "Iki visiško išsekimo",
   "Nothing left in the tank": "Nieko nebeliko",
   "Last set to failure": "Paskutinė serija iki visiško išsekimo",
-  "The last set goes until nothing is left, and counts as all-out effort unless you rate it.": "Paskutinė serija atliekama iki visiško išsekimo ir skaičiuojama kaip maksimalus pastangų lygis, nebent įvertinsite kitaip.",
   "Plan the final set as an all-out one.": "Planuokite paskutinę seriją kaip maksimalaus pastangų lygio.",
   "Triple progression": "Trikartė progresija",
   "Reps climb to the top of the range, then a set is added, up to your most sets. All of them at the top and the weight goes up, back to your first sets and reps.": "Pakartojimai didėja iki diapazono viršaus, tada pridedama serija, iki jūsų maksimalaus serijų skaičiaus. Visos serijos pasiekus viršų ir svoris padidinamas, grįžtama prie pirmųjų serijų ir pakartojimų.",
@@ -5971,4 +5970,5 @@ export default {
   "+{1} in {0} week": {"one": "+{1} per {0} savaitę", "few": "+{1} per {0} savaites", "many": "+{1} per {0} savaitės", "other": "+{1} per {0} savaičių"},
   "+{1} in {0} weeks": {"one": "+{1} per {0} savaitę", "few": "+{1} per {0} savaites", "many": "+{1} per {0} savaitės", "other": "+{1} per {0} savaičių"},
   "Your starred lifts on Home, with their best and any goal.": "Tavo pažymėti pratimai pagrindiniame, su geriausiu rezultatu ir tikslu.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Plane parašyta {0}: paskutinis priėjimas eina per tikslą, kol nieko nebelieka, ir laikomas maksimaliomis pastangomis, jei pats jo neįvertini.",
 }

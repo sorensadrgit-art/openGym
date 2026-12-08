@@ -2527,7 +2527,6 @@ export default {
   'Taken to failure': 'До відмови',
   'Nothing left in the tank': 'Бак порожній',
   'Last set to failure': 'Останній підхід до відмови',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'Останній підхід триває, доки не залишиться сил, і рахується як максимальне зусилля, якщо ти не оціниш його.',
   'Plan the final set as an all-out one.': 'Заплануй останній підхід на максимум.',
   // --- triple progression (issue #179) ---
   'Triple progression': 'Потрійна прогресія',
@@ -5977,4 +5976,5 @@ export default {
   "+{1} in {0} week": {"one": "+{1} за {0} тиждень", "few": "+{1} за {0} тижні", "many": "+{1} за {0} тижнів"},
   "+{1} in {0} weeks": {"one": "+{1} за {0} тиждень", "few": "+{1} за {0} тижні", "many": "+{1} за {0} тижнів"},
   "Your starred lifts on Home, with their best and any goal.": "Позначені вправи на головній, з найкращим результатом і ціллю.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "У плані написано {0}: останній підхід іде далі за ціль, доки не залишиться сил, і вважається максимальним зусиллям, якщо ти не оціниш його сам.",
 }

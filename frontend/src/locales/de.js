@@ -2550,7 +2550,6 @@ export default {
   'Taken to failure': 'Bis zum Versagen',
   'Nothing left in the tank': 'Nichts mehr im Tank',
   'Last set to failure': 'Letzter Satz bis zum Versagen',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'Der letzte Satz geht, bis nichts mehr geht, und zählt als volle Anstrengung, solange du ihn nicht selbst bewertest.',
   'Plan the final set as an all-out one.': 'Plane den letzten Satz als Vollgas-Satz.',
   // --- triple progression (issue #179) ---
   'Triple progression': 'Dreifache Progression',
@@ -6000,4 +5999,5 @@ export default {
   "+{1} in {0} week": "+{1} in {0} Woche",
   "+{1} in {0} weeks": "+{1} in {0} Wochen",
   "Your starred lifts on Home, with their best and any goal.": "Deine markierten Übungen auf Start, mit Bestwert und Ziel.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Im Plan steht {0}: Der letzte Satz geht über das Ziel hinaus, bis nichts mehr geht, und zählt als volle Anstrengung, solange du ihn nicht selbst bewertest.",
 }

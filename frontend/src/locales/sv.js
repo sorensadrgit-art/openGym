@@ -2551,7 +2551,6 @@ export default {
   'Taken to failure': 'Till failure',
   'Nothing left in the tank': 'Inget kvar i tanken',
   'Last set to failure': 'Sista setet till failure',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'Det sista setet körs tills inget är kvar och räknas som maximal ansträngning om du inte bedömer det.',
   'Plan the final set as an all-out one.': 'Planera det sista setet som ett maxset.',
   // --- triple progression (issue #179) ---
   'Triple progression': 'Trippel progression',
@@ -6027,4 +6026,5 @@ export default {
   "+{1} in {0} week": "+{1} på {0} vecka",
   "+{1} in {0} weeks": "+{1} på {0} veckor",
   "Your starred lifts on Home, with their best and any goal.": "Dina stjärnmärkta lyft på Hem, med bästa resultat och mål.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Planen säger {0}: sista setet går förbi målet tills inget finns kvar och räknas som maximal ansträngning, om du inte bedömer det själv.",
 }

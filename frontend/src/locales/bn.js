@@ -2609,7 +2609,6 @@ export default {
   'Taken to failure': 'ফেইলিউর পর্যন্ত করা',
   'Nothing left in the tank': 'আর একটুও শক্তি বাকি নেই',
   'Last set to failure': 'শেষ সেট ফেইলিউর পর্যন্ত',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'শেষ সেট চলবে যতক্ষণ না আর একটুও শক্তি বাকি থাকে, আর আপনি নিজে রেট না করলে এটিকে সর্বোচ্চ পরিশ্রম ধরা হবে।',
   'Plan the final set as an all-out one.': 'শেষ সেটটি সর্বোচ্চ পরিশ্রমের সেট হিসেবে প্ল্যান করুন।',
   // --- triple progression (issue #179) ---
   'Triple progression': 'ট্রিপল প্রগ্রেশন',
@@ -6059,4 +6058,5 @@ export default {
   "+{1} in {0} week": "{0} সপ্তাহে +{1}",
   "+{1} in {0} weeks": "{0} সপ্তাহে +{1}",
   "Your starred lifts on Home, with their best and any goal.": "তারকা দেওয়া লিফট হোমে, সেরা ফল আর লক্ষ্যসহ।",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "পরিকল্পনায় লেখা থাকে {0}: শেষ সেটটি লক্ষ্য ছাড়িয়ে কিছু না থাকা পর্যন্ত চলে, এবং আপনি নিজে মূল্যায়ন না করলে সর্বোচ্চ প্রচেষ্টা হিসেবে গণ্য হয়।",
 }

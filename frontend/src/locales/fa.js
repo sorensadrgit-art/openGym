@@ -2492,7 +2492,6 @@ export default {
   "Taken to failure": "تا ناتوانی",
   "Nothing left in the tank": "بدون توان ادامه",
   "Last set to failure": "ست آخر تا ناتوانی",
-  "The last set goes until nothing is left, and counts as all-out effort unless you rate it.": "ست آخر تا ناتوانی ادامه دارد و اگر شدت را ثبت نکنید، با حداکثر شدت حساب می‌شود.",
   "Plan the final set as an all-out one.": "ست پایانی را با حداکثر تلاش برنامه‌ریزی کنید.",
   "Triple progression": "پیشرفت سه گانه",
   "Reps climb to the top of the range, then a set is added, up to your most sets. All of them at the top and the weight goes up, back to your first sets and reps.": "تکرارها تا سقف بازه بالا می‌روند، سپس یک ست اضافه می‌شود تا به حداکثر تعداد ست برسید. وقتی همه ست‌ها به سقف برسند، وزنه افزایش می‌یابد و به تعداد ست و تکرار اولیه برمی‌گردید.",
@@ -5946,4 +5945,5 @@ export default {
   "+{1} in {0} week": "+{1} در {0} هفته",
   "+{1} in {0} weeks": "+{1} در {0} هفته",
   "Your starred lifts on Home, with their best and any goal.": "حرکت‌های ستاره‌دار در خانه، با بهترین رکورد و هدف.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "در برنامه نوشته می‌شود {0}: ست آخر از هدف فراتر می‌رود تا چیزی باقی نماند، و تا خودت امتیاز ندهی تلاش کامل حساب می‌شود.",
 }

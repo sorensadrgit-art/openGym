@@ -2534,7 +2534,6 @@ export default {
   'Taken to failure': 'До отказа',
   'Nothing left in the tank': 'Бак пуст',
   'Last set to failure': 'Последний подход до отказа',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'Последний подход идёт, пока не останется сил, и считается максимальным усилием, если вы не оцените его сами.',
   'Plan the final set as an all-out one.': 'Запланируйте последний подход на максимум.',
   // --- triple progression (issue #179) ---
   'Triple progression': 'Тройная прогрессия',
@@ -5984,4 +5983,5 @@ export default {
   "+{1} in {0} week": {"one": "+{1} за {0} неделю", "few": "+{1} за {0} недели", "many": "+{1} за {0} недель"},
   "+{1} in {0} weeks": {"one": "+{1} за {0} неделю", "few": "+{1} за {0} недели", "many": "+{1} за {0} недель"},
   "Your starred lifts on Home, with their best and any goal.": "Отмеченные упражнения на главной, с лучшим результатом и целью.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "В плане написано {0}: последний подход идёт дальше цели, пока не останется сил, и считается максимальным усилием, если ты не оценишь его сам.",
 }

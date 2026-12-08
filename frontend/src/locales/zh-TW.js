@@ -2523,7 +2523,6 @@ export default {
   'Taken to failure': '做到力竭',
   'Nothing left in the tank': '油箱見底了',
   'Last set to failure': '最後一組做到力竭',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': '最後一組做到一點不剩，除非你自己評分，否則按全力計算。',
   'Plan the final set as an all-out one.': '把最後一組安排成全力組。',
   // --- triple progression (issue #179) ---
   'Triple progression': '三重漸進',
@@ -5973,4 +5972,5 @@ export default {
   "+{1} in {0} week": "{0} 週 +{1}",
   "+{1} in {0} weeks": "{0} 週 +{1}",
   "Your starred lifts on Home, with their best and any goal.": "在首頁顯示加星號的動作，以及最佳成績和目標。",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "計畫寫作 {0}：最後一組超過目標做到力竭，除非你自己評分，否則算作全力。",
 }

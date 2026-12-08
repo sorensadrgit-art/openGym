@@ -2533,7 +2533,6 @@ export default {
   'Taken to failure': 'Bukásig',
   'Nothing left in the tank': 'Üres a tank',
   'Last set to failure': 'Utolsó sorozat bukásig',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'Az utolsó sorozat addig tart, amíg semmi sem marad, és teljes erőbedobásnak számít, hacsak nem értékeled magad.',
   'Plan the final set as an all-out one.': 'Tervezd az utolsó sorozatot teljes erővel.',
   // --- triple progression (issue #179) ---
   'Triple progression': 'Tripla progresszió',
@@ -5983,4 +5982,5 @@ export default {
   "+{1} in {0} week": "+{1} {0} hét alatt",
   "+{1} in {0} weeks": "+{1} {0} hét alatt",
   "Your starred lifts on Home, with their best and any goal.": "A csillagozott gyakorlataid a Kezdőlapon, a legjobb eredménnyel és a céllal.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "A tervben {0} áll: az utolsó sorozat túlmegy a célon, amíg semmi sem marad, és maximális erőfeszítésnek számít, hacsak nem értékeled magad.",
 }

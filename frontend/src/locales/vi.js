@@ -2464,7 +2464,6 @@ export default {
   'Taken to failure': 'Tập đến ngưỡng thất bại (Failure)',
   'Nothing left in the tank': 'Hết sạch sức',
   'Last set to failure': 'Hiệp cuối tập đến thất bại',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'Hiệp cuối tập đến khi hết sạch sức, và được tính là nỗ lực tối đa trừ khi bạn tự đánh giá.',
   'Plan the final set as an all-out one.': 'Lên kế hoạch tập hiệp cuối dốc toàn lực.',
   'Triple progression': 'Tăng tiến ba bước (Triple progression)',
   'Reps climb to the top of the range, then a set is added, up to your most sets. All of them at the top and the weight goes up, back to your first sets and reps.': 'Số reps tăng dần đến cận trên, sau đó thêm một hiệp cho đến số hiệp tối đa. Khi tất cả các hiệp đạt mức cao nhất, mức tạ sẽ tăng và quay lại số hiệp và reps ban đầu.',
@@ -5946,4 +5945,5 @@ export default {
   "+{1} in {0} week": "+{1} trong {0} tuần",
   "+{1} in {0} weeks": "+{1} trong {0} tuần",
   "Your starred lifts on Home, with their best and any goal.": "Các bài tập gắn sao trên Trang chủ, kèm kết quả tốt nhất và mục tiêu.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Kế hoạch ghi {0}: hiệp cuối vượt mục tiêu cho đến khi cạn sức, và được tính là nỗ lực tối đa trừ khi bạn tự đánh giá.",
 };

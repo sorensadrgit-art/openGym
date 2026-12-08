@@ -2541,7 +2541,6 @@ export default {
   'Taken to failure': 'จนหมดแรง',
   'Nothing left in the tank': 'หมดถังแล้ว',
   'Last set to failure': 'เซ็ตสุดท้ายจนหมดแรง',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'เซ็ตสุดท้ายเล่นจนไม่เหลือแรง และนับเป็นความพยายามเต็มที่ เว้นแต่คุณจะให้คะแนนเอง',
   'Plan the final set as an all-out one.': 'วางแผนเซ็ตสุดท้ายแบบสุดแรง',
   // --- triple progression (issue #179) ---
   'Triple progression': 'เพิ่มระดับสามขั้น',
@@ -5991,4 +5990,5 @@ export default {
   "+{1} in {0} week": "+{1} ใน {0} สัปดาห์",
   "+{1} in {0} weeks": "+{1} ใน {0} สัปดาห์",
   "Your starred lifts on Home, with their best and any goal.": "ท่าที่ติดดาวไว้บนหน้าหลัก พร้อมสถิติดีที่สุดและเป้าหมาย",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "แผนเขียนว่า {0}: เซตสุดท้ายทำเกินเป้าจนหมดแรง และนับเป็นความพยายามเต็มที่ เว้นแต่คุณจะให้คะแนนเอง",
 }

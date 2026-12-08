@@ -2530,7 +2530,6 @@ export default {
   'Taken to failure': 'Do upadku',
   'Nothing left in the tank': 'Bak pusty',
   'Last set to failure': 'Ostatnia seria do upadku',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'Ostatnia seria trwa, aż nic nie zostanie, i liczy się jako maksymalny wysiłek, chyba że dasz jej własną ocenę.',
   'Plan the final set as an all-out one.': 'Zaplanuj ostatnią serię na maksa.',
   // --- triple progression (issue #179) ---
   'Triple progression': 'Potrójna progresja',
@@ -5980,4 +5979,5 @@ export default {
   "+{1} in {0} week": {"one": "+{1} w {0} tydzień", "few": "+{1} w {0} tygodnie", "many": "+{1} w {0} tygodni"},
   "+{1} in {0} weeks": {"one": "+{1} w {0} tydzień", "few": "+{1} w {0} tygodnie", "many": "+{1} w {0} tygodni"},
   "Your starred lifts on Home, with their best and any goal.": "Twoje ulubione ćwiczenia na stronie Start, z najlepszym wynikiem i celem.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "W planie jest {0}: ostatnia seria idzie ponad cel, aż nic nie zostanie, i liczy się jako maksymalny wysiłek, chyba że sam ją ocenisz.",
 }

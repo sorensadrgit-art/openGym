@@ -2519,7 +2519,6 @@ export default {
   "Taken to failure": "Hingga failure",
   "Nothing left in the tank": "Tenaga terkuras habis (sampai failure)",
   "Last set to failure": "Set terakhir hingga tak kuat lagi",
-  "The last set goes until nothing is left, and counts as all-out effort unless you rate it.": "Set terakhir berlangsung hingga tidak ada yang tersisa, dan dihitung sebagai upaya habis-habisan kecuali kamu menilainya.",
   "Plan the final set as an all-out one.": "Rencanakan set terakhir sebagai set habis-habisan.",
   "Triple progression": "Progresi tripel",
   "Reps climb to the top of the range, then a set is added, up to your most sets. All of them at the top and the weight goes up, back to your first sets and reps.": "Repetisi naik hingga batas atas rentang, lalu satu set ditambahkan hingga set terbanyakmu. Ketika semua set mencapai batas atas, beban dinaikkan dan kembali ke set serta repetisi awal.",
@@ -5945,4 +5944,5 @@ export default {
   "+{1} in {0} week": "+{1} dalam {0} minggu",
   "+{1} in {0} weeks": "+{1} dalam {0} minggu",
   "Your starred lifts on Home, with their best and any goal.": "Latihan berbintang di Beranda, dengan hasil terbaik dan targetnya.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "Rencana tertulis {0}: set terakhir melewati target sampai tak tersisa tenaga, dan dihitung sebagai upaya penuh kecuali kamu menilainya sendiri.",
 };

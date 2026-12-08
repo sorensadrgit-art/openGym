@@ -2261,7 +2261,6 @@ export const PT_BR_OVERRIDES = {
   'Taken to failure': 'Até a falha',
   'Nothing left in the tank': 'Tanque vazio',
   'Last set to failure': 'Última série até a falha',
-  'The last set goes until nothing is left, and counts as all-out effort unless you rate it.': 'A última série vai até não sobrar nada e conta como esforço máximo, a menos que você dê uma nota.',
   'Plan the final set as an all-out one.': 'Planeje a última série com tudo.',
   // --- triple progression (issue #179) ---
   'Reps climb to the top of the range, then a set is added, up to your most sets. All of them at the top and the weight goes up, back to your first sets and reps.': 'As repetições sobem até o topo da faixa, depois entra mais uma série, até o seu máximo de séries. Todas no topo e o peso sobe, de volta às primeiras séries e repetições.',
@@ -4484,5 +4483,6 @@ export const PT_BR_OVERRIDES = {
   "+{1} in {0} week": "+{1} em {0} semana",
   "+{1} in {0} weeks": "+{1} em {0} semanas",
   "Your starred lifts on Home, with their best and any goal.": "Seus exercícios favoritos no Início, com o melhor resultado e a meta.",
+  "The plan reads {0}: the last set goes past the target until nothing is left, and counts as all-out effort unless you rate it.": "O plano diz {0}: a última série passa do objetivo até não sobrar nada e conta como esforço máximo, a menos que você dê uma nota.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }
