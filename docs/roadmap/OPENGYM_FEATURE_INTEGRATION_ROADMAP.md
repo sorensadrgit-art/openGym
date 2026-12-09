@@ -121,3 +121,12 @@ branch it may push to). N14 to N22 wait for the owner. N23 (phase 11): the Step 
 Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).
+
+N19 built (upstream #57, mobility and cool-down blocks): a routine slot may carry
+`block: 'mobility' | 'cooldown'` (absent means main work, so old routines read as before).
+`lib/workout-model.js` blockOf / isRecoveryBlockEntry, `lib/routine-blocks.js` (ordering and
+headings); a "Part of the session" picker in the routine editor's exercise sheet; block headings in
+the routine editor and the workout screen. Block work is built without a prescription or warm-ups,
+carried onto the saved entry, and kept out of volume, records, 1RM, progression, "last time",
+plateaus and the statistics, as warm-up rows are. Recovery counts it at the warm-up floor weight.
+Plan files, routine links and the Coach (validator and payload, with a parity test) keep the field.

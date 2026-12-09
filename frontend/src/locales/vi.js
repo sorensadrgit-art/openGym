@@ -6012,4 +6012,7 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym không tìm thấy dữ liệu Health Connect, Apple Health hay Gadgetbridge trong tệp này.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Chọn một tệp FIT, GPX, TCX hoặc CSV, hoặc tệp xuất từ một ứng dụng sức khỏe.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge hoặc một tệp CSV.",
+  "Main work": "Phần chính",
+  "Part of the session": "Phần của buổi tập",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Vận động khớp và thả lỏng không được tính vào khối lượng, kỷ lục hay tiến độ.",
 };

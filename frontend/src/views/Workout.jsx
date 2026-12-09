@@ -69,7 +69,8 @@ import { sessionNoProg, setSessionNoProg, setEntryNoProg, joinSessionNoProg } fr
 import { glyphOf } from '../lib/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
 import { bestSetFor } from '../lib/exercise-history.js'
-import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited } from '../lib/workout-model.js'
+import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited, blockOf } from '../lib/workout-model.js'
+import { blockRuns, BLOCK_NAME, BLOCK_ICON } from '../lib/routine-blocks.js'
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry } from '../lib/active-workout-order.js'
 import { nextOpenSet, workoutKeyAction } from '../lib/workout-keys.js'
 import { MUSCLE_NAME } from '../lib/muscles.js'
@@ -1413,6 +1414,12 @@ function ActiveWorkout() {
   const unit = A.entries.length ? unitOf(units, cur) : []
   const unitIdx = units.findIndex(u => u === unit)
   const isSuperset = unit.length > 1
+  // The routine's parts (N19, lib/routine-blocks.js): a heading over each run of the list once the
+  // session has a mobility or cool-down block, and over the card of an exercise in one.
+  const parts = blockRuns(A.entries)
+  const partOf = u => { const at = u.find(idx => parts.has(idx)); return at == null ? null : parts.get(at) }
+  const blockHead = part => part && <div className="block-h" role="heading" aria-level={3}><Icon name={BLOCK_ICON[part]} />{t(BLOCK_NAME[part])}</div>
+  const curBlock = unit.length ? blockOf(A.entries[unit[0]]) : null
   // Cards show one unit at a time with Prev/Next + swipe; list and compact stack every unit so
   // the whole session is visible and scrollable (Settings → During a workout → Workout view,
   // seeded onto s.active and overridable for this session from the header ⋮). compact is list
@@ -2784,7 +2791,7 @@ function ActiveWorkout() {
           const isCollapsed = collapsed.has(u.join('-'))
           // Finished and tapped open again: it says it can fold back, and does on a tap.
           const reopened = collapseOn && !isCur && !isCollapsed && opened.has(u.join('-')) && finished(u)
-          return <section key={u.join('-')} className={'wl-unit' + (isCur ? ' cur' : '')} data-exidx={u[0]} data-unit-key={u.join('-')}>
+          return <Fragment key={u.join('-')}>{blockHead(partOf(u))}<section className={'wl-unit' + (isCur ? ' cur' : '')} data-exidx={u[0]} data-unit-key={u.join('-')}>
             <div className="wl-hd">
               <span className="muted small">{multi ? t('Superset {0} / {1}', ui + 1, units.length) : t('Exercise {0} / {1}', ui + 1, units.length)}</span>
               <span className="row" style={{ gap: 6 }}>
@@ -2830,13 +2837,14 @@ function ActiveWorkout() {
                 {...blockProps(u[0])} />
             )}
             </div>
-          </section>
+          </section></Fragment>
         })}
       </div>
     ) : <>
       {/* The chips stand in for "Exercise 2 / 5": the number is on the current chip, and the
           others say what is done and what is waiting (#323). */}
       {chipRow || <div className="muted small" style={{ marginBottom: 6 }}>{isSuperset ? t('Superset {0} / {1}', unitIdx + 1, units.length) : t('Exercise {0} / {1}', unitIdx + 1, units.length)}</div>}
+      {blockHead(curBlock)}
       {/* A circuit's clock: one tap opens the full-screen player (components/CircuitPlayer.jsx). */}
       <CircuitCard unit={unit} />
       <SwipeCards index={unitIdx} count={units.length} revision={A}

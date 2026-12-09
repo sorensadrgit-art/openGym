@@ -13,7 +13,7 @@
 // heads, the front most (GENERIC). And "Lats & upper back" was one muscle before: a custom
 // exercise or snapshot saved before the split (no `mv: 2`) that names it gets both (LEGACY).
 
-import { isWarmupRow } from './workout-model.js'
+import { isWarmupRow, isRecoveryBlockEntry, blockOf } from './workout-model.js'
 import { EXIDX, smOf, isBuiltinEx } from './exercises.js'
 import { todayISO, weekKey, MONDAY } from './format.js'
 import { queueOf } from './queue.js'
@@ -337,7 +337,8 @@ export function loadOf(items) {
  */
 export const loadOfWorkouts = (workouts, pick) =>
   loadOf((workouts || []).flatMap(w =>
-    (w.entries || []).map(e => ({ id: e.id, ex: e.exercise || e, sets: (e.sets || []).filter(s => s.done && !isWarmupRow(s) && (!pick || pick(s))).length }))))
+    // A mobility or cool-down block (N19) is no training set for a muscle, as a warm-up is none.
+    (w.entries || []).filter(e => !isRecoveryBlockEntry(e)).map(e => ({ id: e.id, ex: e.exercise || e, sets: (e.sets || []).filter(s => s.done && !isWarmupRow(s) && (!pick || pick(s))).length }))))
 
 /**
  * Workouts in one existing Muscle balance range, with time injected for deterministic tests.
@@ -355,7 +356,7 @@ export function muscleBalanceWindow(workouts, win, now = Date.now(), today = tod
 
 /** Load a routine *would* produce, from its planned set counts. */
 export const loadOfRoutine = (routine, exercises = {}) =>
-  loadOf((routine?.ex || []).map(c => ({ id: c.id, ex: exercises[c.id] || c, sets: c.sets || 1 })))
+  loadOf((routine?.ex || []).filter(c => !blockOf(c)).map(c => ({ id: c.id, ex: exercises[c.id] || c, sets: c.sets || 1 })))
 
 /**
  * A running session's muscles (#670): `done` from the sets ticked so far, `planned` from every
@@ -363,7 +364,7 @@ export const loadOfRoutine = (routine, exercises = {}) =>
  * workout's map, so a session that is all ticked shades exactly like its summary.
  */
 export function sessionLoad(entries) {
-  const of = pick => loadOf((entries || []).map(e => ({
+  const of = pick => loadOf((entries || []).filter(e => !isRecoveryBlockEntry(e)).map(e => ({
     id: e.id, ex: e.exercise || e, sets: (e.sets || []).filter(s => !isWarmupRow(s) && pick(s)).length,
   })))
   return { done: of(s => s.done), planned: of(() => true) }

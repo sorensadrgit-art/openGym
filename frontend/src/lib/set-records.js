@@ -14,9 +14,9 @@
 // so set 3 can beat set 2 and both keep the trophy they earned. An exercise logged for the first
 // time sets no records: everything would be one, which says nothing.
 //
-// Warm-ups never count. A per-side row counts each side as its own set. Only rep work with a
+// Warm-ups never count, nor does a mobility or cool-down block (N19). A per-side row counts each side as its own set. Only rep work with a
 // load or with reps has records here; holds and cardio have their own lines elsewhere.
-import { isWarmupRow, isSideSet } from './workout-model.js'
+import { isWarmupRow, isSideSet, isRecoveryBlockEntry } from './workout-model.js'
 import { metricRowsForEntry, workoutAt, bestWeightFor } from './history.js'
 import { isAssisted, beatsWeight } from './exercises.js'
 import { estimate1RM, best1RM, e1rmSeries, weightedEstimate, FORMULAS, DEFAULT_FORMULA, REP_CAP } from './onerm.js'
@@ -64,7 +64,8 @@ export function recordBaseline(H, exId, { as = 'as', formula = DEFAULT_FORMULA }
   const view = historyAs(H, exId, as)
   const points = []
   for (const w of view.workouts || []) {
-    for (const en of w.entries || []) if (en?.id === exId) points.push(...doneSets(en))
+    // A mobility or cool-down block (N19) is no baseline to beat, as a warm-up is none.
+    for (const en of w.entries || []) if (en?.id === exId && !isRecoveryBlockEntry(en)) points.push(...doneSets(en))
   }
   const assisted = isAssisted(exId)
   const base = {
@@ -141,7 +142,8 @@ function fold(base, set, formula) {
 export function entryRecords(entry, base, formula = DEFAULT_FORMULA) {
   const rows = entry?.sets || []
   const out = rows.map(() => [])
-  if (!base?.any) return out
+  // Prep and recovery work in a mobility or cool-down block (N19) earns no trophy.
+  if (!base?.any || isRecoveryBlockEntry(entry)) return out
   let running = base
   rows.forEach((row, i) => {
     if (!row || isWarmupRow(row)) return

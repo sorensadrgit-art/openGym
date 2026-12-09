@@ -6,7 +6,7 @@
 // triple's per-set aims, the wave's week, density's rest, sum of reps' total. It starts from the
 // lifter's real history and writes nothing: the state it walks is a copy.
 import { buildSessionEntries } from './session-start.js'
-import { isWarmupRow, isSideSet, syncSideAggregate } from './workout-model.js'
+import { isWarmupRow, isSideSet, syncSideAggregate, blockOf } from './workout-model.js'
 import { policyFor, profileRule, sumTargetOf } from './progression.js'
 import { modeOf } from './history.js'
 import { fmtNum, todayISO } from './format.js'
@@ -22,7 +22,8 @@ const addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * DAY).t
  *   empty for a rule that moves nothing (off) and for work that is not sets of reps.
  */
 export function previewRule(S, cfg, routine, { sessions = PREVIEW_SESSIONS, today = todayISO(), every = 2 } = {}) {
-  if (!cfg?.id || modeOf(cfg) !== 'reps') return []
+  // A slot in a mobility or cool-down block (N19) opens at its own numbers: nothing moves.
+  if (!cfg?.id || modeOf(cfg) !== 'reps' || blockOf(cfg)) return []
   const policy = policyFor(cfg, routine, 'reps', profileRule(S))
   if (policy === 'off') return []
   const r = { ...(routine || {}), id: routine?.id || 'preview', ex: [cfg] }

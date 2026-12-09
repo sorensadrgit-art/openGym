@@ -4550,5 +4550,8 @@ export const PT_BR_OVERRIDES = {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "O openGym não encontrou dados do Health Connect, Apple Saúde ou Gadgetbridge neste arquivo.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Escolha um arquivo FIT, GPX, TCX ou CSV, ou a exportação de um app de saúde.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Saúde, Health Connect, Coros, Polar, Suunto, Gadgetbridge ou um CSV.",
+  "Main work": "Parte principal",
+  "Part of the session": "Parte da sessão",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Mobilidade e volta à calma não contam para volume, recordes nem progressão.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

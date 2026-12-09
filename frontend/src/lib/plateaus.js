@@ -4,6 +4,7 @@
 // is already treating as stalled. Nothing is stored.
 import { sessionsFor, stallCount, policyFor, profileRule, planRestarts, DELOAD_AFTER } from './progression.js'
 import { modeOf, lastAcrossRoutines } from './history.js'
+import { blockOf } from './workout-model.js'
 import { allExercises } from './exercises.js'
 import { gymSplitView } from './gym-split.js'
 import { dbLoadFor, historyAs } from './dumbbells.js'
@@ -25,7 +26,8 @@ export function plateausOf(S, { minStalls = 3 } = {}) {
   const byKey = new Map()
   for (const routine of S.routines) {
     for (const cfg of routine?.ex || []) {
-      if (!cfg?.id || !known.has(cfg.id)) continue
+      // A mobility or cool-down slot (N19) does not progress, so it cannot stall.
+      if (!cfg?.id || !known.has(cfg.id) || blockOf(cfg)) continue
       const mode = modeOf(cfg)
       if (mode !== 'reps') continue
       const policy = policyFor(cfg, routine, mode, profileRule(S))

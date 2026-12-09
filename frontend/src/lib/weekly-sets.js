@@ -2,6 +2,7 @@ import { DEFAULT_TARGETS, personalTargetOf, roundSets, statusOf } from './muscle
 import { circuitOf } from './circuit.js'
 import { exerciseOf, isCardio } from './exercises.js'
 import { modeOf, supersetUnits } from './history.js'
+import { blockOf } from './workout-model.js'
 import { loadOf, loadOfWeeklyPlan, MUSCLES } from './muscles.js'
 
 export function plannedSetTarget(S, slug) {
@@ -18,6 +19,8 @@ function strengthLoadOfRoutine(routine, exercises) {
     const circuit = circuitOf(slots, unit)
     return unit.flatMap((index, station) => {
       const slot = slots[index]
+      // A mobility or cool-down slot (N19) plans no training sets.
+      if (blockOf(slot)) return []
       const ex = exercises[slot.id] || slot
       if (isCardio(exercises[slot.id] || exerciseOf(slot.id) || slot) || modeOf(slot) === 'cardio') return []
       // The saved EMOM row count is capacity. The player visits each station once per

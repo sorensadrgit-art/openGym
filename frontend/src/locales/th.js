@@ -6057,4 +6057,7 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym ไม่พบข้อมูล Health Connect, Apple Health หรือ Gadgetbridge ในไฟล์นี้",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "เลือกไฟล์ FIT, GPX, TCX หรือ CSV หรือไฟล์ส่งออกจากแอปสุขภาพ",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge หรือ CSV",
+  "Main work": "ช่วงหลัก",
+  "Part of the session": "ช่วงของเซสชัน",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "โมบิลิตี้และคูลดาวน์ไม่นับรวมในวอลุ่ม สถิติ หรือความก้าวหน้า",
 }

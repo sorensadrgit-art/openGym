@@ -1,5 +1,5 @@
 import { isAssisted } from './exercises.js'
-import { isSideSet } from './workout-model.js'
+import { isSideSet, isRecoveryBlockEntry } from './workout-model.js'
 import { entriesForExercise, metricRowsForEntry, workoutAt } from './history.js'
 import { currentDbLoad, entryDbLoad, workoutAs } from './dumbbells.js'
 // Estimated one-rep max (issue #18, extended issue #155).
@@ -156,6 +156,8 @@ export function bestSetOf(entry, formula = DEFAULT_FORMULA) {
   // so Epley on it would rise as you got weaker and call that a record (issue #232). These
   // exercises stay out of the estimate, the curve and the strength list entirely.
   if (entry?.target?.assisted === true || isAssisted(entry) || isAssisted(entry?.id)) return null
+  // A mobility or cool-down block (N19) is prep and recovery: no estimate, as a warm-up gives none.
+  if (isRecoveryBlockEntry(entry)) return null
   let best = null
   metricRowsForEntry(entry, 'reps').forEach(s => {
     const sets = isSideSet(s)

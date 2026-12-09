@@ -6037,4 +6037,7 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym šiame faile nerado Health Connect, Apple Health ar Gadgetbridge duomenų.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Pasirinkite FIT, GPX, TCX ar CSV failą arba sveikatos programėlės eksportą.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge arba CSV.",
+  "Main work": "Pagrindinė dalis",
+  "Part of the session": "Treniruotės dalis",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Mobilumas ir atvėsimas neįskaičiuojami į apimtį, rekordus ar progresiją.",
 }

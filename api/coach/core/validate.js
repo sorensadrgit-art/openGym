@@ -238,6 +238,9 @@ export function validatePlan(data, ctx = {}) {
       if (e.bodyweight != null) clean.bodyweight = !!e.bodyweight;
       if (perSide) clean.side = true;
       if (isStr(e.sg)) clean.sg = clampStr(e.sg, 20);
+      // Its part of the session (N19, frontend lib/routine-blocks.js): a mobility block before the
+      // main work or a cool-down after it. Any other value is left out, never an error.
+      if (e.block === 'mobility' || e.block === 'cooldown') clean.block = e.block;
       if (isStr(e.why)) clean.why = clampText(e.why, 1500);
       // What to keep in mind while doing it ("brace before you unrack"), kept on the routine as
       // the exercise's plan note, which the workout shows under its name (#1003).

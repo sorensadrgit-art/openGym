@@ -6039,4 +6039,7 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym 在這個檔案中找不到 Health Connect、Apple 健康或 Gadgetbridge 的資料。",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "請選擇 FIT、GPX、TCX 或 CSV 檔，或健康 App 的匯出檔。",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin、Apple 健康、Health Connect、Coros、Polar、Suunto、Gadgetbridge 或 CSV。",
+  "Main work": "主要訓練",
+  "Part of the session": "訓練階段",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "活動度與緩和運動不計入訓練量、紀錄或漸進。",
 }

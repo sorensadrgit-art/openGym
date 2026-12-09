@@ -5,7 +5,7 @@
 // either imports this file, so there is no cycle.
 import { buildSets, applyIntensifierPlan, applyFailurePlan, modeOf, barFloor, isBw, isPerSide, sideReps, lastEntryFor, insertWarmupRow, bandClimbReps } from './history.js'
 import { gymSplitView } from './gym-split.js'
-import { isWarmupRow, isSideSet, syncSideAggregate } from './workout-model.js'
+import { isWarmupRow, isSideSet, syncSideAggregate, blockOf } from './workout-model.js'
 import { nextPrescription, applyPrescription, defaultIncrement, weightIncrement, plannedOf, deloadTo, DELOAD_FACTOR, sessionsFor } from './progression.js'
 import { dropGrid } from './plates.js'
 import { backoffStepOf, applyBackoff } from './backoff.js'
@@ -100,7 +100,12 @@ export function buildPlannedEntry(stored, cfg, routine, opts) {
   return inExUnit(stored, cfg, (st, c) => planEntry(st, c, routine, opts))
 }
 
-function planEntry(stored, cfg, routine, { noProg = false, day } = {}) {
+function planEntry(stored, cfg, routine, { noProg: keptOut = false, day } = {}) {
+  // A slot in a mobility or cool-down block (N19) is prep and recovery: it opens at the routine's
+  // own numbers with no prescription, as a slot kept out of progression does, and with no warm-ups
+  // of its own. The entry carries the block, so the workout heads it and every reader leaves it out.
+  const recovery = blockOf(cfg)
+  const noProg = keptOut || !!recovery
   // What a dumbbell weight means for this exercise today (lib/dumbbells.js): the history it
   // progresses from is read in that meaning, so a switch from "40 total" to per bell opens at
   // 20, not at 40 a hand. Only a switch between the two explicit meanings converts anything.
@@ -152,7 +157,7 @@ function planEntry(stored, cfg, routine, { noProg = false, day } = {}) {
   const warmCarry = carriedWarmups(st, cfg, routine, noProg)
   // A generated or saved warm-up block (lib/warmup-ramp.js) is built last too, from the weight the
   // first work set really opens at, on the active gym's plates and dumbbells.
-  const block = !warmCarry && ['auto', 'own'].includes(warmupSource(st, cfg).kind)
+  const block = !recovery && !warmCarry && ['auto', 'own'].includes(warmupSource(st, cfg).kind)
   const buildOpts = { step: ramp, rid: routine?.id, useTarget: policyKind === 'off' && !fromLast, planReps, ...(plan.rpeCap ? { holdBands: true } : {}) }
   // Bands that go up start the reps again from the bottom (history.js seedBands): the heavier band
   // is this session's progress, not one rep more on top of it.
@@ -161,7 +166,7 @@ function planEntry(stored, cfg, routine, { noProg = false, day } = {}) {
   const floor = barFloor(st, cfg.id)
   const grid = dropGrid(st, cfg)
   const snap = plan.layoff && typeof grid === 'function' ? grid : null
-  const built = applyPrescription(buildSets(st, warmCarry || block ? { ...rowCfg, warmupSets: 0 } : rowCfg, buildOpts), plan, ramp, floor, isAssisted(cfg))
+  const built = applyPrescription(buildSets(st, warmCarry || block || recovery ? { ...rowCfg, warmupSets: 0 } : rowCfg, buildOpts), plan, ramp, floor, isAssisted(cfg))
   const rows = backoffStep ? applyBackoff(built, backoffStep, floor, snap) : built
   // A wave's sets are its own (progression.js wavePrescription): a rest-pause or drop-set plan
   // would reshape them, and its closing set decides the next training max. "Last set to failure"
@@ -215,7 +220,7 @@ function planEntry(stored, cfg, routine, { noProg = false, day } = {}) {
     && rows.some(s => !isWarmupRow(s) && s.r !== cfg.reps)
   // `planned` is what the routine asked for, kept apart from the target the prescription moved,
   // so the next session can tell an edited plan from a progressed one (nextPrescription).
-  return { target, plan, sets, planned: plannedOf(cfg), ...(carried ? { carried: true } : {}), ...(slot?.deload || cycle ? { deload: true } : {}) }
+  return { target, plan, sets, planned: plannedOf(cfg), ...(carried ? { carried: true } : {}), ...(slot?.deload || cycle ? { deload: true } : {}), ...(recovery ? { block: recovery } : {}) }
 }
 
 // An exercise with a weight unit of its own (#657, lib/ex-unit.js) is built in that unit: on the
@@ -317,7 +322,9 @@ export function buildSessionEntry(st, id, cfg, routine, slot) {
   const full = { ...cfg, id }
   const past = sessionHistory(st)
   if (routine) return buildPlannedEntry(past, full, routine, { noProg: builtOutOfProgression(slot, routine) })
-  return inExUnit(st, full, v => freestyleEntry(v, id, viewTarget(st, id, cfg)))
+  const out = inExUnit(st, full, v => freestyleEntry(v, id, viewTarget(st, id, cfg)))
+  // A slot's mobility or cool-down block (N19) outlives its routine: a swap keeps it.
+  return blockOf(full) ? { ...out, block: blockOf(full) } : out
 }
 
 function freestyleEntry(st, id, cfg) {

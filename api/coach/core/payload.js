@@ -163,6 +163,12 @@ export const isWarmupSet = s => {
   if (ph) return ph === 'warmup' || ph === 'warm-up' || ph === 'warm_up';
   return s?.warmup === true;
 };
+// Mirror of frontend/src/lib/workout-model.js blockOf and isRecoveryBlockEntry (N19): a routine
+// slot's optional mobility or cool-down block. Work done in one is prep and recovery, kept out of
+// the stall count, the bests, the volume and the coverage the way a warm-up row is.
+export const ROUTINE_BLOCKS = ['mobility', 'cooldown'];
+export const blockOf = x => (x && ROUTINE_BLOCKS.includes(x.block) ? x.block : null);
+export const isRecoveryBlockEntry = en => !!(blockOf(en) || blockOf(en?.target));
 function readSession(entry, fallback) {
   const target = (entry && entry.target) || fallback || {};
   const ex = LIB_BY_ID.get(entry?.id);
@@ -242,6 +248,8 @@ function cleanEx(e) {
   if (e.side) o.side = true;
   // A superset tag is an id the app mints (sg-0-1, hs + uid()), so it is bounded like one.
   if (e.sg) o.sg = ident(e.sg);
+  // Its part of the session (N19): a mobility or cool-down block, only when it is in one.
+  if (blockOf(e)) o.block = blockOf(e);
   // The plan's own note on the exercise and its backups (#1003), so a review or a revision
   // keeps what the person (or an earlier plan) wrote instead of starting it over.
   if (typeof e.note === 'string' && e.note.trim()) o.note = text(e.note.trim(), EX_NOTE_MAX);
@@ -349,7 +357,9 @@ export function canonicalPlan(S) {
           // disagreeing with the catalogue, and `bodyweight: undefined` and an exercise the
           // dataset already calls bodyweight are the same plan and must hash the same.
           bodyweight: isBw(e, exOf(e.id)), side: isPerSide(e),
-          sg: e.sg || ''
+          sg: e.sg || '',
+          // Only when set, so a plan without blocks fingerprints exactly as it did before them.
+          ...(blockOf(e) ? { block: blockOf(e) } : {})
         };
       })
     })),
@@ -414,7 +424,7 @@ function aggregates(S, workouts) {
   const planCfg = new Map();
   (S.routines || []).forEach(r => (r.ex || []).forEach(e => planCfg.set(e.id, e)));
   (S.workouts || []).forEach(w => (w.entries || []).forEach(en => {
-    if (!en.sets?.some(s => s.done)) return;
+    if (!en.sets?.some(s => s.done) || isRecoveryBlockEntry(en)) return;
     if (!byEx.has(en.id)) byEx.set(en.id, []);
     byEx.get(en.id).push(readSession(en, planCfg.get(en.id)));
   }));
@@ -435,6 +445,7 @@ function aggregates(S, workouts) {
   // Muscle coverage in the window, by body part — the "not trained" gap the Stats screen shows.
   const hit = {};
   workouts.forEach(w => (w.entries || []).forEach(en => {
+    if (isRecoveryBlockEntry(en)) return;
     const work = (en.sets || []).filter(s => s.done && !isWarmupSet(s));
     if (!work.length) return;
     const bp = LIB_BY_ID.get(en.id)?.bp;
@@ -517,6 +528,8 @@ function compactWorkout(w) {
         id: ident(en.id),
         name: libraryName(en.id),
         done: done.length + '/' + sets.length,
+        // Done in a mobility or cool-down block (N19): prep and recovery, not a training result.
+        ...(isRecoveryBlockEntry(en) ? { block: blockOf(en) || blockOf(en.target) } : {}),
         ...(target ? { target: fmtSet({ w: target.weight, r: target.reps, sec: target.sec }) } : {}),
         ...(top ? { top: fmtSet(top) } : {})
       };
@@ -536,6 +549,7 @@ function cleanWorkout(w) {
     entries: entriesOf(w).map(en => ({
       id: ident(en.id),
       name: libraryName(en.id),
+      ...(isRecoveryBlockEntry(en) ? { block: blockOf(en) || blockOf(en.target) } : {}),
       target: targetOf(en),
       // A set's own note rides along like the workout's note above (the app's set menu → Note).
       sets: setsOf(en).slice(0, MAX_SETS_PER_ENTRY).map(s => {
@@ -602,7 +616,7 @@ export function workoutMeta(S, workoutId) {
   if (!w) return null;
   let vol = 0;
   let sets = 0;
-  (w.entries || []).forEach(en => (en.sets || []).forEach(s => {
+  (w.entries || []).filter(en => !isRecoveryBlockEntry(en)).forEach(en => (en.sets || []).forEach(s => {
     if (!s.done || isWarmupSet(s)) return;
     sets++;
     vol += (s.w || 0) * (s.r || 0);
@@ -817,7 +831,7 @@ export function build(S, opts = {}) {
     // Creation for a returning user: what they have actually handled, so proposed baselines
     // start from evidence rather than optimism (B2/FR-20).
     const best = {};
-    (S.workouts || []).forEach(w => (w.entries || []).forEach(en => en.sets?.forEach(s => {
+    (S.workouts || []).forEach(w => (w.entries || []).forEach(en => !isRecoveryBlockEntry(en) && en.sets?.forEach(s => {
       if (s.done && s.w > 0 && !isWarmupSet(s)) best[en.id] = Math.max(best[en.id] || 0, s.w);
     })));
     if (Object.keys(best).length) {

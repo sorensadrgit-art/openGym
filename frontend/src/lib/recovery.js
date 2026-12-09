@@ -1,7 +1,7 @@
 import { EXIDX, isAssisted } from './exercises.js'
 import { modeOf, workoutAt } from './history.js'
 import { MUSCLES, musclesOf } from './muscles.js'
-import { isWarmupRow, dropsOf, isSideSet } from './workout-model.js'
+import { isWarmupRow, dropsOf, isSideSet, isRecoveryBlockEntry } from './workout-model.js'
 import { estimate1RM, REP_CAP } from './onerm.js'
 import { rirOf, HARD_RIR } from './effort.js'
 
@@ -272,7 +272,8 @@ function sessionEffSets(workout, anchors, opts = {}) {
   const score = (row, set, entry, weights, requireDone = true) => {
     if (requireDone && row?.done !== true) return
     const resolved = resolveSetRir(row, set, entry, workout, anchors, opts)
-    const count = resolved?.source !== 'logged' && isWarmupRow(set)
+    // A mobility or cool-down block (N19) costs what a warm-up does: the floor, unless rated.
+    const count = resolved?.source !== 'logged' && (isWarmupRow(set) || isRecoveryBlockEntry(entry))
       ? FATIGUE_RIR_FLOOR_WEIGHT
       : rirWeightFor(resolved?.rir)
     const mode = modeOf({ ...(entry?.target || {}), id: entry?.id })
@@ -327,7 +328,8 @@ function sessionBests(workout, opts = {}) {
     }
   }
   for (const entry of workout?.entries || []) {
-    if (isAssisted(entry?.id ? { id: entry.id } : entry)) continue
+    // A stretch in a mobility or cool-down block (N19) says nothing about what you can lift.
+    if (isAssisted(entry?.id ? { id: entry.id } : entry) || isRecoveryBlockEntry(entry)) continue
     const ex = exerciseFor(entry)
     for (const set of entry.sets || []) consider(ex, set, entry, entry.id)
   }
@@ -521,6 +523,8 @@ export function strengthOf(workouts, now, opts = {}) {
     const timestamp = workoutTimestamp(workout)
     if (!Number.isFinite(timestamp)) continue
     for (const entry of workout.entries || []) {
+      // A mobility or cool-down block (N19) keeps no muscle trained, as a warm-up keeps none.
+      if (isRecoveryBlockEntry(entry)) continue
       if (!(entry.sets || []).some(set => set?.done === true && !isWarmupRow(set))) continue
       for (const slug of Object.keys(musclesOf(exerciseFor(entry)))) {
         if (Object.prototype.hasOwnProperty.call(MUSCLES_BY_SLUG, slug) && timestamp > latest[slug]) {

@@ -10,7 +10,11 @@
 // A deload routine's workouts are the exception: the routine stamps `noProg` on every exercise
 // it starts (session-start.js), but its switch promises they still show in the statistics, and
 // a deload week is training done. An entry whose routine is still a deload routine is counted.
+//
+// A mobility or cool-down block (N19, workout-model.js isRecoveryBlockEntry) is left out even in a
+// deload routine's workout: the deload's sets are training done, a stretch is not.
 import { entryExcluded, entryRoutineId, workoutVolume } from './history.js'
+import { isRecoveryBlockEntry } from './workout-model.js'
 
 const byS = new WeakMap()
 
@@ -21,7 +25,7 @@ const byS = new WeakMap()
 export function countedWorkouts(workouts, routines = []) {
   if (!Array.isArray(workouts)) return []
   const deloads = new Set((routines || []).filter(r => r?.excludeFromProgression === true).map(r => r.id))
-  const kept = (w, e) => !entryExcluded(w, e) || deloads.has(entryRoutineId(w, e))
+  const kept = (w, e) => !isRecoveryBlockEntry(e) && (!entryExcluded(w, e) || deloads.has(entryRoutineId(w, e)))
   let changed = false
   const out = []
   for (const w of workouts) {
