@@ -167,9 +167,12 @@ export function customNames(S, ids) {
   return records(S?.customEx).filter(c => want.has(String(c.id))).map(cleanCustom);
 }
 
-/** Weekly numbers for the overview: sessions (metrics) and, with workouts, volume and the best e1RM lifts. */
+/** Weekly numbers for the overview: sessions (metrics) and, with workouts, volume and the best e1RM lifts.
+ *  An exercise left out of statistics (R10, frontend lib/stats-exclude.js statsS) adds no volume and is
+ *  no key lift, as on the member's own Stats screen; its workout was done, so it is still a session. */
 function stats(S, levels, today, weeks = 8) {
-  const ws = dated(S);
+  const ws = dated(S).map(w => (records(w.entries).some(e => isStatsExcluded(S, e.id))
+    ? { ...w, entries: records(w.entries).filter(e => !isStatsExcluded(S, e.id)) } : w));
   const first = weekOf(addDays(today, -7 * (weeks - 1)), S);
   const rows = Array.from({ length: weeks }, (_, i) => ({ week: addDays(first, 7 * i), sessions: 0, volume: 0 }));
   for (const w of ws) {

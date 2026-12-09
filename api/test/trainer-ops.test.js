@@ -212,6 +212,31 @@ test('a record of an exercise left out of statistics (R10) is none in the summar
   assert.deepEqual(project({ ...S, exStatsOff: { squat: { off: false, _ts: 2 } } }, all, { today: '2026-11-05' }).workouts.list.map(w => w.prs), [['squat'], ['squat', 'bench']]);
 });
 
+test('an exercise left out of statistics (R10) adds no weekly volume and is no key lift; its session still counts', () => {
+  const S = {
+    unit: 'kg', weekStart: 1, exStatsOff: { squat: { off: true, _ts: 1 } },
+    workouts: [
+      { id: 'w1', d: '2026-11-03', entries: [
+        { id: 'squat', sets: [{ w: 200, r: 5, done: true }, { w: 200, r: 5, done: true }] },
+        { id: 'bench', sets: [{ w: 100, r: 5, done: true }] }] },
+      // A workout of nothing but the left-out lift: done, so it is a session, with no volume.
+      { id: 'w2', d: '2026-11-04', entries: [{ id: 'squat', sets: [{ w: 210, r: 3, done: true }] }] },
+    ],
+  };
+  const all = { metrics: 'view', workouts: 'view' };
+  const st = project(S, all, { today: '2026-11-05' }).metrics.stats;
+  const wk = st.weeks.find(r => r.week === '2026-11-02');
+  assert.equal(wk.sessions, 2);
+  assert.equal(wk.volume, 500);
+  assert.deepEqual(st.lifts.map(l => l.id), ['bench']);
+  // The log itself keeps the sets: the workout list still shows the squat's volume.
+  assert.equal(project(S, all, { today: '2026-11-05' }).workouts.list.find(w => w.id === 'w2').volume, 630);
+  // Switched back on, it counts again.
+  const back = project({ ...S, exStatsOff: { squat: { off: false, _ts: 2 } } }, all, { today: '2026-11-05' }).metrics.stats;
+  assert.equal(back.weeks.find(r => r.week === '2026-11-02').volume, 500 + 2000 + 630);
+  assert.deepEqual(back.lifts.map(l => l.id).sort(), ['bench', 'squat']);
+});
+
 test('streak weeks follow the freeze rule; missed days skip excused ones', () => {
   const S = { workouts: ['2026-09-28', '2026-10-05', '2026-10-12', '2026-10-19', '2026-11-02'].map(d => ({ d })) };
   assert.equal(weekOf('2026-11-05', S), '2026-11-02');
