@@ -6111,4 +6111,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Ripetizioni mancate nell’ultima fase. Si torna a {0} × {1} con {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Ripetizioni mancate nell’ultima fase. Si torna a {0} × {1} con {2} {3} di assistenza.",
   "Stages": "Fasi",
+  "The same weight and reps felt harder three sessions in a row.": "Lo stesso peso e le stesse ripetizioni sono sembrati più duri per tre sedute di fila.",
+  "Getting harder at the same weight: {0}": "Sempre più duro allo stesso peso: {0}",
 }

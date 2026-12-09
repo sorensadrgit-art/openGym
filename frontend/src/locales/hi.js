@@ -6101,4 +6101,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "आखिरी चरण में रेप्स छूट गए। वापस {0} × {1}, {2} {3} पर।",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "आखिरी चरण में रेप्स छूट गए। वापस {0} × {1}, {2} {3} सहायता के साथ।",
   "Stages": "चरण",
+  "The same weight and reps felt harder three sessions in a row.": "वही वज़न और रेप्स लगातार तीन सेशन में ज़्यादा कठिन लगे।",
+  "Getting harder at the same weight: {0}": "उसी वज़न पर ज़्यादा कठिन होता जा रहा है: {0}",
 }

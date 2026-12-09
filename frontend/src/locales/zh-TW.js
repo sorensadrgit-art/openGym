@@ -6094,4 +6094,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "最後階段次數未完成。回到 {0} × {1}，重量 {2} {3}。",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "最後階段次數未完成。回到 {0} × {1}，輔助 {2} {3}。",
   "Stages": "階段",
+  "The same weight and reps felt harder three sessions in a row.": "同樣的重量和次數，連續三次感覺更吃力。",
+  "Getting harder at the same weight: {0}": "同樣重量越來越吃力：{0}",
 }

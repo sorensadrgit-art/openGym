@@ -6101,4 +6101,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "마지막 단계에서 반복을 놓쳤습니다. {2} {3}로 {0} × {1}부터 다시.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "마지막 단계에서 반복을 놓쳤습니다. 보조 {2} {3}로 {0} × {1}부터 다시.",
   "Stages": "단계",
+  "The same weight and reps felt harder three sessions in a row.": "같은 무게와 반복 수가 세 번 연속 더 힘들게 느껴졌어요.",
+  "Getting harder at the same weight: {0}": "같은 무게에서 점점 힘들어져요: {0}",
 }

@@ -6112,4 +6112,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "ทำไม่ครบในขั้นสุดท้าย กลับไปที่ {0} × {1} ที่ {2} {3}",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "ทำไม่ครบในขั้นสุดท้าย กลับไปที่ {0} × {1} โดยมีตัวช่วย {2} {3}",
   "Stages": "ขั้น",
+  "The same weight and reps felt harder three sessions in a row.": "น้ำหนักและจำนวนครั้งเท่าเดิมรู้สึกหนักขึ้นติดต่อกันสามครั้ง",
+  "Getting harder at the same weight: {0}": "หนักขึ้นเรื่อย ๆ ที่น้ำหนักเท่าเดิม: {0}",
 }

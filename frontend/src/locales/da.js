@@ -6041,4 +6041,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Missede gentagelser på sidste trin. Tilbage til {0} × {1} med {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Missede gentagelser på sidste trin. Tilbage til {0} × {1} med {2} {3} hjælp.",
   "Stages": "Trin",
+  "The same weight and reps felt harder three sessions in a row.": "Samme vægt og gentagelser føltes tungere tre gange i træk.",
+  "Getting harder at the same weight: {0}": "Bliver tungere ved samme vægt: {0}",
 }

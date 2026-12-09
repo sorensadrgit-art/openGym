@@ -6067,4 +6067,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Nedokončená opakování v poslední fázi. Zpět na {0} × {1} s {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Nedokončená opakování v poslední fázi. Zpět na {0} × {1} s {2} {3} dopomoci.",
   "Stages": "Fáze",
+  "The same weight and reps felt harder three sessions in a row.": "Stejná váha a opakování byly tři tréninky po sobě těžší.",
+  "Getting harder at the same weight: {0}": "Se stejnou váhou čím dál těžší: {0}",
 }
