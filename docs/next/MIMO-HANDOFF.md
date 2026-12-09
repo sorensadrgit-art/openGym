@@ -4,7 +4,9 @@ Repository: https://github.com/sorensadrgit-art/openGym
 Owner: Soren
 Continuation branch: `mimo/opengym-engineering-continuation`
 Base: `claude/kind-ptolemy-8f24cy` at `9445c4a15e52fc0c77a8179ad8afb2485d837a3f`
-Parent pull request: #244 (open, not draft, mergeable). **Not merged. The owner has not authorized merging.**
+Parent pull request: #244. **The owner merged it into `main` during this session** (merge commit `ea66281c`,
+2026-12-09 16:23 UTC), so `main` now contains `9445c4a` and this branch's work is based on `main`.
+This session's own work is **not** merged: it is in draft PR #245.
 
 This ledger is the resume point for the next agent. Read it before touching code.
 
@@ -12,8 +14,9 @@ This ledger is the resume point for the next agent. Read it before touching code
 
 Every line below was checked against GitHub, not taken from the handoff note.
 
-- PR #244 is still `OPEN`, not draft, `MERGEABLE`, `mergeStateStatus: CLEAN`, head `9445c4a15e52fc0c77a8179ad8afb2485d837a3f`.
-  That SHA matches the recorded handoff head, so the handoff was accurate and the PR has not moved.
+- PR #244 was `OPEN`, not draft, `MERGEABLE`, `mergeStateStatus: CLEAN`, head `9445c4a15e52fc0c77a8179ad8afb2485d837a3f`,
+  matching the recorded handoff head. The owner merged it into `main` at 2026-12-09 16:23 UTC (merge commit
+  `ea66281c`) while this session was running. `9445c4a` is now an ancestor of `main`.
 - The `Tests` and `Windows web acceptance` workflows are green on that SHA.
 - The Codex review of `9445c4a` completed with **no findings**.
 - The `CLA` workflow fails at startup (`startup_failure`, `pull_request_target`) on every run of this branch. It is
@@ -74,7 +77,8 @@ Docker is not installed on this machine, so C22 is `BLOCKED_ENVIRONMENT`.
 
 ## 4. What this session changed
 
-All work is on `mimo/opengym-engineering-continuation`, stacked on the unmerged PR #244. Nothing was merged.
+All work is on `mimo/opengym-engineering-continuation`, built on `9445c4a`. Nothing from this session has been
+merged: it is in draft PR #245, based on `main`. The legal drafts are in the separate draft PR #246.
 
 | Task | Status | Commit | Evidence |
 |---|---|---|---|
