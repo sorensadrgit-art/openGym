@@ -222,6 +222,27 @@ describe('Settings — photos and videos', () => {
     expect(await media.has(other)).toBe(true)
   })
 
+  it('Reset, signed in: the files waiting at the upload address go too, where the server has one', async () => {
+    mocks.user = { id: 'u1', name: 'Ana' }
+    mocks.config = { activity_uploads: { maxMB: 5, maxFiles: 50, days: 30 } }
+    await mount()
+    act(() => { row('Reset everything').click() })
+    act(() => { mocks.confirmSheet.mock.calls[0][0].onConfirm() })
+    await until(() => mocks.api.mock.calls.some(c => c[0] === '/api/inbox/clear'))
+    const call = mocks.api.mock.calls.find(c => c[0] === '/api/inbox/clear')
+    expect(call[1].method).toBe('POST')
+    act(() => root.unmount())
+    root = createRoot(host)
+    mocks.config = { media: { imageMB: 2 } }
+    mocks.confirmSheet.mockClear(); mocks.api.mockClear(); mocks.pushState.mockClear()
+    await mount()
+    act(() => { row('Reset everything').click() })
+    act(() => { mocks.confirmSheet.mock.calls[0][0].onConfirm() })
+    await until(() => mocks.pushState.mock.calls.length > 0)
+    await settle()
+    expect(mocks.api.mock.calls.map(c => c[0])).not.toContain('/api/inbox/clear')
+  })
+
   it('Reset: no sweep before the empty state is on the server, nor for a guest', async () => {
     mocks.user = { id: 'u1', name: 'Ana' }
     mocks.config = { media: { imageMB: 2 } }

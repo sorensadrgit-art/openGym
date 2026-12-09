@@ -38,6 +38,20 @@ test('scopes are capped and a token that sees nothing is refused', () => {
   assert.throws(() => createToken(db, user(), { scopes: { workouts: 'view' } }), e => e.code === 'too-many');
 });
 
+// The upload address (inbox-routes.js, ADR 0017) is a token that sees nothing: it only drops
+// files into its own profile's inbox. Its kind is the one exception to "nothing granted", and it
+// grants nothing even if scopes are sent for it.
+test('an upload address token holds no scope; no other token may hold none', () => {
+  const db = {};
+  const { row } = createToken(db, user(), { name: 'Upload', scopes: { workouts: 'apply' }, days: 0, kind: 'inbox' });
+  assert.equal(row.kind, 'inbox');
+  assert.deepEqual(row.scopes, { workouts: 'off', plans: 'off', bodyweight: 'off', measurements: 'off', notes: 'off' });
+  assert.equal(listTokens(db, user())[0].kind, 'inbox');
+  assert.deepEqual(scopedState({ workouts: [1], unit: 'kg' }, row.scopes), {});
+  assert.throws(() => createToken({}, user(), { scopes: {}, kind: 'calendar' }), e => e.code === 'nothing-granted');
+  assert.throws(() => createToken({}, user(), { scopes: {}, kind: 'other' }), e => e.code === 'nothing-granted');
+});
+
 test('findToken: right token only, and every way a token ends', () => {
   const users = [user(), user({ id: 'u2', name: 'Bo' })];
   const db = {};

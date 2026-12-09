@@ -899,6 +899,9 @@ end up in every backup you are told to make — an archive like this gets copied
 cloud drives, and a refresh token keeps working wherever it lands. Nothing in `./coach-auth`
 needs backing up: if you lose it, sign the provider in again.
 
+Files waiting at an upload address (`data/inbox/`, with `ACTIVITY_UPLOADS=on`) are in the
+archive as well; they are deleted once a device has imported them, so the folder is usually empty.
+
 Webhooks (`data/integrations/`) are in the archive too, their URLs and signing secrets encrypted
 with `data/secret` like the Coach's keys: restore both together, or every webhook has to be added
 again.
@@ -985,6 +988,38 @@ link-local. Every signed-in user can then make the server call into your network
 instances whose users you trust. Connections live in `data/integrations/`, the URL and the signing
 secret encrypted with a key from `data/secret`. Payloads, signatures and retries are in
 [INTEGRATIONS.md](INTEGRATIONS.md).
+
+### Upload address for activity files (`ACTIVITY_UPLOADS`)
+
+```
+ACTIVITY_UPLOADS=on
+```
+
+lets each profile make an **upload address** in Settings → Integrations: a private URL another
+app sends each finished run to, as a GPX, TCX or FIT file. FitoTrack's auto-export is the use case
+(Settings → Database → Export workouts as GPX → HTTP POST request). The server only keeps the
+file in `data/inbox/<profile id>/` until one of that person's signed-in devices brings it in and
+then deletes it; it never reads the activity itself. Off by default, and it needs `API_TOKENS` on
+(the default): the address is a scoped token that can add files and do nothing else. Off, every
+upload route is `404` and the card is not shown.
+
+| Limit | Value |
+|---|---|
+| file size | 5 MB (`413`); the bundled nginx allows 5 MB on this path |
+| files waiting per profile | 50 (`507 inbox-full`) |
+| kept for | 30 days, then deleted unread |
+| free disk | under 64 MB free on `./data`, uploads are refused (`507 storage-full`) |
+| uploads per address | `TOKEN_WRITES_PER_HOUR` per hour (`429`) |
+| file types | GPX, TCX and FIT, decided from the bytes (`415` for anything else) |
+
+The address carries its token in the path, because FitoTrack's released versions have no field
+for a header (an app that has one can send the same token as `Authorization: Bearer` to
+`/api/inbox/upload` instead). The bundled nginx keeps no access log for `/api/inbox/upload`. **If
+you run another reverse proxy in front (Caddy, Traefik, Nginx Proxy Manager, Cloudflare), its log
+may record the full address.** Turn its access log off for that path, or accept that whoever reads
+those logs could add files to that profile (never read anything); the person can make a new
+address in one tap. Uploads are in the activity log as `token.write`. Design and rules:
+[next/adr/0017-activity-upload-address.md](next/adr/0017-activity-upload-address.md).
 
 ### The community library (`LIBRARY`)
 

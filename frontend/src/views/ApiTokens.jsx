@@ -50,7 +50,7 @@ export default function ApiTokensPage() {
     </Section>}
     <Section title={t('Your tokens')} footer={tokens.length ? null : t('No tokens yet. Make one for each program, so you can revoke them one by one.')}>
       {tokens.map(tok => <Row key={tok.id} icon="key" iconTint="var(--purple)" title={tok.name} accessory="chevron" onClick={() => open(tok)}
-        subtitle={[tokenLine(tok.scopes), tok.used ? t('Used {0}', fmtAgo(tok.used)) : t('Never used')].join(' · ')} />)}
+        subtitle={[tokenLine(tok.scopes, tok.kind), tok.used ? t('Used {0}', fmtAgo(tok.used)) : t('Never used')].join(' · ')} />)}
       <Row icon="plus" iconTint="var(--acc)" title={t('New token')} onClick={add} />
     </Section>
     {tokens.length > 1 && <Section><Row icon="trash" danger title={t('Revoke all tokens')} onClick={revokeAll} /></Section>}
@@ -67,7 +67,7 @@ function TokenDetail({ tok, close, onRevoked }) {
   }
   return <>
     <h3>{tok.name}</h3>
-    <p className="intg-lead">{tokenLine(tok.scopes)}</p>
+    <p className="intg-lead">{tokenLine(tok.scopes, tok.kind)}</p>
     <Section>
       <Row title={t('Starts with')} value={<span translate="no">ogt_{tok.hint}…</span>} />
       <Row title={t('Made')} value={fmtAgo(tok.created)} />

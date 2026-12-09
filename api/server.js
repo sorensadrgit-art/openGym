@@ -65,6 +65,8 @@ import { oidcConfig } from './oidc/config.js';
 import { createProvider } from './oidc/provider.js';
 import { oidcRoutes } from './oidc/routes.js';
 import { parseOriginAliases } from './origin-aliases.js';
+import { inboxConfig, createInbox } from './inbox.js';
+import { inboxRoutes } from './inbox-routes.js';
 
 const PORT = +(process.env.PORT || 3000);
 const DATA = process.env.DATA_DIR || '/data';
@@ -870,7 +872,10 @@ const clearCookie = COOKIE === LEGACY_COOKIE
 // credential the route reads, and no browser attaches one on its own.
 // The connector's OAuth registration and token exchange (oauth.js) are called by the assistant's
 // own server: the code and verifier in the body are the credential, and no cookie is read.
-const CSRF_EXEMPT = new Set(['POST /api/oauth/register', 'POST /api/oauth/token', 'POST /api/oauth/revoke', 'PUT /api/token/data']);
+// The upload address (inbox-routes.js) is the same: its token, in the path or the header, is the
+// only credential it reads.
+const CSRF_EXEMPT = new Set(['POST /api/oauth/register', 'POST /api/oauth/token', 'POST /api/oauth/revoke', 'PUT /api/token/data',
+  'POST /api/inbox/upload', 'POST /api/inbox/upload/{token}']);
 // The routes that answer to the credential in the body and never to a Bearer. No Bearer is the
 // credential that acts there, so none buys the shortcut below: any valid token would do, the
 // attacker's own included.
@@ -1302,6 +1307,16 @@ function tokenAuth(req, res) {
 const CAL_KEY = (() => { try { return deriveKey(SECRET); } catch { return null; } })();
 const calRow = uid => (db.apiTokens || []).find(r => r && r.userId === uid && r.kind === 'calendar' && !(r.exp && r.exp <= Date.now())) || null;
 const calUrl = token => ORIGIN.replace(/\/$/, '') + '/api/calendar/' + token + '.ics';
+/* ---------- the upload address for activity files (inbox.js, inbox-routes.js, ADR 0017) ---------- */
+// ACTIVITY_UPLOADS=on, off by default, and only with API_TOKENS on: the address is a token. The
+// store exists either way, so deleting a profile removes files that arrived while it was on.
+const INBOX = inboxConfig(process.env);
+const INBOX_ON = INBOX.on && API_TOKENS;
+const inbox = createInbox({ dir: path.join(DATA, 'inbox'), limits: INBOX });
+// Leftovers of writes a previous process was making, and files nobody collected in time: at boot
+// and every hour, so an instance nobody opens still lets them go.
+try { inbox.cleanTmp(); inbox.sweepAll(); } catch (e) { console.error('inbox: boot sweep failed', e.message); }
+setInterval(() => { try { inbox.sweepAll(); } catch (e) { console.error('inbox: sweep failed', e.message); } }, 3600000).unref();
 function calView(user) {
   const r = calRow(user.id);
   if (!r || r.sv !== (user.sv || 0)) return { on: false };
@@ -1556,6 +1571,8 @@ function removeAccount(u) {
   try { coachJobs.removeUser(u.id); } catch (e) { console.error('coach: could not remove the record of', u.id, e.message); }
   // Their photos and videos — the one place a profile's folder under uploads/ is removed.
   try { MEDIA.removeUser(u.id); } catch (e) { console.error('media: could not remove uploads of', u.id, e.message); }
+  // Activity files sent to their upload address and not collected yet.
+  try { inbox.removeUser(u.id); } catch (e) { console.error('inbox: could not remove files of', u.id, e.message); }
   // Their integrations: connections, sealed secrets and anything still waiting to be sent.
   try { integrations.removeUser(u.id); } catch (e) { console.error('integrations: could not remove', u.id, e.message); }
   // Their grants, consents, roles and sharing log; as a trainer their name leaves members' logs.
@@ -2562,6 +2579,8 @@ const routes = {
       // Scoped tokens (Settings → API tokens), and whether /mcp is served beside the app: for a
       // signed-in profile only, which is who can make one, so a stranger's answer stays as it was.
       ...(API_TOKENS && readSession(req) ? { api_tokens: true, ...(MCP_ON ? { mcp: true, ...connectorAddress } : {}) } : {}),
+      // The upload address for activity files (ADR 0017): to a session only, and only when on.
+      ...(INBOX_ON && readSession(req) ? { activity_uploads: { maxMB: Math.round(INBOX.fileBytes / 1048576 * 10) / 10, maxFiles: INBOX.maxFiles, days: INBOX.days } } : {}),
       // Public like the flags above: the sign-in screen draws its provider button from it.
       ...(oidcApi ? { oidc: { label: OIDC.label, webOrigin: OIDC.webOrigin, deleteProfile: true, ...(OIDC.only ? { only: true } : {}) } } : {}),
       // Public: the sign-in screen is the first thing that reads it.
@@ -2941,6 +2960,13 @@ const routes = {
       res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'private, max-age=900', 'Content-Disposition': 'inline; filename="opengym.ics"', 'X-Content-Type-Options': 'nosniff' });
       res.end(ics);
     },
+
+    // The upload address for activity files (inbox-routes.js): none with ACTIVITY_UPLOADS off.
+    ...inboxRoutes({
+      on: INBOX_ON, store: inbox, db: () => db, userById: uid => db.users.find(u => u.id === uid) || null,
+      json, readBody, readSession, audit, auditFail, saveDb, tooMany, writes: TOKEN_WRITES, key: CAL_KEY,
+      origin: ORIGIN, logToken, wrongAccount
+    }),
 
     // The token's side. Whose profile, and what it may do.
     'GET /api/token/me': async (req, res) => {
@@ -3619,6 +3645,11 @@ const server = http.createServer(async (req, res) => {
   if (li && !(li[1] && li[3])) { key = `${req.method} /api/${li[1] || ''}shared/{id}${li[3] || ''}`; req.itemId = li[2]; }
   const lc = /^\/api\/calendar\/(ogt_[A-Za-z0-9_-]{43})\.ics$/.exec(url.pathname);
   if (lc) { key = req.method + ' /api/calendar/{token}.ics'; req.calToken = lc[1]; }
+  // The upload address and a waiting file's id (inbox-routes.js): the server's own names only.
+  const lt = /^\/api\/inbox\/upload\/(ogt_[A-Za-z0-9_-]{43})$/.exec(url.pathname);
+  if (lt) { key = req.method + ' /api/inbox/upload/{token}'; req.inboxToken = lt[1]; }
+  const lf = /^\/api\/inbox\/files\/([0-9a-f]{64})$/.exec(url.pathname);
+  if (lf) { key = req.method + ' /api/inbox/files/{id}'; req.inboxId = lf[1]; }
   const lu = /^\/api\/admin\/users\/([A-Za-z0-9_-]{1,64})\/sharing$/.exec(url.pathname);
   if (lu) { key = req.method + ' /api/admin/users/{uid}/sharing'; req.targetUid = lu[1]; }
   const handler = routes[key];

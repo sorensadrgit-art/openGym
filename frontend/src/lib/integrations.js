@@ -17,6 +17,13 @@ export const CARDS = [
     syncs: ['Runs, rides, sleep, resting heart rate, HRV, steps and weight.', 'Read from the file on this device, never uploaded.'],
   },
   {
+    // R14 (ADR 0017): an address another app (FitoTrack) posts GPX, TCX or FIT files to; the
+    // server keeps them until a signed-in device collects them (components/ActivityInbox.jsx).
+    id: 'inbox', cat: 'training', name: 'Upload address', translate: true, icon: 'link', tint: 'var(--blue)',
+    desc: 'FitoTrack or another app sends each finished run here by itself.',
+    syncs: ['GPX, TCX and FIT files, kept on your server until one of your devices brings them in.', 'The address can only add files, it cannot read anything.'],
+  },
+  {
     id: 'hevy', cat: 'training', name: 'Hevy', icon: 'key', tint: 'var(--teal)',
     desc: 'Bring your Hevy history over with a Pro API key.',
     syncs: ['Workouts, routines and weigh-ins, once.', 'The key is used for this import and then forgotten.'],
@@ -84,7 +91,9 @@ export const PILL = {
  *        offered: [provider ids] (config.integrations.providers), coach: bool, coachMode,
  *        webdav: this device's WebDAV backup settings (lib/webdav.js loadConfig) | null,
  *        tokens: whether the server has scoped tokens (the calendar feed is one), calendar: GET /api/calendar | null,
- *        nutrition: this device's openNutrition link (lib/sister-nutrition.js loadLink) | null }
+ *        nutrition: this device's openNutrition link (lib/sister-nutrition.js loadLink) | null,
+ *        uploads: whether the server offers the upload address (config.activity_uploads),
+ *        inbox: GET /api/inbox's address | null, inboxUnreadable: files waiting this device cannot read }
  * Answers { status: key of PILL | null, action: 'connect' | 'manage' | 'import' | 'export' | 'open' | null }.
  */
 export function cardState(id, ctx) {
@@ -129,6 +138,11 @@ export function cardState(id, ctx) {
       if (ctx.demo || !ctx.user) return { status: 'server', action: null }
       if (!ctx.tokens) return null
       return ctx.calendar?.on ? { status: 'connected', action: 'manage' } : { status: 'off', action: 'connect' }
+    case 'inbox':
+      // Off unless the server's owner turned it on (ACTIVITY_UPLOADS): no card at all then.
+      if (ctx.demo || !ctx.user || !ctx.uploads || !ctx.tokens) return null
+      if (ctx.inboxUnreadable > 0) return { status: 'attention', action: 'manage' }
+      return ctx.inbox?.on ? { status: 'connected', action: 'manage' } : { status: 'off', action: 'connect' }
     case 'coach':
       return ctx.coach ? { status: 'connected', action: 'open' } : null
     case 'mcp':
@@ -147,7 +161,7 @@ export function cardState(id, ctx) {
 }
 
 // The module (lib/modules.js) a card belongs to: with it off, the card is not in the directory.
-export const CARD_MODULE = { webhook: 'integrations', mcp: 'integrations', calendar: 'integrations', strava: 'integrations', coach: 'coach', opennutrition: 'integrations' }
+export const CARD_MODULE = { webhook: 'integrations', mcp: 'integrations', calendar: 'integrations', inbox: 'integrations', strava: 'integrations', coach: 'coach', opennutrition: 'integrations' }
 
 /** The directory for this device: categories with their visible cards, empty ones left out.
  *  `ctx.mod(id)` says whether a module is on (absent: all on). */
