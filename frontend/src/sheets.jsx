@@ -4779,7 +4779,13 @@ function LogPastWorkout({ initial, close }) {
   // this one, so backing out of it comes back here with the date as it was.
   const fromText = () => {
     if (!valid()) return
-    ui().openSheet(c => <LogFromText onContinue={read => { c(); submit(read, read?.chosenDate || date) }}
+    ui().openSheet(c => <LogFromText onContinue={read => {
+      // The day the text names is only known once it has been read, so it is checked before the
+      // preview closes: a day that fails must not throw away what was pasted and corrected there.
+      const iso = read?.chosenDate || date
+      if (!valid(iso)) return
+      c(); submit(read, iso)
+    }}
       onPick={cb => { const picker = exercisePicker(ex => { picker.close(); cb(ex) }, { title: t('Choose exercise'), actionIcon: 'check' }) }} />)
   }
 

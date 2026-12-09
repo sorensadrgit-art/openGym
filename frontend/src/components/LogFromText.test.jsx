@@ -61,6 +61,21 @@ describe('log from text', () => {
     expect(later.textContent).toContain('Squat 100x5')
   })
 
+  // Review finding on PR #245: a session's chosen day used to be discarded when another tab was
+  // opened, so Continue could save on a day the person had rejected.
+  it("keeps a session's chosen day when another tab is opened and closed", () => {
+    render(<LogFromText onPick={() => {}} onContinue={() => {}} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5\n\n2026-09-05\nBench 80x8')
+    const radios = () => [...host.querySelectorAll('input[name="ltx-date"]')]
+    const tabs = () => [...host.querySelectorAll('[role="tab"]')]
+    expect(radios()).toHaveLength(2)
+    act(() => { radios()[1].click() })
+    expect(radios()[1].checked).toBe(true)
+    act(() => { tabs()[1].click() })
+    act(() => { tabs()[0].click() })
+    expect(radios()[1].checked).toBe(true)
+  })
+
   it('says when nothing was understood', () => {
     render(<LogFromText onPick={() => {}} onContinue={() => {}} />)
     type(host.querySelector('textarea'), '80x8')

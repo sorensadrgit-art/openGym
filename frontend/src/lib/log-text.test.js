@@ -648,3 +648,23 @@ describe('several sessions in one text (A05)', () => {
     expect(logTextEntries(S, r.sessions[1].items).map(e => e.id)).toEqual(['0025'])
   })
 })
+
+// Review findings on PR #245: an unfamiliar band must not leave the exercise above it open, and a
+// file's unit declaration belongs to the whole file, not only the session it is written under.
+describe('review fixes', () => {
+  it('ends the exercise above an unknown band, so a later set cannot be logged against it', () => {
+    const S = profile({ bands: [{ id: 'b-red', name: 'Red', color: '#eb5757' }] })
+    const r = read('Squat 100x5\nBand pull-apart 15 \u00d7 Purple\n12 \u00d7 Red', S)
+    const [squat] = exercises(r)
+    expect(squat.sets).toEqual([{ w: 100, r: 5 }])
+  })
+
+  it('carries a file\'s "# unit: lbs" into a later session', () => {
+    const r = read('# unit: lbs\n2026-01-05\nSquat 225x5\n2026-01-07\nBench 135x5', profile({ unit: 'kg' }))
+    expect(r.sessions).toHaveLength(2)
+    const first = r.sessions[0].items.filter(i => i.kind === 'exercise')
+    const second = r.sessions[1].items.filter(i => i.kind === 'exercise')
+    expect(first[0].sets[0].w).toBeCloseTo(lb(225), 3)
+    expect(second[0].sets[0].w).toBeCloseTo(lb(135), 3)
+  })
+})

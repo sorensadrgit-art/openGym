@@ -724,7 +724,9 @@ export function readLogText(S, text, { picks, today } = {}) {
       return
     }
     // Sets with a band that is not one of yours: left out, the band named so it can be added.
+    // The exercise above it ends here, so a set-only line that follows cannot be logged against it.
     if (l.type === 'bands' || l.type === 'bandsets') {
+      s.cur = null
       s.items.push({ at: i, text: l.line, kind: 'unknown', ...(l.name ? { name: l.name } : {}), bandNames: l.bandNames })
       return
     }
@@ -743,7 +745,11 @@ export function readLogText(S, text, { picks, today } = {}) {
     // merged into it. Each keeps its own name, date, exercises, notes and sets.
     if ((l.type === 'dated' || l.type === 'date') && st().seen) {
       if (boundaryAt < 0) boundaryAt = i
-      sessions.push(newSession())
+      // A file's "# unit: lbs" is written once for the whole log, so a later session keeps it
+      // until its own declaration says otherwise.
+      const fresh = newSession()
+      fresh.unit = st().unit
+      sessions.push(fresh)
       // Copy as text's facts line under the new session's heading reads and drops, as the first's.
       const next = lexed[i + 1]
       if (next && next.type !== 'blank' && isFactsLine(next.line)) lexed[i + 1] = { type: 'facts', line: next.line }

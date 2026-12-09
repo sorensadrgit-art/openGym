@@ -267,6 +267,23 @@ describe('log a past workout', () => {
       expect(useStore.getState().S.active.d).toBe('2020-03-04')
     })
 
+    // Review finding on PR #245: a day the text names is only known once it is read, so it is
+    // checked before the preview closes; a refused day must not throw away what was pasted.
+    it('keeps the pasted text when the day it names is refused', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {} } }))
+      logPastWorkoutSheet()
+      const host = mountTopSheet()
+      pickDate(host.querySelector('[data-datefield]'), '2020-01-02')
+      act(() => { type(host.querySelector('input[type=time]'), '23:30') })
+      act(() => { button(host, 'Log from text').click() })
+      const sheet = mountTopSheet()
+      typeText(sheet.querySelector('textarea'), '2026-08-26\n\nSquat 100x5')
+      act(() => { button(sheet, 'Continue').click() })
+      expect(useStore.getState().S.active).toBeNull()
+      expect(sheet.querySelector('textarea').value).toContain('Squat 100x5')
+      expect(useUI.getState().sheets.length).toBeGreaterThan(0)
+    })
+
     it('asks about a day that already has a workout first, as Continue does', () => {
       fromText(todayISO(), 'Squat 100x5')
       const prompt = mountTopSheet()

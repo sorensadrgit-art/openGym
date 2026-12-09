@@ -50,9 +50,14 @@ export default function LogFromText({ onPick, onContinue, onEquipment = bandsShe
   const today = todayISO()
   const proposed = session.proposedDate || null
   const conflict = session.dateConflict || null
-  const dateKey = [safeSel, proposed, (conflict || []).join(','), session.date].join('|')
-  const [dateUi, setDateUi] = useState({ key: dateKey, choice: null, fix: '' })
-  if (dateUi.key !== dateKey) setDateUi({ key: dateKey, choice: null, fix: '' })
+  // One choice per session, kept when another tab is opened. Only that session's own parsed
+  // dates start it again: switching tabs used to discard a correction or a chosen day.
+  const dateKey = [proposed, (conflict || []).join(','), session.date].join('|')
+  const [dateChoices, setDateChoices] = useState({})
+  const stored = dateChoices[safeSel]
+  if (!stored || stored.key !== dateKey) setDateChoices(u => ({ ...u, [safeSel]: { key: dateKey, choice: null, fix: '' } }))
+  const dateUi = stored && stored.key === dateKey ? stored : { key: dateKey, choice: null, fix: '' }
+  const setDateUi = updater => setDateChoices(u => ({ ...u, [safeSel]: updater(dateUi) }))
   const fix = dateUi.fix || ''
   const dateChoice = proposed ? (dateUi.choice || 'text') : (fix ? 'text' : 'picked')
   const chosenDate = dateChoice === 'text' ? (fix || proposed || null) : null
