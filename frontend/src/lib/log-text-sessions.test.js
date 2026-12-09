@@ -272,3 +272,91 @@ describe('saveLogTextSessions', () => {
     expect(empty.state.workouts).toEqual(S0.workouts)
   })
 })
+
+describe('finishLogTextSession rotation, targets and dayPlan', () => {
+  const RTODAY = '2026-09-12'
+  const RNOW = Date.parse(RTODAY + 'T10:00:00')
+  const R_SINCE = Date.parse('2026-09-09T10:00:00')
+  const rotRoutines = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }]
+  // A finished workout on routine `id`, dated `d`, started just before RNOW so the time
+  // clause counts it whatever its date (rotation.test.js).
+  const qw = (id, d) => ({ id: 'w-' + id + d, d, start: RNOW - 1000, routineIds: [id], routineId: id, name: id === 'a' ? 'A' : 'B', entries: [] })
+
+  it('marks the session target the entries used with the new workout id', () => {
+    const S = profile({ workouts: [squatDay()], sessionTargets: { t1: { rid: 'r1', d: '2026-09-05', unit: 'kg', by: 'Coach Ana', _ts: 5, ex: [{ id: '0043', rows: [{ w: 100, r: 5 }] }] } } })
+    const session = reviewed(S, 'Squat 100x5', '2026-09-05')
+    const active = buildLogTextSession(S, session, choices)
+    // A log from text never opens a target itself; the finish only marks what the entries say was used.
+    active.entries[0].sessionTarget = { id: 't1' }
+    const before = JSON.stringify(S.sessionTargets)
+    const { state, workout } = finishLogTextSession(S, active, { now: NOW, today: TODAY })
+    expect(state.sessionTargets.t1).toMatchObject({ used: workout.id, _ts: NOW })
+    expect(workout.id).toBe(active.id)
+    // The map given is untouched; the mark is on the copy.
+    expect(JSON.stringify(S.sessionTargets)).toBe(before)
+    expect(S.sessionTargets.t1.used).toBeUndefined()
+  })
+
+  it('refills a completed managed rotation pass, moving queue and rotation', () => {
+    // A loop with a rest day: the pass at `at` is [a], already done, so the finish rolls it to [b].
+    const S = profile({
+      routines: rotRoutines,
+      workouts: [qw('a', '2026-09-11')],
+      rotation: { id: 'r1', sequence: ['a', 'rest', 'b'], label: 'My split', at: 0 },
+      queue: { ids: ['a'], since: R_SINCE, startsOn: '2026-09-10', label: 'My split', rotationId: 'r1' },
+      dayPlan: {},
+    })
+    const session = reviewed(S, 'Squat 100x5', '2026-09-05')
+    const active = buildLogTextSession(S, session, choices)
+    const { state } = finishLogTextSession(S, active, { now: RNOW, today: RTODAY })
+    // The next segment, starting after the rest day past the closing workout.
+    expect(state.queue.ids).toEqual(['b'])
+    expect(state.queue.rotationId).toBe('r1')
+    expect(state.queue.startsOn).toBe('2026-09-13')
+    expect(state.rotation.at).toBe(2)
+    expect(state.rotation.id).toBe('r1')
+    // The pass given is untouched.
+    expect(S.queue.ids).toEqual(['a'])
+    expect(S.rotation.at).toBe(0)
+  })
+
+  it('sweeps future dayPlan pins of the pass it refills', () => {
+    const S = profile({
+      routines: rotRoutines,
+      workouts: [qw('a', '2026-09-10'), qw('b', '2026-09-11')],
+      rotation: { id: 'r1', sequence: ['a', 'b'], label: 'My split' },
+      queue: { ids: ['a', 'b'], since: R_SINCE, startsOn: '2026-09-10', label: 'My split', rotationId: 'r1' },
+      dayPlan: { '2026-09-13': 'a', '2026-09-14': 'b', '2026-09-09': 'a' },
+    })
+    const session = reviewed(S, 'Squat 100x5', '2026-09-05')
+    const active = buildLogTextSession(S, session, choices)
+    const { state } = finishLogTextSession(S, active, { now: RNOW, today: RTODAY })
+    // The pass refilled (same ids, new dates, since the freestyle close credits none of them).
+    expect(state.queue.ids).toEqual(['a', 'b'])
+    expect(state.queue.startsOn).toBe('2026-09-12')
+    // Future pins of the closing pass are gone; a past pin was never its business.
+    expect(state.dayPlan).toEqual({ '2026-09-09': 'a' })
+    expect(S.dayPlan).toEqual({ '2026-09-13': 'a', '2026-09-14': 'b', '2026-09-09': 'a' })
+  })
+
+  it('leaves the state it was given unmutated, including queue, rotation and dayPlan', () => {
+    const S = profile({
+      routines: rotRoutines,
+      workouts: [qw('a', '2026-09-10'), qw('b', '2026-09-11')],
+      rotation: { id: 'r1', sequence: ['a', 'b'], label: 'My split' },
+      queue: { ids: ['a', 'b'], since: R_SINCE, startsOn: '2026-09-10', label: 'My split', rotationId: 'r1' },
+      dayPlan: { '2026-09-13': 'a' },
+      sessionTargets: { t1: { rid: 'r1', d: '2026-09-05', unit: 'kg', _ts: 5, ex: [{ id: '0043', rows: [{ w: 100, r: 5 }] }] } },
+    })
+    const before = JSON.stringify(S)
+    const session = reviewed(S, 'Squat 100x5', '2026-09-05')
+    const active = buildLogTextSession(S, session, choices)
+    active.entries[0].sessionTarget = { id: 't1' }
+    const { state } = finishLogTextSession(S, active, { now: RNOW, today: RTODAY })
+    expect(JSON.stringify(S)).toBe(before)
+    // And the copy did move: a refill, a sweep and a used mark.
+    expect(state.queue.startsOn).toBe('2026-09-12')
+    expect(state.dayPlan).toEqual({})
+    expect(state.sessionTargets.t1.used).toBe(active.id)
+  })
+})

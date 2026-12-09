@@ -9,6 +9,7 @@ import { useUI } from './store/useUI.js'
 import { logPastWorkoutSheet, finishWorkoutNow } from './sheets.jsx'
 import { todayISO } from './lib/format.js'
 import { pickDate } from './components/DateField.test-util.js'
+import { _setLangState } from './lib/i18n-core.js'
 
 const mounted = []
 function mountTopSheet() {
@@ -205,5 +206,41 @@ describe('log every session at once', () => {
     }
     expect(top.textContent).toContain('Workouts logged')
     expect(useStore.getState().S.workouts).toHaveLength(2)
+  })
+
+  it('shows a failed session reason in the language on screen, not raw English', () => {
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 3x')
+    _setLangState('de', { 'Nothing understood yet.': 'Noch nichts verstanden.' }, null, null)
+    try {
+      logAll(sheet)
+      const summary = mountTopSheet()
+      expect(summary.textContent).toContain('Noch nichts verstanden.')
+      expect(summary.textContent).not.toContain('Cannot log a session with no understood exercises')
+    } finally {
+      _setLangState('en', {}, null, null)
+    }
+  })
+
+  it('editing a saved session to an empty day warns before writing and saves no duplicate', () => {
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5\n\n2020-01-04\n\nBench 80x8')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 2 of 3')
+    expect(useStore.getState().S.workouts).toHaveLength(2)
+    act(() => { button(first, 'Done').click() })
+    // The saved squat day is edited and moved to an empty day; the failed session stays failed.
+    typeText(sheet.querySelector('textarea'), '2020-01-05\n\nSquat 120x5\n\n2020-01-03\n\nblah blah 100x5\n\n2020-01-04\n\nBench 80x8')
+    logAll(sheet)
+    // Before anything is written, the person is told the saved workouts stay as they are.
+    const warn = mountTopSheet()
+    expect(warn.textContent).toContain('stay as they are')
+    expect(useStore.getState().S.workouts).toHaveLength(2)
+    act(() => { button(warn, 'Continue').click() })
+    const second = mountTopSheet()
+    expect(second.textContent).toContain('Workouts logged')
+    // No duplicate: the old squat day stays, the edited text is not saved again.
+    const saved = useStore.getState().S.workouts
+    expect(saved).toHaveLength(2)
+    expect(saved.map(w => w.d).sort()).toEqual(['2020-01-02', '2020-01-04'])
   })
 })

@@ -6201,4 +6201,5 @@ export default {
   "Workouts logged": "Workouts logged",
   "Saved {0} of {1}": "Saved {0} of {1}",
   "Skipped": "Skipped",
+  "Workouts you already saved changed in the text. Those saved workouts stay as they are and the changed text is not saved again.": "Workouts you already saved changed in the text. Those saved workouts stay as they are and the changed text is not saved again.",
 };

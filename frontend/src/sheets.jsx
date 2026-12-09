@@ -4816,73 +4816,112 @@ function LogPastWorkout({ initial, close }) {
       // id when the text is edited and sent again, so it is seen as already saved; only a
       // session with no match gets a new id. Each past id is used once, so two identical
       // sessions stay two workouts.
+      const proceed = () => {
+        const n = allSessions.length
+        // Nothing is written until every session's day passes on its own.
+        for (let i = 0; i < n; i++) {
+          const iso = allSessions[i] && allSessions[i].iso
+          if (!iso || iso > todayISO()) {
+            saving = false
+            toast(labelOf(i, n) + ': ' + t('Pick a day up to today'))
+            return
+          }
+          if (endsInFuture(iso, startTime, duration)) {
+            saving = false
+            toast(labelOf(i, n) + ': ' + t('That’s still in the future. Try an earlier start.'))
+            return
+          }
+        }
+        // Sessions already saved stay saved without another question. One skipped by hand is
+        // asked again, so it can still be saved.
+        const need = []
+        for (let i = 0; i < n; i++) {
+          const prev = allResults[i]
+          if (prev && prev.status === 'saved') continue
+          if ((S().workouts || []).some(w => w.id === plannedIds[i])) {
+            allResults[i] = { index: i, id: plannedIds[i], status: 'skipped', reason: 'already saved' }
+            continue
+          }
+          if (prev && prev.status === 'skipped' && prev.reason === 'skipped') allResults[i] = null
+          else if (prev && prev.status === 'skipped') continue
+          if (workoutsOn(S(), allSessions[i].iso).length > 0) need.push(i)
+        }
+        if (!need.length) {
+          doSave(closeText, false)
+          return
+        }
+        askSameDay(need, 0, closeText)
+      }
       if (!plannedIds || !allSessions) {
         plannedIds = sessions.map(() => uid())
         allResults = sessions.map(() => null)
         replaceIds = sessions.map(() => null)
-      } else {
-        const prevKeys = allSessions.map(sessionKey)
-        const used = prevKeys.map(() => false)
-        const nextIds = []
-        const nextResults = []
-        const nextReplace = []
-        for (let i = 0; i < sessions.length; i++) {
-          const key = sessionKey(sessions[i])
-          let found = -1
-          for (let j = 0; j < prevKeys.length; j++) {
-            if (!used[j] && prevKeys[j] === key) { found = j; break }
-          }
-          if (found >= 0) {
-            used[found] = true
-            nextIds.push(plannedIds[found])
-            const prev = allResults[found]
-            nextResults.push(prev ? { ...prev, index: i } : null)
-            nextReplace.push(replaceIds[found])
-          } else {
-            nextIds.push(uid())
-            nextResults.push(null)
-            nextReplace.push(null)
-          }
-        }
-        plannedIds = nextIds
-        allResults = nextResults
-        replaceIds = nextReplace
-      }
-      allSessions = sessions
-      const n = sessions.length
-      // Nothing is written until every session's day passes on its own.
-      for (let i = 0; i < n; i++) {
-        const iso = sessions[i] && sessions[i].iso
-        if (!iso || iso > todayISO()) {
-          saving = false
-          toast(labelOf(i, n) + ': ' + t('Pick a day up to today'))
-          return
-        }
-        if (endsInFuture(iso, startTime, duration)) {
-          saving = false
-          toast(labelOf(i, n) + ': ' + t('That’s still in the future. Try an earlier start.'))
-          return
-        }
-      }
-      // Sessions already saved stay saved without another question. One skipped by hand is
-      // asked again, so it can still be saved.
-      const need = []
-      for (let i = 0; i < n; i++) {
-        const prev = allResults[i]
-        if (prev && prev.status === 'saved') continue
-        if ((S().workouts || []).some(w => w.id === plannedIds[i])) {
-          allResults[i] = { index: i, id: plannedIds[i], status: 'skipped', reason: 'already saved' }
-          continue
-        }
-        if (prev && prev.status === 'skipped' && prev.reason === 'skipped') allResults[i] = null
-        else if (prev && prev.status === 'skipped') continue
-        if (workoutsOn(S(), sessions[i].iso).length > 0) need.push(i)
-      }
-      if (!need.length) {
-        doSave(closeText, false)
+        allSessions = sessions
+        proceed()
         return
       }
-      askSameDay(need, 0, closeText)
+      const prevKeys = allSessions.map(sessionKey)
+      const used = prevKeys.map(() => false)
+      const nextIds = []
+      const nextResults = []
+      const nextReplace = []
+      const unmatched = []
+      for (let i = 0; i < sessions.length; i++) {
+        const key = sessionKey(sessions[i])
+        let found = -1
+        for (let j = 0; j < prevKeys.length; j++) {
+          if (!used[j] && prevKeys[j] === key) { found = j; break }
+        }
+        if (found >= 0) {
+          used[found] = true
+          nextIds.push(plannedIds[found])
+          const prev = allResults[found]
+          nextResults.push(prev ? { ...prev, index: i } : null)
+          nextReplace.push(replaceIds[found])
+        } else {
+          unmatched.push(i)
+          nextIds.push(uid())
+          nextResults.push(null)
+          nextReplace.push(null)
+        }
+      }
+      // An edited saved session misses its match by content key and would save again as a
+      // second workout while the old one stays. Ids already saved in an earlier attempt that
+      // match nothing new are named before anything is written, so they are never dropped
+      // silently and the edited text is never saved as a duplicate. Unchanged sessions keep
+      // their ids as before, and new ones with no orphans still save as before.
+      const orphanSaved = []
+      for (let j = 0; j < prevKeys.length; j++) {
+        if (used[j]) continue
+        const prevId = plannedIds[j]
+        const prev = allResults[j]
+        if (prev && prev.status === 'saved') orphanSaved.push(prevId)
+        else if (prevId != null && savedIds.indexOf(prevId) >= 0) orphanSaved.push(prevId)
+        else if (prev && prev.status === 'skipped' && prev.reason === 'already saved') orphanSaved.push(prevId)
+        else if (prevId != null && (S().workouts || []).some(w => w.id === prevId)) orphanSaved.push(prevId)
+      }
+      if (orphanSaved.length) {
+        confirmSheet({
+          message: t('Workouts you already saved changed in the text. Those saved workouts stay as they are and the changed text is not saved again.'),
+          confirmText: t('Continue'),
+          onConfirm: () => {
+            plannedIds = nextIds
+            allResults = nextResults
+            replaceIds = nextReplace
+            allSessions = sessions
+            for (const i of unmatched) allResults[i] = { index: i, id: nextIds[i], status: 'skipped', reason: 'edited' }
+            proceed()
+          },
+          onCancel: () => { saving = false },
+          locked: true,
+        })
+        return
+      }
+      plannedIds = nextIds
+      allResults = nextResults
+      replaceIds = nextReplace
+      allSessions = sessions
+      proceed()
     }
     const askSameDay = (need, pos, closeText) => {
       if (pos >= need.length) {
@@ -5013,6 +5052,14 @@ function SameDayChoice({ iso, existing, onReplace, onAdd, close, label }) {
     <Button variant="ghost" className="dim" onClick={close}>{t('Cancel')}</Button>
   </div>
 }
+// The pure save reports failures in English (lib/log-text-sessions.js); the summary shows
+// them in the language on screen. Only what the UI can reach is mapped; anything else falls
+// back to the raw reason so nothing is ever blank.
+const logTextReason = reason => {
+  if (reason === 'Cannot log a session with no understood exercises') return t('Nothing understood yet.')
+  if (reason === 'Cannot log a session with no day') return t('Pick a day up to today')
+  return reason || ''
+}
 // The report after Log all saved every reviewed session: how many landed, which failed and
 // why, which were skipped, with the failed ones retryable. `results` is one entry per
 // session in order; `total` is how many were reviewed. `onRetry` tries the failed ones again,
@@ -5028,7 +5075,7 @@ function LogTextSummary({ results, total, onRetry, onDone }) {
     <div className="muted" style={{ marginBottom: 12 }}>{t('Saved {0} of {1}', saved, total)}</div>
     {failed.length > 0 && <div style={{ marginBottom: 12 }}>
       {failed.map(r => <div key={r.index} className="small ltx-out" data-log-all-failed style={{ marginBottom: 4 }}>
-        {nameOf(r)}: {r.reason || ''}
+        {nameOf(r)}: {logTextReason(r.reason)}
       </div>)}
     </div>}
     {skipped.length > 0 && <div style={{ marginBottom: 12 }}>
