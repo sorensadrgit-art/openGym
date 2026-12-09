@@ -5390,6 +5390,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Die Verbindung zum KI-Anbieter ist abgerissen, während der Coach nachgedacht hat. Versuch’s noch mal, am besten im WLAN.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Die Verbindung zu deinem KI-Anbieter ist abgerissen, während der Coach nachgedacht hat. Versuch’s noch mal, am besten im WLAN.",
   "This sign-in has expired": "Diese Anmeldung ist abgelaufen",
+  "Sign in to answer the assistant": "Melde dich an, um dem Assistenten zu antworten",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "Ein Assistent möchte dein openGym nutzen. Melde dich an, dann öffnet sich diese Seite wieder und du kannst antworten.",
   "Web research": "Websuche",
   "What the Coach sees": "Was der Coach sieht",
   "You decide": "Du entscheidest",

@@ -5367,6 +5367,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Зв'язок із постачальником ШІ обірвався, поки Тренер думав. Спробуйте ще раз, краще через Wi-Fi.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Зв'язок із вашим постачальником ШІ обірвався, поки Тренер думав. Спробуйте ще раз, краще через Wi-Fi.",
   "This sign-in has expired": "Термін цього входу минув",
+  "Sign in to answer the assistant": "Увійдіть, щоб відповісти асистенту",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "Асистент просить доступ до вашого openGym. Увійдіть, і ця сторінка відкриється знову, щоб ви могли відповісти.",
   "Web research": "Пошук в інтернеті",
   "What the Coach sees": "Що бачить Тренер",
   "You decide": "Вирішувати вам",

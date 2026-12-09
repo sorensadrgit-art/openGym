@@ -5370,6 +5370,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Koç düşünürken yapay zekâ sağlayıcısıyla bağlantı koptu. Tekrar dene, mümkünse Wi-Fi'da.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Koç düşünürken yapay zekâ sağlayıcınla bağlantı koptu. Tekrar dene, mümkünse Wi-Fi'da.",
   "This sign-in has expired": "Bu girişin süresi doldu",
+  "Sign in to answer the assistant": "Asistana yanıt vermek için giriş yap",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "Bir asistan openGym'ini kullanmak istiyor. Giriş yap, bu sayfa yanıt verebilmen için yeniden açılır.",
   "Web research": "Web araştırması",
   "What the Coach sees": "Koçun gördükleri",
   "You decide": "Sen karar ver",

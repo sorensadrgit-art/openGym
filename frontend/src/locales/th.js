@@ -5381,6 +5381,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "การเชื่อมต่อกับผู้ให้บริการ AI หลุดระหว่างที่โค้ชกำลังคิด ลองอีกครั้ง ถ้าได้ให้ใช้ Wi-Fi",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "การเชื่อมต่อกับผู้ให้บริการ AI ของคุณหลุดระหว่างที่โค้ชกำลังคิด ลองอีกครั้ง ถ้าได้ให้ใช้ Wi-Fi",
   "This sign-in has expired": "การลงชื่อเข้านี้หมดอายุแล้ว",
+  "Sign in to answer the assistant": "ลงชื่อเข้าเพื่อตอบผู้ช่วย",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "ผู้ช่วยขอใช้ openGym ของคุณ ลงชื่อเข้าแล้วหน้านี้จะเปิดอีกครั้งเพื่อให้คุณตอบได้",
   "Web research": "ค้นคว้าบนเว็บ",
   "What the Coach sees": "สิ่งที่โค้ชเห็น",
   "You decide": "คุณเป็นคนเลือก",

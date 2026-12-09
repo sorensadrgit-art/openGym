@@ -5,30 +5,48 @@ import { t } from '../lib/i18n.js'
 import { TOKEN_CATEGORIES, TOKEN_DAYS } from '../lib/api-tokens.js'
 import { categoryLabel, levelLabel } from '../lib/sharing-api.js'
 import { ICON, TINT } from './ApiTokens.jsx'
+import { keepConnect } from '../lib/connect-resume.js'
+import { useStore } from '../store/useStore.js'
+import { signInAgain } from '../components/ServerSync.jsx'
 import Icon from '../components/Icon.jsx'
 import { Section, SelectRow, Button } from '../components/ui.jsx'
 
 /* The consent screen of the MCP connector's sign-in (api/oauth.js, docs/MCP_REMOTE.md): Claude,
    ChatGPT or another assistant sent the browser here. It says who is asking and where the answer
-   goes, lets the person pick what it may see and change, and only then makes the token. */
+   goes, lets the person pick what it may see and change, and only then makes the token.
+   The server describes a request only to a session (401 otherwise). A guest, or a profile whose
+   session ended, is offered the sign-in, not told the request expired: it has not. */
 export default function Connect() {
   const { id } = useParams()
   const nav = useNavigate()
+  const signedIn = useStore(s => !!s.user)
   const [req, setReq] = useState(null)
   const [gone, setGone] = useState(false)
+  const [needsSignIn, setNeedsSignIn] = useState(false)
   const [scopes, setScopes] = useState(null)
   const [days, setDays] = useState(90)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState(null)
 
+  // Asked again once there is a profile: signing in again here keeps this screen up.
   useEffect(() => {
+    setGone(false); setNeedsSignIn(false)
     api('/api/oauth/request?id=' + encodeURIComponent(id || '')).then(r => {
       setReq(r)
       // What the assistant asked for, else enough to read the training and plan it.
       const asked = r.scopes && Object.values(r.scopes).some(v => v !== 'off')
       setScopes(asked ? r.scopes : { workouts: 'view', plans: 'apply', bodyweight: 'view', measurements: 'off', notes: 'off' })
-    }).catch(() => setGone(true))
-  }, [id])
+    }).catch(e => { if (e?.status === 401) setNeedsSignIn(true); else setGone(true) })
+  }, [id, signedIn])
+
+  // A guest signs in from Settings, which can leave this page (the Cloud account screen, a trip to
+  // a sign-in server). The route is kept for this tab, and App comes back to it once there is a
+  // signed-in profile (lib/connect-resume.js). A profile whose session ended uses the passkey here.
+  const signIn = () => {
+    if (signedIn) { signInAgain(); return }
+    keepConnect('/connect/' + (id || ''))
+    nav('/settings/account')
+  }
 
   const answer = async yes => {
     if (yes && TOKEN_CATEGORIES.every(c => scopes[c.id] === 'off')) { setProblem(t('Pick at least one thing it may see.')); return }
@@ -39,6 +57,14 @@ export default function Connect() {
     } catch (e) { setProblem(e?.message || t('Something went wrong')); setBusy(false) }
   }
 
+  if (needsSignIn) return <div className="narrow connect">
+    <h1>{t('Sign in to answer the assistant')}</h1>
+    <p className="intg-lead">{t('An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.')}</p>
+    <div className="intg-btns">
+      <Button variant="primary" onClick={signIn}>{t('Sign in')}</Button>
+      <Button onClick={() => nav('/home')}>{t('Back to openGym')}</Button>
+    </div>
+  </div>
   if (gone) return <div className="narrow connect">
     <h1>{t('This sign-in has expired')}</h1>
     <p className="intg-lead">{t('Start it again from the assistant. It only waits ten minutes.')}</p>

@@ -5373,6 +5373,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Megszakadt a kapcsolat az MI-szolgáltatóval, miközben a Coach gondolkodott. Próbáld újra, lehetőleg Wi-Fin.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Megszakadt a kapcsolat az MI-szolgáltatóddal, miközben a Coach gondolkodott. Próbáld újra, lehetőleg Wi-Fin.",
   "This sign-in has expired": "Ez a belépés lejárt",
+  "Sign in to answer the assistant": "Jelentkezz be, hogy válaszolj az asszisztensnek",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "Egy asszisztens szeretné használni az openGymedet. Jelentkezz be, és ez az oldal újra megnyílik, hogy válaszolhass.",
   "Web research": "Webes keresés",
   "What the Coach sees": "Amit a Coach lát",
   "You decide": "Te döntöd el",

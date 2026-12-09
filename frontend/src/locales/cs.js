@@ -5265,6 +5265,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Spojení s poskytovatelem AI spadlo, zatímco Coach přemýšlel. Zkus to znovu, ideálně na Wi-Fi.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Spojení s tvým poskytovatelem AI spadlo, zatímco Coach přemýšlel. Zkus to znovu, ideálně na Wi-Fi.",
   "This sign-in has expired": "Tohle přihlášení vypršelo",
+  "Sign in to answer the assistant": "Přihlas se a odpověz asistentovi",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "Asistent chce používat tvůj openGym. Přihlas se a tahle stránka se znovu otevře, abys mu mohl odpovědět.",
   "Web research": "Hledání na webu",
   "What the Coach sees": "Co Coach vidí",
   "You decide": "Rozhodneš ty",

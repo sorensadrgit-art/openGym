@@ -5363,6 +5363,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "教練思考時與 AI 服務商的連線中斷了。請重試，最好連上 Wi-Fi。",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "教練思考時與你的 AI 服務商的連線中斷了。請重試，最好連上 Wi-Fi。",
   "This sign-in has expired": "此次登入已過期",
+  "Sign in to answer the assistant": "登入以回覆助理",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "有個助理想使用你的 openGym。登入後，這個頁面會再次開啟，讓你回覆。",
   "Web research": "聯網搜尋",
   "What the Coach sees": "教練能看到什麼",
   "You decide": "由你決定",
