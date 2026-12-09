@@ -6179,4 +6179,8 @@ export default {
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "فایل‌های GPX، TCX و FIT که روی سرور شما می‌مانند تا یکی از دستگاه‌هایتان آن‌ها را بیاورد.",
   "The address can only add files, it cannot read anything.": "این نشانی فقط می‌تواند فایل اضافه کند و چیزی را نمی‌تواند بخواند.",
   "Distance (optional)": "مسافت (اختیاری)",
+  "Activities (CSV)": "فعالیت‌ها (CSV)",
+  "{0} activity": "{0} فعالیت",
+  "{0} activities": "{0} فعالیت",
+  "Longest distance per workout": "بیشترین مسافت در هر تمرین",
 }

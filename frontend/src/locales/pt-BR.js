@@ -4678,5 +4678,9 @@ export const PT_BR_OVERRIDES = {
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "Arquivos GPX, TCX e FIT, guardados no seu servidor até um dos seus dispositivos buscá-los.",
   "The address can only add files, it cannot read anything.": "O endereço só pode adicionar arquivos, não consegue ler nada.",
   "New address made. The old one is gone.": "Endereço novo criado. O antigo não funciona mais.",
+  "Activities (CSV)": "Atividades (CSV)",
+  "{0} activity": "{0} atividade",
+  "{0} activities": "{0} atividades",
+  "Longest distance per workout": "Maior distância por treino",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

@@ -6213,4 +6213,8 @@ export default {
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "Ficheiros GPX, TCX e FIT, guardados no teu servidor até um dos teus dispositivos os buscar.",
   "The address can only add files, it cannot read anything.": "O endereço só pode adicionar ficheiros, não consegue ler nada.",
   "Distance (optional)": "Distância (opcional)",
+  "Activities (CSV)": "Atividades (CSV)",
+  "{0} activity": "{0} atividade",
+  "{0} activities": "{0} atividades",
+  "Longest distance per workout": "Maior distância por treino",
 }

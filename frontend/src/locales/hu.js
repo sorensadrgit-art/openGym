@@ -6216,4 +6216,8 @@ export default {
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "GPX-, TCX- és FIT-fájlok, a szervereden tárolva, amíg valamelyik eszközöd be nem hozza őket.",
   "The address can only add files, it cannot read anything.": "A cím csak fájlokat tud hozzáadni, olvasni semmit sem tud.",
   "Distance (optional)": "Táv (nem kötelező)",
+  "Activities (CSV)": "Tevékenységek (CSV)",
+  "{0} activity": "{0} tevékenység",
+  "{0} activities": "{0} tevékenység",
+  "Longest distance per workout": "Leghosszabb táv edzésenként",
 }

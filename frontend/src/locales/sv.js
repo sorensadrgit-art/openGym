@@ -6260,4 +6260,8 @@ export default {
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "GPX-, TCX- och FIT-filer, sparade på din server tills en av dina enheter hämtar dem.",
   "The address can only add files, it cannot read anything.": "Adressen kan bara lägga till filer, den kan inte läsa något.",
   "Distance (optional)": "Distans (valfritt)",
+  "Activities (CSV)": "Aktiviteter (CSV)",
+  "{0} activity": "{0} aktivitet",
+  "{0} activities": "{0} aktiviteter",
+  "Longest distance per workout": "Längsta sträcka per pass",
 }

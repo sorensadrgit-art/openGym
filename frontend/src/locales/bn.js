@@ -6292,4 +6292,8 @@ export default {
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "GPX, TCX ও FIT ফাইল, আপনার কোনো ডিভাইস নিয়ে না আসা পর্যন্ত আপনার সার্ভারে রাখা থাকে।",
   "The address can only add files, it cannot read anything.": "ঠিকানাটি শুধু ফাইল যোগ করতে পারে, কিছুই পড়তে পারে না।",
   "Distance (optional)": "দূরত্ব (ঐচ্ছিক)",
+  "Activities (CSV)": "কার্যকলাপ (CSV)",
+  "{0} activity": "{0}টি কার্যকলাপ",
+  "{0} activities": "{0}টি কার্যকলাপ",
+  "Longest distance per workout": "প্রতি ওয়ার্কআউটে সবচেয়ে বেশি দূরত্ব",
 }
