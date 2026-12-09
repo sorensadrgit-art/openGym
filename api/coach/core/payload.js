@@ -12,7 +12,7 @@
  */
 import { glyphStr } from './glyphs.js';
 import { LIBRARY, LIB_BY_ID, libraryHas, libraryName, needsNoEquipment, librarySlice, swapSlice, isStretch, MAX_LIBRARY, ownsNoDumbbells, gymMachines, gymAccessories } from './library.js';
-import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, nutritionOf, rotationOf } from './context.js';
+import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, nutritionOf, rotationOf, isStatsExcluded } from './context.js';
 import { shareOf } from './categories.js';
 import { asksForBodyweight, asksForBodyweightOnly, cleanHits } from './routine-library.js';
 import { draftForCoach } from './coach-draft.js';
@@ -99,6 +99,9 @@ const num = v => ((typeof v === 'number' && Number.isFinite(v)) || (typeof v ===
 // A date is the ISO day every screen writes; anything else is not a date.
 const day = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
 const list = v => (Array.isArray(v) ? v : []);
+// The PRs of a session the app still shows: one of an exercise left out of statistics and records
+// (R10, frontend lib/stats-exclude.js statsPrs) is not one. The sets stay; they are the log.
+const prCount = (S, w) => list(w.prs).filter(id => !isStatsExcluded(S, id)).length;
 // The equipment of the profile the app is filtering by, or nothing when filtering is off.
 function activeEquipment(S) {
   if (!S.equipFilterOn) return [];
@@ -540,12 +543,12 @@ const targetOf = en => (en.target && typeof en.target === 'object'
   : null);
 
 /** One older workout as a summary: what was done, the top set, whether targets were hit. */
-function compactWorkout(w) {
+function compactWorkout(w, S) {
   return {
     d: day(w.d),
     name: word(w.name, NAME_MAX),
     minutes: w.end && w.start ? Math.round((w.end - w.start) / 60000) : null,
-    prs: list(w.prs).length,
+    prs: prCount(S, w),
     compact: true,
     entries: entriesOf(w).map(en => {
       const sets = setsOf(en).filter(s => !isWarmupSet(s)).map(cleanSet);
@@ -569,14 +572,14 @@ function compactWorkout(w) {
 }
 
 /** One workout, reduced to what a coach reads. */
-function cleanWorkout(w) {
+function cleanWorkout(w, S) {
   return {
     d: day(w.d),
     name: word(w.name, NAME_MAX),
     minutes: w.end && w.start ? Math.round((w.end - w.start) / 60000) : null,
     ...(w.rating ? { rating: typeof w.rating === 'number' ? w.rating : text(String(w.rating), 20) } : {}),
     ...(w.note ? { note: String(w.note).slice(0, NOTE_MAX) } : {}),
-    prs: list(w.prs).length,
+    prs: prCount(S, w),
     entries: entriesOf(w).map(en => ({
       id: ident(en.id),
       name: libraryName(en.id),
@@ -599,10 +602,10 @@ const MAX_SETS_PER_ENTRY = 30;
 const MAX_ENTRIES_TODAY = 40;
 
 /** The session running on the phone as the question is asked, bounded like a logged one. */
-function cleanToday(a) {
+function cleanToday(a, S) {
   if (!a || typeof a !== 'object' || !Array.isArray(a.entries)) return null;
   const w = { ...a, entries: a.entries.filter(en => en && typeof en === 'object').slice(0, MAX_ENTRIES_TODAY), end: null };
-  const out = cleanWorkout(w);
+  const out = cleanWorkout(w, S);
   out.minutes = num(a.minutes) ?? null;
   return out;
 }
@@ -656,7 +659,7 @@ export function workoutMeta(S, workoutId) {
     id: w.id || null, d: w.d, name: w.name || null,
     minutes: w.end && w.start ? Math.round((w.end - w.start) / 60000) : null,
     vol: Number.isFinite(w.vol) ? Math.round(w.vol) : Math.round(vol),
-    sets, prs: (w.prs || []).length
+    sets, prs: prCount(S, w)
   };
 }
 
@@ -765,8 +768,8 @@ export function build(S, opts = {}) {
       const all = (S.workouts || []).filter(x => x && x.d);
       const idx = all.indexOf(w);
       const previous = all.slice(0, idx).filter(x => x.name && x.name === w.name).slice(-3);
-      p.session = { id: ident(w.id) || null, ...cleanWorkout(w) };
-      p.previous = previous.map(cleanWorkout);
+      p.session = { id: ident(w.id) || null, ...cleanWorkout(w, S) };
+      p.previous = previous.map(x => cleanWorkout(x, S));
       const inSession = new Set(entriesOf(w).map(en => ident(en.id)));
       const agg = aggregates(S, [w]);
       p.aggregates = { ...agg, exercises: agg.exercises.filter(e => inSession.has(e.id)) };
@@ -791,10 +794,10 @@ export function build(S, opts = {}) {
     p.window = {
       from: day(workouts[0]?.d),
       to: day(workouts[workouts.length - 1]?.d),
-      workouts: workouts.map((w, i) => (i >= detailFrom ? cleanWorkout(w) : compactWorkout(w)))
+      workouts: workouts.map((w, i) => (i >= detailFrom ? cleanWorkout(w, S) : compactWorkout(w, S)))
     };
     p.aggregates = aggregates(S, workouts);
-    const today = cleanToday(opts.today);
+    const today = cleanToday(opts.today, S);
     if (today) p.today = today;
     // Four weeks of weigh-ins, typed in or synced from Apple Health / Health Connect (they land in
     // the same S.bodyweight). Without them "what do I weigh?" got "I don't know your weight" while
@@ -818,7 +821,7 @@ export function build(S, opts = {}) {
     // can name exactly which one), the last few sessions for the usual loads, and candidates
     // like the exercise asked about (same muscle first) to swap to. The server never holds the
     // running session; the phone sends it, bounded here like a logged one.
-    const today = cleanToday(opts.today);
+    const today = cleanToday(opts.today, S);
     if (today) today.entries = today.entries.map((en, i) => ({ i, ...en }));
     p.today = today;
     const at = Number.isInteger(opts.focus?.entry) ? opts.focus.entry : -1;
@@ -829,7 +832,7 @@ export function build(S, opts = {}) {
     } : null;
     if (opts.note) p.userNote = String(opts.note).slice(0, MAX_NOTE_CHARS);
     const recent = (S.workouts || []).filter(w => w && w.d).slice(-ADAPT_RECENT);
-    p.window = { workouts: recent.map(compactWorkout) };
+    p.window = { workouts: recent.map(w => compactWorkout(w, S)) };
     p.library = swapSlice(S, p.coachProfile?.equipment?.length ? p.coachProfile.equipment : (p.gym?.equipment || []), entry?.id, {
       keep: (today?.entries || []).map(en => en.id), max: 36
     });
@@ -839,7 +842,7 @@ export function build(S, opts = {}) {
     p.window = {
       from: day(workouts[0]?.d),
       to: day(workouts[workouts.length - 1]?.d),
-      workouts: workouts.map((w, i) => (i >= detailFrom ? cleanWorkout(w) : compactWorkout(w)))
+      workouts: workouts.map((w, i) => (i >= detailFrom ? cleanWorkout(w, S) : compactWorkout(w, S)))
     };
     p.aggregates = aggregates(S, workouts);
     p.bodyweight = { goal: num(S.targetW) ?? null, ...dailyOf(S), series: weighIns(S, p.window.from, null) };

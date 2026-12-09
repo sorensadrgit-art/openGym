@@ -6117,4 +6117,8 @@ export default {
   "Left out.": "کنار گذاشته شد.",
   "Not understood. Left out.": "فهمیده نشد. کنار گذاشته شد.",
   "Nothing understood yet.": "هنوز چیزی فهمیده نشده.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "کنار گذاشتن از آمار",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "ست‌هایش در تاریخچه می‌مانند و هنوز وزنه‌هایت را جلو می‌برند، اما نمودارها، جمع‌ها و رکوردها آن‌ها را حساب نمی‌کنند.",
+  "Left out of statistics": "کنار گذاشته از آمار",
 }

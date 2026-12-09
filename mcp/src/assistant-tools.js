@@ -27,6 +27,7 @@ import { fatigueStateOf, fatigueRecoveryMs } from '../../frontend/src/lib/recove
 import { activityStimuli } from '../../frontend/src/lib/activities.js'
 import { MUSCLES } from '../../frontend/src/lib/muscles.js'
 import { setsDone } from '../../frontend/src/lib/history.js'
+import { statsS } from '../../frontend/src/lib/stats-exclude.js'
 import { streakInfo } from '../../frontend/src/lib/streak.js'
 import { scheduleModeOf } from '../../frontend/src/lib/rotation.js'
 
@@ -273,12 +274,15 @@ export const getTrainingSummaryTool = {
     const today = asked || ahead || at.today
     const rows = Array.from({ length: weeks }, (_, i) => {
       const from = shiftDay(today, -(i * 7 + 6)), to = shiftDay(today, -(i * 7))
-      const mine = (S.workouts || []).filter(w => typeof w?.d === 'string' && w.d >= from && w.d <= to)
+      const inWeek = ws => (ws || []).filter(w => typeof w?.d === 'string' && w.d >= from && w.d <= to)
+      const mine = inWeek(S.workouts)
       const ms = mine.reduce((sum, w) => sum + (w.end && w.start && w.end > w.start ? w.end - w.start : 0), 0)
       return {
         from, to,
         sessions: mine.length,
-        sets_done: mine.reduce((sum, w) => sum + (setsDone(w) || 0), 0),
+        // Sets done is a total: an exercise left out of statistics (R10) is not in it. Sessions,
+      // minutes, days and the streak count the workout, so they read the log as it is.
+      sets_done: inWeek(statsS(S).workouts).reduce((sum, w) => sum + (setsDone(w) || 0), 0),
         minutes: Math.round(ms / 60000),
         days_trained: [...new Set(mine.map(w => w.d))].sort(),
       }

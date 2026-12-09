@@ -6117,4 +6117,8 @@ export default {
   "Left out.": "Vynecháno.",
   "Not understood. Left out.": "Nepochopeno. Vynecháno.",
   "Nothing understood yet.": "Zatím nic nepochopeno.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "Vynechat ze statistik",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Jeho série zůstávají v historii a dál posouvají vaše váhy, ale grafy, součty a rekordy je přeskakují.",
+  "Left out of statistics": "Vynecháno ze statistik",
 }

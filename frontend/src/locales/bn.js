@@ -6230,4 +6230,8 @@ export default {
   "Left out.": "বাদ দেওয়া হলো।",
   "Not understood. Left out.": "বোঝা যায়নি। বাদ দেওয়া হলো।",
   "Nothing understood yet.": "এখনো কিছু বোঝা যায়নি।",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "স্ট্যাটস থেকে বাদ দিন",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "এর সেটগুলো ইতিহাসে থাকে এবং আপনার ওজন এখনও বাড়ায়, তবে চার্ট, মোট হিসাব আর রেকর্ডে এগুলো ধরা হয় না।",
+  "Left out of statistics": "স্ট্যাটস থেকে বাদ",
 }

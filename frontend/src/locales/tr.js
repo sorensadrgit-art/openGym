@@ -6151,4 +6151,8 @@ export default {
   "Left out.": "Atlandı.",
   "Not understood. Left out.": "Anlaşılmadı. Atlandı.",
   "Nothing understood yet.": "Henüz bir şey anlaşılmadı.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "İstatistiklerin dışında tut",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Setleri geçmişte kalır ve ağırlıklarını ilerletmeye devam eder, ama grafikler, toplamlar ve rekorlar onları atlar.",
+  "Left out of statistics": "İstatistiklerin dışında",
 }

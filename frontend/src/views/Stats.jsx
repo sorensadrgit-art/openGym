@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { countedS } from '../lib/counted-log.js'
+import { countedS, trainingS } from '../lib/counted-log.js'
 import { dayPhotosOf, serverTakesDayPhotos } from '../lib/day-photos.js'
 import { EXIDX, matchExercise, betterWeight, isAssisted } from '../lib/exercises.js'
 import { lastBW, setLabel, modeOf, effortOf, entriesForExercise, metricEntriesForExercise, metricModeForEntry, bestWeightForEntry, completedRepsOf, workoutDay, workoutAt, lifetimeVolume } from '../lib/history.js'
@@ -235,7 +235,9 @@ const SET_STATUS = { below: () => t('room for more'), in: () => t('in range'), a
    (a week, or the weekly average of a longer window), Planned the sets your plan programs in a
    week. This week's plan rides along on the Completed bars as a tick, so the old "11/11 · 100%"
    is still there to read. Fatigue and Strength stay one tap away in the same card. */
-function MusclesCard({ S, planFocus = false }) {
+// `training`: the log with the exercises left out of statistics still in it (lib/counted-log.js
+// trainingS). Fatigue reads it: a lift left out of the numbers still tired the muscles (R10).
+function MusclesCard({ S, training = S, planFocus = false }) {
   const nav = useNavigate()
   const [view, setView] = useState('sets')
   const [mode, setMode] = useState(planFocus ? 'planned' : 'done')
@@ -250,7 +252,8 @@ function MusclesCard({ S, planFocus = false }) {
   const workouts = S.workouts
   const bodyweightKg = useMemo(() => profileBodyweightKg(S), [S.bodyweight, S.unit])
   // Runs and matches (lib/activities.js) load the muscles they use, next to the workouts.
-  const fatigue = useMemo(() => fatigueOf(workouts, now, { bodyweightKg, unit: S.unit, activities: activityStimuli(S, now) }), [workouts, now, bodyweightKg, S.unit, S.activities, S.activityRecovery]) // eslint-disable-line react-hooks/exhaustive-deps
+  const trainedWorkouts = training.workouts
+  const fatigue = useMemo(() => fatigueOf(trainedWorkouts, now, { bodyweightKg, unit: S.unit, activities: activityStimuli(S, now) }), [trainedWorkouts, now, bodyweightKg, S.unit, S.activities, S.activityRecovery]) // eslint-disable-line react-hooks/exhaustive-deps
   const strength = useMemo(() => strengthOf(workouts, now, { bodyweightKg, unit: S.unit }), [workouts, now, bodyweightKg, S.unit])
   const muscleExercises = useMemo(() => (sel ? strengthExerciseRowsForMuscle(S, now, sel) : []), [S, now, sel, lang])
   const lastTrained = useMemo(() => latestMuscleTraining(workouts), [workouts])
@@ -647,8 +650,11 @@ export function StatsIndex({ sections }) {
 
 export default function Stats() {
   const nav = useNavigate()
-  // Exercises kept out of progression are kept out of the statistics too (lib/counted-log.js).
-  const S = countedS(useStore(s => s.S))
+  // Exercises kept out of progression are kept out of the statistics too (lib/counted-log.js), and
+  // so are the ones left out of statistics (R10, lib/stats-exclude.js), except from fatigue.
+  const raw = useStore(s => s.S)
+  const S = countedS(raw)
+  const training = trainingS(raw)
   const photoUser = useStore(s => s.user)
   const photoConfig = useStore(s => s.config)
   const [range, setRange] = useState(90)
@@ -1125,7 +1131,7 @@ export default function Stats() {
         scroll finds it. /stats?section=lifts (and body, effort) opens on that part. */}
     <StatsIndex sections={sections} />
 
-    {(workouts.length > 0 || Object.keys(loadOfWeeklyPlan(S)).length > 0) && <MusclesCard S={S} planFocus={planFocus} />}
+    {(workouts.length > 0 || Object.keys(loadOfWeeklyPlan(S)).length > 0) && <MusclesCard S={S} training={training} planFocus={planFocus} />}
     {/* Beginner to Elite for the main lifts (lib/strength-level.js); hidden without a weigh-in. */}
     {workouts.length > 0 && on('strength') && <StrengthLevelsCard S={S} />}
     {/* Lifts stuck at one weight for three sessions or more (O13, lib/plateaus.js); hidden without any. */}

@@ -18,6 +18,9 @@
 // above are rep work with a load or with reps. Holds, carries and cardio have their own four
 // (round 3, R4): the longest hold, the longest distance, the longest duration and the best pace,
 // read by lib/motion-records.js with the same rules, and marked through entryRecords alike.
+// An exercise left out of statistics and records (R10, lib/stats-exclude.js) has no baseline, so it
+// earns no trophy, no hint and no session rank; switched back on, its whole history counts again.
+import { isStatsExcluded } from './stats-exclude.js'
 import { isWarmupRow, isSideSet, isRecoveryBlockEntry } from './workout-model.js'
 import { MOTION_KINDS, motionBaseline, motionKindsOf, foldMotion, motionRowMode, motionAny } from './motion-records.js'
 import { metricRowsForEntry, workoutAt, bestWeightFor } from './history.js'
@@ -63,6 +66,8 @@ const cache = new WeakMap()
  * `motion` is the hold, carry and cardio bests (lib/motion-records.js motionBaseline).
  */
 export function recordBaseline(H, exId, { as = 'as', formula = DEFAULT_FORMULA } = {}) {
+  // Before the cache: switching it is no change to the history the cache is keyed on.
+  if (isStatsExcluded(H, exId)) return emptyBaseline(exId)
   const ws = H?.workouts
   if (!Array.isArray(ws) || exId == null) return emptyBaseline(exId)
   let byKey = cache.get(ws)
@@ -295,7 +300,7 @@ const RANK_SHOWN = 5
  * the exercise (no loaded reps, an assistance machine) or is not in the history.
  */
 export function sessionRank(S, w, exId, { as, formula } = {}) {
-  if (!w) return null
+  if (!w || isStatsExcluded(S, exId)) return null
   // The workout is found by its id, not its time: two backfilled sessions can share a start.
   const ws = Array.isArray(S?.workouts) ? S.workouts : []
   const same = x => x === w || (w.id != null && x?.id === w.id)

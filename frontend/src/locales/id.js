@@ -6116,4 +6116,8 @@ export default {
   "Left out.": "Dilewati.",
   "Not understood. Left out.": "Tidak dipahami. Dilewati.",
   "Nothing understood yet.": "Belum ada yang dipahami.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "Kecualikan dari statistik",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Set-setnya tetap ada di riwayat dan tetap menaikkan beban Anda, tetapi grafik, total, dan rekor tidak menghitungnya.",
+  "Left out of statistics": "Dikecualikan dari statistik",
 };

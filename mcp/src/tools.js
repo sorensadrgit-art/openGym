@@ -25,6 +25,8 @@ import { buildSessionEntries, startsFromLast } from '../../frontend/src/lib/sess
 import { programmesOf, programmeStatus, programmeRoutineIds, advanceOf } from '../../frontend/src/lib/programmes.js'
 import { readingsOf, dailyModeOf } from '../../frontend/src/lib/weigh-ins.js'
 import { setVideosOf, setVideoCount } from '../../frontend/src/lib/set-videos.js'
+// An exercise left out of statistics and records (R10): the app's own rule, read the same way.
+import { statsS, statsPrs, isStatsExcluded } from '../../frontend/src/lib/stats-exclude.js'
 
 /* ---------- helpers ---------- */
 
@@ -89,7 +91,9 @@ export function entryView(e, S, speedUnit = speedUnitOf(S)) {
     })),
     // How many of its sets have a form video (frontend lib/set-videos.js) — the count only. The
     // videos themselves, their files and their refs never reach a client of this server.
-    ...(formVideos(e) ? { form_videos: formVideos(e) } : {})
+    ...(formVideos(e) ? { form_videos: formVideos(e) } : {}),
+    // Left out of statistics and records (R10): the sets are the log and stay; the app marks it so.
+    ...(isStatsExcluded(S, e.id) ? { left_out_of_statistics: true } : {})
   }
 }
 const formVideos = e => (Array.isArray(e?.sets) ? e.sets.reduce((n, s) => n + setVideosOf(s).length, 0) : 0)
@@ -326,7 +330,8 @@ export const listWorkouts = {
         volume: workoutVolume(w),
         duration_ms: w.end && w.start ? (w.end - w.start) : null,
         duration: w.end && w.start ? friendlyDuration(w.end - w.start) : null,
-        prs: (w.prs || []).length,
+        // The PRs the app counts (R10): an exercise left out of statistics sets none.
+        prs: statsPrs(S, w).length,
         bodyweight_at_workout: w.bw || null,
         // The gym (equipment profile) it was done at, since 1.4.4; null before, or with no gyms.
         gym: gymOf(w)
@@ -389,7 +394,7 @@ export const getWorkout = {
       sets_done: setsDone(w),
       sets_planned: setUnitsTotal(w.entries),
       duration: w.end && w.start ? friendlyDuration(w.end - w.start) : null,
-      prs: (w.prs || []).map(id => {
+      prs: statsPrs(S, w).map(id => {
         const ex = exerciseOf(id, S)
         return ex.missing ? id : ex.n
       }),
@@ -466,7 +471,9 @@ export const estimate1rm = {
       const unknown = !!ex.missing && !trainedAtAll
       // w/r (not weight/reps) matches pr_table and entry-view — every set in the API surface uses the same couple.
       return {
-        exercise: { id: exercise_id, name: ex.n, body_part: ex.bp || null, ...(unknown ? { unknown: true } : {}) },
+        // Asked for by id, it answers from the exercise's own history (as its history sheet does), and
+        // says when the lifter left it out of statistics and records (R10): the PR table skips it.
+        exercise: { id: exercise_id, name: ex.n, body_part: ex.bp || null, ...(unknown ? { unknown: true } : {}), ...(isStatsExcluded(S, exercise_id) ? { left_out_of_statistics: true } : {}) },
         formula: f,
         formula_note: `Estimates use the ${f} formula. Cap at ${REP_CAP} reps applies; r=1 is treated as the measurement, not an estimate.`,
         best: best ? { est: best.est, w: best.w, r: best.r, date: best.d } : null,
@@ -482,7 +489,7 @@ export const estimate1rm = {
     return {
       formula: f,
       formula_note: `Estimates use the ${f} formula. Cap at ${REP_CAP} reps applies; r=1 is treated as the measurement, not an estimate.`,
-      pr_table: prTable(S, f)
+      pr_table: prTable(statsS(S), f)
     }
   }
 }
@@ -506,7 +513,9 @@ export const muscleBalance = {
     const cutoff = period === 'week' ? midnightDaysBack(6)
       : period === 'month' ? midnightDaysBack(29)
         : Number.NEGATIVE_INFINITY
-    const workouts = (S.workouts || []).filter(w => workoutAt(w) >= cutoff)
+    // An exercise left out of statistics (R10) leaves the muscle picture, as on the Stats map; its
+    // workout stays, emptied, so workouts_in_period still counts it.
+    const workouts = (statsS(S).workouts || []).filter(w => workoutAt(w) >= cutoff)
     // loadOf() resolves each entry through EXIDX, which holds the catalogue only, so a
     // custom exercise's sets score zero here. Attaching the custom itself lets loadOf's own
     // `historical` branch resolve it. Only a *found* custom: exOr's miss placeholder carries

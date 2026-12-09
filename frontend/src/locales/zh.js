@@ -6151,4 +6151,8 @@ export default {
   "Left out.": "已略过。",
   "Not understood. Left out.": "无法识别。已略过。",
   "Nothing understood yet.": "还没有识别出任何内容。",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "不计入统计",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "组数仍保留在历史中，也照样推进你的重量，但图表、总计和纪录都不会计入。",
+  "Left out of statistics": "未计入统计",
 }

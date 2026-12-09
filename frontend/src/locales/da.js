@@ -6091,4 +6091,8 @@ export default {
   "Left out.": "Springes over.",
   "Not understood. Left out.": "Ikke forstået. Springes over.",
   "Nothing understood yet.": "Intet forstået endnu.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "Udelad fra statistik",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Sættene bliver i historikken og flytter stadig dine vægte, men grafer, totaler og rekorder springer dem over.",
+  "Left out of statistics": "Udeladt fra statistik",
 }

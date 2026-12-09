@@ -4639,5 +4639,7 @@ export const PT_BR_OVERRIDES = {
   "Left out.": "Fica de fora.",
   "Not understood. Left out.": "Não entendido. Fica de fora.",
   "Nothing understood yet.": "Nada entendido ainda.",
+  // Leave out of statistics (R10): pt-PT uses "continuam a fazer avançar" and "ignoram-nas" (European).
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "As séries ficam no histórico e ainda fazem seus pesos avançarem, mas gráficos, totais e recordes as ignoram.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

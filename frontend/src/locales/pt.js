@@ -6151,4 +6151,8 @@ export default {
   "Left out.": "Fica de fora.",
   "Not understood. Left out.": "Não percebido. Fica de fora.",
   "Nothing understood yet.": "Ainda nada percebido.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "Deixar fora das estatísticas",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "As séries ficam no histórico e continuam a fazer avançar os seus pesos, mas os gráficos, os totais e os recordes ignoram-nas.",
+  "Left out of statistics": "Fora das estatísticas",
 }

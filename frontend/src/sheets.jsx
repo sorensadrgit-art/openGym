@@ -95,6 +95,7 @@ import { mUnitOf, toLen, fromLen, lenLabel, distanceStepOf, M_PER_YD } from './l
 import { clampIncline, inclineFits, INCLINE_MAX, INCLINE_STEP, clampLevel, levelFits, LEVEL_MAX } from './lib/incline.js'
 import { savedEntryRecords, repRecordTable, liveRecordsOn, sessionRank, sessionRankText } from './lib/set-records.js'
 import { goalOf, withExGoal, goalProgress } from './lib/ex-goals.js'
+import { isStatsExcluded, withStatsOff, statsPrs } from './lib/stats-exclude.js'
 import { goalLineText } from './components/ExGoalLine.jsx'
 import { RecordBadge, recordKindLabel } from './components/SetRecord.jsx'
 import { motionRecordList, motionRecordValue } from './lib/motion-records.js'
@@ -1078,6 +1079,20 @@ function GymSplitRow({ ex }) {
   </>
 }
 
+/* ============================ left out of statistics (R10) ============================ */
+// A test lift, a rehab movement or a one-off class that would skew the charts (lib/stats-exclude.js).
+// Per exercise, not per plan, so it writes straight to S.exStatsOff like the weight unit below.
+function StatsOffRow({ ex }) {
+  const st = useStore(s => s.S)
+  const on = isStatsExcluded(st, ex.id)
+  return <div className="sect-b" style={{ margin: '8px 0 18px' }}>
+    <Row icon="chart" iconTint="var(--orange)" title={t('Leave out of statistics')}
+      subtitle={t('Its sets stay in History and still move your weights, but charts, totals and records skip them.')}>
+      <Switch checked={on} aria-label={t('Leave out of statistics')} onChange={v => update(s => { s.exStatsOff = withStatsOff(s.exStatsOff, ex.id, v) })} />
+    </Row>
+  </div>
+}
+
 /* ============================ weight unit ============================ */
 // An exercise's own weight unit (#657, lib/ex-unit.js): lb dumbbells next to kg plates. Per
 // exercise, not per plan, so it writes straight to S.exUnit like the plate loading below it.
@@ -1895,6 +1910,8 @@ function ExerciseDetail({ ex, close }) {
           <DbLoadPicker ex={ex} value={dbLoadFor(st, ex.id)}
             onChange={v => update(s => { s.dbLoad = withDbLoad(s.dbLoad, ex.id, v) })} />
         </>}
+        {/* Left out of statistics and records (R10): every kind of exercise, a class or a run too. */}
+        {!ex.missing && <StatsOffRow ex={ex} />}
         <ExerciseAliasesEditor key={ex.id} ex={ex} />
         {/* Your own photo or video on a built-in exercise (#259, #534): shown instead of the
             animation or beside it, private to your account (components/OwnExerciseMedia.jsx). */}
@@ -1999,6 +2016,8 @@ function ExerciseHistory({ exId }) {
   return <>
     <h3 className={exerciseNameClass(ex)} style={{ marginBottom: 2 }}>{exerciseNameFor(ex)}</h3>
     <div className="muted small" style={{ marginBottom: 10 }}>{t('Exercise history')} · {tn('{0} session', '{0} sessions', h.total)}</div>
+    {/* Its own history shows every set; it only says the statistics leave them out (R10). */}
+    {isStatsExcluded(raw, exId) && <div className="noprog stats-off"><Icon name="chart" /><span>{t('Left out of statistics')}</span></div>}
     {/* Only reps work with a load produces an estimate, so the toggle is absent for the rest. */}
     {places.length > 1 && <div className="chips" style={{ marginBottom: 8 }}>
       <button type="button" className={'chip nocap' + (!placeOn ? ' on' : '')} aria-pressed={!placeOn} onClick={() => setPlace('')}>{t('All gyms')}</button>
@@ -4226,9 +4245,13 @@ function WorkoutDetail({ w, close }) {
     // (.tap-main), and the picture is its own button above it for the exercise's details.
     return <div key={i} className="row wd-ex tap-host" style={{ alignItems: 'flex-start' }}>
       {ex && <button type="button" className="wd-thumb" aria-label={nameIn(exerciseNameText(ex), t('Details'))} aria-haspopup="dialog" onClick={() => exerciseDetailSheet(ex)}><Thumb ex={ex} /></button>}
-      <button type="button" className="grow item-open tap-main" aria-haspopup="dialog" onClick={() => exerciseHistorySheet(e.id)}><span className={`tt ${exerciseNameClass(ex)}`} style={{ fontWeight: 600 }}>{nameOf(e)} {w.prs && w.prs.includes(e.id) && <span className="pr"><Icon name="trophy" />PR</span>}</span>
+      <button type="button" className="grow item-open tap-main" aria-haspopup="dialog" onClick={() => exerciseHistorySheet(e.id)}><span className={`tt ${exerciseNameClass(ex)}`} style={{ fontWeight: 600 }}>{nameOf(e)} {statsPrs(st, w).includes(e.id) && <span className="pr"><Icon name="trophy" />PR</span>}</span>
         {/* An exercise in a unit of its own (#657) reads in it, and says which. */}
         <span className="ss">{detailSets(e)}{exUnitTag(st, e.id)}</span>
+        {/* The sets stay in the log; the statistics leave this exercise out (R10, lib/stats-exclude.js). */}
+        {isStatsExcluded(st, e.id) && <span className="small dim" style={{ marginTop: 3 }}>
+          <Icon name="chart" style={{ fontSize: 'var(--fs-caption)', marginInlineEnd: 4, verticalAlign: '-1px' }} />{t('Left out of statistics')}
+        </span>}
         {rankText && <span className="small wd-rank" style={{ marginTop: 3, color: 'var(--gold-ink)' }}>
           <Icon name="trophy" style={{ fontSize: 'var(--fs-caption)', marginInlineEnd: 4, verticalAlign: '-1px' }} />{rankText}
         </span>}
@@ -4526,7 +4549,7 @@ export function WorkoutRow({ w, onClick, tour }) {
     <div className="grow"><div className="tt">{w.name}</div>
       <div className="ss">{[fmtDate(w.d, true), ...durPart(w.end - w.start), tn('{0} set', '{0} sets', setsDone(w)), fmtVol(sessionVolume(w, st), st.unit)].join(' · ')}</div></div>
     {mediaN > 0 && <span className="wrow-media" title={tn('{0} photo or video', '{0} photos or videos', mediaN)} aria-label={tn('{0} photo or video', '{0} photos or videos', mediaN)}><Icon name="image" />{mediaN}</span>}
-    {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
+    {statsPrs(st, w).length > 0 && <span className="pr"><Icon name="trophy" />{statsPrs(st, w).length} PR</span>}
     <Icon name="chevronRight" className="chev" />
   </div>
 }

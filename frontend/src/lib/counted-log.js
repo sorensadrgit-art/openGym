@@ -13,8 +13,14 @@
 //
 // A mobility or cool-down block (N19, workout-model.js isRecoveryBlockEntry) is left out even in a
 // deload routine's workout: the deload's sets are training done, a stretch is not.
+//
+// An exercise left out of statistics and records (R10, lib/stats-exclude.js) is left out here as
+// well, after the rest: its workouts stay, even with nothing left in them, because a workout done
+// is still a workout done. `trainingS` is the log without that last step, for what reads the
+// training the body did (recovery and fatigue on the Stats screen).
 import { entryExcluded, entryRoutineId, workoutVolume } from './history.js'
 import { isRecoveryBlockEntry } from './workout-model.js'
+import { statsS } from './stats-exclude.js'
 
 const byS = new WeakMap()
 
@@ -39,12 +45,19 @@ export function countedWorkouts(workouts, routines = []) {
   return changed ? out : workouts
 }
 
-/** `S` with its workouts counted, the same object while nothing is kept out. Kept per copy of S. */
-export function countedS(S) {
+/**
+ * `S` with its workouts counted, exercises left out of statistics included: the same object while
+ * nothing is kept out. Kept per copy of S.
+ */
+export function trainingS(S) {
   if (!S || typeof S !== 'object') return S
-  if (byS.has(S)) return byS.get(S)
+  const hit = byS.get(S)
+  if (hit && hit.ws === S.workouts && hit.rs === S.routines) return hit.res
   const ws = countedWorkouts(S.workouts, S.routines)
   const res = ws === S.workouts ? S : { ...S, workouts: ws }
-  byS.set(S, res)
+  byS.set(S, { ws: S.workouts, rs: S.routines, res })
   return res
 }
+
+/** `S` as the statistics read it: counted, and without the exercises left out of statistics. */
+export const countedS = S => statsS(trainingS(S))

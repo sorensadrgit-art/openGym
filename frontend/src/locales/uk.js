@@ -6148,4 +6148,8 @@ export default {
   "Left out.": "Пропущено.",
   "Not understood. Left out.": "Не зрозуміло. Пропущено.",
   "Nothing understood yet.": "Поки нічого не зрозуміло.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "Не враховувати в статистиці",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Його підходи лишаються в історії й далі просувають ваші ваги, але графіки, підсумки та рекорди їх пропускають.",
+  "Left out of statistics": "Не враховується в статистиці",
 }

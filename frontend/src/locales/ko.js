@@ -6151,4 +6151,8 @@ export default {
   "Left out.": "빠집니다.",
   "Not understood. Left out.": "이해하지 못했습니다. 빠집니다.",
   "Nothing understood yet.": "아직 이해한 내용이 없습니다.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "통계에서 제외",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "세트는 기록에 남고 무게 진행에도 계속 반영되지만, 차트, 합계, 개인 기록에서는 빠집니다.",
+  "Left out of statistics": "통계에서 제외됨",
 }

@@ -6142,4 +6142,8 @@ export default {
   "Left out.": "Praleista.",
   "Not understood. Left out.": "Nesuprasta. Praleista.",
   "Nothing understood yet.": "Kol kas nieko nesuprasta.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "Neįtraukti į statistiką",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Jo serijos lieka istorijoje ir toliau kelia jūsų svorius, bet grafikai, sumos ir rekordai jų neskaičiuoja.",
+  "Left out of statistics": "Neįtraukta į statistiką",
 }

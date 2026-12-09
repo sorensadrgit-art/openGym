@@ -6162,4 +6162,8 @@ export default {
   "Left out.": "ข้ามไป",
   "Not understood. Left out.": "ไม่เข้าใจ ข้ามไป",
   "Nothing understood yet.": "ยังไม่เข้าใจบรรทัดใดเลย",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "ไม่นับในสถิติ",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "เซ็ตของท่านี้ยังอยู่ในประวัติและยังช่วยปรับน้ำหนักของคุณ แต่กราฟ ยอดรวม และสถิติสูงสุดจะไม่นับรวม",
+  "Left out of statistics": "ไม่นับในสถิติ",
 }
