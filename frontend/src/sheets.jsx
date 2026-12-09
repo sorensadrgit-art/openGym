@@ -5440,7 +5440,8 @@ function doFinishWorkout() {
       const touched = [...new Set([...(replaced?.entries || []), ...w.entries].map(e => e?.id).filter(id => id != null))]
       s.workouts = rebuildPrHistory(completeBackfill(s.workouts, A, w), touched, w)
       shown = s.workouts.find(x => x === w || (w.id != null && x.id === w.id)) || w
-      prs.push(...[...(shown.prs || [])])
+      // Not the record of an exercise left out of statistics (R10, lib/stats-exclude.js).
+      prs.push(...statsPrs(st, shown))
     } else {
       w.entries.forEach(e => {
         const mx = bestWeightForEntry(e)

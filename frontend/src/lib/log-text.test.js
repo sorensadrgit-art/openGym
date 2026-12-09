@@ -6,6 +6,8 @@ import { EXIDX } from './exercises.js'
 import { _setLangState, exerciseNameFor } from './i18n-core.js'
 import { setsDone } from './history.js'
 import de from '../exercise-names/de.js'
+import deUi from '../locales/de.js'
+import arUi from '../locales/ar.js'
 
 const profile = (over = {}) => ({ unit: 'kg', workouts: [], routines: [], customEx: [], exWeights: {}, exAliases: {}, ...over })
 const read = (text, S = profile(), opts) => readLogText(S, text, opts)
@@ -187,6 +189,35 @@ describe('Copy as text reads back', () => {
     expect(curl.sg).toBeTruthy()
     expect(pull.sg).toBe(curl.sg)
     expect(plank).toMatchObject({ id: '0463', mode: 'time', sets: [{ sec: 45, w: 0 }] })
+  })
+
+  // The heading's second line is the app's own facts (duration, volume, body weight): read and
+  // dropped without a word, never a note, a name or an exercise, in whatever language it was copied.
+  const factsOf = text => text.split('\n')[1]
+  const silent = (wk, S0 = S) => {
+    const text = workoutText(wk, { unit: S0.unit || 'kg', nameOf, state: S0 })
+    const r = read(text, S0)
+    expect(r.items.some(i => i.text === factsOf(text) || i.text?.includes(factsOf(text)))).toBe(false)
+    expect(r.items.filter(i => !['exercise', 'name', 'note'].includes(i.kind))).toEqual([])
+    expect(r.note).toBe(wk.note || '')
+    return r
+  }
+
+  it('drops the facts line of the heading without a word', () => {
+    expect(silent(w).name).toBe('Push')
+    // over an hour, with a body weight
+    expect(exercises(silent({ ...w, end: 75 * 60000, bw: 80.5 }))).toHaveLength(4)
+    // an import without a clock has the volume alone, and a profile in lb
+    silent({ ...w, start: 0, end: 0 }, profile({ unit: 'lb' }))
+    // a big volume, with a thousands separator
+    silent({ ...w, vol: 12345.5 })
+  })
+
+  it('drops the facts line in the language it was copied in', () => {
+    _setLangState('de', deUi, null, de, false)
+    expect(silent({ ...w, end: 75 * 60000, bw: 80.5, vol: 12345.5 }).name).toBe('Push')
+    _setLangState('ar', arUi, null, null, false)
+    expect(silent({ ...w, end: 75 * 60000, bw: 80.5, vol: 12345.5 }).name).toBe('Push')
   })
 
   it('reads back in the language it was copied in', () => {

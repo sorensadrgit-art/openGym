@@ -198,6 +198,20 @@ test('the summary: streak, this week, flags only where their category is shared'
   assert.equal(summarize(S, { metrics: 'view' }, { today: '2026-11-05' }).flags.find(f => f.kind === 'pr').ex, undefined);
 });
 
+test('a record of an exercise left out of statistics (R10) is none in the summary and the workout list', () => {
+  const S = {
+    unit: 'kg', exStatsOff: { squat: { off: true, _ts: 1 } },
+    workouts: [{ id: 'w1', d: '2026-11-03', prs: ['squat', 'bench'], entries: [{ id: 'squat', sets: [] }, { id: 'bench', sets: [] }] },
+      { id: 'w2', d: '2026-11-04', prs: ['squat'], entries: [{ id: 'squat', sets: [] }] }],
+  };
+  const all = { metrics: 'view', workouts: 'view' };
+  const s = summarize(S, all, { today: '2026-11-05' });
+  assert.deepEqual(s.flags.find(f => f.kind === 'pr'), { kind: 'pr', n: 1, ex: ['bench'] });
+  assert.deepEqual(project(S, all, { today: '2026-11-05' }).workouts.list.map(w => w.prs), [[], ['bench']]);
+  // Nothing left out: every stored record shows, as before.
+  assert.deepEqual(project({ ...S, exStatsOff: { squat: { off: false, _ts: 2 } } }, all, { today: '2026-11-05' }).workouts.list.map(w => w.prs), [['squat'], ['squat', 'bench']]);
+});
+
 test('streak weeks follow the freeze rule; missed days skip excused ones', () => {
   const S = { workouts: ['2026-09-28', '2026-10-05', '2026-10-12', '2026-10-19', '2026-11-02'].map(d => ({ d })) };
   assert.equal(weekOf('2026-11-05', S), '2026-11-02');

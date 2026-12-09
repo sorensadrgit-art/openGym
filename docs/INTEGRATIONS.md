@@ -166,7 +166,9 @@ exercises with 50 sets each; `note` is cut at 500 characters.
 }
 ```
 
-`weight` and `reps` are the heaviest work set of that exercise in the workout.
+`weight` and `reps` are the heaviest work set of that exercise in the workout. An exercise you leave out of
+statistics ("Leave out of statistics" on its sheet) is never a record here, nor in `records` of
+`workout.finished`; a workout whose only record is one of those sends no `workout.pr`.
 
 **`weighin.logged`**
 

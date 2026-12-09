@@ -67,6 +67,7 @@ import { workoutCoachSheet } from '../components/WorkoutCoachSheet.jsx'
 import { splitLabel } from '../lib/gym-split.js'
 import { hasConsent } from '../lib/coach.js'
 import { sessionNoProg, setSessionNoProg, setEntryNoProg, joinSessionNoProg } from '../lib/session-noprog.js'
+import { isStatsExcluded } from '../lib/stats-exclude.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
 import { bestSetFor, bestSetIn } from '../lib/exercise-history.js'
@@ -1052,6 +1053,9 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
       <Icon name="chartLineSlash" /><span>{t('Not counted for progression')}</span>
       {onNoProg && <button type="button" className="chip" onClick={() => onNoProg(false)}>{t('Undo')}</button>}
     </div>}
+    {/* Left out of statistics and records (R10, lib/stats-exclude.js), as its history says. Not in
+        the compact view: unlike the marker above, it changes nothing about the next session. */}
+    {!dense && isStatsExcluded(live, entry.id) && <div className="noprog stats-off"><Icon name="chart" /><span>{t('Left out of statistics')}</span></div>}
     {/* compact view keeps the plan line: it is what the rows are measured against */}
     {dense && planLine}
     {wc.pairButtons && !compact && !dense && (onPairPrev || onPairNext) && <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>

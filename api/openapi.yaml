@@ -3724,7 +3724,7 @@ paths:
         Drill-down for one user. Admin only. Since 1.4.5 it answers operational numbers only
         (`counts`, `bytes`, `lastSync`, `hasPush`, roles with TRAINERS on) and `data_view: false`.
         Only with `ADMIN_DATA_VIEW=on` does it add the full workout history (newest first), the
-        body-weight log and the routines, with `data_view: true`; every such look is written to
+        body-weight log, the routines and `exStatsOff`, with `data_view: true`; every such look is written to
         the activity log (`admin.data-view`) and to the member's own sharing log. Anything in `routines`, `bodyweight` or `workouts` that is not
         an object is left out, and a list that is not an array reads as empty: PUT
         /api/data drops those entries now, but a state file written before it did still
@@ -6971,6 +6971,7 @@ components:
         d: { type: string, format: date, description: 'ISO day, e.g. "2026-08-30".' }
         start: { type: number, description: ms since epoch }
         end: { type: number }
+        noClock: { type: boolean, description: 'true when `start` is a stand-in: an import that had a day and a length but no time (18:00 local). The time of day statistics leave it out.' }
         routineId: { type: string }
         name: { type: string }
         bw: { type: number, description: 'Body weight that day, in `unit`.' }
@@ -7171,6 +7172,13 @@ components:
           type: array
           description: Full history, newest first.
           items: { $ref: '#/components/schemas/Workout' }
+        exStatsOff:
+          type: object
+          additionalProperties: true
+          description: >-
+            With the history: the exercises the member leaves out of statistics and records
+            (`{ [exerciseId]: { off, _ts } }`, empty for none). A workout's stored `prs` are read
+            through it, so a left-out exercise shows no record.
 
     Invite:
       type: object

@@ -3339,9 +3339,9 @@ const routes = {
       data_view: true,
       routines: records(S.routines).map(r => ({ id: r.id, name: r.name, emoji: r.emoji, count: records(r.ex).length })),
       bodyweight: records(S.bodyweight),
-      // records() already copied, so this reverse is ours: newest first for display. A workout's
-      // photos and videos are the owner's own: the admin view gets no refs to them.
-      workouts: records(S.workouts).reverse().map(({ media, ...w }) => w)
+      // records() already copied, so this reverse is ours: newest first. A workout's photos and videos are the owner's own: no refs to them.
+      // exStatsOff: what the member leaves out of statistics (R10), so their saved records read as on their own screens.
+      workouts: records(S.workouts).reverse().map(({ media, ...w }) => w), exStatsOff: S.exStatsOff && typeof S.exStatsOff === 'object' && !Array.isArray(S.exStatsOff) ? S.exStatsOff : {}
     });
   },
 
