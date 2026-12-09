@@ -4618,5 +4618,8 @@ export const PT_BR_OVERRIDES = {
   "Steps a day": "Passos por dia",
   "Sleep a night": "Sono por noite",
   "Your own numbers. Leave a field empty to clear it.": "Seus próprios números. Deixe um campo vazio para limpá-lo.",
+  // Food targets: pt-PT says os teus/Deixa/Guardar (European); Brazilian wording is overridden here.
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Seus próprios números, mostrados ao lado dos totais do dia. Deixe um campo vazio para não ter meta.",
+  "Save targets": "Salvar metas",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

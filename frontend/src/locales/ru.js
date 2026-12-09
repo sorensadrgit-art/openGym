@@ -6129,4 +6129,7 @@ export default {
   "Steps a day": "Шагов в день",
   "Sleep a night": "Сна за ночь",
   "Your own numbers. Leave a field empty to clear it.": "Ваши собственные числа. Оставьте поле пустым, чтобы очистить его.",
+  "Daily targets": "Цели на день",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Ваши собственные числа рядом с итогами за день. Оставьте поле пустым, если цель не нужна.",
+  "Save targets": "Сохранить цели",
 }

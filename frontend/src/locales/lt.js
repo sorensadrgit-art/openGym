@@ -6116,4 +6116,7 @@ export default {
   "Steps a day": "Žingsnių per dieną",
   "Sleep a night": "Miego per naktį",
   "Your own numbers. Leave a field empty to clear it.": "Jūsų pačių skaičiai. Norėdami ištrinti, palikite laukelį tuščią.",
+  "Daily targets": "Dienos tikslai",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Jūsų pačių skaičiai, rodomi šalia dienos sumų. Jei tikslo nenorite, palikite lauką tuščią.",
+  "Save targets": "Išsaugoti tikslus",
 }

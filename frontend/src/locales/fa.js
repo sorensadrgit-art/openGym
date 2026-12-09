@@ -6091,4 +6091,7 @@ export default {
   "Steps a day": "گام در روز",
   "Sleep a night": "خواب در شب",
   "Your own numbers. Leave a field empty to clear it.": "اعداد خودتان. برای پاک کردن، فیلد را خالی بگذارید.",
+  "Daily targets": "اهداف روزانه",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "عددهای خودتان، کنار جمع‌های روز نمایش داده می‌شوند. برای نداشتن هدف، فیلد را خالی بگذارید.",
+  "Save targets": "ذخیرهٔ اهداف",
 }

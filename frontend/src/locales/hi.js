@@ -6125,4 +6125,7 @@ export default {
   "Steps a day": "प्रतिदिन कदम",
   "Sleep a night": "प्रति रात नींद",
   "Your own numbers. Leave a field empty to clear it.": "आपकी अपनी संख्याएँ। किसी फ़ील्ड को हटाने के लिए उसे खाली छोड़ दें।",
+  "Daily targets": "दैनिक लक्ष्य",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "आपकी अपनी संख्याएँ, दिन के कुल के पास दिखाई जाती हैं। कोई लक्ष्य न चाहें तो फ़ील्ड खाली छोड़ दें।",
+  "Save targets": "लक्ष्य सहेजें",
 }

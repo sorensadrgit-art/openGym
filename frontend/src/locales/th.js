@@ -6136,4 +6136,7 @@ export default {
   "Steps a day": "ก้าวต่อวัน",
   "Sleep a night": "การนอนต่อคืน",
   "Your own numbers. Leave a field empty to clear it.": "ตัวเลขของคุณเอง เว้นช่องว่างไว้เพื่อลบ",
+  "Daily targets": "เป้าหมายรายวัน",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "ตัวเลขของคุณเอง แสดงข้างยอดรวมของวัน เว้นช่องว่างไว้หากไม่ต้องการเป้าหมาย",
+  "Save targets": "บันทึกเป้าหมาย",
 }

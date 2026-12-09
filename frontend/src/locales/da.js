@@ -6065,4 +6065,7 @@ export default {
   "Steps a day": "Skridt om dagen",
   "Sleep a night": "Søvn om natten",
   "Your own numbers. Leave a field empty to clear it.": "Dine egne tal. Lad et felt stå tomt for at rydde det.",
+  "Daily targets": "Daglige mål",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Dine egne tal, vist ved siden af dagens totaler. Lad et felt stå tomt for intet mål.",
+  "Save targets": "Gem mål",
 }

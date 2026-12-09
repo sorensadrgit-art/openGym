@@ -6125,4 +6125,7 @@ export default {
   "Steps a day": "하루 걸음 수",
   "Sleep a night": "하룻밤 수면",
   "Your own numbers. Leave a field empty to clear it.": "직접 정한 숫자입니다. 지우려면 칸을 비워 두세요.",
+  "Daily targets": "일일 목표",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "직접 정한 숫자로, 하루 합계 옆에 표시됩니다. 목표를 두지 않으려면 칸을 비워 두세요.",
+  "Save targets": "목표 저장",
 }

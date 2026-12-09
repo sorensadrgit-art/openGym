@@ -6091,4 +6091,7 @@ export default {
   "Steps a day": "Kroků za den",
   "Sleep a night": "Spánku za noc",
   "Your own numbers. Leave a field empty to clear it.": "Tvoje vlastní čísla. Když pole necháš prázdné, cíl se smaže.",
+  "Daily targets": "Denní cíle",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Vaše vlastní čísla, zobrazená vedle denních součtů. Pokud cíl nechcete, nechte pole prázdné.",
+  "Save targets": "Uložit cíle",
 }

@@ -6204,4 +6204,7 @@ export default {
   "Steps a day": "দিনে পদক্ষেপ",
   "Sleep a night": "রাতে ঘুম",
   "Your own numbers. Leave a field empty to clear it.": "আপনার নিজের সংখ্যা। কোনো ঘর মুছতে সেটি ফাঁকা রাখুন।",
+  "Daily targets": "দৈনিক লক্ষ্য",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "আপনার নিজের সংখ্যা, দিনের মোটের পাশে দেখানো হয়। কোনো লক্ষ্য না চাইলে ঘরটি খালি রাখুন।",
+  "Save targets": "লক্ষ্য সংরক্ষণ করুন",
 }

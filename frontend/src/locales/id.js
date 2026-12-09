@@ -6090,4 +6090,7 @@ export default {
   "Steps a day": "Langkah per hari",
   "Sleep a night": "Tidur per malam",
   "Your own numbers. Leave a field empty to clear it.": "Angkamu sendiri. Kosongkan kolom untuk menghapusnya.",
+  "Daily targets": "Target harian",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Angka Anda sendiri, ditampilkan di samping total hari itu. Biarkan kolom kosong jika tidak ingin target.",
+  "Save targets": "Simpan target",
 };

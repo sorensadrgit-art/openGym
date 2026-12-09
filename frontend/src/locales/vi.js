@@ -6091,4 +6091,7 @@ export default {
   "Steps a day": "Số bước mỗi ngày",
   "Sleep a night": "Giấc ngủ mỗi đêm",
   "Your own numbers. Leave a field empty to clear it.": "Con số của riêng bạn. Để trống một ô để xóa.",
+  "Daily targets": "Mục tiêu hằng ngày",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Con số của riêng bạn, hiện bên cạnh tổng của ngày. Để trống một ô nếu không muốn đặt mục tiêu.",
+  "Save targets": "Lưu mục tiêu",
 };

@@ -6122,4 +6122,7 @@ export default {
   "Steps a day": "Кроків на день",
   "Sleep a night": "Сну за ніч",
   "Your own numbers. Leave a field empty to clear it.": "Твої власні числа. Залиш поле порожнім, щоб очистити його.",
+  "Daily targets": "Цілі на день",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Ваші власні числа поруч із підсумками за день. Залиште поле порожнім, якщо ціль не потрібна.",
+  "Save targets": "Зберегти цілі",
 }

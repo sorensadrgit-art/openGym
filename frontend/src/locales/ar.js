@@ -6180,4 +6180,7 @@ export default {
   "Steps a day": "خطوات في اليوم",
   "Sleep a night": "نوم في الليلة",
   "Your own numbers. Leave a field empty to clear it.": "أرقامك أنت. اترك الحقل فارغًا لمسحه.",
+  "Daily targets": "الأهداف اليومية",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "أرقامك الخاصة، تظهر بجانب إجماليات اليوم. اترك الحقل فارغاً إن لم ترد هدفاً.",
+  "Save targets": "حفظ الأهداف",
 }

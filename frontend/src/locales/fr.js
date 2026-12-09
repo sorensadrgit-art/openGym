@@ -6125,4 +6125,7 @@ export default {
   "Steps a day": "Pas par jour",
   "Sleep a night": "Sommeil par nuit",
   "Your own numbers. Leave a field empty to clear it.": "Tes propres chiffres. Laisse un champ vide pour l’effacer.",
+  "Daily targets": "Objectifs quotidiens",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Vos propres chiffres, affichés à côté des totaux du jour. Laissez un champ vide pour ne pas fixer d'objectif.",
+  "Save targets": "Enregistrer les objectifs",
 }

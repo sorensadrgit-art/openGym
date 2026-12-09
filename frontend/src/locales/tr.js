@@ -6125,4 +6125,7 @@ export default {
   "Steps a day": "Günlük adım",
   "Sleep a night": "Gecelik uyku",
   "Your own numbers. Leave a field empty to clear it.": "Kendi sayıların. Silmek için alanı boş bırak.",
+  "Daily targets": "Günlük hedefler",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Kendi sayıların, günün toplamlarının yanında gösterilir. Hedef istemiyorsan alanı boş bırak.",
+  "Save targets": "Hedefleri kaydet",
 }

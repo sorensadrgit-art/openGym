@@ -49,6 +49,7 @@ import { isOn } from '../lib/modules.js'
 import { dailyTotals, diaryDays } from '../lib/nutrition/diary.js'
 import { localDay } from '../lib/nutrition/entry.js'
 import { formatNutrition } from '../lib/nutrition/format.js'
+import { targetsOf, withTarget } from '../lib/nutrition/targets.js'
 
 // FE-5: the beginner-path reminder's dismissal is local to this device (like the tour and the
 // live-widget switch), never synced: it is a hint about this screen, not a fact about the profile.
@@ -65,7 +66,9 @@ function NutritionHomeCard({ S, nav }) {
   const totals = hasFood ? dailyTotals(S, day) : null
   // A nutrient no entry recorded is unknown, not zero: '–' when none recorded it, and the diary's
   // own "{0} entries unknown" note when only some did (DiarySummary.jsx).
-  const metric = (label, { value, unknown }) => <MetricCard label={label} value={unknown >= count ? null : formatNutrition(value)}>
+  // The person's own target (R8), when set, sits beside the total as plain numbers, never a verdict.
+  const targets = targetsOf(S)
+  const metric = (label, { value, unknown }, target) => <MetricCard label={label} value={target ? withTarget(unknown >= count ? '–' : formatNutrition(value), target) : unknown >= count ? null : formatNutrition(value)}>
     {unknown > 0 && unknown < count && <span className="muted small">{tn('{0} entry unknown', '{0} entries unknown', unknown)}</span>}
   </MetricCard>
   return <div className="card tap-host nutrition-card">
@@ -76,8 +79,8 @@ function NutritionHomeCard({ S, nav }) {
         : <Button size="sm" icon="plus" onClick={() => nav('/nutrition')}>{t('Log food')}</Button>} />
     {hasFood
       ? <div className="nutrition-today">
-          {metric(t('Energy (kcal)'), totals.energyKcal)}
-          {metric(t('Protein (g)'), totals.proteinG)}
+          {metric(t('Energy (kcal)'), totals.energyKcal, targets.energyKcal)}
+          {metric(t('Protein (g)'), totals.proteinG, targets.proteinG)}
         </div>
       : <div className="muted small card-head-indent">{t('No food logged for this day.')}</div>}
   </div>

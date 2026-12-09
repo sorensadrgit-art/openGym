@@ -6125,4 +6125,7 @@ export default {
   "Steps a day": "每日步数",
   "Sleep a night": "每晚睡眠",
   "Your own numbers. Leave a field empty to clear it.": "你自己定的数字。留空字段即可清除。",
+  "Daily targets": "每日目标",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "你自己的数字，显示在当日合计旁。字段留空即不设目标。",
+  "Save targets": "保存目标",
 }

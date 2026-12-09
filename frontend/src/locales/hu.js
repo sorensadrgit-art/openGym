@@ -6128,4 +6128,7 @@ export default {
   "Steps a day": "Lépés naponta",
   "Sleep a night": "Alvás éjszakánként",
   "Your own numbers. Leave a field empty to clear it.": "A saját számaid. Hagyj üresen egy mezőt a törléséhez.",
+  "Daily targets": "Napi célok",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "A saját számaid, a napi összegek mellett látszanak. Hagyd üresen a mezőt, ha nem kérsz célt.",
+  "Save targets": "Célok mentése",
 }
