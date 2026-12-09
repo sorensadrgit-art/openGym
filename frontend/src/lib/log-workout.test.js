@@ -198,6 +198,12 @@ describe('filed the way Finish files it', () => {
     expect(S.exWeights['0025']).toEqual({ w: 105, d: TODAY })
     expect(S._ts).toBeGreaterThanOrEqual(NOW)
   })
+  it('an exercise left out of statistics and records (R10) sets no PR, and still moves the weight', () => {
+    const S = profile({ workouts: [bench('2026-10-13', 100, ['0025'])], exWeights: { '0025': { w: 100, d: '2026-10-13' } }, exStatsOff: { '0025': { off: true, _ts: 1 } } })
+    const r = appendLoggedWorkout(S, build(S, { date: TODAY, exercises: [{ exercise: '0025', sets: [{ reps: 3, weight: 105 }] }] }), { now: NOW })
+    expect(r.workout.prs).toEqual([])
+    expect(S.exWeights['0025']).toEqual({ w: 105, d: TODAY })
+  })
 
   it('today, assisted: less help is the better set, and a warm-up with more help moves nothing', () => {
     const S = profile({ exWeights: { 1432: { w: 25, d: '2026-10-13' } } })

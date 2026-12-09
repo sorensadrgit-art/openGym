@@ -9,6 +9,7 @@ import { allExercises } from './exercises.js'
 import { gymSplitView } from './gym-split.js'
 import { dbLoadFor, historyAs } from './dumbbells.js'
 import { effortReadsOf, risingEffort } from './effort-creep.js'
+import { statsS } from './stats-exclude.js'
 
 // Every routine slot the plateau view reads, after the filters both of its lists share: `visit`
 // gets the slot, the lift's history as that slot sees it (`view`), its sessions and whether they
@@ -58,6 +59,8 @@ const byLatest = (a, b) => (a.last < b.last ? 1 : a.last > b.last ? -1 : 0)
  * Reps exercises under a policy that counts stalls only.
  */
 export function plateausOf(S, { minStalls = 3 } = {}) {
+  // An exercise left out of statistics and records (R10, lib/stats-exclude.js) is not counted.
+  S = statsS(S)
   if (!S || !Array.isArray(S.routines)) return []
   const byKey = new Map()
   const { across, ownIds } = eachLine(S, ({ routine, cfg, sessions, last, own, policy }) => {
@@ -88,6 +91,7 @@ export function plateausOf(S, { minStalls = 3 } = {}) {
  * Empty when nothing was rated, which is every profile that never turned effort logging on.
  */
 export function effortCreepOf(S) {
+  S = statsS(S)
   if (!S || !Array.isArray(S.routines)) return []
   const stalled = new Set(plateausOf(S).map(p => keyOf(p.rid, p.id)))
   const byKey = new Map()

@@ -23,6 +23,7 @@
 import { loadOfWorkouts, MUSCLE_NAME } from './muscles.js'
 import { weekKey, weekStartOf, todayISO } from './format.js'
 import { countsAsHardSet } from './effort.js'
+import { statsS } from './stats-exclude.js'
 
 // The default ranges and the Settings way of reading a saved one live in
 // api/coach/core/plan-input.js, so the plan generator and the Coach's draft read them the same way.
@@ -44,6 +45,8 @@ export const roundSets = n => Math.round((Number(n) || 0) * 10) / 10
  * [{ slug, name, sets, lo, hi, status }], in body order. `today` pins the week for tests.
  */
 export function weeklyMuscleSets(S, today = todayISO()) {
+  // An exercise left out of statistics and records (R10, lib/stats-exclude.js) is not counted.
+  S = statsS(S)
   const ws = weekStartOf(S)
   const wk = weekKey(today, ws)
   const workouts = (S?.workouts || []).filter(w => w && weekKey(w.d, ws) === wk)

@@ -7,6 +7,7 @@ import { beatsWeight, betterWeight } from './exercises.js'
 import { is1RMRecord } from './onerm.js'
 import { entryDbLoad } from './dumbbells.js'
 import { cleanBrand } from './gym-split.js'
+import { isStatsExcluded } from './stats-exclude.js'
 
 // planSec is live-session bookkeeping: a hold displaced before it finished puts its plan aside so
 // the row still knows what it is asking for (Workout.startTimed). A finished session keeps only
@@ -118,6 +119,8 @@ export function sessionPrs(H, entries, { formula } = {}) {
   ;(entries || []).forEach(e => {
     // A mobility or cool-down block (N19) sets no record, as a warm-up sets none.
     if (isRecoveryBlockEntry(e)) return
+    // Nor does an exercise left out of statistics and records (R10, lib/stats-exclude.js).
+    if (isStatsExcluded(H, e.id)) return
     // A missed attempt (N15) is no load record: the weight was tried, not lifted. A per-side row
     // is read side by side, as bestWeightForEntry reads it: its aggregate carries the heavier
     // side's weight and both sides' reps, so a missed side would otherwise pass as lifted.

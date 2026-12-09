@@ -6,13 +6,14 @@ import { tn, exerciseNameFor } from '../lib/i18n.js'
 import { fmtDate, fmtWeight } from '../lib/format.js'
 import { EXIDX } from '../lib/exercises.js'
 import { exUnitOf, shownWeight } from '../lib/ex-unit.js'
-import { anniversaries } from '../lib/anniversaries.js'
+import { anniversariesOf } from '../lib/anniversaries.js'
 import Icon from './Icon.jsx'
 
 export default function Anniversary({ S, onOpen }) {
   // The first moment that can be put in words: a record on an exercise no longer in the library
   // has no name to give.
-  const m = useMemo(() => anniversaries(S.workouts).find(a => a.kind === 'first' || EXIDX[a.exId]), [S.workouts])
+  // An exercise left out of statistics and records (R10) has no record to remember.
+  const m = useMemo(() => anniversariesOf(S).find(a => a.kind === 'first' || EXIDX[a.exId]), [S.workouts, S.exStatsOff]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!m) return null
   const w = (S.workouts || []).find(x => x.id === m.id && x.d === m.d)
   const text = m.kind === 'first'

@@ -4695,6 +4695,16 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .wk-shorthand{margin-bottom:8px}
 .wk-shorthand .input{flex:1;min-width:0}
 .wk-shorthand-hint{color:var(--orange);margin-top:4px}
+/* Log a past workout from text (R5, components/LogFromText.jsx): the text, then each line's reading */
+.ltx-text{width:100%;min-height:9em}
+.ltx-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ltx-item{padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+.ltx-line{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:2px}
+.ltx-ex{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ltx-ex b{min-width:0;overflow-wrap:anywhere}
+.ltx-sets{overflow-wrap:anywhere}
+.ltx-out{color:var(--orange)}
+.ltx-pick{flex:none}
 
 /* ------------------------------------------------------------ Ironvane looks --
    Settings → Look (lib/look.js). Bold is the default: tighter corners, and Space Grotesk (bundled

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { countedWorkouts, countedS } from './counted-log.js'
+import { countedWorkouts, countedS, trainingS } from './counted-log.js'
 
 const set = (w, r) => ({ w, r, done: true })
 const bench = { id: '0025', sets: [set(100, 5)] }
@@ -46,5 +46,28 @@ describe('countedWorkouts', () => {
   it('passes no state through as it is', () => {
     expect(countedS(null)).toBe(null)
     expect(countedS(undefined)).toBe(undefined)
+  })
+
+  it('leaves an exercise left out of statistics out too, and keeps its workout (R10)', () => {
+    const S = { unit: 'kg', exStatsOff: { '0294': { off: true, _ts: 1 } }, routines: [],
+      workouts: [
+        { d: '2026-10-01', entries: [bench, { ...curl, noProg: false }], vol: 700 },
+        { d: '2026-10-02', entries: [{ id: '0294', sets: [set(20, 10)] }], vol: 200 },
+        { d: '2026-10-03', entries: [bench, curl] },
+      ] }
+    const out = countedS(S)
+    expect(out.workouts.map(w => w.d)).toEqual(['2026-10-01', '2026-10-02', '2026-10-03'])
+    expect(out.workouts.map(w => w.entries.map(e => e.id))).toEqual([['0025'], [], ['0025']])
+    expect(out.workouts[0].vol).toBe(500)
+    expect(countedS(S)).toBe(out)
+  })
+  it('a workout of an exercise left out and one kept out of progression still counts as a workout', () => {
+    const S = { exStatsOff: { '0025': { off: true, _ts: 1 } }, routines: [], workouts: [{ d: '2026-10-01', entries: [bench, curl] }] }
+    expect(countedS(S).workouts.map(w => w.entries.length)).toEqual([0])
+  })
+  it('trainingS keeps the exercises left out of statistics, for recovery and fatigue', () => {
+    const S = { exStatsOff: { '0025': { off: true, _ts: 1 } }, routines: [], workouts: [{ d: '2026-10-01', entries: [bench, curl] }] }
+    expect(trainingS(S).workouts[0].entries.map(e => e.id)).toEqual(['0025'])
+    expect(trainingS(S)).toBe(trainingS(S))
   })
 })

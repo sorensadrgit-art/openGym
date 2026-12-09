@@ -44,6 +44,12 @@ describe('the 3D muscle map (EP12)', () => {
     expect(scene.setLevels).toHaveBeenLastCalledWith(expected)
   })
 
+  it('leaves out an exercise left out of statistics, as the Stats map does (R10)', async () => {
+    mocks.S = { ...mocks.S, exStatsOff: { [sq]: { off: true, _ts: 1 } } }
+    await mount()
+    expect(host.textContent).toMatch(/Quads\s*Not trained/)
+  })
+
   it('a tapped muscle is picked in the list, and a picked list row lights the mesh', async () => {
     await mount(); await click(btn('Show in 3D'))
     await act(async () => { pick({ id: 'quadriceps' }) })

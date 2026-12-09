@@ -102,7 +102,7 @@ export const DEF = {
   // Settings/Plan through to the first routine being added — there's no queue yet to derive it from.
   scheduleMode: null,
   // Programmes (#159, lib/programmes.js): { [id]: programme }, merged per programme, and the one
-  // running ({ id, startedOn, pausedOn?, cycle, bump, saved }) or null. Starting one writes its
+  // running ({ id, startedOn, pausedOn?, cycle, bump, saved, from? }) or null. Starting one writes its
   // schedule into `week` or `rotation` above, so everything that reads those follows it.
   programmes: {}, programme: null,
   exWeights: {}, workouts: [], active: null, customEx: [], gifSize: 'full',
@@ -205,6 +205,8 @@ export const DEF = {
   exGoals: {},
   // Your own goals for a month or a year (lib/period-goals.js, R3), a stamped map like exGoals.
   periodGoals: {},
+  // Exercises left out of statistics and records (lib/stats-exclude.js, R10), a stamped map like exGoals.
+  exStatsOff: {},
   // A watch's or health app's daily resting heart rate, HRV, sleep and steps, one stamped entry
   // per day (lib/health-records.js, N23). With vitalsLocal on they stay in this device's storage
   // instead and S.vitals holds only the stamped clears.

@@ -21,6 +21,7 @@ import { isoOf, weekKey, weekStartOf, weekOrder } from './format.js'
 import { LB_KG } from './units.js'
 import { isOn } from './modules.js'
 import { DAYPARTS, daypartOf } from './time-of-day.js'
+import { statsS, statsWorkouts, statsExcludedIds } from './stats-exclude.js'
 
 export const SEASON_FROM = [12, 1]   // Dec 1, local
 export const SEASON_TO = [1, 31]     // to the end of Jan 31: the year just gone stays up a while
@@ -153,6 +154,9 @@ const UPPER = ['chest', 'front-delts', 'side-delts', 'rear-delts', 'biceps', 'tr
  *   best month     more workouts, then more volume, then the earlier month
  */
 export function yearStats(S, year) {
+  // An exercise left out of statistics and records (R10, lib/stats-exclude.js) is left out of the
+  // year's numbers; its workouts still count.
+  S = statsS(S)
   const ws = workoutsOfYear(S, year)
   if (!ws.length) return null
   const unit = S?.unit === 'lb' ? 'lb' : 'kg'
@@ -284,7 +288,9 @@ export function longestStreak(ws, wkStart) {
  * records but never picked: "+10 kg" on an assisted pull-up would read the wrong way round.
  * null when the year set no record.
  */
-export function biggestPr(S, year, ws = workoutsOfYear(S, year)) {
+export function biggestPr(S, year, ws) {
+  S = statsS(S)
+  ws = statsWorkouts(ws || workoutsOfYear(S, year), statsExcludedIds(S))
   const recorded = new Map() // id -> { w, d }
   for (const w of ws) {
     for (const id of Array.isArray(w.prs) ? w.prs : []) {

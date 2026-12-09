@@ -108,7 +108,7 @@ export default function Wrapped() {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const lang = useLang()
-  const st = useMemo(() => (month ? monthStats(S, month, todayISO()) : year ? yearStats(S, year) : null), [year, month, S.workouts, S.bodyweight, S.unit, S.weekStart, S.wrappedBody, S.exUnit]) // eslint-disable-line react-hooks/exhaustive-deps
+  const st = useMemo(() => (month ? monthStats(S, month, todayISO()) : year ? yearStats(S, year) : null), [year, month, S.workouts, S.exStatsOff, S.bodyweight, S.unit, S.weekStart, S.wrappedBody, S.exUnit]) // eslint-disable-line react-hooks/exhaustive-deps
   // The month's runs and matches, and openNutrition's days when this device is linked (gm-hooks).
   const mRange = month ? monthRange(month, todayISO()) : null
   const food = useNutritionLink(mRange)

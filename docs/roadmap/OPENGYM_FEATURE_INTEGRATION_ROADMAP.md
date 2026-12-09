@@ -65,7 +65,7 @@ Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 | N4 | `lib/set-records.js` sessionRank, sessionRankText; workout detail | Per lift in a saved workout, with the trophies. Ruling: "#N ever" needs the top 5 and the top half. |
 | N6 | `lib/anniversaries.js`; `components/Anniversary.jsx` on the streak card | The first workout and saved weight records, a year or more ago in the last 7 days. |
 
-### Round 3 (proposed 2026-12-09; phases 12 and 13 approved and built the same day)
+### Round 3 (proposed 2026-12-09; phases 12 to 14 approved and built the same day)
 
 Rounds 1 and 2 are built. Round 3 read seven more projects and what is left of the upstream backlog:
 [ROUND3_SOURCES_AUDIT.md](../research/ROUND3_SOURCES_AUDIT.md),
@@ -77,7 +77,7 @@ built until the owner approves a phase.
 |---|---|---|---|---|
 | 12. Read what is logged | R1 rising effort at the same load in the plateau view, R2 workouts by time of day, R4 hold and cardio records, R6 best set on a folded exercise card | 79, 76, 73, 73 | **Approved 2026-12-09, built** (table below). No new stored state | 4 × S |
 | 13. Goals and targets | R3 goals for a month or a year, R8 food targets, R9 step and sleep targets | 75, 70, 70 | **Approved 2026-12-09 with D20, built** (table below). R3 is one new synced map; R8 and R9 are plain settings | M, S, S |
-| 14. Logging and programmes | R5 log a past workout from text, R7 programme weeks by sessions done, R10 leave an exercise out of statistics | 73, 70, 68 | Owner approval. R7 keeps the calendar as the default | M, M, S |
+| 14. Logging and programmes | R5 log a past workout from text, R7 programme weeks by sessions done, R10 leave an exercise out of statistics | 73, 70, 68 | **Approved 2026-12-09, built** (table below). R7 keeps the calendar as the default; R10 is one new synced map | M, M, S |
 | 15. Waits for the owner | R11 common mistakes, R12 laps of imported runs, R13 gear, R14 upload address | 63, 63, 62, 60 | D19 for R11, D18 for R14; R12 and R13 on request only | L (review), S, M, M |
 
 Phase 12 as built:
@@ -96,6 +96,14 @@ Phase 13 as built (D20: every target is the person's own number; none is suggest
 | R3 | `lib/period-goals.js`; `components/PeriodGoals.jsx` on Stats after the cardio card; `S.periodGoals`, a stamped map in `lib/sync-merge.js` and `api/sync-stamps.js` (parity test extended) | Workouts, training time, distance or volume in a calendar month or year, for all training or one activity. Rulings: one stamped entry per goal (as `exGoals`), so goals added on two devices both survive and a removal wins over an older copy; the device's local calendar; goals repeat every period, none is dated; stored as counts, minutes, km and kg, shown in the profile's units; time leaves out sessions over 6 hours (the lifetime rule), volume sums as the Stats total does (no warm-ups, missed attempts or recovery blocks), distance needs one cardio activity; the real total shows past the target and the bar stops at full, with no "met" colour. |
 | R8 | `lib/nutrition/targets.js`; `components/nutrition/FoodTargets.jsx` on Nutrition; the day's totals and the Home card | Calories, protein, carbs and fat as "1,640 / 2,200". Rulings: four plain settings (`foodTargetKcal`, `foodTargetProteinG`, `foodTargetCarbsG`, `foodTargetFatG`), stamped per key like `waterGoalMl`; each optional and empty until typed; an empty field or 0 clears that one; whole numbers, 1 to 20,000 kcal and 1 to 2,000 g; a field the browser marks invalid saves nothing; kcal only, as the diary has no kJ. Known gap: a sync arriving while a target is being typed resets the form. |
 | R9 | `lib/vital-targets.js`; `components/DailyFormCard.jsx` beside the vitals | Steps and sleep as "8,200 / 10,000" and "6 h 40 min / 7 h 30 min". Rulings: two plain settings (`stepsGoal`, `sleepGoalMin`), stamped per key; sleep stored in minutes and entered as hours and minutes, 1 minute to 16 hours; steps 1 to 150,000 (vitals' own limit); a night belongs to the day it ends on; a half-typed number saves nothing; the card shows the latest day only, so there is no count of days reached and no day without data counts as a miss. |
+
+Phase 14 as built:
+
+| Item | Where | Note |
+|---|---|---|
+| R5 | `lib/log-text.js`; `components/LogFromText.jsx`; "Log from text" in the past-workout sheet (`sheets.jsx` beginBackfill) | Paste a workout, see each line's exercise and sets or why it was left out, then Continue opens the usual workout screen with every set ticked; only Finish saves. Rulings: names match the person's own other names, their own exercises, the importer's common gym names (now with "bench" as the bench press, which CSV imports share), the shown name, then `resolveExercise`; numbers are in the profile's unit unless the line says kg or lb; always freestyle, on the date picked in the sheet; failure, RIR/RPE, drop sets, each/total, timed holds, supersets and notes are read. Left out: cardio and distance, rest-pause, sets per side, bands, more than one session. |
+| R7 | `lib/programmes.js` programmeStatus, repeatWeek, setProgrammeAdvance; `views/Programmes.jsx`; `api/coach/core/programme-week.js` (copy, parity test `lib/programme-week-parity.test.js`); MCP get_programme and create_programme | A programme may move on by sessions done (`advance: 'sessions'`); the calendar stays the default. "Repeat this week" marks the week to run again. Rulings: a week asks for every routine slot; a finished workout counts once per distinct programme routine; deleted workouts un-count, backfilled ones count by date after the mark, nothing counts while paused; repeat takes the current week if trained in, else the previous one; a Coach revision keeps the setting. Known gap: the Coach's today is the server's UTC date. |
+| R10 | `lib/stats-exclude.js`; "Leave out of statistics" on the exercise sheet; `S.exStatsOff`, a stamped map in `lib/sync-merge.js` and `api/sync-stamps.js`; `api/coach/core/context.js` isStatsExcluded (copy, parity test `api/test/stats-exclude.test.js`) | Charts, totals, muscle sets, strength levels, reports, Wrapped, plateaus, period goals, challenges and records skip the exercise; History, the workout log, CSV export, progression, recovery and streaks keep it. The Coach skips it in records and PR counts only; MCP skips it where a tool computes a statistic. Known gap: PR ids already stored on older workouts still show where a screen reads one workout's own PR list (share card, trainer and admin views). |
 
 ## Decisions for the owner
 
@@ -215,5 +223,5 @@ Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).
 
-Round 3: phases 12 (R1, R2, R4, R6) and 13 (R3, R8, R9) are built. Phases 14 and 15 are proposed,
-not approved.
+Round 3: phases 12 (R1, R2, R4, R6), 13 (R3, R8, R9) and 14 (R5, R7, R10) are built. Phase 15 is
+proposed, not approved.

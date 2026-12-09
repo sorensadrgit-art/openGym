@@ -388,6 +388,21 @@ describe('Stats muscle recovery view runtime', () => {
       .find(row => row.querySelector('.sbar-n')?.textContent === 'Biceps')
     expect(bicepsRow.querySelector('.sbar-v').textContent).toContain('not trained')
   })
+
+  it('leaves an exercise left out of statistics out of sets and strength, never out of fatigue (R10)', async () => {
+    resetFixture([workout('rehab', BASE_NOW, [entry('0025', Array.from({ length: 6 }, () => set(true)))])])
+    mocks.S.exStatsOff = { '0025': { off: true, _ts: 1 } }
+    try {
+      await mountStats()
+      expect(Object.values(lastMap().load).every(v => !v)).toBe(true)
+      await click(viewButton('Fatigue'))
+      expect(lastMap().load.chest).toBeGreaterThan(0)
+      await click(viewButton('Strength'))
+      expect(lastMap().load.chest).toBe(STRENGTH_FLOOR)
+    } finally {
+      delete mocks.S.exStatsOff
+    }
+  })
 })
 
 describe('Stats estimated effort', () => {

@@ -4,9 +4,10 @@
 //   S.programmes = { [id]: Programme }            one entry per programme, stamped per key
 //   S.programme  = null | Run                       the one that is running, a plain setting
 //
-//   Programme = { id, name, at, weeks: Week[], days?: { [getDay()]: rid[] }, sequence?: (rid|'rest')[], src? }
+//   Programme = { id, name, at, weeks: Week[], days?: { [getDay()]: rid[] }, sequence?: (rid|'rest')[], src?, advance?: 'sessions' }
 //   Week      = { deload?: true, rpe?: number, t?: { [exId | 'rid:exId']: { pct?: number, rpe?: number } } }
-//   Run       = { id, startedOn: iso, pausedOn?: iso, cycle: 1, bump: 0, saved: { week, scheduleMode, rotation, pass } }
+//   Run       = { id, startedOn: iso, pausedOn?: iso, cycle: 1, bump: 0, saved: { week, scheduleMode, rotation, pass }, from?: Mark }
+//   Mark      = { week, d: iso, n?: number, ts?: ms }   where the week count picks up (R7), see below
 //
 // THE SCHEDULE IS APPLIED, NOT RESOLVED. A programme holds a schedule of its own: weekdays
 // (`days`) or a loop (`sequence`, lib/rotation.js), taken from your plan when you make it. Starting
@@ -21,6 +22,31 @@
 // session does not hold the block up, a pause does (`pausedOn`; resuming moves the start on by the
 // whole weeks it was paused). Past the last week the programme is done: its targets stop, the
 // schedule stays until you choose to run it again or go back to your plan.
+//
+// OR THE WEEK IS ITS SESSIONS (R7, `advance: 'sessions'`). A week then ends once the sessions it
+// asks for are done, on whatever days: a missed session waits instead of skipping the week's
+// targets. A week asks for every routine its schedule holds (sessionsPerWeek): each routine of
+// each weekday, or each session of the loop once round (rest days are not sessions). The count is
+// read from the log every time, never kept: a finished workout counts once for each of the
+// programme's routines in it (A + B merged is two, as the queue ticks two), a workout of another
+// routine or of none does not count, a deleted workout stops counting (the week can step back),
+// and a workout logged after the fact counts by the day and time it happened, so one dated inside
+// the run counts and one dated before it does not. Today's own session counts once it is finished.
+//
+// THE MARK. `Run.from` says where the count picks up: week `week`, with `n` of its sessions
+// already done, from day `d` (and on that day from the moment `ts`, so a session done that
+// morning before the start is not the programme's). Starting a sessions programme writes one;
+// pausing writes one and nothing counts until resuming writes the next. A sessions run without
+// one (written by an older app or another tool) counts from its start date. A calendar run has
+// a mark only once a week was repeated or the way it moves on was changed while it ran: then the
+// week is `week` plus the calendar weeks since `d`, never less than `week`.
+//
+// REPEAT THIS WEEK (repeatWeek) runs a week once more, for either way of moving on. It is the
+// week you are in when you have trained in it, else the one before it (the week that just ended
+// is the bad one), or the last week once the programme is done. By sessions it starts that week
+// over from now; by the calendar, it is that week again next calendar week (the one you are in,
+// trained in) or this calendar week (the one before). Pause still holds a block for time off,
+// and "run it again" (repeatProgramme) still starts the whole block over.
 //
 // TARGETS WIN WHILE IT RUNS. session-start.js asks programmeSlot for every planned exercise of a
 // routine the programme schedules. A %1RM resolves against the exercise's best estimated 1RM
@@ -123,6 +149,19 @@ export const programmesOf = S => Object.values(isMap(S?.programmes) ? S.programm
 
 export const programmeById = (S, id) => normalizeProgramme(isMap(S?.programmes) ? S.programmes[id] : null)
 
+/** How a programme's weeks move on: 'sessions' when it says so, else the calendar (every programme before R7). */
+export const advanceOf = p => (p?.advance === 'sessions' ? 'sessions' : 'calendar')
+
+/**
+ * The sessions one week of `p` asks for: every routine its schedule holds that still exists, each
+ * routine of each weekday or each session of the loop once round (a rest day is not a session).
+ */
+export function sessionsPerWeek(S, p) {
+  const have = new Set((S?.routines || []).map(r => r.id))
+  const slots = Array.isArray(p?.sequence) ? p.sequence : Object.values(isMap(p?.days) ? p.days : {}).flatMap(v => [].concat(v ?? []))
+  return slots.filter(id => id !== REST && have.has(id)).length
+}
+
 /** The routine ids a programme schedules that still exist, each once, in schedule order. */
 export function programmeRoutineIds(S, p) {
   const have = new Set((S?.routines || []).map(r => r.id))
@@ -188,11 +227,41 @@ const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a
 const weeksBetween = (a, b, ws) => Math.round(daysBetween(weekKey(a, ws), weekKey(b, ws)) / 7)
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOf(d) }
 const isISO = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
+const count = v => Math.max(0, Math.round(Number(v)) || 0)
+
+/** The run's mark (see THE MARK above), cleaned; null without a usable one. */
+function markOf(run) {
+  const f = run?.from
+  if (!isMap(f) || !isISO(f.d)) return null
+  return { week: Math.max(1, count(f.week)), n: count(f.n), d: f.d, ...(Number.isFinite(f.ts) ? { ts: f.ts } : {}) }
+}
+
+const routinesIn = w => (Array.isArray(w?.routineIds) ? w.routineIds : (w?.routineId ? [w.routineId] : []))
+
+/**
+ * The sessions of `p` logged from `from` (`{ d, ts? }`: on day `d` only from the moment `ts`) up
+ * to and including day `to`, and before day `before` when given: each finished workout once for
+ * every routine of the programme in it.
+ */
+function sessionsSince(S, p, from, to, before) {
+  const ids = new Set(programmeRoutineIds(S, p))
+  let n = 0
+  for (const w of Array.isArray(S?.workouts) ? S.workouts : []) {
+    const d = w?.d
+    if (!isISO(d) || d < from.d || d > to || (before && d >= before)) continue
+    if (d === from.d && Number.isFinite(from.ts) && Number.isFinite(w.start) && w.start < from.ts) continue
+    n += new Set(routinesIn(w).filter(id => ids.has(id))).size
+  }
+  return n
+}
 
 /**
  * Where the running programme stands on `today`: `{ programme, run, week (1-based), weeks, paused,
- * done, current (the Week, or null once done) }`. Null with no programme running, or one whose
- * definition is gone (removed on another device: the schedule it wrote just stays).
+ * done, current (the Week, or null once done), advance ('calendar' | 'sessions') }`, and while a
+ * sessions programme is not done `sessions: { done, of }` (this week's, done so far of asked
+ * for); `again: true` while a calendar week runs once more next week. Null with no programme
+ * running, or one whose definition is gone (removed on another device: the schedule it wrote
+ * just stays).
  */
 export function programmeStatus(S, today = todayISO()) {
   const run = S?.programme
@@ -200,14 +269,33 @@ export function programmeStatus(S, today = todayISO()) {
   const p = programmeById(S, run.id)
   if (!p) return null
   const ws = wsOf(S)
-  const at = isISO(run.pausedOn) && run.pausedOn < today ? run.pausedOn : today
-  const week = Math.max(1, weeksBetween(run.startedOn, at, ws) + 1)
+  const paused = isISO(run.pausedOn)
+  const at = paused && run.pausedOn < today ? run.pausedOn : today
+  const advance = advanceOf(p)
+  const mark = markOf(run)
   const weeks = p.weeks.length
+  let week, sessions = null, again = false
+  if (advance === 'sessions') {
+    const of = Math.max(1, sessionsPerWeek(S, p))
+    const from = mark || { week: 1, n: 0, d: run.startedOn }
+    const n = from.n + sessionsSince(S, p, from, at, paused ? run.pausedOn : null)
+    week = from.week + Math.floor(n / of)
+    sessions = { done: n % of, of }
+  } else if (mark) {
+    const since = weeksBetween(mark.d, at, ws)
+    week = mark.week + Math.max(0, since)
+    again = since < 0
+  } else {
+    week = Math.max(1, weeksBetween(run.startedOn, at, ws) + 1)
+  }
   const done = week > weeks
   return {
     programme: p, run, week: Math.min(week, weeks), weeks, done,
-    paused: isISO(run.pausedOn), cycle: Math.max(1, Math.round(Number(run.cycle) || 1)),
-    current: done || isISO(run.pausedOn) ? null : p.weeks[week - 1],
+    paused, cycle: Math.max(1, Math.round(Number(run.cycle) || 1)),
+    current: done || paused ? null : p.weeks[week - 1],
+    advance,
+    ...(sessions && !done ? { sessions } : {}),
+    ...(again && !done ? { again: true } : {}),
   }
 }
 
@@ -253,22 +341,96 @@ export function startProgramme(s, id, today = todayISO(), now = Date.now(), { cy
   if (s.programme) endProgramme(s, today)
   const saved = snapshot(s)
   applySchedule(s, p, today, now)
-  s.programme = { id, startedOn: today, cycle, bump, saved }
+  s.programme = { id, startedOn: today, cycle, bump, saved, ...(advanceOf(p) === 'sessions' ? { from: { week: 1, n: 0, d: today, ts: now } } : {}) }
   return true
 }
 
-export function pauseProgramme(s, today = todayISO()) {
+// A sessions run's mark for "from now on, where it stands now".
+const markHere = (st, today, now) => ({ week: st.week, n: st.sessions?.done || 0, d: today, ts: now })
+
+/** Pauses the running programme: its targets stop, and by sessions nothing counts until it resumes. */
+export function pauseProgramme(s, today = todayISO(), now = Date.now()) {
   if (!isMap(s.programme) || isISO(s.programme.pausedOn)) return
-  s.programme = { ...s.programme, pausedOn: today }
+  const st = programmeStatus(s, today)
+  const mark = st?.advance === 'sessions' && !st.done ? { from: markHere(st, today, now) } : {}
+  s.programme = { ...s.programme, pausedOn: today, ...mark }
 }
 
-/** Resumes where it was paused: the start moves on by the whole weeks the pause lasted. */
-export function resumeProgramme(s, today = todayISO()) {
+/**
+ * Resumes where it was paused: the start moves on by the whole weeks the pause lasted (and a
+ * calendar mark with it); by sessions the count picks up again from now.
+ */
+export function resumeProgramme(s, today = todayISO(), now = Date.now()) {
   const run = s.programme
   if (!isMap(run) || !isISO(run.pausedOn)) return
+  const st = programmeStatus(s, today)
   const gap = Math.max(0, weeksBetween(run.pausedOn, today, wsOf(s)))
   const { pausedOn, ...rest } = run
-  s.programme = { ...rest, startedOn: addDays(run.startedOn, gap * 7) }
+  const next = { ...rest, startedOn: addDays(run.startedOn, gap * 7) }
+  if (st?.advance === 'sessions') { if (!st.done) next.from = markHere(st, today, now) }
+  else if (markOf(run)) next.from = { ...run.from, d: addDays(run.from.d, gap * 7) }
+  s.programme = next
+}
+
+/**
+ * The week "repeat this week" would run once more on `today`, or null: none while paused or with
+ * nothing running, and none before the first session of a sessions programme (it would change
+ * nothing). The week you are in once you have trained in it, else the one before; the last week
+ * once the programme is done.
+ */
+export function repeatableWeek(S, today = todayISO()) {
+  const st = programmeStatus(S, today)
+  if (!st || st.paused) return null
+  if (st.done) return st.weeks
+  const trained = st.advance === 'sessions'
+    ? st.sessions.done > 0
+    : sessionsSince(S, st.programme, { d: weekKey(today, wsOf(S)) }, today) > 0
+  if (trained) return st.week
+  if (st.week > 1) return st.week - 1
+  return st.advance === 'sessions' ? null : 1
+}
+
+/**
+ * Runs a week of the programme once more (repeatableWeek says which); returns that week, or
+ * false when there is none to repeat. By sessions it starts over from now; by the calendar it is
+ * that week again next calendar week when it is the one you are in, else this calendar week.
+ */
+export function repeatWeek(s, today = todayISO(), now = Date.now()) {
+  const week = repeatableWeek(s, today)
+  if (week == null) return false
+  const st = programmeStatus(s, today)
+  const thisWeek = weekKey(today, wsOf(s))
+  s.programme = {
+    ...s.programme,
+    from: st.advance === 'sessions'
+      ? { week, n: 0, d: today, ts: now }
+      : { week, d: !st.done && week === st.week ? addDays(thisWeek, 7) : thisWeek },
+  }
+  return week
+}
+
+/**
+ * Sets how programme `id` moves on ('sessions', anything else the calendar) inside store.update.
+ * Running, it stays on the week it is in: by sessions with none of that week's done yet, by the
+ * calendar counting on from the calendar week it is in (the one it was paused in, when paused).
+ */
+export function setProgrammeAdvance(s, id, advance, today = todayISO(), now = Date.now()) {
+  const p = programmeById(s, id)
+  if (!p) return null
+  const st = s.programme?.id === id ? programmeStatus(s, today) : null
+  const next = { ...p }
+  if (advance === 'sessions') next.advance = 'sessions'
+  else delete next.advance
+  const saved = saveProgramme(s, next)
+  if (st && advanceOf(next) !== st.advance) {
+    const week = st.done ? st.weeks + 1 : st.week
+    const at = st.paused && s.programme.pausedOn < today ? s.programme.pausedOn : today
+    s.programme = {
+      ...s.programme,
+      from: advanceOf(next) === 'sessions' ? { week, n: 0, d: today, ts: now } : { week, d: weekKey(at, wsOf(s)) },
+    }
+  }
+  return saved
 }
 
 /** Ends the programme and puts back the plan you had before it (weekdays, loop, mode). */
@@ -298,6 +460,8 @@ export function repeatProgramme(s, today = todayISO(), bump = 0, now = Date.now(
   // Its schedule is already in place: keep the plan from before the first round in `saved`.
   s.programme = { ...run, startedOn: today, ...next }
   delete s.programme.pausedOn
+  delete s.programme.from
+  if (advanceOf(programmeById(s, run.id)) === 'sessions') s.programme.from = { week: 1, n: 0, d: today, ts: now }
   return true
 }
 
@@ -392,6 +556,8 @@ export function importedProgramme(p, ridMap, exMap = {}, now = Date.now()) {
   const n = normalizeProgramme({
     id: 'x', name: p.name, weeks: p.weeks, days: p.days,
     ...(Array.isArray(p.sequence) ? { sequence: p.sequence.slice(0, IMPORT_MAX_SEQUENCE) } : {}),
+    // How its weeks move on is part of the programme (R7); only the value this app knows.
+    ...(p.advance === 'sessions' ? { advance: 'sessions' } : {}),
   })
   if (!n) return null
   // Own keys only: an id like "constructor" must not find Object's.
