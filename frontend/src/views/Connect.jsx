@@ -19,7 +19,9 @@ import { Section, SelectRow, Button } from '../components/ui.jsx'
 export default function Connect() {
   const { id } = useParams()
   const nav = useNavigate()
-  const signedIn = useStore(s => !!s.user)
+  const user = useStore(s => s.user)
+  const signedIn = !!user
+  const [ask, setAsk] = useState(0)
   const [req, setReq] = useState(null)
   const [gone, setGone] = useState(false)
   const [needsSignIn, setNeedsSignIn] = useState(false)
@@ -37,7 +39,11 @@ export default function Connect() {
       const asked = r.scopes && Object.values(r.scopes).some(v => v !== 'off')
       setScopes(asked ? r.scopes : { workouts: 'view', plans: 'apply', bodyweight: 'view', measurements: 'off', notes: 'off' })
     }).catch(e => { if (e?.status === 401) setNeedsSignIn(true); else setGone(true) })
-  }, [id, signedIn])
+  }, [id, signedIn, ask])
+  // A profile whose session ended signs in again without ever being signed out: `signedIn` stays
+  // true, but the passkey or password sign-in sets a new user. While the sign-in is offered, that
+  // asks again; once the consent is up, a new user object changes nothing (the choices stay).
+  useEffect(() => { if (needsSignIn && user) setAsk(n => n + 1) }, [user]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A guest signs in from Settings, which can leave this page (the Cloud account screen, a trip to
   // a sign-in server). The route is kept for this tab, and App comes back to it once there is a

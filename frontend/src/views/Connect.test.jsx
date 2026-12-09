@@ -104,6 +104,23 @@ describe('the consent link opened as a guest', () => {
     expect(signInAgain).toHaveBeenCalledTimes(1)
     expect(host.querySelector('.at-account')).toBeNull()
   })
+  it('once signed in again (still signed in throughout), the request is asked for again and shown', async () => {
+    useStore.setState({ user: { id: 'u1', name: 'Sam' } })
+    await mount(ID)
+    expect(host.querySelector('h1').textContent).toBe('Sign in to answer the assistant')
+    // The passkey or password sign-in sets a fresh user; the session is good again.
+    server.session = true
+    await act(async () => { useStore.setState({ user: { id: 'u1', name: 'Sam' } }) })
+    expect(host.querySelector('h1').textContent).toMatch(/^Claude wants to use your /)
+  })
+  it('a new user object while the consent is up does not ask again (the choices stay)', async () => {
+    server.session = true
+    useStore.setState({ user: { id: 'u1', name: 'Sam' } })
+    await mount(ID)
+    const before = calls.filter(c => c.path.startsWith('/api/oauth/request')).length
+    await act(async () => { useStore.setState({ user: { id: 'u1', name: 'Sam' } }) })
+    expect(calls.filter(c => c.path.startsWith('/api/oauth/request')).length).toBe(before)
+  })
   it('Back to openGym goes home', async () => {
     await mount(ID)
     await act(async () => { btn('Back to Ironvane').click() })
