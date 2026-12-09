@@ -6,6 +6,8 @@ import { fmtDate, fmtNum, todayISO, uid } from '../lib/format.js'
 import { NOTE_MAX } from '../lib/history.js'
 import { tappable, useSheetKeyboard } from '../lib/use-sheet-keyboard.js'
 import { SPORTS, SPORT_LABEL, SPORT_ICON, SPORT_PRESETS, ACTIVITY_MIN_MAX, activitiesOf, withActivity, activityName } from '../lib/activities.js'
+import { defaultGearFor, gearOf } from '../lib/gear.js'
+import { GearChips } from './Gear.jsx'
 import DateField from './DateField.jsx'
 import Icon from './Icon.jsx'
 import { Button, Stepper } from './ui.jsx'
@@ -34,11 +36,15 @@ function ActivityLog({ id = null, day = null, close }) {
   const [min, setMin] = useState(had?.min || SPORT_PRESETS[1])
   const [d, setD] = useState(had?.d || day || todayISO())
   const [note, setNote] = useState(had?.note || '')
+  // The shoes or kit it was done in (R13, lib/gear.js). A new one starts on its sport's default
+  // until a chip is tapped; an existing one keeps what it has.
+  const [gearPick, setGearPick] = useState(had ? had.gear || null : undefined)
+  const gear = gearPick === undefined ? defaultGearFor(S, sport, d) : gearPick
   const noteRef = useRef(null)
   const onNoteFocus = useSheetKeyboard(noteRef)
   const save = () => {
     if (!(min >= 1) || d > todayISO()) return
-    update(s => { s.activities = withActivity(s.activities, id || 'm' + uid(), { ...(had || {}), d, sport, min, note: note.trim().slice(0, NOTE_MAX), src: had?.src || 'manual' }) })
+    update(s => { s.activities = withActivity(s.activities, id || 'm' + uid(), { ...(had || {}), d, sport, min, note: note.trim().slice(0, NOTE_MAX), gear: gear || undefined, src: had?.src || 'manual' }) })
     close()
     toast(had ? t('Saved') : t('{0} logged. Your legs have opinions.', t(SPORT_LABEL[sport])))
   }
@@ -68,6 +74,7 @@ function ActivityLog({ id = null, day = null, close }) {
       <span>{t('Date')}</span>
       <DateField value={d} max={todayISO()} onChange={setD} label={t('Date')} />
     </label>
+    <GearChips value={gear} onChange={setGearPick} />
     <textarea ref={noteRef} className="input" rows={2} maxLength={NOTE_MAX} value={note}
       placeholder={t('How was it? (optional)')} onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} />
     <div style={{ height: 16 }} />
@@ -83,10 +90,12 @@ export const activitySheet = ({ id = null, day = null } = {}) =>
 /** One activity as a list row, the way History lists a workout. */
 export function ActivityRow({ a, showDate = true }) {
   const S = useStore(s => s.S)
+  // The shoes or kit it was linked to (R13), by name; a link to removed gear names nothing.
+  const gearName = a.gear ? gearOf(S).find(g => g.id === a.gear)?.name || null : null
   return <div className="item act-row" data-activity={a.id} {...tappable(() => activitySheet({ id: a.id }))}>
     <span className="lrow-i act-i" aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 8, fontSize: 19 }}><Icon name={SPORT_ICON[a.sport] || 'flag'} /></span>
     <div className="grow"><div className="tt">{activityName(a, t)}</div>
-      <div className="ss">{[showDate ? fmtDate(a.d, true) : null, t('{0} min', a.min), a.km ? distText(S, a.km) : null, a.note].filter(Boolean).join(' · ')}</div></div>
+      <div className="ss">{[showDate ? fmtDate(a.d, true) : null, t('{0} min', a.min), a.km ? distText(S, a.km) : null, gearName, a.note].filter(Boolean).join(' · ')}</div></div>
     <Icon name="chevronRight" className="chev" />
   </div>
 }

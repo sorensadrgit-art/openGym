@@ -4641,5 +4641,13 @@ export const PT_BR_OVERRIDES = {
   "Nothing understood yet.": "Nada entendido ainda.",
   // Leave out of statistics (R10): pt-PT uses "continuam a fazer avançar" and "ignoram-nas" (European).
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "As séries ficam no histórico e ainda fazem seus pesos avançarem, mas gráficos, totais e recordes as ignoram.",
+  // Shoes and kit (R13): pt-PT says "sapatilhas", "desporto", "associe-lhes" (European).
+  "Shoes and gear": "Tênis e equipamento",
+  "Running shoes, a bike: how far and how long they have gone.": "Tênis de corrida, uma bicicleta: quanta distância e quanto tempo já fizeram.",
+  "Link a run, a ride or a workout to them and the distance and time add up here.": "Vincule uma corrida, um pedal ou um treino a eles e a distância e o tempo se somam aqui.",
+  "Shoes": "Tênis",
+  "Default for new activities": "Padrão para novas atividades",
+  "New activities of this sport get it, from the day it is in use.": "Novas atividades deste esporte o recebem, a partir do dia em que entra em uso.",
+  "Kept in your totals, no longer offered for new activities.": "Continua nos seus totais e deixa de ser oferecido para novas atividades.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

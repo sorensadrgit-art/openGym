@@ -17,14 +17,18 @@
 // Stored one entry per session, keyed by its id, like recovery sessions:
 //
 //   S.activities = { '<id>': { d: '2026-11-06', sport: 'run', min: 42, km?: 8.1, at?: ms, title?: '…',
-//                              hr?: { avg, max }, kcal?, via?: 'fit' | 'gpx' | …,
+//                              hr?: { avg, max }, kcal?, via?: 'fit' | 'gpx' | …, gear?: '<id>',
 //                              src: 'hc' | 'ah' | 'import' | 'manual' | 'or', _ts }, … }
+//
+// `gear` links the session to shoes or kit (lib/gear.js, R13): optional, so an entry without it is
+// what it always was. A new one from an import gets its sport's default gear (withDefaultGear).
 //
 // A removal is a stamped empty entry (`{ _ts }`), never a deleted key, so it syncs. An entry that
 // came from the health store keeps its id (derived from the store's own id), so reading it again
 // never makes a second one, and a removed one is never brought back (the stamp stays).
 import { NOTE_MAX } from './history.js'
 import { hashId } from './weigh-ins.js'
+import { gearIdOf, withDefaultGear } from './gear.js'
 
 export const SPORTS = ['run', 'ride', 'swim', 'hike', 'row', 'ski', 'football', 'racket', 'ball', 'climb', 'fight', 'yoga', 'dance', 'other']
 export const SPORT_LABEL = {
@@ -81,6 +85,7 @@ export function readActivity(entry) {
   const note = typeof entry.note === 'string' ? entry.note.trim().slice(0, NOTE_MAX) : ''
   const hr = heartRateOf(entry.hr)
   const kcal = Math.round(Number(entry.kcal))
+  const gear = gearIdOf(entry.gear)
   return {
     d: entry.d, sport, min: Math.min(ACTIVITY_MIN_MAX, min),
     ...(km > 0 && km < ACTIVITY_KM_MAX ? { km: roundKm(km) } : {}),
@@ -90,6 +95,7 @@ export function readActivity(entry) {
     ...(hr ? { hr } : {}),
     ...(kcal > 0 && kcal < KCAL_MAX ? { kcal } : {}),
     ...(VIA.includes(entry.via) ? { via: entry.via } : {}),
+    ...(gear ? { gear } : {}),
     src: SOURCES.includes(entry.src) ? entry.src : 'manual',
   }
 }
@@ -245,7 +251,7 @@ export function mergeHealthActivities(S, records, { src, now = Date.now() } = {}
     if (!a) continue
     const id = healthActivityId(rec, src)
     if (Object.hasOwn(map, id)) continue
-    map[id] = { ...a, _ts: now }
+    map[id] = { ...withDefaultGear(S, a), _ts: now }
     added.push(id)
   }
   if (added.length) S.activities = map
@@ -372,7 +378,7 @@ export function mergeImportedActivities(S, list, now = Date.now()) {
     if (!id || Object.hasOwn(map, id)) continue
     const clean = readActivity(a)
     if (!clean) continue
-    map[id] = { ...clean, _ts: now }
+    map[id] = { ...withDefaultGear(S, clean), _ts: now }
     n++
   }
   if (n) S.activities = map
