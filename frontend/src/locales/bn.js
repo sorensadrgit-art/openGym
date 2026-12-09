@@ -5449,6 +5449,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "কোচ ভাবার সময় AI প্রদানকারীর সাথে সংযোগ কেটে গেছে। আবার চেষ্টা করুন, পারলে Wi-Fi-তে।",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "কোচ ভাবার সময় আপনার AI প্রদানকারীর সাথে সংযোগ কেটে গেছে। আবার চেষ্টা করুন, পারলে Wi-Fi-তে।",
   "This sign-in has expired": "এই সাইন-ইনের মেয়াদ শেষ",
+  "Sign in to answer the assistant": "সহকারীকে উত্তর দিতে সাইন ইন করুন",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "একটি সহকারী আপনার openGym ব্যবহার করতে চেয়েছে। সাইন ইন করুন, তারপর এই পেজটি আবার খুলবে যাতে আপনি উত্তর দিতে পারেন।",
   "Web research": "ওয়েব গবেষণা",
   "What the Coach sees": "কোচ যা দেখে",
   "You decide": "আপনি ঠিক করবেন",

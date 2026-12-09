@@ -5370,6 +5370,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "코치가 생각하는 동안 AI 제공자와의 연결이 끊겼어요. 다시 시도해 보세요. 가능하면 Wi-Fi에서요.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "코치가 생각하는 동안 내 AI 제공자와의 연결이 끊겼어요. 다시 시도해 보세요. 가능하면 Wi-Fi에서요.",
   "This sign-in has expired": "이 로그인은 만료됐어요",
+  "Sign in to answer the assistant": "어시스턴트에 답하려면 로그인하세요",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "어시스턴트가 openGym 사용을 요청했어요. 로그인하면 이 페이지가 다시 열려서 답할 수 있어요.",
   "Web research": "웹 리서치",
   "What the Coach sees": "코치가 보는 것",
   "You decide": "직접 정해요",

@@ -5374,6 +5374,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Связь с провайдером ИИ оборвалась, пока Тренер думал. Попробуйте ещё раз, лучше через Wi-Fi.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Связь с вашим провайдером ИИ оборвалась, пока Тренер думал. Попробуйте ещё раз, лучше через Wi-Fi.",
   "This sign-in has expired": "Срок этого входа истёк",
+  "Sign in to answer the assistant": "Войдите, чтобы ответить ассистенту",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "Ассистент просит доступ к вашему openGym. Войдите, и эта страница откроется снова, чтобы вы могли ответить.",
   "Web research": "Поиск в интернете",
   "What the Coach sees": "Что видит Тренер",
   "You decide": "Решать вам",

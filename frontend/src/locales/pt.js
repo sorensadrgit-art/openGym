@@ -5370,6 +5370,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "A ligação ao fornecedor de IA caiu enquanto o Coach pensava. Tenta de novo, de preferência no Wi-Fi.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "A ligação ao teu fornecedor de IA caiu enquanto o Coach pensava. Tenta de novo, de preferência no Wi-Fi.",
   "This sign-in has expired": "Este início de sessão expirou",
+  "Sign in to answer the assistant": "Inicia sessão para responder ao assistente",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "Um assistente pediu para usar o teu openGym. Inicia sessão e esta página volta a abrir para poderes responder.",
   "Web research": "Pesquisa na web",
   "What the Coach sees": "O que o Coach vê",
   "You decide": "Tu decides",

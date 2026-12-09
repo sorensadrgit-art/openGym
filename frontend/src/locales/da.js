@@ -5242,6 +5242,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Forbindelsen til AI-udbyderen røg, mens Coachen tænkte. Prøv igen, helst på wifi.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Forbindelsen til din AI-udbyder røg, mens Coachen tænkte. Prøv igen, helst på wifi.",
   "This sign-in has expired": "Dette login er udløbet",
+  "Sign in to answer the assistant": "Log ind for at svare assistenten",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "En assistent har bedt om at bruge dit openGym. Log ind, så åbner denne side igen, og du kan svare.",
   "Web research": "Websøgning",
   "What the Coach sees": "Hvad Coachen ser",
   "You decide": "Du bestemmer",

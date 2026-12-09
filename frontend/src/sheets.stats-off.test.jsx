@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// Leave an exercise out of statistics and records (R10): the switch under the exercise's own
-// Setup, and the plain note its history and a logged workout show, where the sets stay.
+// Leave an exercise out of statistics and records (R10): the switch on the exercise's own sheet
+// (in view, not folded under Setup), and the plain note its history and a logged workout show, where the sets stay.
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -36,9 +36,24 @@ const W = { id: 'w1', d: '2026-10-01', name: 'Push', prs: [BENCH, SQUAT], entrie
 const switchIn = () => host.querySelector('button[role="switch"][aria-label="Leave out of statistics"]')
 
 describe('leave an exercise out of statistics (R10)', () => {
-  it('sets and clears the stamped entry from the exercise’s own Setup', () => {
+  it('is in view on the exercise sheet without opening Setup, where people did not find it', () => {
     exerciseDetailSheet(EXIDX[BENCH]); renderTop()
+    expect(host.querySelector('.ex-setup-h').getAttribute('aria-expanded')).toBe('false')
+    expect(host.querySelector('.ex-setup-b')).toBeNull()
+    const sw = switchIn()
+    expect(sw).not.toBeNull()
+    expect(sw.closest('.ex-setup')).toBeNull()
+    expect(host.textContent).toContain('charts, totals and records skip them')
+    // Opening Setup does not show a second one.
     act(() => host.querySelector('.ex-setup-h').click())
+    expect(host.querySelectorAll('button[role="switch"][aria-label="Leave out of statistics"]')).toHaveLength(1)
+  })
+  it('a missing exercise has no switch', () => {
+    exerciseDetailSheet({ id: 'gone-1', n: 'Gone', missing: true }); renderTop()
+    expect(switchIn()).toBeNull()
+  })
+  it('sets and clears the stamped entry from the exercise sheet', () => {
+    exerciseDetailSheet(EXIDX[BENCH]); renderTop()
     const sw = switchIn()
     expect(sw).not.toBeNull()
     expect(sw.getAttribute('aria-checked')).toBe('false')

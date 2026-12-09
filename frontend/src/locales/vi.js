@@ -5265,6 +5265,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Kết nối tới nhà cung cấp AI bị ngắt khi Huấn luyện viên đang suy nghĩ. Thử lại, tốt nhất qua Wi-Fi.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Kết nối tới nhà cung cấp AI của bạn bị ngắt khi Huấn luyện viên đang suy nghĩ. Thử lại, tốt nhất qua Wi-Fi.",
   "This sign-in has expired": "Lần đăng nhập này đã hết hạn",
+  "Sign in to answer the assistant": "Đăng nhập để trả lời trợ lý",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "Một trợ lý muốn dùng openGym của bạn. Hãy đăng nhập, rồi trang này sẽ mở lại để bạn trả lời.",
   "Web research": "Tra cứu web",
   "What the Coach sees": "Những gì Huấn luyện viên thấy",
   "You decide": "Bạn quyết định",

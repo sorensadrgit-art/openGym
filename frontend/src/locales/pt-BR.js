@@ -3854,6 +3854,8 @@ export const PT_BR_OVERRIDES = {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "A conexão com o provedor de IA caiu enquanto o Coach pensava. Tente de novo, de preferência no Wi-Fi.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "A conexão com seu provedor de IA caiu enquanto o Coach pensava. Tente de novo, de preferência no Wi-Fi.",
   "This sign-in has expired": "Este login expirou",
+  "Sign in to answer the assistant": "Entre para responder ao assistente",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "Um assistente pediu para usar seu openGym. Entre, e esta página abre de novo para você responder.",
   "Web research": "Pesquisa na web",
   "What the Coach sees": "O que o Coach vê",
   "You decide": "Você decide",

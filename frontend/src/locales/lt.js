@@ -5290,6 +5290,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Ryšys su DI teikėju nutrūko, kol Treneris galvojo. Bandyk dar kartą, geriausia per Wi-Fi.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Ryšys su tavo DI teikėju nutrūko, kol Treneris galvojo. Bandyk dar kartą, geriausia per Wi-Fi.",
   "This sign-in has expired": "Šis prisijungimas nebegalioja",
+  "Sign in to answer the assistant": "Prisijunk, kad atsakytum asistentui",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "Asistentas nori naudoti tavo openGym. Prisijunk, ir šis puslapis vėl atsidarys, kad galėtum atsakyti.",
   "Web research": "Paieška internete",
   "What the Coach sees": "Ką mato Treneris",
   "You decide": "Tu nusprendi",

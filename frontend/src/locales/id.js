@@ -5264,6 +5264,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Koneksi ke penyedia AI terputus saat Coach sedang berpikir. Coba lagi, sebaiknya pakai Wi-Fi.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "Koneksi ke penyedia AI-mu terputus saat Coach sedang berpikir. Coba lagi, sebaiknya pakai Wi-Fi.",
   "This sign-in has expired": "Login ini sudah kedaluwarsa",
+  "Sign in to answer the assistant": "Masuk untuk menjawab asisten",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "Sebuah asisten meminta untuk memakai openGym kamu. Masuk, lalu halaman ini terbuka lagi agar kamu bisa menjawabnya.",
   "Web research": "Riset web",
   "What the Coach sees": "Yang dilihat Coach",
   "You decide": "Kamu yang memutuskan",

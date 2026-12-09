@@ -1887,6 +1887,9 @@ function ExerciseDetail({ ex, close }) {
     <FormVideosSection exId={ex.id} />
     {/* The community library: where a copy came from, and tips from people on this server. */}
     <CommunityBits ex={ex} />
+    {/* Left out of statistics and records (R10): every kind of exercise, a class or a run too.
+        In view, not folded under Setup: people looking for it did not think to open that. */}
+    {!ex.missing && <StatsOffRow ex={ex} />}
     {/* What you set once for this exercise, folded: it was most of the sheet. The tour's
         "its own page" stop points here (lib/tour.js, c-unit). */}
     <div className="ex-setup" data-tour="ex-unit">
@@ -1912,8 +1915,6 @@ function ExerciseDetail({ ex, close }) {
           <DbLoadPicker ex={ex} value={dbLoadFor(st, ex.id)}
             onChange={v => update(s => { s.dbLoad = withDbLoad(s.dbLoad, ex.id, v) })} />
         </>}
-        {/* Left out of statistics and records (R10): every kind of exercise, a class or a run too. */}
-        {!ex.missing && <StatsOffRow ex={ex} />}
         <ExerciseAliasesEditor key={ex.id} ex={ex} />
         {/* Your own photo or video on a built-in exercise (#259, #534): shown instead of the
             animation or beside it, private to your account (components/OwnExerciseMedia.jsx). */}

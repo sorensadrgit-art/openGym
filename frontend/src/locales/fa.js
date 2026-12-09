@@ -5265,6 +5265,8 @@ export default {
   "The connection to the AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "وقتی مربی فکر می‌کرد، اتصال به ارائه‌دهندهٔ هوش مصنوعی قطع شد. دوباره امتحان کن، ترجیحاً با Wi-Fi.",
   "The connection to your AI provider dropped while the Coach was thinking. Try again, ideally on Wi-Fi.": "وقتی مربی فکر می‌کرد، اتصال به ارائه‌دهندهٔ هوش مصنوعی‌ات قطع شد. دوباره امتحان کن، ترجیحاً با Wi-Fi.",
   "This sign-in has expired": "این ورود منقضی شده",
+  "Sign in to answer the assistant": "برای پاسخ به دستیار وارد شو",
+  "An assistant asked to use your openGym. Sign in, and this page opens again so you can answer it.": "یک دستیار خواسته از openGym تو استفاده کند. وارد شو تا این صفحه دوباره باز شود و بتوانی پاسخ بدهی.",
   "Web research": "پژوهش در وب",
   "What the Coach sees": "آنچه مربی می‌بیند",
   "You decide": "تصمیم با توست",
