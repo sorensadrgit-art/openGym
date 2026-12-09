@@ -51,9 +51,13 @@ function VitalTargets({ targets }) {
   const [mins, setMins] = useState(targets.sleepMin ? String(targets.sleepMin % 60) : '')
   const stepsRef = useRef(null), hoursRef = useRef(null), minsRef = useRef(null)
   const save = () => {
-    const st = readStepsTarget(steps), sl = readSleepTarget(hours, mins)
+    // A half-typed number ("-", "1e") reads as an empty value; only badInput tells it from a
+    // field emptied on purpose, so it saves nothing rather than clearing a target.
+    const bad = ref => ref.current?.validity?.badInput === true
+    const st = bad(stepsRef) ? { ok: false } : readStepsTarget(steps)
+    const sl = bad(hoursRef) || bad(minsRef) ? { ok: false } : readSleepTarget(hours, mins)
     if (!st.ok) return stepsRef.current?.reportValidity?.()
-    if (!sl.ok) return (hoursRef.current?.checkValidity?.() === false ? hoursRef : minsRef).current?.reportValidity?.()
+    if (!sl.ok) return (bad(hoursRef) || hoursRef.current?.checkValidity?.() === false ? hoursRef : minsRef).current?.reportValidity?.()
     useStore.getState().update(s => setVitalTargets(s, { steps: st.value, sleepMin: sl.value }))
   }
   const field = (ref, name, label, value, set, max) => <label className="dfc-tg-f"><span>{label}</span>

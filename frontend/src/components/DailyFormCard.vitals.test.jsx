@@ -120,6 +120,21 @@ describe('Daily form card: setting your own targets (R9)', () => {
     expect(S().stepsGoal).toBe(10000)
     expect('sleepGoalMin' in S()).toBe(false)
   })
+
+  it('a half-typed number ("-", "1e") clears nothing: the browser reads it as empty', () => {
+    start({ stepsGoal: 10000, sleepGoalMin: 450 })
+    const bad = name => {
+      input(name, '')
+      Object.defineProperty(host.querySelector(`[name="${name}"]`), 'validity', { configurable: true, value: { badInput: true } })
+    }
+    bad('stepsGoal')
+    save()
+    expect(S().stepsGoal).toBe(10000)
+    expect(S().sleepGoalMin).toBe(450)
+    input('stepsGoal', '10000'); bad('sleepGoalM')
+    save()
+    expect(S().sleepGoalMin).toBe(450)
+  })
 })
 
 describe('Daily form card: device-only vitals', () => {
