@@ -518,6 +518,17 @@ failed before the change. The contract pointer was checked against `api/server.j
 | An activities CSV exported by the app read its own "Racket sports" and "Ball games" rows back as "Other sport" | The sport cell is read against the app's own exported sport names first, in any case, then the existing lookups; every exported sport reads back as itself | `lib/health-csv.js` |
 | `docs/api/FRONTEND-INTEGRATION-CONTRACT.md` cited `api/server.js:2371-2378` for `readForm`, which had moved | The pointer names the `readForm` symbol, with a note that the document's line numbers refer to commit `a4d830df7` | `docs/api/FRONTEND-INTEGRATION-CONTRACT.md` |
 
+#### Fixed in PR #245 (2026-12-09)
+
+Same rule: each confirmed in the code first, then fixed with a test that failed before the change.
+
+| What was wrong | What changed | Where |
+|---|---|---|
+| The Coach's prompt did not describe the `ladder` and `distance` progression rules, though the validator accepts them | Both are described beside the other policies, from the engine's own behaviour; a test reads `POLICIES` from the validator and requires every accepted policy to be named and both described | `api/coach/prompts/common.md`, `api/test/prompts.test.js` |
+| "Log from text" logged on the day picked, not the day the text names | The day the text names is proposed in the preview, confirmed or corrected there, and once confirmed it is the day the workout is logged on; the picked day stays the default when the text names none, two days, or one still ahead | `lib/log-text.js`, `components/LogFromText.jsx`, `sheets.jsx` |
+| A timed hold per side, and a band name that was not set up, were shown as not understood | Holds per side read onto the existing side-tagged rows; an unfamiliar band is named with the band editor one tap away, and nothing is created silently | `lib/log-text.js`, `components/LogFromText.jsx` |
+| A second session in one text had to be logged on its own | Every session is reviewed on its own tab and one submission saves them all, with a day check and a same-day question per session, no duplicate writes on retry, and a summary of what was saved, failed or skipped | `lib/log-text-sessions.js`, `components/LogFromText.jsx`, `sheets.jsx` |
+
 #### Still open
 
 | What | Why it matters | Where | Who, size |
@@ -526,8 +537,6 @@ failed before the change. The contract pointer was checked against `api/server.j
 | Gear life is distance only (R13) | Shoes are fine; kit measured in hours is not | `lib/gear.js`, `lib/gear-totals.js` | agent, S (needs an owner yes on the design) |
 | Plan files, routine links and the printout carry variant A only (N21) | A shared routine loses its B to D | `lib/plan-share.js`, `lib/routine-link.js` | agent, M (format change, owner call) |
 | Health Connect lap table and column names (`exercise_laps_table`, `parent_key`, `lap_start_time`, `lap_end_time`, `lap_length`) are inferred, not read from a real export | A real export may name them differently; without the table a file reads as before, with no laps | `lib/health-connect.js` | owner provides a file (4c), agent S |
-| "Log from text" logs on the day picked, not the date the text names; a timed hold per side and band names you have not set up are shown as not understood; a second session must be logged on its own | Smaller gaps left on purpose: each would change the sheet's date checks or create data | `lib/log-text.js`, `components/LogFromText.jsx` | agent, S each |
-| The Coach's prompt does not describe the `ladder` and `distance` rules, though the validator accepts them | Same kind of gap as N14 | `api/coach/prompts/common.md` | agent, S |
 | The a11y e2e was not run on WebKit here (the container has no WebKit) | Safari users are the ones the baseline protects most | `e2e/a11y.e2e.mjs` | CI or owner, S |
 | Clean-up kept on purpose so far: `finishWorkoutNow` used only by tests, `lib/anim-quality.js` used only by a release script, the "Ended by itself" label nothing sets, about 119 test-only exports, old `watch-<uid>.json` files, bearer sessions from old pairings | Dead weight; each needs an owner yes because it touches upstream code or is a breaking change | NEXT-STEPS section 0a | agent after owner yes, S each |
 
