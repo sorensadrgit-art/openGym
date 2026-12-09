@@ -125,6 +125,7 @@ import { BASE_VARIANT, hasVariants, nextVariant, routineAs, variantOf, variantsO
 import { leadEntries } from './lib/leftovers.js'
 import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, sessionHistory } from './lib/backfill.js'
 import { logTextEntries } from './lib/log-text.js'
+import { saveLogTextSessions } from './lib/log-text-sessions.js'
 import LogFromText from './components/LogFromText.jsx'
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout-date.js'
 import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing } from './lib/session-edit.js'
@@ -4777,15 +4778,154 @@ function LogPastWorkout({ initial, close }) {
   }
   // R5: the day, start and length as above, the exercises from text. The text sheet opens over
   // this one, so backing out of it comes back here with the date as it was.
+  // A05 continuation: Log all hands every reviewed session at once, saved by one submission
+  // (lib/log-text-sessions.js) without the workout screen. Each keeps its own day, edits and
+  // unit; a day already holding a workout asks per session what to do.
   const fromText = () => {
     if (!valid()) return
-    ui().openSheet(c => <LogFromText onContinue={read => {
+    const picked = date
+    const startTime = time
+    const duration = Math.max(1, dur)
+    let saving = false
+    let plannedIds = null
+    let savedIds = []
+    let allSessions = null
+    let allResults = null
+    let replaceIds = null
+    const labelOf = (i, n) => t('Workout {0} of {1}', i + 1, n)
+    const handleAll = (sessions, closeText) => {
+      if (saving) return
+      if (!Array.isArray(sessions) || !sessions.length) return
+      saving = true
+      // The same ids for every attempt of this text, so a retry meets its own ids and writes
+      // nothing twice, including after an ambiguous failure.
+      if (!plannedIds || plannedIds.length !== sessions.length) {
+        plannedIds = sessions.map(() => uid())
+        allResults = sessions.map(() => null)
+        replaceIds = sessions.map(() => null)
+      }
+      allSessions = sessions
+      const n = sessions.length
+      // Nothing is written until every session's day passes on its own.
+      for (let i = 0; i < n; i++) {
+        const iso = sessions[i] && sessions[i].iso
+        if (!iso || iso > todayISO()) {
+          saving = false
+          toast(labelOf(i, n) + ': ' + t('Pick a day up to today'))
+          return
+        }
+        if (endsInFuture(iso, startTime, duration)) {
+          saving = false
+          toast(labelOf(i, n) + ': ' + t('That’s still in the future. Try an earlier start.'))
+          return
+        }
+      }
+      // Sessions already saved stay saved without another question. One skipped by hand is
+      // asked again, so it can still be saved.
+      const need = []
+      for (let i = 0; i < n; i++) {
+        const prev = allResults[i]
+        if (prev && prev.status === 'saved') continue
+        if ((S().workouts || []).some(w => w.id === plannedIds[i])) {
+          allResults[i] = { index: i, id: plannedIds[i], status: 'skipped', reason: 'already saved' }
+          continue
+        }
+        if (prev && prev.status === 'skipped' && prev.reason === 'skipped') allResults[i] = null
+        else if (prev && prev.status === 'skipped') continue
+        if (workoutsOn(S(), sessions[i].iso).length > 0) need.push(i)
+      }
+      if (!need.length) {
+        doSave(closeText, false)
+        return
+      }
+      askSameDay(need, 0, closeText)
+    }
+    const askSameDay = (need, pos, closeText) => {
+      if (pos >= need.length) {
+        doSave(closeText, false)
+        return
+      }
+      const i = need[pos]
+      const iso = allSessions[i].iso
+      const existing = workoutsOn(S(), iso)
+      if (!existing.length) {
+        askSameDay(need, pos + 1, closeText)
+        return
+      }
+      ui().openSheet(c => <SameDayChoice iso={iso} existing={existing} label={labelOf(i, allSessions.length)} close={() => {
+        c()
+        allResults[i] = { index: i, id: plannedIds[i], status: 'skipped', reason: 'skipped' }
+        askSameDay(need, pos + 1, closeText)
+      }} onReplace={id => {
+        c()
+        replaceIds[i] = id
+        askSameDay(need, pos + 1, closeText)
+      }} onAdd={() => {
+        c()
+        replaceIds[i] = null
+        askSameDay(need, pos + 1, closeText)
+      }} />, { kind: 'center', locked: true })
+    }
+    const doSave = (closeText, onlyFailed) => {
+      try {
+        const n = allSessions.length
+        const order = []
+        const payloads = []
+        for (let i = 0; i < n; i++) {
+          const prev = allResults[i]
+          if (prev && prev.status === 'saved') continue
+          if (prev && prev.status === 'skipped') continue
+          if (onlyFailed && (!prev || prev.status !== 'failed')) continue
+          if ((S().workouts || []).some(w => w.id === plannedIds[i])) {
+            allResults[i] = { index: i, id: plannedIds[i], status: 'skipped', reason: 'already saved' }
+            continue
+          }
+          const s = allSessions[i]
+          order.push(i)
+          payloads.push({ id: plannedIds[i], iso: s.iso, name: s.name, note: s.note, items: s.items, replaceId: replaceIds[i] || null })
+        }
+        if (payloads.length) {
+          const out = saveLogTextSessions(S(), payloads, { time: startTime, durationMin: duration, replaceId: null }, { savedIds: savedIds.slice() })
+          // Everything the save changed, not only the workouts: finishing a session can refill a
+          // completed rotation pass (lib/rotation.js refillAfter), which moves s.queue and
+          // s.rotation. Copying a few keys would drop that silently.
+          update(s => { Object.assign(s, out.state) })
+          out.results.forEach((r, k) => {
+            const i = order[k]
+            allResults[i] = { index: i, id: r.id, status: r.status, reason: r.reason, workout: r.workout, prs: r.prs }
+            if (r.status === 'saved' && savedIds.indexOf(r.id) < 0) savedIds.push(r.id)
+          })
+        }
+      } catch (err) {
+        toast(err && err.message ? err.message : String(err))
+      }
+      saving = false
+      showSummary(closeText)
+    }
+    const showSummary = closeText => {
+      const total = allSessions.length
+      const snapshot = allResults.slice()
+      ui().openSheet(c => <LogTextSummary results={snapshot} total={total} onRetry={() => {
+        if (saving) return
+        saving = true
+        c()
+        doSave(closeText, true)
+      }} onDone={() => {
+        c()
+        // A clean save leaves nothing behind; a failed one keeps the pasted text.
+        if (!snapshot.some(r => r && r.status === 'failed')) {
+          closeText()
+          close()
+        }
+      }} />, { kind: 'center', locked: true })
+    }
+    ui().openSheet(c => <LogFromText pickedDate={picked} onContinue={read => {
       // The day the text names is only known once it has been read, so it is checked before the
       // preview closes: a day that fails must not throw away what was pasted and corrected there.
       const iso = read?.chosenDate || date
       if (!valid(iso)) return
       c(); submit(read, iso)
-    }}
+    }} onContinueAll={sessions => handleAll(sessions, c)}
       onPick={cb => { const picker = exercisePicker(ex => { picker.close(); cb(ex) }, { title: t('Choose exercise'), actionIcon: 'check' }) }} />)
   }
 
@@ -4809,9 +4949,11 @@ function LogPastWorkout({ initial, close }) {
 }
 // Three ways out when the day already has a workout. Replacing with several on that day means
 // picking which one; the rest of the day is left alone. A workout with photos or videos says
-// they come along.
-function SameDayChoice({ iso, existing, onReplace, onAdd, close }) {
+// they come along. `label` names which reviewed session the question is for (Log all); without
+// it the prompt reads exactly as the single-session one does.
+function SameDayChoice({ iso, existing, onReplace, onAdd, close, label }) {
   return <div style={{ textAlign: 'center', padding: '4px 0' }}>
+    {label && <div className="muted small" style={{ marginBottom: 4 }}>{label}</div>}
     <h3 style={{ marginBottom: 8 }}>{fmtDate(iso, true)}</h3>
     <div className="muted" style={{ marginBottom: 18, lineHeight: 1.5 }}>{t('There is already a workout on that day.')}</div>
     {existing.map(w => {
@@ -4825,6 +4967,36 @@ function SameDayChoice({ iso, existing, onReplace, onAdd, close }) {
     <button className="btn primary" onClick={onAdd}>{t('Add as second workout')}</button>
     <div style={{ height: 8 }} />
     <Button variant="ghost" className="dim" onClick={close}>{t('Cancel')}</Button>
+  </div>
+}
+// The report after Log all saved every reviewed session: how many landed, which failed and
+// why, which were skipped, with the failed ones retryable. `results` is one entry per
+// session in order; `total` is how many were reviewed. `onRetry` tries the failed ones again,
+// `onDone` closes the report.
+function LogTextSummary({ results, total, onRetry, onDone }) {
+  const list = Array.isArray(results) ? results : []
+  const saved = list.filter(r => r && r.status === 'saved').length
+  const failed = list.filter(r => r && r.status === 'failed')
+  const skipped = list.filter(r => r && r.status === 'skipped')
+  const nameOf = r => t('Workout {0} of {1}', (r.index != null ? r.index : 0) + 1, total)
+  return <div data-log-all-summary style={{ padding: '4px 0' }}>
+    <h3 style={{ marginBottom: 8 }}>{t('Workouts logged')}</h3>
+    <div className="muted" style={{ marginBottom: 12 }}>{t('Saved {0} of {1}', saved, total)}</div>
+    {failed.length > 0 && <div style={{ marginBottom: 12 }}>
+      {failed.map(r => <div key={r.index} className="small ltx-out" data-log-all-failed style={{ marginBottom: 4 }}>
+        {nameOf(r)}: {r.reason || ''}
+      </div>)}
+    </div>}
+    {skipped.length > 0 && <div style={{ marginBottom: 12 }}>
+      {skipped.map(r => <div key={r.index} className="small dim" data-log-all-skipped style={{ marginBottom: 4 }}>
+        {nameOf(r)}: {t('Skipped')}
+      </div>)}
+    </div>}
+    {failed.length > 0 && <>
+      <Button variant="primary" onClick={onRetry}>{t('Try again')}</Button>
+      <div style={{ height: 8 }} />
+    </>}
+    <Button variant={failed.length > 0 ? 'ghost' : 'primary'} onClick={onDone}>{t('Done')}</Button>
   </div>
 }
 // History's button hands this its click event; only a day from the plan counts as `initial`.

@@ -6241,4 +6241,8 @@ export default {
   "{0} activity": "{0} attività",
   "{0} activities": "{0} attività",
   "Longest distance per workout": "Distanza più lunga per allenamento",
+  "Log all workouts": "Log all workouts",
+  "Workouts logged": "Workouts logged",
+  "Saved {0} of {1}": "Saved {0} of {1}",
+  "Skipped": "Skipped",
 }

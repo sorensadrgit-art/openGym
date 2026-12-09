@@ -27,7 +27,7 @@ function setsText(it, unit, speedUnit) {
   return loaded ? `${labels} ${unit}` : labels
 }
 
-export default function LogFromText({ onPick, onContinue, onEquipment = bandsSheet }) {
+export default function LogFromText({ onPick, onContinue, onContinueAll, pickedDate, onEquipment = bandsSheet }) {
   const S = useStore(s => s.S)
   const [text, setText] = useState('')
   const [picks, setPicks] = useState({})
@@ -67,6 +67,22 @@ export default function LogFromText({ onPick, onContinue, onEquipment = bandsShe
     proposedDate: session.proposedDate, dateConflict: session.dateConflict, dateInFuture: session.dateInFuture,
     items: shownItems, sessions: read.sessions, sessionIndex: safeSel, dateChoice, chosenDate,
   }
+
+  // Every session's day for Log all (A05 continuation): its own confirmed text day, otherwise
+  // the day picked in the sheet behind it. A tab never opened keeps the default its chooser
+  // would show. Each session's items pass through untouched, never merged.
+  const sessionsForAll = () => read.sessions.map((s, k) => {
+    const p = s.proposedDate || null
+    const c = s.dateConflict || null
+    const key = [p, (c || []).join(','), s.date].join('|')
+    const st = dateChoices[k]
+    const ui = st && st.key === key ? st : { key, choice: null, fix: '' }
+    const f = ui.fix || ''
+    const choice = p ? (ui.choice || 'text') : (f ? 'text' : 'picked')
+    const chosen = choice === 'text' ? (f || p || null) : null
+    return { iso: chosen || pickedDate || null, name: s.name, note: s.note, items: s.items }
+  })
+  const anyUnderstood = read.sessions.some(s => s.items.some(it => it.kind === 'exercise'))
 
   const body = it => {
     switch (it.kind) {
@@ -142,5 +158,9 @@ export default function LogFromText({ onPick, onContinue, onEquipment = bandsShe
     {shown.trim() && !understood && <div className="small ltx-out" role="status">{t('Nothing understood yet.')}</div>}
     <div style={{ height: 14 }} />
     <Button variant="primary" disabled={!understood} onClick={() => onContinue(continued)}>{t('Continue')}</Button>
+    {read.sessions.length > 1 && onContinueAll && <>
+      <div style={{ height: 8 }} />
+      <Button variant="primary" disabled={!anyUnderstood} onClick={() => onContinueAll(sessionsForAll())}>{t('Log all workouts')}</Button>
+    </>}
   </>
 }

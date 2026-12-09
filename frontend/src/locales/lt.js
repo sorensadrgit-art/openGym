@@ -6222,4 +6222,8 @@ export default {
   "{0} activity": "{0} veikla",
   "{0} activities": {"one": "{0} veikla", "few": "{0} veiklos", "many": "{0} veiklų", "other": "{0} veiklos"},
   "Longest distance per workout": "Ilgiausias atstumas per treniruotę",
+  "Log all workouts": "Log all workouts",
+  "Workouts logged": "Workouts logged",
+  "Saved {0} of {1}": "Saved {0} of {1}",
+  "Skipped": "Skipped",
 }

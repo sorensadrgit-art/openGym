@@ -6231,4 +6231,8 @@ export default {
   "{0} activity": "{0} 项活动",
   "{0} activities": "{0} 项活动",
   "Longest distance per workout": "每次训练的最长距离",
+  "Log all workouts": "Log all workouts",
+  "Workouts logged": "Workouts logged",
+  "Saved {0} of {1}": "Saved {0} of {1}",
+  "Skipped": "Skipped",
 }

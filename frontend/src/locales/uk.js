@@ -6228,4 +6228,8 @@ export default {
   "{0} activity": "{0} активність",
   "{0} activities": {"one": "{0} активність", "few": "{0} активності", "many": "{0} активностей", "other": "{0} активності"},
   "Longest distance per workout": "Найдовша дистанція за тренування",
+  "Log all workouts": "Log all workouts",
+  "Workouts logged": "Workouts logged",
+  "Saved {0} of {1}": "Saved {0} of {1}",
+  "Skipped": "Skipped",
 }

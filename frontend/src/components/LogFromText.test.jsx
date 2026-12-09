@@ -257,3 +257,85 @@ describe('several sessions in one text (A05)', () => {
     expect(onContinue.mock.calls[0][0].sessions).toHaveLength(1)
   })
 })
+
+describe('several sessions logged at once (A05 continuation)', () => {
+  const multi = '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nBench 80x8'
+  const tabs = () => [...host.querySelectorAll('[data-log-text-sessions] button')]
+  const allButton = () => button('Log all workouts')
+
+  it('hands every session with its resolved day when logging them all', () => {
+    const onContinueAll = vi.fn()
+    render(<LogFromText pickedDate="2020-01-02" onPick={() => {}} onContinue={() => {}} onContinueAll={onContinueAll} />)
+    type(host.querySelector('textarea'), multi)
+    expect(tabs()).toHaveLength(2)
+    expect(allButton()).toBeTruthy()
+    expect(allButton().disabled).toBe(false)
+    act(() => { allButton().click() })
+    expect(onContinueAll).toHaveBeenCalledTimes(1)
+    const sessions = onContinueAll.mock.calls[0][0]
+    expect(sessions).toHaveLength(2)
+    expect(sessions[0]).toMatchObject({ iso: '2026-09-03' })
+    expect(sessions[1]).toMatchObject({ iso: '2026-09-05' })
+    expect(sessions[0].items.find(i => i.kind === 'exercise')).toMatchObject({ id: '0043' })
+    expect(sessions[1].items.find(i => i.kind === 'exercise')).toMatchObject({ id: '0025' })
+    expect(sessions[0].items).not.toBe(sessions[1].items)
+    expect(useStore.getState().S.workouts).toEqual([])
+  })
+
+  it('falls back to the picked day when a session names none', () => {
+    const onContinueAll = vi.fn()
+    render(<LogFromText pickedDate="2020-01-02" onPick={() => {}} onContinue={() => {}} onContinueAll={onContinueAll} />)
+    type(host.querySelector('textarea'), 'Squat 100x5\n\n2026-09-05\n\nBench 80x8')
+    act(() => { allButton().click() })
+    const sessions = onContinueAll.mock.calls[0][0]
+    expect(sessions).toHaveLength(2)
+    expect(sessions[0].iso).toBe('2020-01-02')
+    expect(sessions[1].iso).toBe('2026-09-05')
+  })
+
+  it('respects each session’s own day choice', () => {
+    const onContinueAll = vi.fn()
+    render(<LogFromText pickedDate="2020-01-02" onPick={() => {}} onContinue={() => {}} onContinueAll={onContinueAll} />)
+    type(host.querySelector('textarea'), multi)
+    const radios = () => [...host.querySelectorAll('input[name="ltx-date"]')]
+    expect(radios()).toHaveLength(2)
+    act(() => { radios()[1].click() })
+    act(() => { tabs()[1].click() })
+    act(() => { allButton().click() })
+    const sessions = onContinueAll.mock.calls[0][0]
+    expect(sessions[0].iso).toBe('2020-01-02')
+    expect(sessions[1].iso).toBe('2026-09-05')
+  })
+
+  it('stays enabled when one session has nothing understood, handing both', () => {
+    const onContinueAll = vi.fn()
+    render(<LogFromText pickedDate="2020-01-02" onPick={() => {}} onContinue={() => {}} onContinueAll={onContinueAll} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nblah blah 3x')
+    act(() => { tabs()[1].click() })
+    expect(button('Continue').disabled).toBe(true)
+    expect(allButton().disabled).toBe(false)
+    act(() => { allButton().click() })
+    expect(onContinueAll).toHaveBeenCalledTimes(1)
+    expect(onContinueAll.mock.calls[0][0]).toHaveLength(2)
+  })
+
+  it('keeps single Continue handing only the reviewed session', () => {
+    const onContinue = vi.fn()
+    const onContinueAll = vi.fn()
+    render(<LogFromText pickedDate="2020-01-02" onPick={() => {}} onContinue={onContinue} onContinueAll={onContinueAll} />)
+    type(host.querySelector('textarea'), multi)
+    act(() => { tabs()[1].click() })
+    act(() => { button('Continue').click() })
+    expect(onContinue).toHaveBeenCalledTimes(1)
+    expect(onContinueAll).not.toHaveBeenCalled()
+    const read = onContinue.mock.calls[0][0]
+    expect(read.sessionIndex).toBe(1)
+    expect(read.items.find(i => i.kind === 'exercise')).toMatchObject({ id: '0025' })
+  })
+
+  it('shows no Log all button for a single session', () => {
+    render(<LogFromText pickedDate="2020-01-02" onPick={() => {}} onContinue={() => {}} onContinueAll={() => {}} />)
+    type(host.querySelector('textarea'), 'Squat 100x5')
+    expect(allButton()).toBeFalsy()
+  })
+})

@@ -6197,4 +6197,8 @@ export default {
   "{0} activity": "{0} فعالیت",
   "{0} activities": "{0} فعالیت",
   "Longest distance per workout": "بیشترین مسافت در هر تمرین",
+  "Log all workouts": "Log all workouts",
+  "Workouts logged": "Workouts logged",
+  "Saved {0} of {1}": "Saved {0} of {1}",
+  "Skipped": "Skipped",
 }

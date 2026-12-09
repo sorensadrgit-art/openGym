@@ -6310,4 +6310,8 @@ export default {
   "{0} activity": "{0}টি কার্যকলাপ",
   "{0} activities": "{0}টি কার্যকলাপ",
   "Longest distance per workout": "প্রতি ওয়ার্কআউটে সবচেয়ে বেশি দূরত্ব",
+  "Log all workouts": "Log all workouts",
+  "Workouts logged": "Workouts logged",
+  "Saved {0} of {1}": "Saved {0} of {1}",
+  "Skipped": "Skipped",
 }

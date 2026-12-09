@@ -6197,4 +6197,8 @@ export default {
   "{0} activity": "{0} hoạt động",
   "{0} activities": "{0} hoạt động",
   "Longest distance per workout": "Quãng đường dài nhất mỗi buổi tập",
+  "Log all workouts": "Log all workouts",
+  "Workouts logged": "Workouts logged",
+  "Saved {0} of {1}": "Saved {0} of {1}",
+  "Skipped": "Skipped",
 };
