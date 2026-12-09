@@ -1,0 +1,29 @@
+/* Shared feature navigation. It uses the existing sheet for focus, dismissal and safe areas. */
+.app-nav-trigger{display:inline-flex;align-items:center;gap:10px;min-height:44px;min-width:44px;padding:10px 14px;border:var(--hair) solid var(--sep);border-radius:var(--r-lg);background:var(--surface);color:var(--label);font:inherit;font-size:var(--fs-callout);text-align:start;cursor:pointer}
+.app-nav-trigger>.icn{color:var(--label-2)}
+.app-nav-trigger kbd{margin-inline-start:20px;padding:3px 6px;border:var(--hair) solid var(--sep);border-radius:var(--r-sm);color:var(--label-2);font:inherit;font-size:var(--fs-caption);white-space:nowrap}
+.app-nav-trigger:focus-visible,.app-navigator button:focus-visible{outline:2px solid var(--acc-ink);outline-offset:3px}
+.app-navigator{min-width:0;width:100%}
+.app-nav-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.app-nav-heading h2{margin:0;font-size:var(--fs-title2);line-height:var(--lh-title)}
+.app-nav-heading .iconbtn{flex:none;min-width:44px;min-height:44px}
+.app-navigator .searchf .field{min-height:48px;padding-inline-end:48px;font-size:var(--fs-callout)}
+.app-navigator .searchf .clear{min-width:44px;min-height:44px}
+.app-nav-status{margin:10px 0 0;color:var(--label-2);font-size:var(--fs-footnote);line-height:var(--lh-small)}
+.app-nav-results{margin-top:16px}
+.app-nav-group{margin-bottom:22px}
+.app-nav-group h3{margin:0 0 10px;font-size:var(--fs-footnote);font-weight:600;line-height:var(--lh-small);color:var(--label-2)}
+.app-nav-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.app-nav-result{display:flex;align-items:center;gap:12px;min-width:0;min-height:60px;width:100%;padding:12px;border:var(--hair) solid transparent;border-radius:var(--r);background:var(--surface);color:var(--label);font:inherit;text-align:start;cursor:pointer}
+.app-nav-icon{flex:none;width:32px;height:32px;display:grid;place-items:center;color:var(--acc-ink)}
+.app-nav-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.app-nav-title{font-size:var(--fs-callout);line-height:var(--lh-title);font-weight:600;overflow-wrap:anywhere}
+.app-nav-desc{font-size:var(--fs-footnote);line-height:var(--lh-small);color:var(--label-2);overflow-wrap:anywhere}
+.app-nav-chevron{flex:none;color:var(--label-2)}
+.app-nav-next{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:16px;border-top:var(--hair) solid var(--sep)}
+.app-nav-next .btn{flex:1 1 160px;min-height:48px;width:auto;white-space:normal}
+.app-nav-trigger:active,.app-nav-result:active{background:var(--surface-2)}
+@media (hover:hover) and (pointer:fine){.app-nav-trigger:hover,.app-nav-result:hover{background:var(--surface-2);border-color:var(--sep)}}
+@media (hover:none),(pointer:coarse){.app-nav-trigger kbd{display:none}}
+@media (max-width:639px){.app-nav-trigger kbd{display:none}}
+@media (prefers-contrast:more){.app-nav-trigger,.app-nav-result{border-width:1px;border-color:var(--label-2)}}

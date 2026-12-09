@@ -43,7 +43,7 @@ export default function AppHelp({ ctx, canExplain }) {
     }
   }
   const open = hit => nav(hit.route, { state: hit.state })
-  return <main className="narrow">
+  return <div className="narrow">
     <div className="sp-nav"><button className="sp-back" onClick={() => nav('/settings')}>{t('Settings')}</button></div>
     <h1 className="sp-root-title">{t('App help')}</h1>
     <SearchField type="search" aria-label={t('App help')} placeholder={t('Search…')} value={question}
@@ -61,5 +61,5 @@ export default function AppHelp({ ctx, canExplain }) {
     {selected && matches.some(hit => hit.route === selected.route && hit.title === selected.title) &&
       <section aria-live="polite"><h2>{selected.title}</h2><ol>{selected.steps.map((step, i) => <li key={i}>{step}</li>)}</ol></section>}
     {error && <p role="status">{error}</p>}
-  </main>
+  </div>
 }

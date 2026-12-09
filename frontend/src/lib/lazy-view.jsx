@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import RouteLoading from '../components/RouteLoading.jsx'
 
 // A finished preload can render in the first commit. A cold mount keeps the lazy
 // component it started with, so a later parent render cannot remount the view.
@@ -10,6 +11,6 @@ export function lazyView(load, preloads) {
 
   return function LazyView(props) {
     const [Component] = useState(() => View ?? Lazy)
-    return <Suspense fallback={null}><Component {...props} /></Suspense>
+    return <Suspense fallback={<RouteLoading />}><Component {...props} /></Suspense>
   }
 }

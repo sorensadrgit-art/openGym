@@ -18,6 +18,7 @@ import Icon from './Icon.jsx'
 //
 // `open` makes the card open something (the recap's sheet, the streak's calendar, Check in) without
 // the card itself being a button (card dismiss pass, 1.4.4). The text becomes the card's one primary
+// button, named by all of its visible text in reading order, and its ::after stretches
 // button, named by every word printed on it in the order shown: eyebrow, title, subtitle. It was
 // named by the title alone and described by the rest, so "Last workout Push day" on screen was
 // "Push day" to voice control and axe (WCAG 2.5.3, label-content-name-mismatch). Its ::after stretches

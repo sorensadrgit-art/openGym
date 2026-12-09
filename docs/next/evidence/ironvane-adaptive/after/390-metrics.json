@@ -1,0 +1,134 @@
+[
+  {
+    "route": "home",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "metrics": {
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 2608.765625,
+        "top": 0,
+        "right": 390,
+        "bottom": 2608.765625,
+        "left": 0
+      },
+      "navigation": {
+        "x": 0,
+        "y": 780.53125,
+        "width": 390,
+        "height": 63.46875,
+        "top": 780.53125,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "fonts": "loaded"
+    }
+  },
+  {
+    "route": "plan",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "metrics": {
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1672.59375,
+        "top": 0,
+        "right": 390,
+        "bottom": 1672.59375,
+        "left": 0
+      },
+      "navigation": {
+        "x": 0,
+        "y": 780.53125,
+        "width": 390,
+        "height": 63.46875,
+        "top": 780.53125,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "fonts": "loaded"
+    }
+  },
+  {
+    "route": "library",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "metrics": {
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 6359.78125,
+        "top": 0,
+        "right": 390,
+        "bottom": 6359.78125,
+        "left": 0
+      },
+      "navigation": {
+        "x": 0,
+        "y": 780.53125,
+        "width": 390,
+        "height": 63.46875,
+        "top": 780.53125,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "fonts": "loaded"
+    }
+  },
+  {
+    "route": "stats",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "metrics": {
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 2170.5,
+        "top": 0,
+        "right": 390,
+        "bottom": 2170.5,
+        "left": 0
+      },
+      "navigation": {
+        "x": 0,
+        "y": 780.53125,
+        "width": 390,
+        "height": 63.46875,
+        "top": 780.53125,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "fonts": "loaded"
+    }
+  }
+]

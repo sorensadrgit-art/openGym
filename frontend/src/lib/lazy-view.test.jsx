@@ -33,10 +33,11 @@ test('a cold lazy view keeps its DOM and state through a parent re-render', asyn
   const { LazyView, resolve } = deferredView()
   function Parent({ label }) { return <LazyView label={label} /> }
   await act(async () => { root.render(<Parent label="Draft" />) })
-  expect(container.childElementCount).toBe(0)
+  expect(container.querySelector('[role="status"]')?.textContent).toBe('Loading…')
 
   await act(async () => { resolve() })
   const button = container.querySelector('button')
+  expect(container.querySelector('[role="status"]')).toBeNull()
   expect(button?.textContent).toBe('Draft: 0')
   act(() => { button.click() })
   expect(button.textContent).toBe('Draft: 1')

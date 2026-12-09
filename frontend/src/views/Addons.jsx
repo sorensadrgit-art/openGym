@@ -215,7 +215,7 @@ export default function Addons() {
   const backPreview = canGoBack ? pathBefore() || '' : '/settings/integrations'
   const workouts = Array.isArray(S?.workouts) ? S.workouts : []
   const [day, setDay] = useState(todayISO)
-  return <main className="addons-page">
+  return <div className="addons-page">
     <button type="button" className="sp-back addons-back" data-back={backPreview} onClick={back}><Icon name="chevronLeft" /><span>{canGoBack ? t('Back') : t('Integrations')}</span></button>
     <motion.header className="addons-hero" initial={reduceMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26 }}>
@@ -238,5 +238,5 @@ export default function Addons() {
         <Roadmap />
       </details>
     </div>
-  </main>
+  </div>
 }

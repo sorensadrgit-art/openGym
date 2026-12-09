@@ -1,0 +1,145 @@
+[
+  {
+    "check": "coach-node-loadable",
+    "exitCode": 0,
+    "seconds": 0.42,
+    "cwd": ".",
+    "command": [
+      "node",
+      "api/scripts/check-core-loadable.mjs"
+    ]
+  },
+  {
+    "check": "fatigue-property-probe",
+    "exitCode": 0,
+    "seconds": 11.17,
+    "cwd": "frontend",
+    "command": [
+      "npm",
+      "run",
+      "test:fatigue-probe"
+    ]
+  },
+  {
+    "check": "season-clock",
+    "exitCode": 0,
+    "seconds": 0.42,
+    "cwd": "frontend",
+    "command": [
+      "node",
+      "scripts/check-season-clock.mjs",
+      "dist"
+    ]
+  },
+  {
+    "check": "locales",
+    "exitCode": 0,
+    "seconds": 1.45,
+    "cwd": "frontend",
+    "command": [
+      "node",
+      "scripts/check-locales.mjs"
+    ]
+  },
+  {
+    "check": "source-strings-strict",
+    "exitCode": 0,
+    "seconds": 0.51,
+    "cwd": "frontend",
+    "command": [
+      "node",
+      "scripts/check-source-strings.mjs",
+      "--strict"
+    ]
+  },
+  {
+    "check": "catalogue-valid",
+    "exitCode": 0,
+    "seconds": 1.01,
+    "cwd": ".",
+    "command": [
+      "node",
+      "scripts/catalogue/validate.mjs"
+    ]
+  },
+  {
+    "check": "catalogue-generated",
+    "exitCode": 0,
+    "seconds": 1.68,
+    "cwd": ".",
+    "command": [
+      "node",
+      "scripts/catalogue/build.mjs",
+      "--check"
+    ]
+  },
+  {
+    "check": "media-license-size",
+    "exitCode": 0,
+    "seconds": 3.51,
+    "cwd": ".",
+    "command": [
+      "node",
+      "scripts/catalogue/check-media.mjs"
+    ]
+  },
+  {
+    "check": "media-hashes",
+    "exitCode": 0,
+    "seconds": 0.67,
+    "cwd": ".",
+    "command": [
+      "node",
+      "scripts/catalogue/media-hashes.mjs",
+      "--check"
+    ]
+  },
+  {
+    "check": "catalogue-tests",
+    "exitCode": 0,
+    "seconds": 0.44,
+    "cwd": ".",
+    "command": [
+      "node",
+      "--test",
+      "scripts/catalogue/everkinetic-pictures.test.mjs",
+      "scripts/catalogue/exercise-demos.test.mjs",
+      "scripts/catalogue/stage-media.test.mjs"
+    ]
+  },
+  {
+    "check": "coach-assets",
+    "exitCode": 0,
+    "seconds": 0.44,
+    "cwd": ".",
+    "command": [
+      "node",
+      "scripts/build-coach-assets.mjs",
+      "--check"
+    ]
+  },
+  {
+    "check": "api-docs",
+    "exitCode": 0,
+    "seconds": 0.22,
+    "cwd": ".",
+    "command": [
+      "node",
+      "scripts/build-api-docs.mjs",
+      "--check"
+    ]
+  },
+  {
+    "check": "dependency-audit",
+    "exitCode": 0,
+    "seconds": 28.23,
+    "cwd": ".",
+    "command": [
+      "node",
+      "scripts/ci/deps-audit.mjs",
+      "frontend",
+      "api",
+      "mcp"
+    ]
+  }
+]
