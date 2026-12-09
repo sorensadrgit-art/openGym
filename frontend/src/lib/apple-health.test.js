@@ -92,6 +92,66 @@ describe('workouts', () => {
   })
 })
 
+// R12: laps. The Health app marks them with WorkoutEvent children of the workout (and, from iOS 16,
+// of its WorkoutActivity as well, the same events twice): a start and a duration, no distance.
+const ev = (type, date, dur, unit = 'min') => `  <WorkoutEvent type="HKWorkoutEventType${type}" date="${date}" duration="${dur}" durationUnit="${unit}"/>\n`
+const lapped = events => ` <Workout workoutActivityType="HKWorkoutActivityTypeRunning" duration="20" durationUnit="min" sourceName="Apple Watch" startDate="2026-11-12 07:00:00 +0000" endDate="2026-11-12 07:20:00 +0000">
+${events} </Workout>\n`
+
+describe('laps (R12)', () => {
+  it('two lap events are two laps: each its start after the workout\'s and its length in seconds', () => {
+    const [s] = sessions(appleRecords(doc(lapped(
+      ev('Lap', '2026-11-12 07:00:00 +0000', 9.5) + ev('Lap', '2026-11-12 07:09:30 +0000', 630, 's')))))
+    expect(s.laps).toEqual([{ o: 0, s: 570 }, { o: 570, s: 630 }])
+  })
+
+  it('lap events win over segments; the same events under the WorkoutActivity count once', () => {
+    const events = ev('Segment', '2026-11-12 07:00:00 +0000', 10) + ev('Segment', '2026-11-12 07:10:00 +0000', 10) +
+      ev('Lap', '2026-11-12 07:00:00 +0000', 5) + ev('Lap', '2026-11-12 07:05:00 +0000', 15) + ev('Pause', '2026-11-12 07:12:00 +0000', 0)
+    const nested = `  <WorkoutActivity uuid="A" startDate="2026-11-12 07:00:00 +0000" endDate="2026-11-12 07:20:00 +0000" duration="20" durationUnit="min">\n${events}  </WorkoutActivity>\n`
+    const [s] = sessions(appleRecords(doc(lapped(events + nested))))
+    expect(s.laps).toEqual([{ o: 0, s: 300 }, { o: 300, s: 900 }])
+  })
+
+  it('a lap event with metadata inside it (not self-closing) is read the same', () => {
+    const open = (date, dur) => `  <WorkoutEvent type="HKWorkoutEventTypeLap" date="${date}" duration="${dur}" durationUnit="min">\n   <MetadataEntry key="HKSwimmingStrokeStyle" value="2"/>\n  </WorkoutEvent>\n`
+    const [s] = sessions(appleRecords(doc(lapped(open('2026-11-12 07:00:00 +0000', 10) + open('2026-11-12 07:10:00 +0000', 10)))))
+    expect(s.laps).toEqual([{ o: 0, s: 600 }, { o: 600, s: 600 }])
+  })
+
+  it('with no lap events, segments that follow one another are the laps', () => {
+    const [s] = sessions(appleRecords(doc(lapped(
+      ev('Segment', '2026-11-12 07:00:00 +0000', 6) + ev('Segment', '2026-11-12 07:06:00 +0000', 6) + ev('Segment', '2026-11-12 07:12:00 +0000', 8)))))
+    expect(s.laps).toEqual([{ o: 0, s: 360 }, { o: 360, s: 360 }, { o: 720, s: 480 }])
+  })
+
+  it('segments that overlap (kilometre and mile splits together) are no laps', () => {
+    const [s] = sessions(appleRecords(doc(lapped(
+      ev('Segment', '2026-11-12 07:00:00 +0000', 6) + ev('Segment', '2026-11-12 07:00:00 +0000', 9.6) +
+      ev('Segment', '2026-11-12 07:06:00 +0000', 6) + ev('Segment', '2026-11-12 07:09:36 +0000', 9.6)))))
+    expect(s.laps).toBeUndefined()
+  })
+
+  it('a lap outside the workout is left out; one lap left is no laps', () => {
+    const [a] = sessions(appleRecords(doc(lapped(
+      ev('Lap', '2026-11-12 06:50:00 +0000', 5) + ev('Lap', '2026-11-12 07:00:00 +0000', 10) + ev('Lap', '2026-11-12 07:10:00 +0000', 10) + ev('Lap', '2026-11-12 07:25:00 +0000', 5)))))
+    expect(a.laps).toEqual([{ o: 0, s: 600 }, { o: 600, s: 600 }])
+    const [b] = sessions(appleRecords(doc(lapped(ev('Lap', '2026-11-12 06:50:00 +0000', 5) + ev('Lap', '2026-11-12 07:00:00 +0000', 10)))))
+    expect(b.laps).toBeUndefined()
+  })
+
+  it('a workout without laps is read as before', () => {
+    const [s] = sessions(appleRecords(doc(oldRun)))
+    expect(Object.keys(s)).not.toContain('laps')
+  })
+
+  it('the laps reach the activity, where the laps table reads them', () => {
+    const S = { unit: 'kg' }
+    importRecords(S, appleRecords(doc(lapped(ev('Lap', '2026-11-12 07:00:00 +0000', 10) + ev('Lap', '2026-11-12 07:10:00 +0000', 10)))).records, { now: 1 })
+    expect(Object.values(S.activities).map(a => a.laps)).toEqual([[{ o: 0, s: 600 }, { o: 600, s: 600 }]])
+  })
+})
+
 describe('daily vitals', () => {
   it('resting heart rate: the last of the day; HRV: the mean, as SDNN', () => {
     const r = appleRecords(doc(
@@ -163,6 +223,7 @@ describe('body', () => {
 describe('reading in pieces', () => {
   const all = doc(
     rec('HeartRate', '2026-11-10 07:05:00 +0000', '2026-11-10 07:05:00 +0000', 150, { unit: 'count/min' }) + oldRun + newRide +
+    lapped(ev('Lap', '2026-11-12 07:00:00 +0000', 10) + ev('Lap', '2026-11-12 07:10:00 +0000', 10)) +
     rec('StepCount', '2026-11-10 08:00:00 +0000', '2026-11-10 08:10:00 +0000', 5000) +
     sleep('AsleepCore', '2026-11-09 23:00:00 +0000', '2026-11-10 06:00:00 +0000') +
     rec('BodyMass', '2026-11-10 07:00:00 +0000', '2026-11-10 07:00:00 +0000', 80, { unit: 'kg' }))

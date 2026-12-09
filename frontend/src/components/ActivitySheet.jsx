@@ -29,7 +29,8 @@ const SOURCE_LINE = {
 // Distances in the profile's distance unit (lib/distance.js distUnitOf), as the laps table shows them.
 export const distText = (S, km) => fmtActivityDist(km, S, t)
 
-// R12: the laps a FIT or TCX file recorded (lib/activities.js `laps`), two or more, read only.
+// R12: the laps a FIT or TCX file, an Apple Health or a Health Connect export recorded
+// (lib/activities.js `laps`), two or more, read only.
 function ActivityLaps({ a, S }) {
   const table = lapTable(a, S)
   if (!table) return null

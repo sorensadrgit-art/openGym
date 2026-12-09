@@ -10,7 +10,13 @@
 //                           gym cardio, walks, openGym's own and anything under five minutes stay
 //                           out, as lib/activities.js activitiesFromHealthExport always left them,
 //                           and the id is the one it gave, so a run imported before N23 stays one.
-//   RestingHeartRate        a day's last reading
+//   WorkoutEvent            a workout's laps (R12, lib/activities.js `laps`): HKWorkoutEventTypeLap
+//                           events, each a date and a duration, no distance (the export has none
+//                           per lap, so none is made up). Without lap events, Segment events are
+//                           the laps when they follow one another; segments that overlap (the
+//                           watch's kilometre and mile splits side by side) are none. The same
+//                           event under the workout and its WorkoutActivity (iOS 16 on) counts once.
+//   RestingHeartRate       a day's last reading
 //   HeartRateVariabilitySDNN a day's mean, kind 'sdnn' (Apple's HRV is SDNN, Garmin's RMSSD)
 //   StepCount               a day's total per source, the largest source: the phone and the watch
 //                           both count the same steps, and adding them would double a day
@@ -19,12 +25,12 @@
 //   BodyMass                each a weigh-in, in kg; BodyFatPercentage a day's last, in percent
 //
 // A day is the date the Health app wrote (its local time), not this device's.
-import { hkSportName, NOT_ACTIVITY, readActivity } from './activities.js'
+import { hkSportName, NOT_ACTIVITY, readActivity, LAPS_MAX } from './activities.js'
 import { hashId } from './weigh-ins.js'
 import { sleepByDay } from './vitals.js'
 import { cleanVital } from './health-records.js'
 
-const TAG = /<(\/?)(Workout|WorkoutStatistics|Record)\b([^>]*)>/g
+const TAG = /<(\/?)(Workout|WorkoutStatistics|WorkoutEvent|Record)\b([^>]*)>/g
 const HK = 'HKQuantityTypeIdentifier'
 const UNIT_MIN = { min: 1, s: 1 / 60, sec: 1 / 60, hr: 60, h: 60 }
 const UNIT_KM = { km: 1, m: 0.001, mi: 1.609344, ft: 0.0003048, yd: 0.0009144 }
@@ -44,6 +50,20 @@ function when(s) {
   // w: the same wall-clock time on this device's clock, for what is read by the hour (sleep).
   const w = new Date(y, mo - 1, d, Number(m[2]), Number(m[3]), Number(m[4] || 0)).getTime()
   return Number.isFinite(t) ? { t, w, d: m[1], hm: `${m[2]}:${m[3]}` } : null
+}
+
+// The laps of a workout from `start` to `end` (ms) out of its events ({ type, t, ms }), as
+// lib/activities.js keeps them: those starting inside it, two or more and at most LAPS_MAX, else
+// null. Lap events first; segments only without any, and only when none overlaps the next.
+function lapsOf(events, start, end) {
+  const of = type => events.filter(e => e.type === type && e.t >= start && e.t < end && e.ms >= 1000).sort((a, b) => a.t - b.t)
+  let laps = of('Lap')
+  if (!laps.length) {
+    laps = of('Segment')
+    if (laps.some((e, i) => i && e.t < laps[i - 1].t + laps[i - 1].ms - 1000)) return null
+  }
+  if (laps.length < 2 || laps.length > LAPS_MAX) return null
+  return laps.map(e => ({ o: Math.round((e.t - start) / 1000), s: Math.round(e.ms / 1000) }))
 }
 
 /** Whether a text is (the start of) an Apple Health export. */
@@ -118,8 +138,20 @@ export function appleScanner() {
     }
   }
 
+  // A lap or segment event, once each (iOS 16 on lists them under the WorkoutActivity too).
+  function event(tag) {
+    const type = /^HKWorkoutEventType(Lap|Segment)$/.exec(attr(tag, 'type') || '')
+    const at = when(attr(tag, 'date'))
+    const ms = numAttr(tag, 'duration') * (UNIT_MIN[attr(tag, 'durationUnit') || 'min'] ?? NaN) * 60000
+    if (!type || !at || !(ms > 0)) return
+    const key = `${type[1]}|${at.t}|${Math.round(ms)}`
+    if (workout.seen.has(key)) return
+    workout.seen.add(key)
+    workout.events.push({ type: type[1], t: at.t, ms })
+  }
+
   function closeWorkout() {
-    const { tag, stats } = workout
+    const { tag, stats, events } = workout
     workout = null
     if (/opengym/i.test(attr(tag, 'sourceName') || '')) { skipped++; return }
     const sport = hkSportName(attr(tag, 'workoutActivityType'))
@@ -133,12 +165,15 @@ export function appleScanner() {
     const energy = numAttr(tag, 'totalEnergyBurned') * (UNIT_KCAL[attr(tag, 'totalEnergyBurnedUnit') || 'kcal'] ?? NaN)
     const km = dist > 0 ? dist : stats.km
     const kcal = energy > 0 ? energy : stats.kcal
+    const endT = end ? end.t : start.t + a.min * 60000
+    const laps = lapsOf(events, start.t, endT)
     sessions.push({
       kind: 'session', source: 'apple', id: 'i' + hashId(`${start.t}|${sport}|${a.min}`),
-      d: start.d, start: start.t, end: end ? end.t : start.t + a.min * 60000, min: a.min, sport,
+      d: start.d, start: start.t, end: endT, min: a.min, sport,
       ...(km > 0 ? { km: Math.round(km * 1000) / 1000 } : {}),
       ...(kcal > 0 ? { kcal: Math.round(kcal) } : {}),
       ...(stats.hrAvg > 0 ? { hr: { avg: Math.round(stats.hrAvg), max: Math.round(stats.hrMax || stats.hrAvg) } } : {}),
+      ...(laps ? { laps } : {}),
     })
   }
 
@@ -151,11 +186,11 @@ export function appleScanner() {
       if (name === 'Workout') {
         if (close) { if (workout) closeWorkout() } else {
           if (workout) closeWorkout()
-          workout = { tag: m[0], stats: {} }
+          workout = { tag: m[0], stats: {}, events: [], seen: new Set() }
           if (rest.endsWith('/')) closeWorkout()
         }
       } else if (!close) {
-        if (name === 'WorkoutStatistics') { if (workout) stat(m[0]) } else record(m[0])
+        if (name === 'WorkoutStatistics') { if (workout) stat(m[0]) } else if (name === 'WorkoutEvent') { if (workout) event(m[0]) } else record(m[0])
       }
     }
   }
