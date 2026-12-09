@@ -597,7 +597,7 @@ users ask; EP15 (rehab) only with a named licensed reviewer.
 | Railway cutover | Railway is a frozen candidate; traffic moves only by `vercel promote` ([CUTOVER.md](deployment/CUTOVER.md)) | owner, L |
 | Legal text | `website/privacy.html` still describes app stores and live Health Connect / Apple Health; the README CLA paragraph; the Garmin paragraph in `NOTICE.md` (Connect IQ SDK, watch app) | owner decides wording, agent drafts, S |
 | Baseline tag | Not created; point the proposal at current `main` before approving | owner, S |
-| Development-tool advisories | tar (high), glob, minimatch (moderate), dev-only, recorded on 2026-12-05 | agent, S |
+| Development-tool advisories | Revalidated 2026-12-09 at `9445c4a`: `npm audit` reports 0 vulnerabilities in the root, `frontend/`, `api/` and `mcp/`, and `tar`, `glob` and `minimatch` appear in none of the four lockfiles. The 2026-12-05 findings no longer apply and no dependency or lockfile changed | done |
 
 ### 4e. People tasks
 
