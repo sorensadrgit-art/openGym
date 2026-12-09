@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   readActivity, activitiesOf, withActivity, activityTotals, activityStimuli, activityFromHealth, mergeHealthActivities,
   sportOfName, activitiesFromHealthExport, splitSportWorkouts, mergeImportedActivities, isOwnRecord, hkSportName, activityLine,
-  LAPS_MAX,
+  LAPS_MAX, fmtActivityDist,
 } from './activities.js'
 import { streakInfo } from './streak.js'
 import { fatigueOf } from './recovery.js'
@@ -196,3 +196,15 @@ describe('activities: imports', () => {
   })
 })
 
+
+describe('activities: a distance on screen', () => {
+  const tr = (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i])
+  it('follows the distance unit the pace helpers use, not the weight unit alone', () => {
+    expect(fmtActivityDist(10, { unit: 'kg' }, tr)).toBe('10 km')
+    expect(fmtActivityDist(10, { unit: 'lb' }, tr)).toBe('6.2 mi')
+    // Pounds with km/h chosen: kilometres, as the laps table and the pace show.
+    expect(fmtActivityDist(10, { unit: 'lb', speedUnit: 'kmh' }, tr)).toBe('10 km')
+    expect(fmtActivityDist(10, { unit: 'kg', speedUnit: 'mph' }, tr)).toBe('6.2 mi')
+    expect(fmtActivityDist(8.123, { unit: 'kg' }, tr)).toBe('8.1 km')
+  })
+})

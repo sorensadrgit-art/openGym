@@ -2965,7 +2965,7 @@ const routes = {
     ...inboxRoutes({
       on: INBOX_ON, store: inbox, db: () => db, userById: uid => db.users.find(u => u.id === uid) || null,
       json, readBody, readSession, audit, auditFail, saveDb, tooMany, writes: TOKEN_WRITES, key: CAL_KEY,
-      origin: ORIGIN, logToken, wrongAccount
+      origin: WEB_APP, logToken, wrongAccount
     }),
 
     // The token's side. Whose profile, and what it may do.

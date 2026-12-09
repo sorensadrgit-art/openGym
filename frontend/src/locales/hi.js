@@ -6211,4 +6211,5 @@ export default {
   "FitoTrack or another app sends each finished run here by itself.": "FitoTrack या कोई दूसरा ऐप हर पूरा हुआ वर्कआउट अपने आप यहाँ भेजता है।",
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "GPX, TCX और FIT फ़ाइलें, आपके सर्वर पर तब तक रखी जाती हैं जब तक आपका कोई डिवाइस उन्हें ले नहीं लेता।",
   "The address can only add files, it cannot read anything.": "यह पता सिर्फ़ फ़ाइलें जोड़ सकता है, कुछ भी पढ़ नहीं सकता।",
+  "Distance (optional)": "दूरी (वैकल्पिक)",
 }

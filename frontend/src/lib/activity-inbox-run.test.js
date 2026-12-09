@@ -2,11 +2,12 @@
 // the readers and the import are the real ones (a GPX the server kept comes into the profile once).
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-const server = { files: [], blobs: {}, deleted: [], fail: null }
+const server = { files: [], blobs: {}, deleted: [], fail: null, onList: null, onBlob: null }
+const hooks = { onRead: null }
 vi.mock('./api.js', () => ({
   api: vi.fn(async (path, opts = {}) => {
     if (server.fail) throw server.fail
-    if (path === '/api/inbox') return { address: null, files: server.files.slice(), limits: { maxMB: 5, maxFiles: 50, days: 30 } }
+    if (path === '/api/inbox') { const files = server.files.slice(); server.onList?.(); return { address: null, files, limits: { maxMB: 5, maxFiles: 50, days: 30 } } }
     const m = /^\/api\/inbox\/files\/(\w+)$/.exec(path)
     if (m && opts.method === 'DELETE') { server.deleted.push({ id: m[1], headers: opts.headers }); server.files = server.files.filter(f => f.id !== m[1]); return { ok: true, removed: true } }
     throw Object.assign(new Error('no route ' + path), { status: 404 })
@@ -14,6 +15,7 @@ vi.mock('./api.js', () => ({
   apiBlob: vi.fn(async (path, opts) => {
     const id = path.split('/').pop()
     server.lastBlobHeaders = opts?.headers
+    server.onBlob?.()
     return new Blob([server.blobs[id]])
   }),
 }))
@@ -32,6 +34,11 @@ vi.mock('../store/useStore.js', () => ({
   },
 }))
 const toasts = []
+// The real readers, with a seam to act while a file is being read.
+vi.mock('./health-import.js', async () => {
+  const real = await vi.importActual('./health-import.js')
+  return { ...real, readHealthFile: async (...a) => { const r = await real.readHealthFile(...a); hooks.onRead?.(); return r } }
+})
 vi.mock('../store/useUI.js', () => ({ useUI: { getState: () => ({ toast: m => toasts.push(m) }) } }))
 
 const { checkInbox, inboxStatus, discardWaiting, _resetInbox } = await import('./activity-inbox-run.js')
@@ -46,7 +53,8 @@ const id = c => c.repeat(64)
 
 beforeEach(() => {
   _resetInbox()
-  Object.assign(server, { files: [], blobs: {}, deleted: [], fail: null })
+  Object.assign(server, { files: [], blobs: {}, deleted: [], fail: null, onList: null, onBlob: null })
+  hooks.onRead = null
   store.S = { unit: 'kg', bodyweight: [], measurements: [], workouts: [] }
   store.user = { id: 'u1' }
   store.sync = { status: 'ok' }
@@ -106,6 +114,20 @@ describe('checkInbox', () => {
     expect(inboxStatus().files).toEqual([])
   })
 
+  it('a track too short to keep (20 s) is not deleted unseen: it waits for the person, as an unreadable file does', async () => {
+    const t0 = '2026-12-01T07:00:00Z'
+    server.files = [{ id: id('d'), kind: 'gpx', size: 300, received: 1 }]
+    server.blobs[id('d')] = `<?xml version="1.0"?><gpx version="1.1" creator="FitoTrack"><trk><name>Oops</name><type>running</type><trkseg>
+<trkpt lat="47.0" lon="8.0"><time>${t0}</time></trkpt><trkpt lat="47.0001" lon="8.0"><time>${new Date(Date.parse(t0) + 20000).toISOString()}</time></trkpt>
+</trkseg></trk></gpx>`
+    const r = await checkInbox({ force: true })
+    expect(r.unreadable).toEqual([id('d')])
+    expect(server.deleted).toEqual([])
+    expect(Object.keys(store.S.activities || {})).toHaveLength(0)
+    expect(inboxStatus().unreadable).toEqual([id('d')])
+    expect(toasts).toEqual(['A file sent to your upload address could not be read. Open Upload address to discard it.'])
+  })
+
   it('looks at most once every few minutes unless asked, and never without a signed-in account', async () => {
     expect(await checkInbox({ now: 1_000_000 })).not.toBeNull()
     expect(await checkInbox({ now: 1_000_000 + 1000 })).toBeNull()
@@ -119,5 +141,59 @@ describe('checkInbox', () => {
     expect(await checkInbox({ force: true })).toBeNull()
     expect(inboxStatus().error).toEqual({ status: 404, code: 'http' })
     expect(inboxStatus().busy).toBe(false)
+  })
+})
+
+describe('Reset everything while a check is running (R14)', () => {
+  // What the store's resetEverything does to this copy: a fresh profile with a new reset stamp.
+  const reset = () => { store.S = { unit: 'kg', bodyweight: [], measurements: [], workouts: [], resetAt: Date.now() } }
+  const waiting = () => {
+    server.files = [{ id: id('a'), kind: 'gpx', size: 400, received: 1 }, { id: id('b'), kind: 'gpx', size: 400, received: 2 }]
+    server.blobs[id('a')] = gpx('2026-12-01T07:00:00Z')
+    server.blobs[id('b')] = gpx('2026-12-02T07:00:00Z', 'Evening run')
+  }
+  const nothingCameBack = r => {
+    expect(r).toBeNull()
+    expect(Object.keys(store.S.activities || {})).toHaveLength(0)
+    expect(server.deleted).toEqual([])
+    expect(toasts).toEqual([])
+  }
+
+  it('a reset while the list is fetched: nothing is downloaded or saved', async () => {
+    waiting()
+    server.onList = reset
+    nothingCameBack(await checkInbox({ force: true }))
+  })
+
+  it('a reset while a file downloads: what it fetched is not saved afterwards', async () => {
+    waiting()
+    server.onBlob = reset
+    nothingCameBack(await checkInbox({ force: true }))
+  })
+
+  it('a reset while a file is read: not saved either, nor the files after it', async () => {
+    waiting()
+    hooks.onRead = reset
+    nothingCameBack(await checkInbox({ force: true }))
+  })
+
+  it('a reset after the run took a file in: the next files stay out', async () => {
+    waiting()
+    let n = 0
+    server.onBlob = () => { if (++n === 2) reset() }
+    expect(await checkInbox({ force: true })).toBeNull()
+    expect(Object.keys(store.S.activities || {})).toHaveLength(0)
+    expect(server.deleted).toEqual([])
+  })
+
+  it('the next check after the reset looks again and works as usual', async () => {
+    waiting()
+    server.onBlob = reset
+    await checkInbox({ force: true })
+    server.onBlob = null
+    expect(inboxStatus().busy).toBe(false)
+    const r = await checkInbox()
+    expect(r.collected).toHaveLength(2)
+    expect(Object.keys(store.S.activities)).toHaveLength(2)
   })
 })

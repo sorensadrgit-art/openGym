@@ -37,9 +37,12 @@ export function inboxFile(blob, kind) {
  * Collects the files waiting on the server, oldest first.
  * `files` the list the server gave ({ id, kind, size, received }); the rest are functions:
  * fetchFile(file) → Blob, readFile(blob, file) → what readHealthFile answers,
- * save(records, file) → { ok, n } (n entries new to this profile), flush() → whether the save
+ * save(records, file) → { ok, n, usable? } (n entries new to this profile, usable how many records
+ * it could keep at all: 0 makes the file unreadable, below), flush() → whether the save
  * reached the server, remove(id). `account` the account the list belongs to and currentAccount()
- * the one signed in now: when they part, nothing more is read or saved. `skip` a Set of ids this
+ * the one signed in now: when they part (another account, or the same one after Reset everything,
+ * which the caller answers as no account), nothing more is read or saved, and nothing it already
+ * fetched is saved afterwards: the check runs right before each save. `skip` a Set of ids this
  * device already found unreadable, not fetched again.
  * Returns { imported, collected, unreadable, kept, stopped }: entries added, ids deleted from the
  * server, ids this device cannot read (left there), ids left for the next time.
@@ -57,6 +60,10 @@ export async function collectInbox(files, { account, currentAccount, fetchFile, 
     if (!same()) { out.stopped = true; break }
     let read
     try { read = await readFile(blob, f) } catch { read = { error: 'unreadable' } }
+    // Reading takes a while (a FIT file is parsed): the person may have switched account, or reset
+    // the profile, meanwhile. What was read for one account is never saved into another, and the
+    // file stays on the server. Nothing below awaits, so this holds up to the save itself.
+    if (!same()) { out.kept.push(f.id); out.stopped = true; break }
     // Nothing to import (a GPX without a track) counts as unreadable too: deleted, it would be lost unseen.
     if (!read || read.error || read.kind !== 'records' || !Array.isArray(read.records) || !read.records.length) {
       skip.add(f.id)
@@ -66,6 +73,9 @@ export async function collectInbox(files, { account, currentAccount, fetchFile, 
     let res
     try { res = save(read.records, f) } catch { res = null }
     if (!res || !res.ok) { out.kept.push(f.id); continue }
+    // Read, but nothing in it could be kept (a track of 20 seconds): deleted, it would be lost
+    // unseen, so it waits like an unreadable one. A duplicate (usable, all here already) goes.
+    if (res.usable === 0) { skip.add(f.id); out.unreadable.push(f.id); continue }
     out.imported += res.n || 0
     done.push(f.id)
   }

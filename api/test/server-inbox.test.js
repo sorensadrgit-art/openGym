@@ -77,6 +77,18 @@ test('on, but API_TOKENS=off: still off', async t => {
   assert.equal((await h.call('GET', '/api/config', { headers: page('u_in_1') })).body.activity_uploads, undefined);
 });
 
+test('under BASE_PATH the address carries the prefix, the one path nginx forwards to the api', async t => {
+  const h = await startServer(t, { ACTIVITY_UPLOADS: 'on', BASE_PATH: '/gym/' });
+  const on = await h.call('POST', '/api/inbox/address', { headers: page('u_in_1'), body: {} });
+  assert.equal(on.status, 200);
+  assert.equal(on.body.address.base, 'http://localhost:8080/gym/api/inbox/upload');
+  assert.match(on.body.address.url, /^http:\/\/localhost:8080\/gym\/api\/inbox\/upload\/ogt_[A-Za-z0-9_-]{43}$/);
+  assert.equal((await h.call('GET', '/api/inbox', { headers: page('u_in_1') })).body.address.url, on.body.address.url);
+  // nginx takes the prefix off on the way in: the api itself answers below /api.
+  const up = await h.post(pathOf(on.body.address.url).replace(/^\/gym/, ''), gpx(1), FITO);
+  assert.equal(up.status, 201);
+});
+
 test('an address: made with a session, shown again, a GPX sent the FitoTrack way, listed, fetched, deleted', async t => {
   const h = await startServer(t, { ACTIVITY_UPLOADS: 'on' });
   const cfg = await h.call('GET', '/api/config', { headers: page('u_in_1') });

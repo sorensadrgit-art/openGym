@@ -108,6 +108,46 @@ describe('collectInbox', () => {
     expect(d.save).not.toHaveBeenCalled()
     expect(d.remove).not.toHaveBeenCalled()
   })
+
+  it('never saves what it read for one account after the device switched to another while the file was parsed', async () => {
+    let who = 'u1'
+    const d = deps({ currentAccount: () => who, readFile: vi.fn(async () => { who = 'u2'; return { kind: 'records', records: [{ kind: 'session' }] } }) })
+    const r = await collectInbox(files('a', 'b'), d)
+    expect(d.save).not.toHaveBeenCalled()
+    expect(d.readFile).toHaveBeenCalledTimes(1)
+    expect(r).toMatchObject({ stopped: true, imported: 0, collected: [], unreadable: [] })
+    expect(r.kept).toEqual(['a'])
+    expect(d.flush).not.toHaveBeenCalled()
+    expect(d.remove).not.toHaveBeenCalled()
+  })
+
+  it('stops when the run is no longer current while a file is read (Reset everything), and saves nothing', async () => {
+    let who = 'u1'
+    const d = deps({ currentAccount: () => who, readFile: vi.fn(async () => { who = null; return { kind: 'records', records: [{ kind: 'session' }] } }) })
+    const r = await collectInbox(files('a', 'b'), d)
+    expect(r.stopped).toBe(true)
+    expect(d.save).not.toHaveBeenCalled()
+    expect(d.flush).not.toHaveBeenCalled()
+    expect(d.remove).not.toHaveBeenCalled()
+  })
+})
+
+describe('collectInbox: a file with nothing usable in it', () => {
+  it('stays on the server for the person to see and discard, like an unreadable one', async () => {
+    const skip = new Set()
+    const d = deps({ skip, save: vi.fn(() => ({ ok: true, n: 0, usable: 0 })) })
+    const r = await collectInbox(files('a'), d)
+    expect(r).toMatchObject({ imported: 0, collected: [], unreadable: ['a'], kept: [] })
+    expect(skip.has('a')).toBe(true)
+    expect(d.flush).not.toHaveBeenCalled()
+    expect(d.remove).not.toHaveBeenCalled()
+  })
+  it('a real duplicate (usable, all already here) is collected and deleted', async () => {
+    const d = deps({ save: vi.fn(() => ({ ok: true, n: 0, usable: 1 })) })
+    const r = await collectInbox(files('a'), d)
+    expect(r).toMatchObject({ imported: 0, collected: ['a'], unreadable: [] })
+    expect(d.remove).toHaveBeenCalledWith('a')
+  })
 })
 
 describe('inboxFile', () => {

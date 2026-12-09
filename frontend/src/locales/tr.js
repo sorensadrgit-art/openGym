@@ -6211,4 +6211,5 @@ export default {
   "FitoTrack or another app sends each finished run here by itself.": "FitoTrack ya da başka bir uygulama biten her antrenmanı kendiliğinden buraya gönderir.",
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "GPX, TCX ve FIT dosyaları, cihazlarından biri alana kadar sunucunda tutulur.",
   "The address can only add files, it cannot read anything.": "Adres yalnızca dosya ekleyebilir, hiçbir şey okuyamaz.",
+  "Distance (optional)": "Mesafe (isteğe bağlı)",
 }

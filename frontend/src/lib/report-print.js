@@ -13,7 +13,7 @@ import { printedName } from './plan-share.js'
 import { esc, printShell, printDocument, probeMarks, paperDate } from './print-doc.js'
 import { reportData, workSetsOf } from './report.js'
 import { viewEntry, exUnitTag } from './ex-unit.js'
-import { SPORT_LABEL } from './activities.js'
+import { SPORT_LABEL, fmtActivityDist } from './activities.js'
 import { isoRun } from './bidi.js'
 
 /* ----------------------------------- pieces ----------------------------------- */
@@ -391,10 +391,10 @@ function calendarHTML(R) {
 }
 
 // Runs, rides and matches in the range (lib/activities.js): how many, how long, how far, by sport.
-function activitiesHTML(R, unit) {
+function activitiesHTML(R, S) {
   const A = R.activities
-  const mi = unit === 'lb'
-  const dist = km => mi ? t('{0} mi', fmtNum(Math.round(km / 1.609344 * 10) / 10)) : t('{0} km', fmtNum(Math.round(km * 10) / 10))
+  // In the profile's distance unit (lib/activities.js fmtActivityDist), as the app shows them.
+  const dist = km => fmtActivityDist(km, S, t)
   const cards = [
     card(t('Sessions'), esc(fmtNum(A.n))),
     card(t('Time'), esc(fmtDur(A.min * 60000))),
@@ -514,7 +514,7 @@ export function reportPrintHTML(S, { range = '4w', from, to, owner = '', probe =
       + `<div class="note-line">${esc(unit)} · ${esc(tn('{0} weigh-in', '{0} weigh-ins', R.bodyweight.length))}</div>`))
   }
   // Beyond the gym (gm-hooks): runs and matches, and what openNutrition says you ate.
-  if (R.activities?.n) parts.push(section('sport', t('Runs, rides and matches'), activitiesHTML(R, unit)))
+  if (R.activities?.n) parts.push(section('sport', t('Runs, rides and matches'), activitiesHTML(R, S)))
   if (R.nutrition) parts.push(section('food', t('Nutrition'), nutritionHTML(R)))
   // A long list may run over a page: its rows never split and its header row repeats. The heading
   // stays with the first rows (break-after: avoid, and the probe checks it).

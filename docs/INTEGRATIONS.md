@@ -49,12 +49,14 @@ What to know:
 - A file is deleted from the server only after what it held is saved on the server. Offline, it
   waits.
 - A file your device cannot read stays on the server and the card says *Needs attention*. Open it
-  to see the file and **Discard** it.
+  to see the file and **Discard** it. So does a file with nothing in it to keep, such as a track of
+  a few seconds; a run you already have is simply collected.
 - Files up to 5 MB, at most 50 waiting, each kept 30 days.
 - The address can only add files to your profile; it cannot read anything. Still keep it to
   yourself. **Make a new address** ends the old one, **Turn off** ends it without a new one, and so
   do **Sign out everywhere** and a new password.
-- **Reset everything** also deletes the files still waiting.
+- **Reset everything** also deletes the files still waiting, and a check already running stops:
+  nothing it fetched is saved into the fresh profile.
 
 FitoTrack sends the file with an HTTP `POST`; openGym answers `201` when it kept it, `200` when it
 already had the same file, `413` (too large), `415` (not GPX, TCX or FIT), `429` (too many in an

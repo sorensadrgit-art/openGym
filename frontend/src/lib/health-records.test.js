@@ -236,3 +236,21 @@ describe('sync', () => {
     expect(mergeStates(laptop, gone).activities.i1).toEqual({ _ts: 12 })
   })
 })
+
+describe('how much of an import was usable', () => {
+  const start = new Date(2025, 11, 7, 7, 30).getTime()
+  const run = { kind: 'session', id: 'ifit9', source: 'gpx', start, min: 42, sport: 'run', km: 8.13 }
+  it('counts the records it could read, new or already here, next to what came in', () => {
+    const S = base()
+    const first = importRecords(S, [run], { now: NOW })
+    expect(first).toMatchObject({ activities: 1, usable: 1 })
+    const again = importRecords(S, [run], { now: NOW + 1000 })
+    expect(again).toMatchObject({ activities: 0, usable: 1 })
+  })
+  it('a file of nothing it could keep (a 20 s track rounds to 0 min) has none usable', () => {
+    const S = base()
+    const res = importRecords(S, [{ ...run, id: 'igpx20', min: undefined, durS: 20 }, { kind: 'weight', d: '2025-12-07', kg: 3 }], { now: NOW })
+    expect(res).toMatchObject({ activities: 0, weights: 0, usable: 0 })
+    expect(Object.keys(S.activities)).toHaveLength(0)
+  })
+})

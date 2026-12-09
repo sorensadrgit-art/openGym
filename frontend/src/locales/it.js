@@ -6221,4 +6221,5 @@ export default {
   "FitoTrack or another app sends each finished run here by itself.": "FitoTrack o un’altra app invia qui da sola ogni uscita finita.",
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "File GPX, TCX e FIT, tenuti sul tuo server finché uno dei tuoi dispositivi non li prende.",
   "The address can only add files, it cannot read anything.": "L’indirizzo può solo aggiungere file, non può leggere nulla.",
+  "Distance (optional)": "Distanza (facoltativa)",
 }

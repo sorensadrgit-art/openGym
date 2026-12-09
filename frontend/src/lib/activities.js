@@ -30,6 +30,9 @@
 import { NOTE_MAX } from './history.js'
 import { hashId } from './weigh-ins.js'
 import { gearIdOf, withDefaultGear } from './gear.js'
+import { distUnitOf } from './distance.js'
+import { KMH_PER_MPH } from './speed.js'
+import { fmtNum } from './format.js'
 
 export const SPORTS = ['run', 'ride', 'swim', 'hike', 'row', 'ski', 'football', 'racket', 'ball', 'climb', 'fight', 'yoga', 'dance', 'other']
 export const SPORT_LABEL = {
@@ -184,6 +187,19 @@ export function withActivity(map, id, activity, now = Date.now()) {
 
 /** What a row calls it: its own title when it came with one, else the sport. */
 export const activityName = (a, tr = s => s) => (a?.title ? a.title : tr(SPORT_LABEL[a?.sport] || SPORT_LABEL.other))
+
+const fill = (s, ...a) => String(s).replace(/\{(\d)\}/g, (_, i) => a[i])
+
+/**
+ * An activity's distance as every screen shows it, "8.1 km" or "5 mi", to a tenth: in the
+ * profile's distance unit (lib/distance.js distUnitOf, the rule the paces, the laps table and the
+ * gear list use), so a profile in pounds that chose km/h reads kilometres everywhere.
+ */
+export function fmtActivityDist(km, S, tr = fill) {
+  const unit = distUnitOf(S)
+  const v = Math.round((unit === 'mi' ? Number(km) / KMH_PER_MPH : Number(km)) * 10) / 10
+  return unit === 'mi' ? tr('{0} mi', fmtNum(v)) : tr('{0} km', fmtNum(v))
+}
 
 /** "Run · 42 min · 8.1 km" (km in the profile's unit is the caller's business: `dist` formats it). */
 export function activityLine(a, tr = s => s, dist = km => `${km} km`) {

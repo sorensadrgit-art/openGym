@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   kindOfName, kindOfEntry, kindOfSport, cardioWeekTotals, goalValue, cardioGoalsOf, withCardioGoals, readGoal,
-  shownUnit, toShown, fromShown, suggestedShown, unitsOf,
+  shownUnit, toShown, fromShown, suggestedShown, unitsOf, sportTakesDistance,
 } from './cardio-goals.js'
 import { cardioWeeks, cardioGoalOf } from './lifetime.js'
 import { stampChange, mergeStates } from './sync-merge.js'
@@ -155,5 +155,12 @@ describe('two devices', () => {
     for (const [a, b] of [[phone, old], [old, phone]]) {
       expect(cardioGoalsOf(mergeStates(a, b))).toEqual([{ kind: 'any', unit: 'min', v: 300 }, { kind: 'swim', unit: 'km', v: 2 }])
     }
+  })
+})
+
+describe('which sports take a distance by hand', () => {
+  it('the ones with a distance goal of their own: run, ride, swim, hike, rowing, skiing', () => {
+    expect(['run', 'ride', 'swim', 'hike', 'row', 'ski'].every(sportTakesDistance)).toBe(true)
+    expect(['football', 'racket', 'ball', 'climb', 'fight', 'yoga', 'dance', 'other', undefined].some(sportTakesDistance)).toBe(false)
   })
 })

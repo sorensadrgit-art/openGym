@@ -6214,4 +6214,5 @@ export default {
   "FitoTrack or another app sends each finished run here by itself.": "A FitoTrack vagy egy másik alkalmazás magától ide küld minden befejezett edzést.",
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "GPX-, TCX- és FIT-fájlok, a szervereden tárolva, amíg valamelyik eszközöd be nem hozza őket.",
   "The address can only add files, it cannot read anything.": "A cím csak fájlokat tud hozzáadni, olvasni semmit sem tud.",
+  "Distance (optional)": "Táv (nem kötelező)",
 }
