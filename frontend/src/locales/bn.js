@@ -6196,4 +6196,8 @@ export default {
   "Most often in the evening.": "বেশিরভাগ সময় সন্ধ্যায়।",
   "Most often at night.": "বেশিরভাগ সময় রাতে।",
   "No workouts with a start time in this period.": "এই সময়ে শুরুর সময়সহ কোনো ওয়ার্কআউট নেই।",
+  "Longest hold": "সবচেয়ে লম্বা হোল্ড",
+  "Longest distance": "সবচেয়ে বেশি দূরত্ব",
+  "Longest duration": "সবচেয়ে লম্বা সময়",
+  "Best pace": "সেরা পেস",
 }

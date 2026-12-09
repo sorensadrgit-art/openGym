@@ -6128,4 +6128,8 @@ export default {
   "Most often in the evening.": "ส่วนใหญ่ตอนเย็น",
   "Most often at night.": "ส่วนใหญ่ตอนกลางคืน",
   "No workouts with a start time in this period.": "ไม่มีการออกกำลังกายที่มีเวลาเริ่มในช่วงนี้",
+  "Longest hold": "ค้างนานที่สุด",
+  "Longest distance": "ระยะทางไกลที่สุด",
+  "Longest duration": "ระยะเวลานานที่สุด",
+  "Best pace": "เพซดีที่สุด",
 }

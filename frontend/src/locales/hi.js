@@ -6117,4 +6117,8 @@ export default {
   "Most often in the evening.": "ज़्यादातर शाम को।",
   "Most often at night.": "ज़्यादातर रात को।",
   "No workouts with a start time in this period.": "इस अवधि में शुरू होने के समय वाला कोई वर्कआउट नहीं।",
+  "Longest hold": "सबसे लंबा होल्ड",
+  "Longest distance": "सबसे लंबी दूरी",
+  "Longest duration": "सबसे लंबी अवधि",
+  "Best pace": "सबसे अच्छी पेस",
 }

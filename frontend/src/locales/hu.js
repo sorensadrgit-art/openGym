@@ -6120,4 +6120,8 @@ export default {
   "Most often in the evening.": "Leggyakrabban este.",
   "Most often at night.": "Leggyakrabban éjjel.",
   "No workouts with a start time in this period.": "Ebben az időszakban nincs kezdési idővel rögzített edzés.",
+  "Longest hold": "Leghosszabb tartás",
+  "Longest distance": "Leghosszabb táv",
+  "Longest duration": "Leghosszabb időtartam",
+  "Best pace": "Legjobb tempó",
 }

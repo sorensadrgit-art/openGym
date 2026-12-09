@@ -6117,4 +6117,8 @@ export default {
   "Most often in the evening.": "Le plus souvent le soir.",
   "Most often at night.": "Le plus souvent la nuit.",
   "No workouts with a start time in this period.": "Aucune séance avec une heure de début sur cette période.",
+  "Longest hold": "Maintien le plus long",
+  "Longest distance": "Plus longue distance",
+  "Longest duration": "Plus longue durée",
+  "Best pace": "Meilleure allure",
 }

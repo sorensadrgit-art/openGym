@@ -6114,4 +6114,8 @@ export default {
   "Most often in the evening.": "Найчастіше ввечері.",
   "Most often at night.": "Найчастіше вночі.",
   "No workouts with a start time in this period.": "У цей період немає тренувань із часом початку.",
+  "Longest hold": "Найдовше утримання",
+  "Longest distance": "Найдовша дистанція",
+  "Longest duration": "Найдовший час",
+  "Best pace": "Найкращий темп",
 }

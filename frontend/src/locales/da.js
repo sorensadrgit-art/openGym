@@ -6057,4 +6057,8 @@ export default {
   "Most often in the evening.": "Oftest om aftenen.",
   "Most often at night.": "Oftest om natten.",
   "No workouts with a start time in this period.": "Ingen pas med starttidspunkt i denne periode.",
+  "Longest hold": "Længste hold",
+  "Longest distance": "Længste distance",
+  "Longest duration": "Længste varighed",
+  "Best pace": "Bedste tempo",
 }

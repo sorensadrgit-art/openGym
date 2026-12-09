@@ -6108,4 +6108,8 @@ export default {
   "Most often in the evening.": "Dažniausiai vakare.",
   "Most often at night.": "Dažniausiai naktį.",
   "No workouts with a start time in this period.": "Šiame laikotarpyje nėra treniruočių su pradžios laiku.",
+  "Longest hold": "Ilgiausias laikymas",
+  "Longest distance": "Ilgiausias atstumas",
+  "Longest duration": "Ilgiausia trukmė",
+  "Best pace": "Geriausias tempas",
 }

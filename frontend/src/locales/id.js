@@ -6082,4 +6082,8 @@ export default {
   "Most often in the evening.": "Paling sering malam hari.",
   "Most often at night.": "Paling sering larut malam.",
   "No workouts with a start time in this period.": "Tidak ada sesi latihan dengan waktu mulai pada periode ini.",
+  "Longest hold": "Tahan terlama",
+  "Longest distance": "Jarak terjauh",
+  "Longest duration": "Durasi terlama",
+  "Best pace": "Laju terbaik",
 };

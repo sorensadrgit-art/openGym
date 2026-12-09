@@ -6083,4 +6083,8 @@ export default {
   "Most often in the evening.": "Hay tập nhất vào buổi tối.",
   "Most often at night.": "Hay tập nhất vào ban đêm.",
   "No workouts with a start time in this period.": "Không có buổi tập nào có giờ bắt đầu trong khoảng thời gian này.",
+  "Longest hold": "Giữ lâu nhất",
+  "Longest distance": "Quãng đường dài nhất",
+  "Longest duration": "Thời lượng dài nhất",
+  "Best pace": "Tốc độ tốt nhất",
 };

@@ -4610,5 +4610,9 @@ export const PT_BR_OVERRIDES = {
   // When you train (R2): pt-PT's "treinas" is the European tu form.
   "When you train": "Quando você treina",
   "No workouts with a start time in this period.": "Nenhum treino com hora de início neste período.",
+  "Longest hold": "Isometria mais longa",
+  "Longest distance": "Maior distância",
+  "Longest duration": "Maior duração",
+  "Best pace": "Melhor ritmo",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

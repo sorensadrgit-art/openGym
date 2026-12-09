@@ -6117,4 +6117,8 @@ export default {
   "Most often in the evening.": "En çok akşam.",
   "Most often at night.": "En çok gece.",
   "No workouts with a start time in this period.": "Bu dönemde başlangıç saati olan antrenman yok.",
+  "Longest hold": "En uzun tutuş",
+  "Longest distance": "En uzun mesafe",
+  "Longest duration": "En uzun süre",
+  "Best pace": "En iyi tempo",
 }

@@ -6117,4 +6117,8 @@ export default {
   "Most often in the evening.": "最常在傍晚。",
   "Most often at night.": "最常在夜间。",
   "No workouts with a start time in this period.": "这段时间内没有记下开始时间的训练。",
+  "Longest hold": "最长保持时间",
+  "Longest distance": "最长距离",
+  "Longest duration": "最长时长",
+  "Best pace": "最佳配速",
 }

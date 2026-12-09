@@ -6172,4 +6172,8 @@ export default {
   "Most often in the evening.": "غالبًا في المساء.",
   "Most often at night.": "غالبًا في الليل.",
   "No workouts with a start time in this period.": "لا توجد تمارين لها وقت بدء في هذه الفترة.",
+  "Longest hold": "أطول تثبيت",
+  "Longest distance": "أطول مسافة",
+  "Longest duration": "أطول مدة",
+  "Best pace": "أفضل وتيرة",
 }

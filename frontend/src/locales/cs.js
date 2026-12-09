@@ -6083,4 +6083,8 @@ export default {
   "Most often in the evening.": "Nejčastěji večer.",
   "Most often at night.": "Nejčastěji v noci.",
   "No workouts with a start time in this period.": "V tomto období žádné tréninky s časem začátku.",
+  "Longest hold": "Nejdelší výdrž",
+  "Longest distance": "Nejdelší vzdálenost",
+  "Longest duration": "Nejdelší čas",
+  "Best pace": "Nejlepší tempo",
 }

@@ -6117,4 +6117,8 @@ export default {
   "Most often in the evening.": "주로 저녁에 해요.",
   "Most often at night.": "주로 밤에 해요.",
   "No workouts with a start time in this period.": "이 기간에는 시작 시각이 있는 운동이 없어요.",
+  "Longest hold": "최장 버티기",
+  "Longest distance": "최장 거리",
+  "Longest duration": "최장 시간",
+  "Best pace": "최고 페이스",
 }

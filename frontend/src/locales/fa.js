@@ -6083,4 +6083,8 @@ export default {
   "Most often in the evening.": "بیشتر عصرها.",
   "Most often at night.": "بیشتر شب‌ها.",
   "No workouts with a start time in this period.": "در این بازه تمرینی با زمان شروع وجود ندارد.",
+  "Longest hold": "طولانی‌ترین مکث",
+  "Longest distance": "طولانی‌ترین مسافت",
+  "Longest duration": "طولانی‌ترین مدت",
+  "Best pace": "بهترین پیس",
 }

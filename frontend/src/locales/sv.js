@@ -6164,4 +6164,8 @@ export default {
   "Most often in the evening.": "Oftast på kvällen.",
   "Most often at night.": "Oftast på natten.",
   "No workouts with a start time in this period.": "Inga pass med starttid under den här perioden.",
+  "Longest hold": "Längsta hållning",
+  "Longest distance": "Längsta distans",
+  "Longest duration": "Längsta tid",
+  "Best pace": "Bästa tempo",
 }
