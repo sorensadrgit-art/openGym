@@ -6046,4 +6046,12 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym 在这个文件中找不到 Health Connect、Apple 健康或 Gadgetbridge 的数据。",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "请选择 FIT、GPX、TCX 或 CSV 文件，或健康 App 的导出文件。",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin、Apple 健康、Health Connect、Coros、Polar、Suunto、Gadgetbridge 或 CSV。",
+  "Which variant?": "练哪个版本？",
+  "Variants take turns each time you train the routine.": "每次练这个训练日时，各版本会轮流进行。",
+  "Variants": "版本",
+  "Add a variant": "添加版本",
+  "Remove variant {0}?": "移除版本 {0}？",
+  "Its exercises go with it. Your workout history is kept.": "这个版本的动作会一起移除。你的训练记录会保留。",
+  "Remove variant": "移除版本",
+  "Variant {0}": "版本 {0}",
 }

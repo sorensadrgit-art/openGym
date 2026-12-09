@@ -6066,4 +6066,12 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym hat in dieser Datei keine Daten von Health Connect, Apple Health oder Gadgetbridge gefunden.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Wähle eine FIT-, GPX-, TCX- oder CSV-Datei oder den Export einer Gesundheits-App.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge oder eine CSV.",
+  "Which variant?": "Welche Variante?",
+  "Variants take turns each time you train the routine.": "Varianten wechseln sich jedes Mal ab, wenn du die Routine trainierst.",
+  "Variants": "Varianten",
+  "Add a variant": "Variante hinzufügen",
+  "Remove variant {0}?": "Variante {0} entfernen?",
+  "Its exercises go with it. Your workout history is kept.": "Ihre Übungen werden mit entfernt. Dein Trainingsverlauf bleibt erhalten.",
+  "Remove variant": "Variante entfernen",
+  "Variant {0}": "Variante {0}",
 }

@@ -117,6 +117,7 @@ import { finishCompare, finishCardio } from './lib/finish-compare.js'
 import { workoutFit, fitFileName } from './lib/fit-export.js'
 import { joinSessionNoProg } from './lib/session-noprog.js'
 import { buildCombinedEntries, deriveSessionName } from './lib/session-merge.js'
+import { BASE_VARIANT, hasVariants, nextVariant, routineAs, variantOf, variantsOf } from './lib/routine-variants.js'
 import { leadEntries } from './lib/leftovers.js'
 import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, sessionHistory } from './lib/backfill.js'
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout-date.js'
@@ -4127,7 +4128,7 @@ function WorkoutDetail({ w, close }) {
   const grouped = groups.length > 1 || (groups[0] && groups[0].rid && (w.routineIds || []).length > 1)
   return <>
     <h3>{w.name}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), fmtVol(sessionVolume(w, st), st.unit), ...(w.bw ? [fmtWeight(w.bw, st.unit)] : [])].join(' · ')}</div>
+    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), fmtVol(sessionVolume(w, st), st.unit), ...(w.bw ? [fmtWeight(w.bw, st.unit)] : []), ...trainedVariants(st, w)].join(' · ')}</div>
     {/* Ended by itself: a workout an earlier phone app saved that way still says so. */}
     <AutoEndedNote w={w} />
     {/* Circuits, AMRAPs, EMOMs and intervals: the score and the round times (lib/circuit.js). */}
@@ -4298,6 +4299,15 @@ function Calendar({ start, close, help = false }) {
 // `help` opens the streak's how-to even after "Got it" (Stats → the streak card's link).
 export const calendarSheet = (start, { help = false } = {}) => ui().openSheet(close => <Calendar start={start} close={close} help={help} />)
 
+// "Variant B" for each routine of a saved workout that trained a variant other than A
+// (lib/routine-variants.js), while that variant still exists to be named.
+const trainedVariants = (st, w) => [].concat(w?.routineIds ?? []).map(rid => {
+  const vid = variantOf(w, rid)
+  if (vid === BASE_VARIANT) return null
+  const v = variantsOf((st.routines || []).find(r => r.id === rid)).find(x => x.id === vid)
+  return v ? t('Variant {0}', v.name) : null
+}).filter(Boolean)
+
 /* shared small workout row (used in lists) */
 export function WorkoutRow({ w, onClick, tour }) {
   const st = useStore(s => s.S)
@@ -4327,7 +4337,10 @@ export function DayNoteRow({ iso, note }) {
 // `routineIds` accepts `string | string[] | null` — `[r.id]` for one routine,
 // `effectiveRoutineIds(...)` for today's planned session, `[]` / null for explicit freestyle.
 // `opts.lead`: exercises a last session did not get to (lib/leftovers.js, #985), done first.
+// `opts.variants`: the variant picked for a routine that has them (lib/routine-variants.js).
 export function startFlow(routineIds, opts = {}) {
+  // A routine with variants asks which one first, the one up next already picked (#1022).
+  if (!opts.variants && variantRoutines(S(), routineIds).length) { variantPickSheet(routineIds, opts); return }
   // The daily-form check-in comes first (v1.4.5, lib/daily-form.js): only when switched on
   // (Settings → Workout), never with the Health module off, once a day.
   if (!opts.checked && checkinMode(S(), todayISO())) { dailyCheckinSheet(routineIds, opts); return }
@@ -4337,11 +4350,44 @@ export function startFlow(routineIds, opts = {}) {
   if (S().weighIn === false || !isOn(S(), 'body')) { beginWorkout(routineIds, null, opts); return }
   bwSheet({ required: true, onDone: bw => beginWorkout(routineIds, bw, opts) })
 }
+// The routines of a session that have variants (lib/routine-variants.js), in session order.
+const variantRoutines = (st, routineIds) => [...new Set([].concat(routineIds ?? []))]
+  .map(id => (st.routines || []).find(r => r.id === id)).filter(hasVariants)
+// Which variant of each routine this session trains: the one up next, picked already, and one tap
+// to train another today. The turn after it goes on from what was trained (nextVariant).
+function VariantPick({ routines, onStart, close }) {
+  const st = useStore(s => s.S)
+  const [picked, setPicked] = useState(() => Object.fromEntries(routines.map(r => [r.id, nextVariant(st, r)])))
+  return <>
+    <h3 style={{ marginBottom: 2 }}>{t('Which variant?')}</h3>
+    <div className="muted small" style={{ marginBottom: 14 }}>{t('Variants take turns each time you train the routine.')}</div>
+    {routines.map(r => {
+      const next = nextVariant(st, r)
+      const vs = variantsOf(r)
+      const cur = vs.find(v => v.id === picked[r.id]) || vs[0]
+      return <div key={r.id} style={{ marginBottom: 14 }}>
+        <h4 className="sec" id={'vpick-' + r.id}>{r.name}</h4>
+        <Segmented ariaLabelledby={'vpick-' + r.id} value={cur.id} onChange={v => setPicked(p => ({ ...p, [r.id]: v }))}
+          options={vs.map(v => ({ value: v.id, label: v.name }))} />
+        <div className="small dim" style={{ marginTop: 6 }}>
+          {[cur.id === next ? t('Up next') : '', exCount(cur.ex.length)].filter(Boolean).join(' · ')}</div>
+      </div>
+    })}
+    <Button variant="primary" onClick={() => { close(); onStart(picked) }}>{t('Start')}</Button>
+    <div style={{ height: 8 }} />
+    <Button variant="ghost" className="dim" onClick={close}>{t('Cancel')}</Button>
+  </>
+}
+function variantPickSheet(routineIds, opts) {
+  const routines = variantRoutines(S(), routineIds)
+  ui().openSheet(close => <VariantPick routines={routines} close={close}
+    onStart={picked => startFlow(routineIds, { ...opts, variants: picked })} />)
+}
 function dailyCheckinSheet(routineIds, opts) {
   const st = S()
   const today = todayISO()
   // Which ways of going lighter this session can take, worked out on the entries it will start with.
-  const preview = { entries: buildCombinedEntries(st, routineIds).entries }
+  const preview = { entries: buildCombinedEntries(st, routineIds, { variants: opts.variants }).entries }
   const lighter = LIGHTER_KINDS.filter(k => canGoLighter(preview, k))
   // Last night's sleep from the phone's health store, when its vitals are read (lib/vitals.js).
   const sleep = null
@@ -4354,10 +4400,10 @@ function dailyCheckinSheet(routineIds, opts) {
     }}
     onSkip={() => { close(); go({}) }} />)
 }
-export function beginWorkout(routineIds, bw, { lead = null, lighter = null } = {}) {
+export function beginWorkout(routineIds, bw, { lead = null, lighter = null, variants: picked = null } = {}) {
   const st = S()
-  const built = buildCombinedEntries(st, routineIds)
-  const { routineIds: rids, routines } = built
+  const built = buildCombinedEntries(st, routineIds, { variants: picked })
+  const { routineIds: rids, routines, variants } = built
   // The leftovers keep their own routine's `rid`, so the history reads them back per routine;
   // the session stays today's (routineIds), so the plan and the queue count today only.
   const first = leadEntries(st, lead)
@@ -4368,6 +4414,8 @@ export function beginWorkout(routineIds, bw, { lead = null, lighter = null } = {
       // A session tracks its routines as a list; per-entry `rid` carries which one each
       // exercise came from. No top-level `excludeFromProgression` — per-entry `noProg` does it.
       routineIds: rids,
+      // The variant each routine trains, other than A (lib/routine-variants.js).
+      ...(Object.keys(variants).length ? { variants } : {}),
       name: routines.length ? deriveSessionName(routines.map(r => r.name)) : first.length ? deriveSessionName(lead.routines.map(r => r.name)) : t('Freestyle'),
       bw: bw || null, cur: 0, entries,
       // Snapshot the layout at start so the header ⋮ can change it for this session only —
@@ -4528,11 +4576,13 @@ function beginBackfill({ iso, time, durationMin, routineIds, replaceId }) {
   const st = S()
   const start = backfillStart(iso, time)
   const past = historyAsOf(st, { d: iso, start, replaceId })
-  const { entries, routineIds: rids, routines } = buildCombinedEntries(past, routineIds || [], { day: iso })
+  // A routine with variants trains the one up next as of that day (lib/routine-variants.js).
+  const { entries, routineIds: rids, routines, variants } = buildCombinedEntries(past, routineIds || [], { day: iso })
   update(s => {
     s.active = {
       id: uid(), d: iso, start,
       routineIds: rids,
+      ...(Object.keys(variants).length ? { variants } : {}),
       name: routines.length ? deriveSessionName(routines.map(r => r.name)) : t('Freestyle'),
       bw: null, cur: 0, entries,
       backfill: { durationMin, replaceId: replaceId || null },
@@ -4555,9 +4605,12 @@ function AddRoutineToSession({ close }) {
   if (!active) return null
   const inSession = new Set([].concat(active.routineIds || []))
   const add = r => {
-    const entries = buildSessionEntries(sessionHistory(st), r).map(e => ({ ...e, rid: r.id }))
+    // A routine with variants comes in as the one up next (lib/routine-variants.js).
+    const vid = nextVariant(st, r)
+    const entries = buildSessionEntries(sessionHistory(st), routineAs(r, vid)).map(e => ({ ...e, rid: r.id }))
     update(s => {
       if (!s.active) return
+      if (vid !== BASE_VARIANT) s.active.variants = { ...(s.active.variants || {}), [r.id]: vid }
       // A session kept out of progression as a whole (the header ⋮) keeps the routine's
       // exercises out too, the same as an exercise added on its own.
       s.active.entries.push(...entries.map(e => joinSessionNoProg(s.active, e)))
@@ -4567,7 +4620,7 @@ function AddRoutineToSession({ close }) {
       }
     })
     close()
-    toast(t('{0} added ({1})', r.name, exCount(r.ex.length)))
+    toast(t('{0} added ({1})', r.name, exCount(entries.length)))
   }
   return <>
     <h3>{t('Add routine')}</h3>
@@ -4993,7 +5046,7 @@ function KeepInRoutine({ additions }) {
   const chosen = a => a.ex.filter((_, i) => !off[a.routineId + ':' + i])
   const keep = a => {
     let n = 0
-    update(s => { n = addToRoutine(s.routines.find(r => r.id === a.routineId), chosen(a)) })
+    update(s => { n = addToRoutine(routineAs(s.routines.find(r => r.id === a.routineId), a.variant), chosen(a)) })
     setAdded(x => ({ ...x, [a.routineId]: true }))
     if (n) ui().toast(t('Routine updated'))
   }
@@ -5111,7 +5164,9 @@ function doFinishWorkout() {
   // it is taken below, with the save, and the saved workout does not carry it.
   if (Array.isArray(w.circuits)) w.circuits = withoutAdvances(w.circuits)
   // Read before the session is gone: the summary offers these to their routines (#592).
-  const additions = past ? [] : routineAdditions(A, st.routines)
+  // A routine with variants keeps them in the variant this session trained (lib/routine-variants.js).
+  const additions = past ? [] : routineAdditions(A, st.routines.map(r => routineAs(r, variantOf(A, r.id))))
+    .map(a => ({ ...a, variant: variantOf(A, a.routineId) }))
   let shown = w
   update(s => {
     if (past) {
@@ -5131,7 +5186,8 @@ function doFinishWorkout() {
       s.workouts.push(w)
     }
     // The run/walk ladder moves up now that the session is saved (lib/circuit.js).
-    applyProgramAdvances(s.routines, A.circuits)
+    // As the variants the session trained (lib/routine-variants.js): each view edits its own exercises.
+    applyProgramAdvances(s.routines.map(r => routineAs(r, variantOf(A, r.id))), A.circuits)
     // A session target (#972) is for one workout: this one, now saved, has used it. A backfill too:
     // it builds from its own day (beginBackfill), so it can carry that day's target.
     s.sessionTargets = markUsed(s.sessionTargets, A.entries, w.id)

@@ -6037,4 +6037,12 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym šiame faile nerado Health Connect, Apple Health ar Gadgetbridge duomenų.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Pasirinkite FIT, GPX, TCX ar CSV failą arba sveikatos programėlės eksportą.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge arba CSV.",
+  "Which variant?": "Kuris variantas?",
+  "Variants take turns each time you train the routine.": "Variantai keičiasi kaskart, kai treniruojatės pagal programą.",
+  "Variants": "Variantai",
+  "Add a variant": "Pridėti variantą",
+  "Remove variant {0}?": "Pašalinti variantą {0}?",
+  "Its exercises go with it. Your workout history is kept.": "Kartu dings ir jo pratimai. Jūsų treniruočių istorija išsaugoma.",
+  "Remove variant": "Pašalinti variantą",
+  "Variant {0}": "Variantas {0}",
 }

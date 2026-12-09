@@ -6049,4 +6049,12 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "Az openGym nem talált Health Connect-, Apple Health- vagy Gadgetbridge-adatot ebben a fájlban.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Válassz egy FIT-, GPX-, TCX- vagy CSV-fájlt, vagy egy egészségügyi app exportját.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge vagy egy CSV.",
+  "Which variant?": "Melyik változat?",
+  "Variants take turns each time you train the routine.": "A változatok minden alkalommal váltják egymást, amikor a rutint edzed.",
+  "Variants": "Változatok",
+  "Add a variant": "Változat hozzáadása",
+  "Remove variant {0}?": "Törlöd a(z) {0} változatot?",
+  "Its exercises go with it. Your workout history is kept.": "A gyakorlatai is törlődnek. Az edzéstörténeted megmarad.",
+  "Remove variant": "Változat törlése",
+  "Variant {0}": "{0} változat",
 }

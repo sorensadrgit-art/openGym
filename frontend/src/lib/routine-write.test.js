@@ -62,6 +62,14 @@ describe('updateRoutine', () => {
     expect(S.week).toEqual({ 3: ['r1'], 4: ['x2'] })
     expect(routineWeekdays(S, 'r1')).toEqual(['wednesday'])
   })
+  test('keeps the routine’s variants (#1022): an edit through the MCP changes variant A only', () => {
+    const S = base()
+    const variants = [{ id: 'vb', name: 'B', ex: [{ id: '0026', sets: 3, reps: 8, weight: 60 }] }]
+    S.routines[0].variants = structuredClone(variants)
+    const r = updateRoutine(S, 'r1', { name: 'Push heavy', exercises: [{ exercise: '0025', sets: 5 }] })
+    expect(r.routine.variants).toEqual(variants)
+    expect(S.routines[0].variants).toEqual(variants)
+  })
   test('an unknown routine, a taken name', () => {
     expect(updateRoutine(base(), 'nope', { name: 'A' }).problems[0].field).toBe('routine_id')
     const S = base(); S.routines.push({ id: 'r2', name: 'Pull', ex: [] })

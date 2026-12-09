@@ -6057,4 +6057,12 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym ไม่พบข้อมูล Health Connect, Apple Health หรือ Gadgetbridge ในไฟล์นี้",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "เลือกไฟล์ FIT, GPX, TCX หรือ CSV หรือไฟล์ส่งออกจากแอปสุขภาพ",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge หรือ CSV",
+  "Which variant?": "เลือกแบบไหน",
+  "Variants take turns each time you train the routine.": "แต่ละแบบจะสลับกันทุกครั้งที่คุณเล่นรูทีนนี้",
+  "Variants": "แบบต่างๆ",
+  "Add a variant": "เพิ่มแบบ",
+  "Remove variant {0}?": "ลบแบบ {0} ไหม",
+  "Its exercises go with it. Your workout history is kept.": "ท่าออกกำลังกายของแบบนี้จะถูกลบไปด้วย ประวัติการออกกำลังกายของคุณจะยังคงอยู่",
+  "Remove variant": "ลบแบบนี้",
+  "Variant {0}": "แบบ {0}",
 }

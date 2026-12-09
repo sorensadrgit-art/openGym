@@ -6046,4 +6046,12 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym이 이 파일에서 Health Connect, Apple 건강 또는 Gadgetbridge 데이터를 찾지 못했습니다.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "FIT, GPX, TCX, CSV 파일이나 건강 앱의 내보내기 파일을 선택하세요.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple 건강, Health Connect, Coros, Polar, Suunto, Gadgetbridge 또는 CSV.",
+  "Which variant?": "어떤 버전으로 할까요?",
+  "Variants take turns each time you train the routine.": "루틴을 할 때마다 버전이 번갈아 나옵니다.",
+  "Variants": "버전",
+  "Add a variant": "버전 추가",
+  "Remove variant {0}?": "버전 {0}을(를) 삭제할까요?",
+  "Its exercises go with it. Your workout history is kept.": "이 버전의 운동도 함께 삭제됩니다. 운동 기록은 그대로 유지됩니다.",
+  "Remove variant": "버전 삭제",
+  "Variant {0}": "버전 {0}",
 }

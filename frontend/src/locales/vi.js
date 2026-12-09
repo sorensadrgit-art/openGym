@@ -6012,4 +6012,12 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym không tìm thấy dữ liệu Health Connect, Apple Health hay Gadgetbridge trong tệp này.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Chọn một tệp FIT, GPX, TCX hoặc CSV, hoặc tệp xuất từ một ứng dụng sức khỏe.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge hoặc một tệp CSV.",
+  "Which variant?": "Phiên bản nào?",
+  "Variants take turns each time you train the routine.": "Các phiên bản thay phiên nhau mỗi lần bạn tập lịch tập này.",
+  "Variants": "Phiên bản",
+  "Add a variant": "Thêm phiên bản",
+  "Remove variant {0}?": "Xóa phiên bản {0}?",
+  "Its exercises go with it. Your workout history is kept.": "Các bài tập của phiên bản này cũng bị xóa theo. Lịch sử buổi tập của bạn vẫn được giữ nguyên.",
+  "Remove variant": "Xóa phiên bản",
+  "Variant {0}": "Phiên bản {0}",
 };

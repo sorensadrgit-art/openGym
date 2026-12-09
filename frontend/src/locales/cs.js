@@ -6012,4 +6012,12 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym v tomto souboru nenašel žádná data z Health Connect, Apple Health ani Gadgetbridge.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Vyberte soubor FIT, GPX, TCX nebo CSV, nebo export ze zdravotní aplikace.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge nebo CSV.",
+  "Which variant?": "Kterou variantu?",
+  "Variants take turns each time you train the routine.": "Varianty se střídají pokaždé, když sestavu odcvičíš.",
+  "Variants": "Varianty",
+  "Add a variant": "Přidat variantu",
+  "Remove variant {0}?": "Odebrat variantu {0}?",
+  "Its exercises go with it. Your workout history is kept.": "Její cviky zmizí s ní. Historie tréninků zůstane zachovaná.",
+  "Remove variant": "Odebrat variantu",
+  "Variant {0}": "Varianta {0}",
 }

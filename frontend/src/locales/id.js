@@ -6011,4 +6011,12 @@ export default {
   "openGym found no Health Connect, Apple Health or Gadgetbridge data in this file.": "openGym tidak menemukan data Health Connect, Apple Health, atau Gadgetbridge di file ini.",
   "Choose a FIT, GPX, TCX or CSV file, or the export of a health app.": "Pilih file FIT, GPX, TCX, atau CSV, atau ekspor dari aplikasi kesehatan.",
   "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge or a CSV.": "Garmin, Apple Health, Health Connect, Coros, Polar, Suunto, Gadgetbridge, atau CSV.",
+  "Which variant?": "Varian yang mana?",
+  "Variants take turns each time you train the routine.": "Varian bergantian setiap kali kamu melatih rutinitas ini.",
+  "Variants": "Varian",
+  "Add a variant": "Tambah varian",
+  "Remove variant {0}?": "Hapus varian {0}?",
+  "Its exercises go with it. Your workout history is kept.": "Latihannya ikut terhapus. Riwayat latihanmu disimpan.",
+  "Remove variant": "Hapus varian",
+  "Variant {0}": "Varian {0}",
 };

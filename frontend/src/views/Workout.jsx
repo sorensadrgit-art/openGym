@@ -57,6 +57,7 @@ import { progressionGuidance } from '../lib/progression-copy.js'
 import { rpeAs } from '../lib/programmes.js'
 import { buildPlannedEntry, buildSessionEntry, plannedConfigOf, builtOutOfProgression } from '../lib/session-start.js'
 import { routineChangesFromEntry, updateRoutineFromEntry, routineSlotIndex, ownWarmupsChange, keepOwnWarmups, replaceSlotExercise } from '../lib/routines.js'
+import { routineAs, variantOf } from '../lib/routine-variants.js'
 import { ownRowsLine } from '../lib/warmup-ramp.js'
 import { loadFinderSheet } from '../components/LoadFinder.jsx'
 import { useCoachGate } from '../lib/use-coach-gate.js'
@@ -185,12 +186,13 @@ const SWITCH_SIDES_SEC = 10
 function LadderNext ({ entry, next }) {
   const update = useStore(s => s.update)
   const live = useStore(s => s.S)
-  const routine = entry?.rid ? (live.routines || []).find(r => r.id === entry.rid) : null
+  // The routine as the variant this session trains (lib/routine-variants.js).
+  const routine = entry?.rid ? routineAs((live.routines || []).find(r => r.id === entry.rid), variantOf(live.active, entry.rid)) : null
   const slot = routine ? routine.ex.findIndex(x => x.id === entry.id) : -1
   const [done, setDone] = useState(false)
   const swap = () => {
     update(s => {
-      const r = (s.routines || []).find(x => x.id === entry.rid)
+      const r = routineAs((s.routines || []).find(x => x.id === entry.rid), variantOf(s.active, entry.rid))
       const i = r ? r.ex.findIndex(x => x.id === entry.id) : -1
       if (i < 0) return
       const cur = r.ex[i]
@@ -1843,7 +1845,8 @@ function ActiveWorkout() {
   const restWord = v => (Number(v) > 0 ? fmtRest(v) : Number(v) < 0 ? t('No timer') : t('Default ({0})', fmtRest(S.restSec)))
   const routineUpdateFor = idx => {
     const entry = A.entries[idx]
-    const routine = !editing && entry?.rid ? S.routines.find(r => r.id === entry.rid) : null
+    // The routine as the variant this session trains (lib/routine-variants.js): its slots are the ones updated.
+    const routine = !editing && entry?.rid ? routineAs(S.routines.find(r => r.id === entry.rid), variantOf(A, entry.rid)) : null
     const found = routine ? routineChangesFromEntry(routine, A.entries, idx, barFloor(S, entry.id)) : null
     if (!found) return null
     const activeId = A.id
@@ -1869,7 +1872,7 @@ function ActiveWorkout() {
           let applied = null
           update(s => {
             // The sheet can outlive the workout, or the exercise at this index: fail closed.
-            const target = s.routines.find(r => r.id === routine.id)
+            const target = routineAs(s.routines.find(r => r.id === routine.id), variantOf(s.active, routine.id))
             if (!target || s.active?.id !== activeId || s.active.entries?.[idx]?.id !== entryId) return
             applied = updateRoutineFromEntry(target, s.active.entries, idx, barFloor(s, entryId), Array.isArray(keys) ? keys : null)
           })
@@ -1883,7 +1886,7 @@ function ActiveWorkout() {
   // share of today's first work weight. Only on a planned exercise with warm-ups to keep.
   const keepWarmupsFor = idx => {
     const entry = A.entries[idx]
-    const routine = !editing && entry?.rid ? S.routines.find(r => r.id === entry.rid) : null
+    const routine = !editing && entry?.rid ? routineAs(S.routines.find(r => r.id === entry.rid), variantOf(A, entry.rid)) : null
     if (!routine || !(entry.sets || []).some(isWarmupRow)) return null
     const at = routineSlotIndex(routine, A.entries, idx)
     if (at < 0) return null
@@ -1893,7 +1896,7 @@ function ActiveWorkout() {
     return () => {
       let kept = false
       update(s => {
-        const target = s.routines.find(r => r.id === routine.id)
+        const target = routineAs(s.routines.find(r => r.id === routine.id), variantOf(s.active, routine.id))
         if (!target || s.active?.id !== activeId || s.active.entries?.[idx]?.id !== entryId) return
         const slot = target.ex[routineSlotIndex(target, s.active.entries, idx)]
         if (!slot) return

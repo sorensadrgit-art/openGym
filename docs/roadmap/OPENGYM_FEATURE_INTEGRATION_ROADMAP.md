@@ -112,6 +112,12 @@ Phase 11 as built ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDI
 |---|---|---|
 | N23 | `lib/health-records.js` and one adapter per source (`fit-health.js`, `track-files.js`, `apple-health.js`, `health-csv.js`, `health-connect.js`, `gadgetbridge.js`); `sqlite-read.js`, `unzip.js`; `HealthImportSheet.jsx` behind the Watch or health app card | Read on the device, never uploaded. Daily vitals sync in `S.vitals` unless Keep vitals on this device only is on. No new dependency; sports-lib and fit-file-parser left the app bundle. Acceptance with real Health Connect and Gadgetbridge exports is open (D17). |
 
+N21 built (routine variants, backlog #1022):
+
+| Item | Where | Note |
+|---|---|---|
+| N21 | `lib/routine-variants.js`; `session-merge.js` buildCombinedEntries; `session-start.js` buildPlannedEntry; `finish-workout.js`; RoutineEdit's Variants switcher and "Add a variant"; Start's "Which variant?" sheet; the workout detail's "Variant B" | A routine may carry `variants: [{ id, name, ex }]`; its own `ex` is variant A, so a routine without variants and every older reader see what they always saw. A session stores `variants: { [routineId]: variantId }` (only for a variant other than A) and the next one is read from the routine's latest workout, never from a counter. Rulings: at most 4 (A to D); a lift planned alike in two variants is one line of progress, planned differently each plan goes on from its own last session (`variantLine`); Start always asks when a routine has variants, the next one picked; a past workout logged and a routine added mid-session take the next one without asking; plan files, routine links and the printout carry A only; the Coach and the MCP edit A and keep the variants; `variants` merges as one routine field, like `ex`. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
