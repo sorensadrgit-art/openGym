@@ -6119,4 +6119,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "Ett set nådde inte hela distansen förra gången. Samma distans igen.",
   "Yards": "Yards",
   "If every set covers the distance: {0}": "Om varje set klarar distansen: {0}",
+  "Which variant?": "Vilken variant?",
+  "Variants take turns each time you train the routine.": "Varianterna turas om varje gång du tränar rutinen.",
+  "Variants": "Varianter",
+  "Add a variant": "Lägg till en variant",
+  "Remove variant {0}?": "Ta bort variant {0}?",
+  "Its exercises go with it. Your workout history is kept.": "Dess övningar försvinner med den. Din passhistorik behålls.",
+  "Remove variant": "Ta bort variant",
+  "Variant {0}": "Variant {0}",
 }

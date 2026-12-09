@@ -6038,4 +6038,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "Lần trước có hiệp chưa đủ quãng đường. Giữ nguyên quãng đường lần này.",
   "Yards": "Yard",
   "If every set covers the distance: {0}": "Nếu mọi hiệp đi đủ quãng đường: {0}",
+  "Which variant?": "Phiên bản nào?",
+  "Variants take turns each time you train the routine.": "Các phiên bản thay phiên nhau mỗi lần bạn tập lịch tập này.",
+  "Variants": "Phiên bản",
+  "Add a variant": "Thêm phiên bản",
+  "Remove variant {0}?": "Xóa phiên bản {0}?",
+  "Its exercises go with it. Your workout history is kept.": "Các bài tập của phiên bản này cũng bị xóa theo. Lịch sử buổi tập của bạn vẫn được giữ nguyên.",
+  "Remove variant": "Xóa phiên bản",
+  "Variant {0}": "Phiên bản {0}",
 };

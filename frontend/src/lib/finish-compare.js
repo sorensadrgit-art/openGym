@@ -6,6 +6,7 @@ import { isWarmupRow, isFailureSet } from './workout-model.js'
 import { buildPlannedEntry } from './session-start.js'
 import { workoutAt, modeOf } from './history.js'
 import { setBandsOf } from './bands.js'
+import { routineAs, variantOf } from './routine-variants.js'
 
 const workSets = entry => (Array.isArray(entry?.sets) ? entry.sets : [])
   .filter(s => s && s.done && !isWarmupRow(s) && Number(s.r) > 0)
@@ -68,7 +69,8 @@ export function finishCompare(st, w) {
       if (holds.length && !lastHolds) { const sets = holdSets(prev); if (sets.length) lastHolds = sets }
     }
     let next = null, nextHold = null
-    const routine = entry.rid ? (st.routines || []).find(r => r.id === entry.rid) : null
+    // As the variant the session trained (lib/routine-variants.js): its slot is the plan read.
+    const routine = entry.rid ? routineAs((st.routines || []).find(r => r.id === entry.rid), variantOf(w, entry.rid)) : null
     const cfg = routine && !routine.excludeFromProgression && !entry.noProg && !w.noProg
       ? (routine.ex || []).find(c => c?.id === entry.id) : null
     if (cfg && modeOf(cfg) === 'time') {

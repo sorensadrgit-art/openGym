@@ -18,6 +18,7 @@ import { todayISO } from './format.js'
 import { exConverted, exView, viewTarget, storedTarget, storedRow, storedPlan } from './ex-unit.js'
 import { warmupSource, warmupModeOf, withWarmupBlock } from './warmup-ramp.js'
 import { withSessionTarget } from './session-targets.js'
+import { variantLine } from './routine-variants.js'
 
 /**
  * Where a planned session's reps come from (Settings → During a workout). 'plan', the default:
@@ -97,7 +98,8 @@ function carriedWarmups(st, cfg, routine, noProg) {
  * `noProg` builds the routine's own numbers with no prescription, as an excluded routine does.
  */
 export function buildPlannedEntry(stored, cfg, routine, opts) {
-  return inExUnit(stored, cfg, (st, c) => planEntry(st, c, routine, opts))
+  // A routine with variants (lib/routine-variants.js): the lift goes on from its own plan's line.
+  return inExUnit(variantLine(stored, cfg, routine), cfg, (st, c) => planEntry(st, c, routine, opts))
 }
 
 function planEntry(stored, cfg, routine, { noProg = false, day } = {}) {

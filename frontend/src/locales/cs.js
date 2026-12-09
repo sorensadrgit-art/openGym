@@ -6038,4 +6038,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "Minule jedna série nedošla celou vzdálenost. Znovu stejná vzdálenost.",
   "Yards": "Yardy",
   "If every set covers the distance: {0}": "Když každá série ujde celou vzdálenost: {0}",
+  "Which variant?": "Kterou variantu?",
+  "Variants take turns each time you train the routine.": "Varianty se střídají pokaždé, když sestavu odcvičíš.",
+  "Variants": "Varianty",
+  "Add a variant": "Přidat variantu",
+  "Remove variant {0}?": "Odebrat variantu {0}?",
+  "Its exercises go with it. Your workout history is kept.": "Její cviky zmizí s ní. Historie tréninků zůstane zachovaná.",
+  "Remove variant": "Odebrat variantu",
+  "Variant {0}": "Varianta {0}",
 }

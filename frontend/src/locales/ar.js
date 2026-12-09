@@ -6127,4 +6127,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "قصرت مجموعة عن المسافة في المرة السابقة. المسافة نفسها مجددًا.",
   "Yards": "ياردات",
   "If every set covers the distance: {0}": "إذا قطعت كل مجموعة المسافة: {0}",
+  "Which variant?": "أي نسخة؟",
+  "Variants take turns each time you train the routine.": "تتناوب النسخ في كل مرة تتمرن فيها على الروتين.",
+  "Variants": "النسخ",
+  "Add a variant": "إضافة نسخة",
+  "Remove variant {0}?": "إزالة النسخة {0}؟",
+  "Its exercises go with it. Your workout history is kept.": "تُزال تمارينها معها. يبقى سجل تمارينك محفوظًا.",
+  "Remove variant": "إزالة النسخة",
+  "Variant {0}": "النسخة {0}",
 }

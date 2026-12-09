@@ -137,6 +137,12 @@ N18 built (2026-12-08):
 |---|---|---|
 | N18 | `lib/progression.js` `distance` policy ("Add distance"), readSession's distance branch; `lib/distance.js` M_PER_YD, mUnitOf, toLen, fromLen, distanceStepOf; `lib/rule-preview.js`; the exercise settings (Metres or Yards, Step); Workout, FocusView and CircuitPlayer; the Coach's validator and payload rule lists | A carry or sled whose every planned set covered the target goes up a step next session (5 m, or 5 yd, unless the exercise sets its own), and is held when a set fell short. Yards are per exercise (`mUnit: 'yd'` on the routine slot, copied onto each session's target), shown and typed in yards, stored in metres to four places. Rulings: the rule is off unless the exercise picks it (a routine rule never applies to distance work); no deload after misses; no new synced field, so no sync change; charts and Stats stay in metres. |
 
+N21 built (routine variants, backlog #1022):
+
+| Item | Where | Note |
+|---|---|---|
+| N21 | `lib/routine-variants.js`; `session-merge.js` buildCombinedEntries; `session-start.js` buildPlannedEntry; `finish-workout.js`; RoutineEdit's Variants switcher and "Add a variant"; Start's "Which variant?" sheet; the workout detail's "Variant B" | A routine may carry `variants: [{ id, name, ex }]`; its own `ex` is variant A, so a routine without variants and every older reader see what they always saw. A session stores `variants: { [routineId]: variantId }` (only for a variant other than A) and the next one is read from the routine's latest workout, never from a counter. Rulings: at most 4 (A to D); a lift planned alike in two variants is one line of progress, planned differently each plan goes on from its own last session (`variantLine`); Start always asks when a routine has variants, the next one picked; a past workout logged and a routine added mid-session take the next one without asking; plan files, routine links and the printout carry A only; the Coach and the MCP edit A and keep the variants; `variants` merges as one routine field, like `ex`. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.

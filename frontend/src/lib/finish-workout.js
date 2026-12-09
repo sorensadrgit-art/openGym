@@ -51,6 +51,15 @@ function finishedRow(set) {
 // lib/workout-pause.js) is never a break.
 export const FORGOTTEN_GAP_MS = 20 * 60 * 1000
 export const LONG_BREAK_MS = 2 * 60 * 60 * 1000
+// The session's `variants` (lib/routine-variants.js) for the routines it kept: a string variant
+// id per routine id, or null when it trained none but the routines' own A.
+function variantsOf(active, routineIds) {
+  const v = active?.variants
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null
+  const out = Object.fromEntries(Object.entries(v).filter(([rid, vid]) => routineIds.includes(rid) && typeof vid === 'string' && vid))
+  return Object.keys(out).length ? out : null
+}
+
 const BURST_MS = 20 * 1000
 
 // How long a ticked row itself took: a cardio row its minutes, a hold its seconds (both sides of
@@ -186,6 +195,8 @@ export function buildCompletedWorkout(active, { end = Date.now(), prs = [], snap
     end: stopAt(active, end),
     routineIds,
     routineId: routineIds[0] ?? null,
+    // Which variant of a routine it trained (lib/routine-variants.js), only one other than A.
+    ...(variantsOf(active, routineIds) ? { variants: variantsOf(active, routineIds) } : {}),
     name: active.name,
     ...(restDayMobility ? { restDayMobility: active.d } : {}),
     bw: active.bw,

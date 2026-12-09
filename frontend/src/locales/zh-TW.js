@@ -6065,4 +6065,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "上次有一組沒走完距離。再挑戰一次相同距離。",
   "Yards": "碼",
   "If every set covers the distance: {0}": "如果每組都走完全程：{0}",
+  "Which variant?": "要練哪個版本？",
+  "Variants take turns each time you train the routine.": "每次練這份課表時，各版本會輪流上場。",
+  "Variants": "版本",
+  "Add a variant": "新增版本",
+  "Remove variant {0}?": "要移除版本 {0} 嗎？",
+  "Its exercises go with it. Your workout history is kept.": "這個版本的動作會一起移除。歷史訓練紀錄均會完整保留。",
+  "Remove variant": "移除版本",
+  "Variant {0}": "版本 {0}",
 }

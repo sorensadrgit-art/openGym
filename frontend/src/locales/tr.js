@@ -6072,4 +6072,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "Geçen sefer bir set mesafeye ulaşmadı. Yine aynı mesafe.",
   "Yards": "Yarda",
   "If every set covers the distance: {0}": "Her set mesafeyi tamamlarsa: {0}",
+  "Which variant?": "Hangi varyasyon?",
+  "Variants take turns each time you train the routine.": "Varyasyonlar rutini her çalıştığında sırayla gelir.",
+  "Variants": "Varyasyonlar",
+  "Add a variant": "Varyasyon ekle",
+  "Remove variant {0}?": "{0} varyasyonu kaldırılsın mı?",
+  "Its exercises go with it. Your workout history is kept.": "Egzersizleri de onunla gider. Antrenman geçmişin korunur.",
+  "Remove variant": "Varyasyonu kaldır",
+  "Variant {0}": "Varyasyon {0}",
 }

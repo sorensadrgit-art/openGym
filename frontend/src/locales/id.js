@@ -6037,4 +6037,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "Terakhir kali ada set yang kurang dari jaraknya. Jarak yang sama lagi.",
   "Yards": "Yard",
   "If every set covers the distance: {0}": "Jika setiap set menempuh jaraknya: {0}",
+  "Which variant?": "Varian yang mana?",
+  "Variants take turns each time you train the routine.": "Varian bergantian setiap kali kamu melatih rutinitas ini.",
+  "Variants": "Varian",
+  "Add a variant": "Tambah varian",
+  "Remove variant {0}?": "Hapus varian {0}?",
+  "Its exercises go with it. Your workout history is kept.": "Latihannya ikut terhapus. Riwayat latihanmu disimpan.",
+  "Remove variant": "Hapus varian",
+  "Variant {0}": "Varian {0}",
 };

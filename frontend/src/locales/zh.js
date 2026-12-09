@@ -6072,4 +6072,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "上次有一组没走完距离。再来一次同样的距离。",
   "Yards": "码",
   "If every set covers the distance: {0}": "如果每组都走完全程：{0}",
+  "Which variant?": "练哪个版本？",
+  "Variants take turns each time you train the routine.": "每次练这个训练日时，各版本会轮流进行。",
+  "Variants": "版本",
+  "Add a variant": "添加版本",
+  "Remove variant {0}?": "移除版本 {0}？",
+  "Its exercises go with it. Your workout history is kept.": "这个版本的动作会一起移除。你的训练记录会保留。",
+  "Remove variant": "移除版本",
+  "Variant {0}": "版本 {0}",
 }

@@ -6076,4 +6076,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "В прошлый раз в одном подходе не хватило дистанции. Та же дистанция ещё раз.",
   "Yards": "Ярды",
   "If every set covers the distance: {0}": "Если каждый подход пройдёт дистанцию: {0}",
+  "Which variant?": "Какой вариант?",
+  "Variants take turns each time you train the routine.": "Варианты чередуются каждый раз, когда вы делаете эту программу.",
+  "Variants": "Варианты",
+  "Add a variant": "Добавить вариант",
+  "Remove variant {0}?": "Удалить вариант {0}?",
+  "Its exercises go with it. Your workout history is kept.": "Его упражнения удалятся вместе с ним. История тренировок сохранится.",
+  "Remove variant": "Удалить вариант",
+  "Variant {0}": "Вариант {0}",
 }

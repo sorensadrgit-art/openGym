@@ -6063,4 +6063,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "Paskutinį kartą viena serija neįveikė atstumo. Tas pats atstumas vėl.",
   "Yards": "Jardai",
   "If every set covers the distance: {0}": "Jei kiekviena serija įveikia atstumą: {0}",
+  "Which variant?": "Kuris variantas?",
+  "Variants take turns each time you train the routine.": "Variantai keičiasi kaskart, kai treniruojatės pagal programą.",
+  "Variants": "Variantai",
+  "Add a variant": "Pridėti variantą",
+  "Remove variant {0}?": "Pašalinti variantą {0}?",
+  "Its exercises go with it. Your workout history is kept.": "Kartu dings ir jo pratimai. Jūsų treniruočių istorija išsaugoma.",
+  "Remove variant": "Pašalinti variantą",
+  "Variant {0}": "Variantas {0}",
 }

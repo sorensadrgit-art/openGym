@@ -4576,5 +4576,13 @@ export const PT_BR_OVERRIDES = {
   "A set fell short of the distance last time. Same distance again.": "Da última vez uma série ficou abaixo da distância. A mesma distância de novo.",
   "Yards": "Jardas",
   "If every set covers the distance: {0}": "Se todas as séries fizerem a distância: {0}",
+  "Which variant?": "Qual variante?",
+  "Variants take turns each time you train the routine.": "As variantes se alternam a cada vez que você treina a rotina.",
+  "Variants": "Variantes",
+  "Add a variant": "Adicionar uma variante",
+  "Remove variant {0}?": "Remover a variante {0}?",
+  "Its exercises go with it. Your workout history is kept.": "Os exercícios dela vão junto. O histórico de treinos será mantido.",
+  "Remove variant": "Remover variante",
+  "Variant {0}": "Variante {0}",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

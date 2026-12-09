@@ -6083,4 +6083,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "ครั้งก่อนมีเซ็ตที่ไม่ถึงระยะทาง ใช้ระยะทางเดิมอีกครั้ง",
   "Yards": "หลา",
   "If every set covers the distance: {0}": "ถ้าทุกเซ็ตทำระยะทางครบ: {0}",
+  "Which variant?": "เลือกแบบไหน",
+  "Variants take turns each time you train the routine.": "แต่ละแบบจะสลับกันทุกครั้งที่คุณเล่นรูทีนนี้",
+  "Variants": "แบบต่างๆ",
+  "Add a variant": "เพิ่มแบบ",
+  "Remove variant {0}?": "ลบแบบ {0} ไหม",
+  "Its exercises go with it. Your workout history is kept.": "ท่าออกกำลังกายของแบบนี้จะถูกลบไปด้วย ประวัติการออกกำลังกายของคุณจะยังคงอยู่",
+  "Remove variant": "ลบแบบนี้",
+  "Variant {0}": "แบบ {0}",
 }

@@ -6038,4 +6038,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "بار قبل یک ست به مسافت نرسید. همان مسافت دوباره.",
   "Yards": "یارد",
   "If every set covers the distance: {0}": "اگر همه ست‌ها مسافت را کامل کنند: {0}",
+  "Which variant?": "کدام نسخه؟",
+  "Variants take turns each time you train the routine.": "هر بار که این روتین را تمرین می‌کنید، نسخه‌ها به نوبت می‌آیند.",
+  "Variants": "نسخه‌ها",
+  "Add a variant": "افزودن نسخه",
+  "Remove variant {0}?": "نسخه {0} حذف شود؟",
+  "Its exercises go with it. Your workout history is kept.": "تمرین‌های آن هم حذف می‌شوند. سابقه تمرین شما حفظ می‌شود.",
+  "Remove variant": "حذف نسخه",
+  "Variant {0}": "نسخه {0}",
 }

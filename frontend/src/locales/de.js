@@ -6092,4 +6092,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "Letztes Mal blieb ein Satz unter der Strecke. Dieselbe Strecke noch einmal.",
   "Yards": "Yards",
   "If every set covers the distance: {0}": "Wenn jeder Satz die Strecke schafft: {0}",
+  "Which variant?": "Welche Variante?",
+  "Variants take turns each time you train the routine.": "Varianten wechseln sich jedes Mal ab, wenn du die Routine trainierst.",
+  "Variants": "Varianten",
+  "Add a variant": "Variante hinzufügen",
+  "Remove variant {0}?": "Variante {0} entfernen?",
+  "Its exercises go with it. Your workout history is kept.": "Ihre Übungen werden mit entfernt. Dein Trainingsverlauf bleibt erhalten.",
+  "Remove variant": "Variante entfernen",
+  "Variant {0}": "Variante {0}",
 }

@@ -6075,4 +6075,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "Legutóbb egy sorozat elmaradt a távtól. Ugyanaz a táv megint.",
   "Yards": "Yard",
   "If every set covers the distance: {0}": "Ha minden sorozat megvan a teljes távon: {0}",
+  "Which variant?": "Melyik változat?",
+  "Variants take turns each time you train the routine.": "A változatok minden alkalommal váltják egymást, amikor a rutint edzed.",
+  "Variants": "Változatok",
+  "Add a variant": "Változat hozzáadása",
+  "Remove variant {0}?": "Törlöd a(z) {0} változatot?",
+  "Its exercises go with it. Your workout history is kept.": "A gyakorlatai is törlődnek. Az edzéstörténeted megmarad.",
+  "Remove variant": "Változat törlése",
+  "Variant {0}": "{0} változat",
 }

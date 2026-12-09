@@ -6012,4 +6012,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "Et sæt nåede ikke hele distancen sidst. Samme distance igen.",
   "Yards": "Yards",
   "If every set covers the distance: {0}": "Hvis hvert sæt klarer distancen: {0}",
+  "Which variant?": "Hvilken variant?",
+  "Variants take turns each time you train the routine.": "Varianterne skiftes hver gang du træner rutinen.",
+  "Variants": "Varianter",
+  "Add a variant": "Tilføj en variant",
+  "Remove variant {0}?": "Fjern variant {0}?",
+  "Its exercises go with it. Your workout history is kept.": "Dens øvelser forsvinder med den. Din træningshistorik bevares.",
+  "Remove variant": "Fjern variant",
+  "Variant {0}": "Variant {0}",
 }

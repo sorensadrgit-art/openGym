@@ -6072,4 +6072,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "पिछली बार एक सेट में दूरी कम रह गई। वही दूरी दोबारा।",
   "Yards": "गज",
   "If every set covers the distance: {0}": "अगर हर सेट में पूरी दूरी हो: {0}",
+  "Which variant?": "कौन सा वैरिएंट?",
+  "Variants take turns each time you train the routine.": "हर बार रूटीन करने पर वैरिएंट बारी-बारी से आते हैं।",
+  "Variants": "वैरिएंट",
+  "Add a variant": "वैरिएंट जोड़ें",
+  "Remove variant {0}?": "वैरिएंट {0} हटाएँ?",
+  "Its exercises go with it. Your workout history is kept.": "इसके व्यायाम भी हट जाएँगे। आपका वर्कआउट इतिहास सुरक्षित रहेगा।",
+  "Remove variant": "वैरिएंट हटाएँ",
+  "Variant {0}": "वैरिएंट {0}",
 }

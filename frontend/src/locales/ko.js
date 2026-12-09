@@ -6072,4 +6072,12 @@ export default {
   "A set fell short of the distance last time. Same distance again.": "지난번엔 한 세트가 거리에 못 미쳤어요. 같은 거리로 한 번 더.",
   "Yards": "야드",
   "If every set covers the distance: {0}": "모든 세트가 거리를 채우면: {0}",
+  "Which variant?": "어떤 버전으로 할까요?",
+  "Variants take turns each time you train the routine.": "루틴을 할 때마다 버전이 번갈아 나옵니다.",
+  "Variants": "버전",
+  "Add a variant": "버전 추가",
+  "Remove variant {0}?": "버전 {0}을(를) 삭제할까요?",
+  "Its exercises go with it. Your workout history is kept.": "이 버전의 운동도 함께 삭제됩니다. 운동 기록은 그대로 유지됩니다.",
+  "Remove variant": "버전 삭제",
+  "Variant {0}": "버전 {0}",
 }
