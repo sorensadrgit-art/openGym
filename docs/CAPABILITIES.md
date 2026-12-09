@@ -89,7 +89,7 @@ build.
 | Mobility and cool-down blocks in a session, kept out of volume, records and progression | `lib/routine-blocks.js`, `lib/workout-model.js` (`blockOf`, `isRecoveryBlockEntry`), roadmap N19 | Built |
 | A set logged at 0 reps counts as a missed attempt: kept in history, never a record or a working weight | `lib/workout-model.js` (`isMissedAttempt`), roadmap N15 | Built |
 | Log a past workout; edit, move or undo a finished one; repeat a past workout | `lib/backfill.js`, `lib/session-edit.js`, `lib/session-repeat.js`, `sheets.jsx` (`beginBackfill`) | Built |
-| Paste a workout as text and log it (roadmap R5) | `lib/log-text.js`, `components/LogFromText.jsx` | Partial: cardio and distance, rest-pause, sets per side, bands and more than one session per paste are left out |
+| Paste a workout as text and log it (roadmap R5) | `lib/log-text.js`, `components/LogFromText.jsx` | Built (reads cardio, carries, rest-pause, per side, bands and `3x8 @ 60kg`); a second session in one paste is flagged, not logged; it logs on the day picked |
 | A folded exercise card shows the count and the best set ("3 sets · 70×3") | `lib/exercise-history.js` (`bestSetIn`), `views/Workout.jsx` (roadmap R6) | Built |
 | Swap to a planned backup or a similar exercise; machine stacks with their real steps | `lib/routine-backups.js`, `lib/similar-exercises.js`, `lib/dumbbells.js`, `lib/machine-kinds.js` | Built |
 | Plate math for barbell, EZ, trap and Smith; dumbbell, band and machine-stack inventories per gym; named cable stacks shared by several exercises (N22); numbers kept per gym and machine brand | `lib/plates.js`, `lib/gym-inventory.js`, `lib/dumbbells.js`, `lib/bands.js`, `lib/gym-split.js` | Built |
@@ -107,7 +107,7 @@ build.
 | Edit routines: folders, favourites, colours, archive, copy, drag to reorder | `views/RoutineEdit.jsx`, `lib/routine-folders.js`, `lib/routine-favs.js` | Built |
 | Progression rules per routine or per exercise: 13 rules plus off (linear, Greyskull, double, steady double, triple, undulating, wave, density, skill ladder, total reps, stages, add time, add distance) | `lib/progression.js` (`POLICIES`), `lib/progression-copy.js` (why each number), `components/ProgressionLab.jsx` | Built |
 | Wave (percentage of a training max, 5/3/1 style) (O12) | `lib/progression.js` (`wave`) | Built |
-| GZCLP-style stages (N14), sum of reps (N9), distance steps in metres or yards (N18) | `lib/progression.js` (`stages`, `sum`, `distance`), `lib/distance.js` | Built (the Coach knows the stages id but its prompt does not describe the rule) |
+| GZCLP-style stages (N14), sum of reps (N9), distance steps in metres or yards (N18) | `lib/progression.js` (`stages`, `sum`, `distance`), `lib/distance.js` | Built (the Coach's prompt describes stages; it does not yet describe `ladder` and `distance`) |
 | See the next four sessions a rule would give (N10) | `lib/rule-preview.js` | Built (reps-based work only) |
 | RPE ceiling: a raise is held when the last top set was too hard (O1) | `lib/progression.js` (`rpeCap`), `lib/session-start.js` | Built, off by default (D3) |
 | A weight beside a programme's RPE target ("aim for RPE 8, about 95 kg") (N1) | `lib/onerm.js` (`rpePct`), `lib/programmes.js` (`rpeWeight`) | Built |
@@ -147,7 +147,7 @@ build.
 | Estimated 1RM per exercise (7 formulas plus a weighted blend, RIR-aware) and its curve | `lib/onerm.js` (`FORMULAS`), `views/Stats.jsx`, `lib/exercise-history.js` | Built |
 | Records and trophies: load, reps, longest hold, longest distance or duration, best pace (R4); "#N ever" rank of a set (N4) | `lib/set-records.js`, `lib/motion-records.js`, `components/SetRecord.jsx` | Built (the "how close to a record" line is rep work only) |
 | Stalled lifts, and "getting harder at the same weight" (R1) | `lib/plateaus.js`, `lib/effort-creep.js`, `components/PlateausCard.jsx` (O13) | Built |
-| Workouts by time of day (R2) | `lib/time-of-day.js`, `views/Stats.jsx` | Built (being fixed: see 4a) |
+| Workouts by time of day (R2) | `lib/time-of-day.js`, `views/Stats.jsx` | Built (date-only imports are left out) |
 | Strength levels and relative strength; IPF GL, Wilks 2020, Foster age factors (N13); calculators | `lib/strength-level.js`, `lib/relative-strength.js`, `lib/calculators.js`, `components/StrengthLevel.jsx`, `views/Tools.jsx` | Built (thresholds rounded from strengthlevel.com, D8; masters factors questioned, D12) |
 | Structural Balance ratios (Poliquin, Thibaudeau, ATG) | `lib/structuralBalance.js`, `views/StructuralBalance.jsx` | Built |
 | Wrapped (the year), month story, challenges, streaks with rest-day freezes, year heatmap | `lib/wrapped.js`, `components/Wrapped.jsx`, `api/wrapped.js`, `lib/month-story.js`, `lib/challenges.js`, `lib/streak.js`, `components/Heatmap.jsx` | Built |
@@ -155,7 +155,7 @@ build.
 | Anniversaries of the first workout and old records (N6) | `lib/anniversaries.js`, `components/Anniversary.jsx` | Built |
 | A report to print or save | `lib/report.js`, `lib/report-print.js`, `components/ReportSheet.jsx` | Built |
 | Goals per exercise (N3); favourite lifts on Home (N5); goals for a month or a year (R3) | `lib/ex-goals.js`, `lib/fav-lifts.js`, `components/FavLifts.jsx`, `lib/period-goals.js`, `components/PeriodGoals.jsx` | Built |
-| Leave an exercise out of statistics (R10) | `lib/stats-exclude.js` (`S.exStatsOff`), `api/coach/core/context.js` (copy, parity test) | Built (being fixed: see 4a) |
+| Leave an exercise out of statistics (R10) | `lib/stats-exclude.js` (`S.exStatsOff`), `api/coach/core/context.js` (copy, parity test) | Built (Stats and History still count such a workout differently: owner call, 4b) |
 | Lifetime totals, volume per exercise, set trend, time per exercise | `lib/lifetime.js`, `lib/exercise-volume.js`, `lib/set-trend.js`, `lib/exercise-time.js` | Built |
 
 ### 2.6 Body
@@ -177,7 +177,7 @@ build.
 | Food diary with portions | `views/Nutrition.jsx`, `components/FoodDiary.jsx`, `components/nutrition/`, `lib/nutrition/diary.js`, `lib/nutrition/entry.js` | Built (module `nutrition`) |
 | Barcode and name lookup through the server (Open Food Facts) | `api/food-lookup.js`, `lib/barcode.js`, `components/ScanCode.jsx`, `components/nutrition/FoodLookup.jsx` | Off by default (`FOOD_LOOKUP`) |
 | Water with an own daily goal | `lib/nutrition/hydration.js`, `components/nutrition/HydrationCard.jsx` | Built; the owner's phone and desktop check is still owed |
-| Calorie and macro targets, empty until set (R8, D20) | `lib/nutrition/targets.js`, `components/nutrition/FoodTargets.jsx` | Built (being fixed: see 4a) |
+| Calorie and macro targets, empty until set (R8, D20) | `lib/nutrition/targets.js`, `components/nutrition/FoodTargets.jsx` | Built |
 | Import an OpenNutriTracker export | `lib/nutrition/ont-import.js`, `components/nutrition/OntImport.jsx` | Built |
 | Read-only link to openNutrition or NutriTrace | `lib/sister-nutrition.js`, `api/sources/nutrition.js`, `components/NutriTraceCard.jsx` | Off by default (`NUTRITION_SOURCE`); not checked end to end |
 
@@ -198,8 +198,8 @@ the server holds only until a device collects it.
 |---|---|---|
 | Import activities and vitals from a FIT, GPX or TCX file, an Apple Health export, a Health Connect export, a Gadgetbridge database or a CSV (N23) | `lib/health-records.js`, `lib/fit-decode.js` (own FIT decoder), `lib/fit-health.js`, `lib/track-files.js`, `lib/apple-health.js`, `lib/health-connect.js`, `lib/gadgetbridge.js`, `lib/health-csv.js`, `lib/sqlite-read.js`, `lib/unzip.js`, `components/HealthImportSheet.jsx` | Built, needs real-file acceptance for Health Connect and Gadgetbridge (D17). On Safari before 16.4 a zip must be unzipped first (D14) |
 | Daily vitals (resting HR, HRV, sleep, steps, weight, body fat) kept and synced, or kept on this device only | `lib/vitals.js` (`S.vitals`) | Built |
-| Activity history with laps (R12) and a gear picker | `lib/activities.js`, `lib/activity-laps.js`, `components/ActivitySheet.jsx` | Partial: laps from FIT, TCX, Apple Health (time only) and Health Connect (needs real-file acceptance, D17); a hand-entered activity has no distance (being fixed, 4a) |
-| Shoes and gear with distance, time and an expected life (R13) | `lib/gear.js`, `lib/gear-totals.js`, `components/Gear.jsx`, MCP `list_gear` | Partial: life is distance only; no gear column in the CSV export (being fixed, 4a) |
+| Activity history with laps (R12) and a gear picker | `lib/activities.js`, `lib/activity-laps.js`, `components/ActivitySheet.jsx` | Built: laps from FIT, TCX, Apple Health and Health Connect (Health Connect lap names inferred, needs real-file acceptance, D17); a hand-entered activity can carry a distance |
+| Shoes and gear with distance, time and an expected life (R13) | `lib/gear.js`, `lib/gear-totals.js`, `components/Gear.jsx`, MCP `list_gear` | Partial: life is distance only (no hours); gear is in the workout and activities CSV |
 | An upload address FitoTrack or any app can POST a GPX, TCX or FIT file to (R14, ADR 0017) | `api/inbox.js`, `api/inbox-routes.js`, `kind: 'inbox'` tokens in `api/tokens.js`, `lib/activity-inbox.js`, `lib/activity-inbox-run.js`, `components/ActivityInbox.jsx` | Off by default (`ACTIVITY_UPLOADS`, needs `API_TOKENS`); not tried against a real FitoTrack |
 | Garmin `.fit` strength sets into workouts (O9) | `lib/import-fit.js`, `lib/fit-exercise-names.js` | Built, needs real-file acceptance (D5) |
 | Flex `graphs.csv` (O8) | `lib/import-apps.js` | Built, needs real-file acceptance (D5) |
@@ -210,7 +210,7 @@ the server holds only until a device collects it.
 
 | What a person can do | Where it lives | Status |
 |---|---|---|
-| Import Strong, FitNotes, Hevy (CSV and API key), GymMane, JEFIT, Fitbod, Liftosaur (with Liftoscript), Liftoff, Flex, Apple Health weight | `lib/import-csv.js`, `lib/import-apps.js`, `lib/import-hevy.js`, `lib/liftoscript-parity.js`, `lib/apple-health.js`, `components/ImportChoices.jsx`, `docs/DATA_IMPORTS.md` | Built (being fixed: date-only CSV rows, see 4a) |
+| Import Strong, FitNotes, Hevy (CSV and API key), GymMane, JEFIT, Fitbod, Liftosaur (with Liftoscript), Liftoff, Flex, Apple Health weight | `lib/import-csv.js`, `lib/import-apps.js`, `lib/import-hevy.js`, `lib/liftoscript-parity.js`, `lib/apple-health.js`, `components/ImportChoices.jsx`, `docs/DATA_IMPORTS.md` | Built (date-only rows carry no made-up time) |
 | Export everything as one JSON backup and restore it | `lib/state-json.js`, `lib/backup-sane.js`, `components/backup-restore.js` | Built |
 | Export workouts and body data as CSV that openGym reads back | `lib/export-csv.js`, `components/CsvExportSheet.jsx` | Built |
 | Daily backup to an own WebDAV or Nextcloud folder, restore on a new device (from the browser, password kept in the browser) | `lib/webdav.js`, `lib/webdav-run.js`, `lib/use-daily-webdav.js`, `components/WebDavBackup.jsx`, `lib/coach-secrets.js`, `docs/WEBDAV_BACKUP.md` | Built |
@@ -298,7 +298,7 @@ the connector sign-in). See `mcp/README.md` and [MCP_REMOTE.md](MCP_REMOTE.md).
 
 | What | Where it lives | Status |
 |---|---|---|
-| axe (WCAG 2.0 and 2.1 A and AA) on Home, Plan, Stats, Library and Add-ons, failing on serious or critical violations | `frontend/e2e/a11y.e2e.mjs`, [next/a11y.md](next/a11y.md) | Built; one upstream baseline entry left (`/home`, `label-content-name-mismatch`, in `components/CardHead.jsx`) |
+| axe (WCAG 2.0 and 2.1 A and AA) on Home, Plan, Stats, Library and Add-ons, failing on serious or critical violations | `frontend/e2e/a11y.e2e.mjs`, [next/a11y.md](next/a11y.md) | Built; the baseline is empty (passed on Chromium; WebKit not run in this container) |
 | Contrast and tap-target unit tests; focus traps in sheets; reduced motion respected | `a11y-contrast-transparency.test.js`, `tap-targets.test.js`, `lib/focus-trap.js`, `lib/a11y-name.js` | Built |
 | VoiceOver, TalkBack, 200 % text, keyboard through the 3D map | `docs/next/a11y.md` | Not done (manual, people task) |
 
@@ -505,7 +505,8 @@ Same rule: each confirmed in the code first, then fixed with a test that failed 
 | The MCP server said `0.3.0` | `0.4.0` in the code and `package.json`; `/mcp/health` reports it | `mcp/src/server.js`, `mcp/package.json` |
 | Apple Health and Health Connect laps were not read (R12) | Lap events (segments only when there are no laps) and Health Connect lap rows become laps in the FIT/TCX shape | `lib/apple-health.js`, `lib/health-connect.js` |
 | Documentation drift (section 6) | Corrected in `CLAUDE.md`, `docs/AI_COACH.md`, the inventory and the roadmap; upstream's `ROADMAP.md` has a note pointing here | see section 6 |
-| Review findings on the PR: an inbox reset that could not reach the server let the next check import the wiped runs; the activities CSV did not import back; a re-signed-in consent screen stayed on the sign-in prompt | A check deletes waiting files older than the last reset; headers such as `distance_km` are read; the request is asked for again after sign-in | `lib/activity-inbox-run.js`, `lib/health-csv.js`, `views/Connect.jsx` |
+| Review findings on the PR: an inbox reset that could not reach the server let the next check import the wiped runs; the activities CSV did not import back; a re-signed-in consent screen stayed on the sign-in prompt | A check deletes waiting files older than the last reset; headers such as `distance_km` are read; the request is asked for again after sign-in |
+| Review finding: an exported activities CSV lost every start time on import (`start_time` holds a whole date and time), and two like runs on one day became one | A time cell that is itself a date and time is read alone, so the start is kept and goes into the record id | `lib/health-csv.js` | `lib/activity-inbox-run.js`, `lib/health-csv.js`, `views/Connect.jsx` |
 
 #### Still open
 
