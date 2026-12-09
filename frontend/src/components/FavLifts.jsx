@@ -14,7 +14,7 @@ import Icon from './Icon.jsx'
 
 export default function FavLifts({ S, onOpen }) {
   const off = S.homeFavLifts === false
-  const rows = useMemo(() => (off ? [] : favLiftRows(S)), [off, S.favEx, S.workouts, S.exGoals, S.dbLoad, S.unit, S.formula])
+  const rows = useMemo(() => (off ? [] : favLiftRows(S)), [off, S.favEx, S.workouts, S.exGoals, S.exStatsOff, S.dbLoad, S.unit, S.formula])
   if (!rows.length) return null
   return <div className="card fav-lifts">
     <CardHead icon="starFill" tint="var(--yellow)" title={t('Favourite lifts')} />

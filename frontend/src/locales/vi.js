@@ -6099,4 +6099,8 @@ export default {
   "Every year": "Mỗi năm",
   "All training": "Mọi buổi tập",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Con số của riêng bạn cho một tháng hoặc một năm: buổi tập, thời gian, quãng đường hoặc tổng khối lượng. Bắt đầu lại với mỗi tháng hoặc năm mới.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "Không tính vào thống kê",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Các hiệp của bài này vẫn nằm trong lịch sử và vẫn giúp tăng mức tạ của bạn, nhưng biểu đồ, tổng số và kỷ lục sẽ bỏ qua chúng.",
+  "Left out of statistics": "Không tính vào thống kê",
 };

@@ -6180,4 +6180,8 @@ export default {
   "Every year": "Varje år",
   "All training": "All träning",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Ditt eget tal för en månad eller ett år: pass, tid, distans eller volym. Det börjar om med varje ny månad eller nytt år.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "Utelämna från statistik",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Seten finns kvar i historiken och höjer fortfarande dina vikter, men diagram, summor och rekord hoppar över dem.",
+  "Left out of statistics": "Utelämnad från statistik",
 }

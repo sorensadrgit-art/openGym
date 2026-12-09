@@ -6124,4 +6124,8 @@ export default {
   "Every year": "Kasmet",
   "All training": "Visos treniruotės",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Jūsų pačių skaičius mėnesiui ar metams: treniruotės, laikas, atstumas ar tūris. Su kiekvienu nauju mėnesiu ar metais skaičiuojama iš naujo.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "Neįtraukti į statistiką",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Jo serijos lieka istorijoje ir toliau kelia jūsų svorius, bet grafikai, sumos ir rekordai jų neskaičiuoja.",
+  "Left out of statistics": "Neįtraukta į statistiką",
 }

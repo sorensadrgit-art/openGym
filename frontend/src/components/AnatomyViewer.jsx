@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { MUSCLES, MUSCLE_NAME } from '../lib/muscles.js'
 import { weekStartOf } from '../lib/format.js'
+import { statsS } from '../lib/stats-exclude.js'
 import { muscleLevels3d, levelColors, MODEL_URL, WINDOWS, LEVEL_WORD } from '../lib/muscle-3d.js'
 import { t } from '../lib/i18n.js'
 import BodyMap from './BodyMap.jsx'
@@ -12,7 +13,8 @@ const base = () => (import.meta.env?.BASE_URL || './')
 const loadScene = async (...args) => (await import('../lib/anatomy-scene.js')).createAnatomyScene(...args)
 
 export default function AnatomyViewer({ createScene = loadScene, now }) {
-  const workouts = useStore(s => s.S?.workouts)
+  // The muscles the statistics read: an exercise left out of them (R10) is left out here too.
+  const workouts = useStore(s => statsS(s.S)?.workouts)
   const body = useStore(s => s.S?.body)
   const ws = useStore(s => weekStartOf(s.S))
   const host = useRef(null)

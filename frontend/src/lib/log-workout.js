@@ -23,6 +23,7 @@ import { stampWorkout } from './sync-merge.js'
 import { exerciseMuscleSnapshot } from './muscles.js'
 import { fromSpeed, speedUnitOf, KMH_PER_MPH } from './speed.js'
 import { clampIncline, inclineFits } from './incline.js'
+import { isStatsExcluded } from './stats-exclude.js'
 
 const LB_TO_KG = 0.45359237
 // The importer's bounds (import-csv.js MAX_KG / MAX_REPS): nobody lifts 2 t or does 1,000 reps.
@@ -361,11 +362,13 @@ export function appendLoggedWorkout(S, built, { now = Date.now(), allowDuplicate
   const later = S.workouts.some(x => x && (x.d > w.d || (x.d === w.d && (Number(x.start) || 0) > w.start)))
   if (built.past || later) {
     stampWorkout(w, now)
-    const touched = [...new Set(w.entries.map(e => e.id))]
+    // An exercise left out of statistics and records (R10) gains no badge either way.
+    const touched = [...new Set(w.entries.map(e => e.id))].filter(id => !isStatsExcluded(S, id))
     S.workouts = rebuildPrHistory(insertChronological(S.workouts, w), touched, w)
   } else {
     w.prs = []
     w.entries.forEach(e => {
+      if (isStatsExcluded(S, e.id)) return
       const loads = e.sets.filter(s => s.done && !isWarmupRow(s)).map(s => s.w).filter(x => x > 0)
       const mx = loads.length ? loads.reduce((a, b) => betterWeight(e.id, a, b)) : 0
       if (beatsWeight(e.id, mx, bestWeightFor(S, e.id, entryDbLoad(e)))) w.prs.push(e.id)

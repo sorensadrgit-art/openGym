@@ -37,6 +37,7 @@ import { activitiesOf } from './activities.js'
 import { LONGEST_MS } from './lifetime.js'
 import { LB_KG } from './units.js'
 import { isoOf } from './format.js'
+import { statsS } from './stats-exclude.js'
 
 export const PERIODS = ['month', 'year']
 export const METRICS = ['workouts', 'duration', 'distance', 'volume']
@@ -124,6 +125,9 @@ export function periodOf(period, now = Date.now()) {
  * `by` the cardio per activity like lib/cardio-goals.js cardioWeekTotals, `{ min, km, n }` each.
  */
 export function periodTotals(S, start, end) {
+  // An exercise left out of statistics (R10, lib/stats-exclude.js) adds no volume or cardio; its
+  // workouts still count.
+  S = statsS(S)
   const inside = d => !!d && d >= start && d <= end
   let workouts = 0, ms = 0, vol = 0
   const by = {}

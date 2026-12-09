@@ -6,6 +6,7 @@
 import { isoOf } from './format.js'
 import { bestWeightForEntry } from './history.js'
 import { betterWeight } from './exercises.js'
+import { statsS } from './stats-exclude.js'
 
 /** How many days back from today count: today and the six before it. */
 export const ANNIVERSARY_DAYS = 7
@@ -59,3 +60,10 @@ export function anniversaries(workouts, { now = Date.now(), days = ANNIVERSARY_D
   }
   return out
 }
+
+/**
+ * The anniversaries of profile `S`, as Home shows them: a record of an exercise left out of
+ * statistics and records (R10, lib/stats-exclude.js) is none. Its workouts still count, so the
+ * first workout stays one.
+ */
+export const anniversariesOf = (S, opts) => anniversaries(statsS(S)?.workouts, opts)

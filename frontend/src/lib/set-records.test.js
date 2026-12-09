@@ -213,3 +213,33 @@ describe('session rank', () => {
   })
 })
 
+// R10: an exercise left out of statistics and records sets none, live or saved, and the finish
+// summary names none; switched back on, its history counts again.
+describe('an exercise left out of statistics and records', () => {
+  const log = [wo('a', '2026-10-01', [set(80, 5)]), wo('b', '2026-10-08', [set(85, 5)]), wo('c', '2026-10-15', [set(90, 5)])]
+  const off = { exStatsOff: { [BENCH]: { off: true, _ts: 1 } } }
+  it('has no baseline, so no trophy and no hint', () => {
+    const S = S0(log, off)
+    expect(recordBaseline(S, BENCH).any).toBe(false)
+    const entry = { id: BENCH, sets: [set(100, 5)] }
+    expect(entryRecords(entry, recordBaseline(S, BENCH))[0]).toEqual([])
+    expect(recordHint(set(100, 5), recordBaseline(S, BENCH))).toBeNull()
+    expect(savedEntryRecords(S, log[2], log[2].entries[0])[0]).toEqual([])
+  })
+  it('sets no record in the finish summary', () => {
+    const S = S0(log, off)
+    expect(sessionPrs(S, [{ id: BENCH, sets: [set(100, 5)] }])).toEqual({ prs: [], e1prs: [] })
+    expect(sessionPrs(S0(log), [{ id: BENCH, sets: [set(100, 5)] }]).prs).toEqual([BENCH])
+  })
+  it('has no session rank', () => {
+    expect(sessionRank(S0(log, off), log[2], BENCH)).toBeNull()
+    expect(sessionRank(S0(log), log[2], BENCH)).not.toBeNull()
+  })
+  it('counts again once switched back on, on the same history', () => {
+    const S = S0(log, off)
+    expect(recordBaseline(S, BENCH).any).toBe(false)
+    const back = { ...S, exStatsOff: { [BENCH]: { off: false, _ts: 2 } } }
+    expect(recordBaseline(back, BENCH).weight).toBe(90)
+  })
+})
+

@@ -164,6 +164,30 @@ describe('your own goals for a month or a year (periodGoals, R3)', () => {
   })
 })
 
+describe('an exercise left out of statistics (exStatsOff, R10)', () => {
+  it('is a stamped map per exercise on both sides, never one setting stamped whole', () => {
+    expect(S.STAMPED_MAPS).toContain('exStatsOff')
+    expect(S.highestStamp({ exStatsOff: { a: { off: true, _ts: 77 } } })).toBe(highestStamp({ exStatsOff: { a: { off: true, _ts: 77 } } }))
+    const prev = { _ts: 1, exStatsOff: { a: { off: true, _ts: 1 } } }
+    const next = clone(prev); next.exStatsOff.a.off = false
+    expect(stampEdits(prev, next, 5).edited?.exStatsOff).toBeUndefined()
+  })
+  it('an older app that does not know it keeps it through its push, and through the merge', () => {
+    const T = 1_800_000_000_000
+    const cur = { _ts: T, unit: 'kg', workouts: [], restSec: 90, exStatsOff: { '0032': { off: true, _ts: T } } }
+    const old = clone(cur); delete old.exStatsOff; old.restSec = 120; old._ts = T + 9000
+    S.stampPut(cur, old, { overRead: true, now: T + 9000 })
+    expect(old.exStatsOff).toEqual(cur.exStatsOff)
+    for (const m of [mergeStates(cur, old), mergeStates(old, cur)]) expect(m.exStatsOff).toEqual(cur.exStatsOff)
+  })
+  it('a clear made later wins on both sides', () => {
+    const T = 1_800_000_000_000
+    const on = { _ts: T, unit: 'kg', workouts: [], exStatsOff: { '0032': { off: true, _ts: T } } }
+    const off = { _ts: T + 5, unit: 'kg', workouts: [], exStatsOff: { '0032': { off: false, _ts: T + 5 } } }
+    for (const m of [mergeStates(on, off), mergeStates(off, on)]) expect(m.exStatsOff['0032']).toEqual({ off: false, _ts: T + 5 })
+  })
+})
+
 describe('the write ids are no setting', () => {
   it('neither a change nor a restored backup stamps them', () => {
     const prev = { _ts: 1, _wid: 'a', _wids: ['x'], restSec: 90 }

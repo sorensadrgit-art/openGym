@@ -21,6 +21,7 @@ import { LB_KG } from './units.js'
 import { t, tn, tnf, dateLocale } from './i18n-core.js'
 import { activityTotals } from './activities.js'
 import { nutritionSummary } from './sister-nutrition.js'
+import { statsS } from './stats-exclude.js'
 
 const YM = /^\d{4}-\d{2}$/
 const MIN_SESSION_MS = 60000
@@ -78,6 +79,8 @@ function recordsOf(w, before, S) {
  * month is still going (then its weeks are counted up to this week).
  */
 export function monthStats(S, ym, today = null) {
+  // An exercise left out of statistics and records (R10, lib/stats-exclude.js) is not counted.
+  S = statsS(S)
   if (!YM.test(String(ym))) return null
   const list = all(S)
   const ws = list.filter(w => workoutDay(w).slice(0, 7) === ym)

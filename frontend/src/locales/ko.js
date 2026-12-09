@@ -6133,4 +6133,8 @@ export default {
   "Every year": "매년",
   "All training": "모든 운동",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "한 달 또는 한 해를 위한 나만의 숫자: 운동 수, 시간, 거리 또는 볼륨. 새 달이나 새해가 되면 다시 시작합니다.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "통계에서 제외",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "세트는 기록에 남고 무게 진행에도 계속 반영되지만, 차트, 합계, 개인 기록에서는 빠집니다.",
+  "Left out of statistics": "통계에서 제외됨",
 }

@@ -34,6 +34,7 @@ import { musclesOf } from './muscles.js'
 import { isoOf, weekKey, weekStartOf } from './format.js'
 import { LB_KG } from './units.js'
 import { isOn } from './modules.js'
+import { statsS } from './stats-exclude.js'
 
 export const PICKS = 3
 export const LOOKBACK = 3
@@ -164,6 +165,9 @@ function monthFacts(S, key, ws, months, firstSeen) {
 
 /** The facts of several months in one pass over the workouts: { [key]: facts }. */
 export function factsFor(S, keys) {
+  // An exercise left out of statistics and records (R10, lib/stats-exclude.js) counts for no
+  // challenge but the workouts it was done in.
+  S = statsS(S)
   const ws = weekStartOf(S)
   const want = new Set(keys)
   const months = new Map()

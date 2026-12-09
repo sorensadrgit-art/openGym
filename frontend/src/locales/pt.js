@@ -6133,4 +6133,8 @@ export default {
   "Every year": "Todos os anos",
   "All training": "Todo o treino",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "O seu próprio número para um mês ou um ano: treinos, tempo, distância ou volume. Recomeça a cada novo mês ou ano.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "Deixar fora das estatísticas",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "As séries ficam no histórico e continuam a fazer avançar os seus pesos, mas os gráficos, os totais e os recordes ignoram-nas.",
+  "Left out of statistics": "Fora das estatísticas",
 }

@@ -6133,4 +6133,8 @@ export default {
   "Every year": "Her yıl",
   "All training": "Tüm antrenmanlar",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Bir ay ya da bir yıl için kendi sayın: antrenman, süre, mesafe ya da hacim. Her yeni ay ya da yılla yeniden başlar.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "İstatistiklerin dışında tut",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Setleri geçmişte kalır ve ağırlıklarını ilerletmeye devam eder, ama grafikler, toplamlar ve rekorlar onları atlar.",
+  "Left out of statistics": "İstatistiklerin dışında",
 }

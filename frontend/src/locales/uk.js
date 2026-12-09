@@ -6130,4 +6130,8 @@ export default {
   "Every year": "Щороку",
   "All training": "Усі тренування",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Ваше власне число на місяць або рік: тренування, час, дистанція чи обсяг. З кожним новим місяцем або роком відлік починається знову.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "Не враховувати в статистиці",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Його підходи лишаються в історії й далі просувають ваші ваги, але графіки, підсумки та рекорди їх пропускають.",
+  "Left out of statistics": "Не враховується в статистиці",
 }

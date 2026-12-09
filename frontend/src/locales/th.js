@@ -6144,4 +6144,8 @@ export default {
   "Every year": "ทุกปี",
   "All training": "การฝึกทั้งหมด",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "ตัวเลขของคุณเองสำหรับหนึ่งเดือนหรือหนึ่งปี: จำนวนครั้งที่ออกกำลังกาย เวลา ระยะทาง หรือปริมาณงาน เริ่มนับใหม่ทุกเดือนหรือทุกปีใหม่",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "ไม่นับในสถิติ",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "เซ็ตของท่านี้ยังอยู่ในประวัติและยังช่วยปรับน้ำหนักของคุณ แต่กราฟ ยอดรวม และสถิติสูงสุดจะไม่นับรวม",
+  "Left out of statistics": "ไม่นับในสถิติ",
 }

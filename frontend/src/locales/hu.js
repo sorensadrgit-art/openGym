@@ -6136,4 +6136,8 @@ export default {
   "Every year": "Minden évben",
   "All training": "Minden edzés",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "A saját számod egy hónapra vagy egy évre: edzések, idő, táv vagy volumen. Minden új hónappal vagy évvel újraindul.",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "Kihagyás a statisztikából",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "A szériái az előzményekben maradnak, és továbbra is léptetik a súlyaidat, de a grafikonok, az összesítések és a rekordok kihagyják őket.",
+  "Left out of statistics": "Kihagyva a statisztikából",
 }

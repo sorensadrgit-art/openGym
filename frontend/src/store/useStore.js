@@ -205,6 +205,8 @@ export const DEF = {
   exGoals: {},
   // Your own goals for a month or a year (lib/period-goals.js, R3), a stamped map like exGoals.
   periodGoals: {},
+  // Exercises left out of statistics and records (lib/stats-exclude.js, R10), a stamped map like exGoals.
+  exStatsOff: {},
   // A watch's or health app's daily resting heart rate, HRV, sleep and steps, one stamped entry
   // per day (lib/health-records.js, N23). With vitalsLocal on they stay in this device's storage
   // instead and S.vitals holds only the stamped clears.

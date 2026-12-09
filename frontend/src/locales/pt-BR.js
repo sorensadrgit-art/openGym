@@ -4626,5 +4626,7 @@ export const PT_BR_OVERRIDES = {
   "Every year": "Todo ano",
   "All training": "Todo o treino",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Seu próprio número para um mês ou um ano: treinos, tempo, distância ou volume. Recomeça a cada novo mês ou ano.",
+  // Leave out of statistics (R10): pt-PT uses "continuam a fazer avançar" and "ignoram-nas" (European).
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "As séries ficam no histórico e ainda fazem seus pesos avançarem, mas gráficos, totais e recordes as ignoram.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

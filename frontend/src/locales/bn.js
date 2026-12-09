@@ -6212,4 +6212,8 @@ export default {
   "Every year": "প্রতি বছরে",
   "All training": "সব ট্রেনিং",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "এক মাস বা এক বছরের জন্য আপনার নিজের সংখ্যা: ওয়ার্কআউট, সময়, দূরত্ব বা ভলিউম। প্রতিটি নতুন মাস বা বছরে এটি আবার শুরু হয়।",
+  // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
+  "Leave out of statistics": "স্ট্যাটস থেকে বাদ দিন",
+  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "এর সেটগুলো ইতিহাসে থাকে এবং আপনার ওজন এখনও বাড়ায়, তবে চার্ট, মোট হিসাব আর রেকর্ডে এগুলো ধরা হয় না।",
+  "Left out of statistics": "স্ট্যাটস থেকে বাদ",
 }

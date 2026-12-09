@@ -20,6 +20,7 @@
 // screens hide it.
 import { best1RM, formulaOf } from './onerm.js'
 import { lastBW } from './history.js'
+import { isStatsExcluded } from './stats-exclude.js'
 
 export const LEVELS = ['beginner', 'novice', 'intermediate', 'advanced', 'elite']
 // English keys for t(); "lifter" keeps "Advanced" apart from the settings word of the same name.
@@ -122,6 +123,9 @@ export function strengthLevels(S) {
   for (const [lift, st] of Object.entries(STANDARDS)) {
     let best = null
     for (const id of st.ids) {
+      // A lift left out of statistics (R10, lib/stats-exclude.js) is not listed; its own sheet
+      // still shows its level (strengthLevel).
+      if (isStatsExcluded(S, id)) continue
       const lv = strengthLevel(S, id)
       if (lv && (!best || lv.ratio > best.ratio)) best = { ...lv, id }
     }
