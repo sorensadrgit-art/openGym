@@ -158,3 +158,12 @@ N16 built (2026-12-08, after D10 was answered):
 | Item | Where | Note |
 |---|---|---|
 | N16 | `lib/body-derived.js`; `views/Measurements.jsx` (Body estimates); `api/tokens.js` | BMR by Mifflin-St Jeor, or Katch-McArdle once a body-fat reading exists; daily energy as BMR × 1.2 to 1.9; waist-to-hip and waist-to-height. Tested against hand-worked textbook values. Inputs are the existing profile facts (`heightCm`, `birthYear`, `sex`, the latest weigh-in, the measurements); a missing input shows nothing. Labelled "Estimates from a formula, not measurements.", no ranges, targets, colours or verdicts. One new optional synced setting, `activityLevel` (a plain stamped scalar, so the sync merge needed no change); unset, only the BMR shows. Rulings: waist-to-hip comes from one check-in holding both lengths; Katch-McArdle uses the latest body-fat reading above 0 %; age is this year minus the year of birth, as the strength levels count it; an API token reads `activityLevel` with body weight or measurements, like height. The About you note now says these facts also feed the estimates. |
+
+N19 built (upstream #57, mobility and cool-down blocks): a routine slot may carry
+`block: 'mobility' | 'cooldown'` (absent means main work, so old routines read as before).
+`lib/workout-model.js` blockOf / isRecoveryBlockEntry, `lib/routine-blocks.js` (ordering and
+headings); a "Part of the session" picker in the routine editor's exercise sheet; block headings in
+the routine editor and the workout screen. Block work is built without a prescription or warm-ups,
+carried onto the saved entry, and kept out of volume, records, 1RM, progression, "last time",
+plateaus and the statistics, as warm-up rows are. Recovery counts it at the warm-up floor weight.
+Plan files, routine links and the Coach (validator and payload, with a parity test) keep the field.

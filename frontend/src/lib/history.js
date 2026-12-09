@@ -9,7 +9,7 @@ import { setBandsOf, bandText, bandsOf, usesBands, withSetBands, nextBandsUp } f
 import { hasIncline, inclineFrom, hasLevel, levelFrom } from './incline.js'
 import { isCardio, isHold, isDistanceEx, isOneLimb, isBodyweightEq, isAssisted, betterWeight, exerciseOf } from './exercises.js'
 import { barWeightFor } from './bar.js'
-import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isMissedAttempt, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, splitClusterReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, dropsOf, clustersOf } from './workout-model.js'
+import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isMissedAttempt, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, splitClusterReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, dropsOf, clustersOf, isRecoveryBlockEntry } from './workout-model.js'
 import { backoffAt, backoffStepOf, backoffWeights } from './backoff.js'
 import { dbLoadOf, bellsIn, volumeFactor, historyAs, ownedFloor } from './dumbbells.js'
 import { isRungRow, rungWeight } from './warmup-snap.js'
@@ -428,7 +428,9 @@ export function unpairSuperset(items, idx) {
  * build time — editing the routine flag later never rewrites a saved session.
  */
 export function entryExcluded(w, entry) {
-  return w?.excludeFromProgression === true || entry?.noProg === true
+  // A mobility or cool-down block (N19) is prep and recovery: never a baseline, never "last time"
+  // for the main work, and left out of the statistics (counted-log.js).
+  return w?.excludeFromProgression === true || entry?.noProg === true || isRecoveryBlockEntry(entry)
 }
 
 /**
@@ -570,7 +572,8 @@ export function bestWeightFor(S, exId, as) {
   // 0 means "nothing logged with a load yet" and must not win a min() for an assisted machine.
   let best = 0
   H.workouts.forEach(w => w.entries.forEach(e => {
-    if (e.id !== exId) return
+    // A mobility or cool-down block (N19) sets no record, as a warm-up sets none.
+    if (e.id !== exId || isRecoveryBlockEntry(e)) return
     const entryBest = bestWeightForEntry(e)
     if (entryBest > 0) best = best > 0 ? betterWeight(exId, best, entryBest) : entryBest
   }))
@@ -974,6 +977,9 @@ export function workoutVolume(w, { warmups = false, bodyweight = 0, bodyLoadFor 
   // a pull-up rep then moves that times the exercise's share plus the belt, an assisted one the
   // share less the machine's help (never below 0). Reps sets only; a hold has no tonnage.
   ;(Array.isArray(w?.entries) ? w.entries : []).forEach(e => {
+    // A mobility or cool-down block (N19) is no training volume, whatever the warm-up switch says:
+    // the switch is about warm-up rows, and this is prep and recovery work.
+    if (isRecoveryBlockEntry(e)) return
     const f = volumeFactor(e)
     // Readers can resolve saved entry meaning; existing consumers keep ID-based rules.
     const body = bodyweight > 0 ? bodyLoadFor(e) : null

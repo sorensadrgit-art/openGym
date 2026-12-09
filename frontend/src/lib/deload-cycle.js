@@ -29,7 +29,7 @@
 // falling numbers alone do. Never more often than once in MIN_GAP weeks, and only as a question.
 import { weekKey, weekStartOf, todayISO } from './format.js'
 import { estimate1RM } from './onerm.js'
-import { isWarmupRow, isSideSet } from './workout-model.js'
+import { isWarmupRow, isSideSet, isRecoveryBlockEntry } from './workout-model.js'
 import { isAssisted } from './exercises.js'
 
 export const EVERY_CHOICES = [0, 4, 5, 6, 8]
@@ -203,7 +203,8 @@ export function performanceTrend (S, today = todayISO()) {
     if (age < 0 || age >= 28) continue
     const into = age < 14 ? recent : before
     for (const e of w.entries || []) {
-      if (!e?.id || e.noProg === true) continue
+      // A mobility or cool-down block (N19) is no measure of strength.
+      if (!e?.id || e.noProg === true || isRecoveryBlockEntry(e)) continue
       const v = e1rmOf(e)
       if (v > (into.get(e.id) || 0)) into.set(e.id, v)
     }

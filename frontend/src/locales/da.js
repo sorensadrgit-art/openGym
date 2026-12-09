@@ -6020,4 +6020,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "Dens øvelser forsvinder med den. Din træningshistorik bevares.",
   "Remove variant": "Fjern variant",
   "Variant {0}": "Variant {0}",
+  "Main work": "Hoveddel",
+  "Part of the session": "Del af træningen",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Mobilitet og nedkøling tæller ikke med i volumen, rekorder eller progression.",
 }

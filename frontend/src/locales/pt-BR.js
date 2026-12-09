@@ -4584,5 +4584,8 @@ export const PT_BR_OVERRIDES = {
   "Its exercises go with it. Your workout history is kept.": "Os exercícios dela vão junto. O histórico de treinos será mantido.",
   "Remove variant": "Remover variante",
   "Variant {0}": "Variante {0}",
+  "Main work": "Parte principal",
+  "Part of the session": "Parte da sessão",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Mobilidade e volta à calma não contam para volume, recordes nem progressão.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

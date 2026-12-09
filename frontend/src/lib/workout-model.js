@@ -23,6 +23,22 @@ export function isWarmupRow(set) {
   return phaseForSet(set) === 'warmup'
 }
 
+// A routine slot's block (N19, upstream #57): 'mobility' before the main work, 'cooldown' after
+// it, absent for the main work itself, so every routine written before it reads as it did. The
+// slot's own optional `block`; a session built from it carries the same `block` on the entry
+// (session-start.js), and on its target, which travels with a swap or a rebuild.
+export const ROUTINE_BLOCKS = ['mobility', 'cooldown']
+export function blockOf(item) {
+  const own = objectOf(item).block
+  return ROUTINE_BLOCKS.includes(own) ? own : null
+}
+// Work in a mobility or cool-down block is prep and recovery, not training: like a warm-up row it
+// stays out of volume, records, 1RM, progression and plateaus. One question for every reader of a
+// saved or running entry, the entry's own field first, else the target it was built from.
+export function isRecoveryBlockEntry(entry) {
+  return !!(blockOf(entry) || blockOf(objectOf(entry).target))
+}
+
 // A row's shape beyond warm-up/work: 'straight' (default), 'dropset' (a main set followed by
 // weight drops logged with no rest) or 'restpause' (an activation set followed by short-rest
 // bursts). Both extras ride on the row itself — same card, not a new set in the array — the

@@ -6046,4 +6046,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "Các bài tập của phiên bản này cũng bị xóa theo. Lịch sử buổi tập của bạn vẫn được giữ nguyên.",
   "Remove variant": "Xóa phiên bản",
   "Variant {0}": "Phiên bản {0}",
+  "Main work": "Phần chính",
+  "Part of the session": "Phần của buổi tập",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Vận động khớp và thả lỏng không được tính vào khối lượng, kỷ lục hay tiến độ.",
 };

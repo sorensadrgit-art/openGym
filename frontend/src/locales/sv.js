@@ -6127,4 +6127,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "Dess övningar försvinner med den. Din passhistorik behålls.",
   "Remove variant": "Ta bort variant",
   "Variant {0}": "Variant {0}",
+  "Main work": "Huvuddel",
+  "Part of the session": "Del av passet",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Rörlighet och nedvarvning räknas inte in i volym, rekord eller progression.",
 }

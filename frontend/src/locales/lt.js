@@ -6071,4 +6071,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "Kartu dings ir jo pratimai. Jūsų treniruočių istorija išsaugoma.",
   "Remove variant": "Pašalinti variantą",
   "Variant {0}": "Variantas {0}",
+  "Main work": "Pagrindinė dalis",
+  "Part of the session": "Treniruotės dalis",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Mobilumas ir atvėsimas neįskaičiuojami į apimtį, rekordus ar progresiją.",
 }

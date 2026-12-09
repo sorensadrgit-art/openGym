@@ -6083,4 +6083,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "A gyakorlatai is törlődnek. Az edzéstörténeted megmarad.",
   "Remove variant": "Változat törlése",
   "Variant {0}": "{0} változat",
+  "Main work": "Fő rész",
+  "Part of the session": "Az edzés része",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "A mobilitás és a levezetés nem számít bele a volumenbe, a rekordokba és a progresszióba.",
 }

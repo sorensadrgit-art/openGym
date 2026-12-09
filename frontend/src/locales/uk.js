@@ -6077,4 +6077,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "Його вправи буде видалено разом із ним. Історію тренувань буде збережено.",
   "Remove variant": "Видалити варіант",
   "Variant {0}": "Варіант {0}",
+  "Main work": "Основна частина",
+  "Part of the session": "Частина тренування",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Мобільність і заминка не входять до обсягу, рекордів і прогресії.",
 }

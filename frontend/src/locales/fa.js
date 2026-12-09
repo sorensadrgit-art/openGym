@@ -6046,4 +6046,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "تمرین‌های آن هم حذف می‌شوند. سابقه تمرین شما حفظ می‌شود.",
   "Remove variant": "حذف نسخه",
   "Variant {0}": "نسخه {0}",
+  "Main work": "بخش اصلی",
+  "Part of the session": "بخش جلسه",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "تحرک و سردکردن در حجم تمرین، رکوردها و پیشرفت حساب نمی‌شوند.",
 }

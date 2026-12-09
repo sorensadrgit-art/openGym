@@ -6080,4 +6080,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "Egzersizleri de onunla gider. Antrenman geçmişin korunur.",
   "Remove variant": "Varyasyonu kaldır",
   "Variant {0}": "Varyasyon {0}",
+  "Main work": "Ana bölüm",
+  "Part of the session": "Seansın bölümü",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Mobilite ve soğuma hacme, rekorlara ya da ilerlemeye sayılmaz.",
 }

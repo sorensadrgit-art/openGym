@@ -6091,4 +6091,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "ท่าออกกำลังกายของแบบนี้จะถูกลบไปด้วย ประวัติการออกกำลังกายของคุณจะยังคงอยู่",
   "Remove variant": "ลบแบบนี้",
   "Variant {0}": "แบบ {0}",
+  "Main work": "ช่วงหลัก",
+  "Part of the session": "ช่วงของเซสชัน",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "โมบิลิตี้และคูลดาวน์ไม่นับรวมในวอลุ่ม สถิติ หรือความก้าวหน้า",
 }

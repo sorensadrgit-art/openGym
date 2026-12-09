@@ -33,6 +33,8 @@ import RoutineWeeklySets from '../components/RoutineWeeklySets.jsx'
 import { loadOfRoutine, rankOf, MUSCLE_NAME } from '../lib/muscles.js'
 import { viewTarget, exUnitOf } from '../lib/ex-unit.js'
 import { BASE_VARIANT, MAX_VARIANTS, addVariant, removeVariant, routineAs, variantsOf, nextVariant } from '../lib/routine-variants.js'
+import { blockOf } from '../lib/workout-model.js'
+import { blockRuns, setUnitBlock, BLOCK_NAME, BLOCK_ICON } from '../lib/routine-blocks.js'
 
 export const ROUTINE_LONG_PRESS_MS = 380
 export const ROUTINE_DRAG_SLOP = 8
@@ -459,11 +461,14 @@ export default function RoutineEdit() {
       edit(x => x.push({ id: ex.id, ...pickedExerciseConfig(ex.id, undefined, useStore.getState().S) }))
       toast(t('“{0}” added to {1}', exerciseNameText(ex), r.name))
     } else {
-      exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }) }), null, r, null, null, undefined, { backups: true })
+      // Added straight into a mobility or cool-down block (N19): it goes to that part of the list.
+      exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }); if (blockOf(cfg)) setUnitBlock(x, x.length - 1, blockOf(cfg)) }), null, r, null, null, undefined, { backups: true })
     }
   })
 
   const units = supersetUnits(r.ex)
+  // Mobility, Main work and Cool-down over each run of the list, once the routine has a block (N19).
+  const parts = blockRuns(r.ex)
   // A group is a superset of two or more, or a circuit of any size (a one-exercise EMOM).
   const grouped = u => u.length > 1 || !!circuitOf(r.ex, u)
   const unitFirst = new Set(units.filter(grouped).map(u => u[0]))
@@ -647,7 +652,13 @@ export default function RoutineEdit() {
       // (.tap-main, card dismiss pass), with the rail's buttons above it, so pressing Move up
       // neither opens the sheet nor fills the row. The long press treats it as the row
       // (data-row-open, useRoutineReorder).
-      const openEx = () => exConfigSheet(ex, e, cfg => edit(x => { x[i] = { id: x[i].id, sg: x[i].sg, ...(x[i].sg ? { sgName: x[i].sgName, sgRest: x[i].sgRest, ...(x[i].sgCircuit ? { sgCircuit: x[i].sgCircuit } : {}) } : {}), ...cfg }; cleanupSg(x) }), removeHere, r, null, () => replace(i), undefined, { backups: true })
+      // A new part of the session (N19) takes its superset along and moves to that part of the list.
+      const openEx = () => exConfigSheet(ex, e, cfg => edit(x => {
+        const was = blockOf(x[i])
+        x[i] = { id: x[i].id, sg: x[i].sg, ...(x[i].sg ? { sgName: x[i].sgName, sgRest: x[i].sgRest, ...(x[i].sgCircuit ? { sgCircuit: x[i].sgCircuit } : {}) } : {}), ...cfg }
+        cleanupSg(x)
+        if (blockOf(cfg) !== was) setUnitBlock(x, i, blockOf(cfg))
+      }), removeHere, r, null, () => replace(i), undefined, { backups: true })
       const item = <div className={'item tap-host' + (inSS.has(i) ? ' in-ss' : '')}>
           {/* Shown on pointer devices only (index.css .routine-grip); the Move buttons and the
               long press stay the way in for a keyboard and a finger. */}
@@ -670,6 +681,7 @@ export default function RoutineEdit() {
       return <div key={i} data-routine-row data-ex-index={i} data-tour={i === 0 ? 'routine-ex' : undefined}
         className={'routine-drag-row' + (isDragging ? ' is-dragging' : '')}
         style={isDragging ? { transform: `translate3d(0, ${reorder.drag.deltaY}px, 0)` } : undefined}>
+        {parts.has(i) && <div className="block-h" role="heading" aria-level={3}><Icon name={BLOCK_ICON[parts.get(i)]} />{t(BLOCK_NAME[parts.get(i)])}</div>}
         {unitFirst.has(i) && (() => {
           const meta = supersetMeta(r.ex, unitOf.get(i))
           return <button type="button" className="ss-label ss-label-btn" onClick={() => editSuperset(i)} title={t('Name and rest of this superset')}>

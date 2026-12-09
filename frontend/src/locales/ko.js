@@ -6080,4 +6080,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "이 버전의 운동도 함께 삭제됩니다. 운동 기록은 그대로 유지됩니다.",
   "Remove variant": "버전 삭제",
   "Variant {0}": "버전 {0}",
+  "Main work": "본 운동",
+  "Part of the session": "세션 구간",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "가동성과 정리 운동은 볼륨, 기록, 점진적 과부하에 포함되지 않아요.",
 }

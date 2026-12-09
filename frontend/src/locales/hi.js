@@ -6080,4 +6080,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "इसके व्यायाम भी हट जाएँगे। आपका वर्कआउट इतिहास सुरक्षित रहेगा।",
   "Remove variant": "वैरिएंट हटाएँ",
   "Variant {0}": "वैरिएंट {0}",
+  "Main work": "मुख्य वर्कआउट",
+  "Part of the session": "सेशन का हिस्सा",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "मोबिलिटी और कूल-डाउन वॉल्यूम, रिकॉर्ड या प्रोग्रेशन में नहीं गिने जाते।",
 }

@@ -6080,4 +6080,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "这个版本的动作会一起移除。你的训练记录会保留。",
   "Remove variant": "移除版本",
   "Variant {0}": "版本 {0}",
+  "Main work": "主要训练",
+  "Part of the session": "训练阶段",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "灵活性与整理活动不计入训练量、纪录或渐进。",
 }

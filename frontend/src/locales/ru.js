@@ -6084,4 +6084,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "Его упражнения удалятся вместе с ним. История тренировок сохранится.",
   "Remove variant": "Удалить вариант",
   "Variant {0}": "Вариант {0}",
+  "Main work": "Основная часть",
+  "Part of the session": "Часть тренировки",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Мобильность и заминка не входят в объём, рекорды и прогрессию.",
 }

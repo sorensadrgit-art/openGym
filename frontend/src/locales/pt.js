@@ -6080,4 +6080,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "Os exercícios dela vão com ela. O teu histórico de treinos é mantido.",
   "Remove variant": "Remover variante",
   "Variant {0}": "Variante {0}",
+  "Main work": "Parte principal",
+  "Part of the session": "Parte da sessão",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "A mobilidade e o retorno à calma não contam para o volume, os recordes nem a progressão.",
 }

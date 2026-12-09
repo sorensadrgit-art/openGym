@@ -6045,4 +6045,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "Latihannya ikut terhapus. Riwayat latihanmu disimpan.",
   "Remove variant": "Hapus varian",
   "Variant {0}": "Varian {0}",
+  "Main work": "Latihan utama",
+  "Part of the session": "Bagian sesi",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Mobilitas dan pendinginan tidak dihitung ke volume, rekor, atau progresi.",
 };

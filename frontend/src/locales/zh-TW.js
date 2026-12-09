@@ -6073,4 +6073,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "這個版本的動作會一起移除。歷史訓練紀錄均會完整保留。",
   "Remove variant": "移除版本",
   "Variant {0}": "版本 {0}",
+  "Main work": "主要訓練",
+  "Part of the session": "訓練階段",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "活動度與緩和運動不計入訓練量、紀錄或漸進。",
 }

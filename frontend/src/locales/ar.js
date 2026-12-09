@@ -6135,4 +6135,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "تُزال تمارينها معها. يبقى سجل تمارينك محفوظًا.",
   "Remove variant": "إزالة النسخة",
   "Variant {0}": "النسخة {0}",
+  "Main work": "التمرين الأساسي",
+  "Part of the session": "جزء الجلسة",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "لا تُحتسب المرونة الحركية والتهدئة في الحجم أو الأرقام القياسية أو التقدم.",
 }

@@ -99,7 +99,8 @@ import { goalLineText } from './components/ExGoalLine.jsx'
 import { RecordBadge } from './components/SetRecord.jsx'
 import { sessionPrs, buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
 import { refillAfter } from './lib/rotation.js'
-import { isWarmupRow, hasCompletedWork, isSideSet } from './lib/workout-model.js'
+import { isWarmupRow, hasCompletedWork, isSideSet, blockOf } from './lib/workout-model.js'
+import { BLOCKS, BLOCK_NAME } from './lib/routine-blocks.js'
 import { ownExerciseRest } from './lib/supersetFlow.js'
 import { entryTimes } from './lib/exercise-time.js'
 import { saveSessionAsRoutine, routineFromSession, routineAdditions, addToRoutine } from './lib/session-routines.js'
@@ -2492,8 +2493,10 @@ function commitActiveSwap(index, ex, cfg, onSwapped) {
   // keeps the slot's own `rid` and reads its prescription from that routine (not a
   // session-wide one). A slot with no `rid` is freestyle.
   const slotRoutine = current.rid ? st.routines.find(r => r.id === current.rid) : null
+  // A swap stays in the slot's mobility or cool-down block (N19): built as one, kept out as one.
+  const block = blockOf(current) || blockOf(current.target)
   // Same rows the add flow builds (buildSessionEntry).
-  const built = buildSessionEntry(st, ex.id, cfg, slotRoutine, current)
+  const built = buildSessionEntry(st, ex.id, block ? { ...cfg, block } : cfg, slotRoutine, current)
   const replacement = {
     id: ex.id,
     ...built,
@@ -2992,7 +2995,13 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     return { ...rest, ...(u === 'yd' ? { mUnit: 'yd' } : {}), m: snap(x.m), ...(x.inc > 0 ? { inc: snap(x.inc) } : {}) }
   })
   // Back in the profile's unit, a number shown and left alone kept exactly as it was stored.
-  const saveAs = out => onSave(storedTarget(useStore.getState().S, ex.id, out, seedStored))
+  // The slot's mobility or cool-down block (N19) is kept whichever sheet saves it, the way its
+  // backups are, so an edit in a running session never moves it back into the main work.
+  const saveAs = out => {
+    const { block: _block, ...rest } = out
+    const block = blockOf(c)
+    onSave(storedTarget(useStore.getState().S, ex.id, block ? { ...rest, block } : rest, seedStored))
+  }
   const save = () => {
     if (progressionStepInvalid) return
     close()
@@ -3362,6 +3371,19 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
           { value: 'off', label: t('Off') },
         ]} />
     </div>}
+    {/* Its part of the session (N19, lib/routine-blocks.js), in the routine editor: the main work, or
+        a mobility block before it or a cool-down after it, which count as neither volume nor records. */}
+    {backupsEditable && <>
+      <div className="sect-b" style={{ marginBottom: 6 }}>
+        <SelectRow icon="stretch" iconTint="var(--teal)" title={t('Part of the session')} sheetTitle={t('Part of the session')}
+          value={blockOf(c) || 'main'}
+          onChange={v => setC(x => { const { block: _b, ...rest } = x; return BLOCKS.includes(v) ? { ...rest, block: v } : rest })}
+          options={[{ value: 'main', label: t('Main work') }, ...BLOCKS.map(b => ({ value: b, label: t(BLOCK_NAME[b]) }))]} />
+      </div>
+      <div className="small dim" style={{ marginBottom: 18 }}>
+        {t('Mobility and cool-down don’t count toward volume, records or progression.')}
+      </div>
+    </>}
     {/* Planned substitutes for this slot, in the routine editor: what the swap sheet offers first
         when the machine is taken. */}
     {backupsEditable && <>

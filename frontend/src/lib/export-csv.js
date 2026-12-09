@@ -16,7 +16,7 @@ import { tempoOf } from './tempo.js'
 import { EXIDX } from './exercises.js'
 import { capWords } from './format.js'
 import { MEASUREMENT_FIELDS, builtinCsvColumn, customCsvColumn, customDisplayValue } from './measurements.js'
-import { hasCompletedWork, isWarmupRow, isFailureSet, isSideSet, dropsOf } from './workout-model.js'
+import { hasCompletedWork, isWarmupRow, isFailureSet, isSideSet, dropsOf, isRecoveryBlockEntry } from './workout-model.js'
 import { bandsCell, bandsOf } from './bands.js'
 import { workoutDay } from './history.js'
 import { setNoteOf } from './set-notes.js'
@@ -110,10 +110,13 @@ export function workoutRows(S, { from = null, to = null } = {}) {
       let tagNow = ''
       const push = (cells, setNote = '', tempo = '', bands = '') => { rows.push([...head, ...exCells, ...cells, noteLeft, setNote, tempo, bands, tagNow]); noteLeft = '' }
       const cardio = s => !(s.r > 0) && (s.min > 0 || s.speed > 0)
+      // A mobility or cool-down block's sets (N19) go out as warm-ups: the one set type every
+      // importer (ours, Strong, Hevy) keeps out of volume and records, which is what they are here.
+      const prep = isRecoveryBlockEntry(e)
       for (const s of e.sets || []) {
         if (!hasCompletedWork(s)) continue
         no++
-        const type = isWarmupRow(s) ? 'warmup' : isFailureSet(s) ? 'failure' : 'normal'
+        const type = prep || isWarmupRow(s) ? 'warmup' : isFailureSet(s) ? 'failure' : 'normal'
         let setNote = setNoteOf(s)
         tagNow = setTagCell(s)
         if (cardio(s)) {

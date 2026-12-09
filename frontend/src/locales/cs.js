@@ -6046,4 +6046,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "Její cviky zmizí s ní. Historie tréninků zůstane zachovaná.",
   "Remove variant": "Odebrat variantu",
   "Variant {0}": "Varianta {0}",
+  "Main work": "Hlavní část",
+  "Part of the session": "Část tréninku",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "Mobilita a zklidnění se nepočítají do objemu, rekordů ani progrese.",
 }

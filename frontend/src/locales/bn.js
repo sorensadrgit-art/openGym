@@ -6159,4 +6159,7 @@ export default {
   "Its exercises go with it. Your workout history is kept.": "এর ব্যায়ামগুলোও সরে যাবে। আপনার ওয়ার্কআউটের ইতিহাস থেকে যাবে।",
   "Remove variant": "ভ্যারিয়েন্ট সরান",
   "Variant {0}": "ভ্যারিয়েন্ট {0}",
+  "Main work": "মূল ওয়ার্কআউট",
+  "Part of the session": "সেশনের অংশ",
+  "Mobility and cool-down don’t count toward volume, records or progression.": "মোবিলিটি আর কুল-ডাউন ভলিউম, রেকর্ড বা অগ্রগতিতে গোনা হয় না।",
 }
