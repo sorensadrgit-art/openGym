@@ -65,7 +65,7 @@ Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 | N4 | `lib/set-records.js` sessionRank, sessionRankText; workout detail | Per lift in a saved workout, with the trophies. Ruling: "#N ever" needs the top 5 and the top half. |
 | N6 | `lib/anniversaries.js`; `components/Anniversary.jsx` on the streak card | The first workout and saved weight records, a year or more ago in the last 7 days. |
 
-### Round 3 (proposed 2026-12-09; phases 12 to 14 approved and built the same day)
+### Round 3 (proposed 2026-12-09; phases 12 to 15 approved and built the same day, R11 held)
 
 Rounds 1 and 2 are built. Round 3 read seven more projects and what is left of the upstream backlog:
 [ROUND3_SOURCES_AUDIT.md](../research/ROUND3_SOURCES_AUDIT.md),
@@ -78,7 +78,7 @@ built until the owner approves a phase.
 | 12. Read what is logged | R1 rising effort at the same load in the plateau view, R2 workouts by time of day, R4 hold and cardio records, R6 best set on a folded exercise card | 79, 76, 73, 73 | **Approved 2026-12-09, built** (table below). No new stored state | 4 × S |
 | 13. Goals and targets | R3 goals for a month or a year, R8 food targets, R9 step and sleep targets | 75, 70, 70 | **Approved 2026-12-09 with D20, built** (table below). R3 is one new synced map; R8 and R9 are plain settings | M, S, S |
 | 14. Logging and programmes | R5 log a past workout from text, R7 programme weeks by sessions done, R10 leave an exercise out of statistics | 73, 70, 68 | **Approved 2026-12-09, built** (table below). R7 keeps the calendar as the default; R10 is one new synced map | M, M, S |
-| 15. Waits for the owner | R11 common mistakes, R12 laps of imported runs, R13 gear, R14 upload address | 63, 63, 62, 60 | D19 for R11, D18 for R14; R12 and R13 on request only | L (review), S, M, M |
+| 15. Imported activities | R11 common mistakes, R12 laps of imported runs, R13 gear, R14 upload address | 63, 63, 62, 60 | **Requested 2026-12-09; R12, R13 and R14 built** (table below), R14 with D18. R11 held for D19 | L (review), S, M, M |
 
 Phase 12 as built:
 
@@ -105,6 +105,14 @@ Phase 14 as built:
 | R7 | `lib/programmes.js` programmeStatus, repeatWeek, setProgrammeAdvance; `views/Programmes.jsx`; `api/coach/core/programme-week.js` (copy, parity test `lib/programme-week-parity.test.js`); MCP get_programme and create_programme | A programme may move on by sessions done (`advance: 'sessions'`); the calendar stays the default. "Repeat this week" marks the week to run again. Rulings: a week asks for every routine slot; a finished workout counts once per distinct programme routine; deleted workouts un-count, backfilled ones count by date after the mark, nothing counts while paused; repeat takes the current week if trained in, else the previous one; a Coach revision keeps the setting. Known gap: the Coach's today is the server's UTC date. |
 | R10 | `lib/stats-exclude.js`; "Leave out of statistics" on the exercise sheet; `S.exStatsOff`, a stamped map in `lib/sync-merge.js` and `api/sync-stamps.js`; `api/coach/core/context.js` isStatsExcluded (copy, parity test `api/test/stats-exclude.test.js`) | Charts, totals, muscle sets, strength levels, reports, Wrapped, plateaus, period goals, challenges and records skip the exercise; History, the workout log, CSV export, progression, recovery and streaks keep it. The Coach skips it in records and PR counts only; MCP skips it where a tool computes a statistic. Known gap: PR ids already stored on older workouts still show where a screen reads one workout's own PR list (share card, trainer and admin views). |
 
+Phase 15 as built (R11 is held: D19 has no reviewer, so no new "common mistakes" text is written):
+
+| Item | Where | Note |
+|---|---|---|
+| R12 | `lib/activities.js` lapsOf (`laps` on an activity entry); `lib/fit-health.js` (FIT lap message 19), `lib/track-files.js` (TCX); `lib/activity-laps.js` lapTable; `components/ActivitySheet.jsx` | A Laps table (time, distance, pace or a ride's speed, heart rate) on an imported activity with 2 laps or more. Rulings: `laps: [{ o, s, m?, hr?, up?, kcal? }]` in seconds and metres; 2 to 50 laps, a longer list keeps none so no table is cut short; laps travel inside their activity (the api stores entries as sent), so no new synced map; a re-import never touches an existing entry, so no duplicates and no backfill; GPX has no laps, Apple Health and Health Connect are not read for laps; the profile's distance unit (`distUnitOf`). |
+| R13 | `lib/gear.js`, `lib/gear-totals.js`; `components/Gear.jsx` (Settings, Equipment, "Shoes and gear"); a gear picker on the activity sheet and the workout detail; `S.gear`, a stamped map in `lib/sync-merge.js` and `api/sync-stamps.js` (parity test extended); MCP `list_gear` | Shoes, bikes and other kit with distance and time, and progress to the person's own expected life ("612 of 700 km"), with no colours or verdicts (as D20). Rulings: the link is `gear: '<id>'` on the activity or workout itself; a default per sport, applied to new activities from its "in use since" day; retired gear keeps its totals and is not offered for new links; removal is a stamped tombstone; km stored, profile units shown; token category `workouts`. Known gaps: a hand-entered activity has no distance, life is distance only, no gear column in the CSV export. |
+| R14 | `api/inbox.js`, `api/inbox-routes.js`, `kind: 'inbox'` tokens in `api/tokens.js`; `lib/activity-inbox.js`, `lib/activity-inbox-run.js`, `components/ActivityInbox.jsx` (Settings, Integrations, "Upload address"); ADR 0017 | `ACTIVITY_UPLOADS=on` (off by default, needs `API_TOKENS`). FitoTrack or anything that can POST a GPX, TCX or FIT sends each workout to the profile's address; the app collects it on start and on return (at most every 2 minutes), reads it with its own readers and duplicate check, and deletes it on the server only once the import has synced. Rulings: one upload-only token per profile that no other route accepts and that accepts no other credential; the token rides in the URL (FitoTrack 16.3 has only a URL field) or a Bearer header, and the bundled nginx does not log the path; type from the bytes, files named by their hash, 5 MB each, 50 waiting, 64 MB free disk kept, `TOKEN_WRITES_PER_HOUR`, 30 days then swept; an unreadable file is kept for the person to discard; the account's deletion and Reset everything remove the files. Known gaps: not tried against a real FitoTrack; a proxy outside the bundled nginx may log the address. |
+
 ## Decisions for the owner
 
 | # | Decision | Blocks | Default if unanswered |
@@ -121,7 +129,7 @@ Phase 14 as built:
 | D10 | Show BMR, daily energy and waist ratios (N16), which reads as health guidance | N16 | **Answered 2026-12-08: the owner asked to build it**, labelled as estimates with no advice, ranges or verdicts (N16 built, below) |
 | D11 | Sign-in from a trusted reverse proxy's user header (#522) | Out of round 2 | Out; OIDC covers proxies with a login of their own |
 | D12 | The masters (40+) age factors in `lib/strength-level.js` (60: 1.30, 75: 1.79) match neither the revised McCulloch table (60: 1.340, 75: 1.835) nor USA Powerlifting's 2023 masters table (60: 1.194, 75: 1.562): keep, or re-source from one of them | none (an existing feature) | Keep as is; N13 only added the Foster factors below 23 |
-| D18 | An upload address for activity files (R14): a token-scoped POST that holds a raw GPX under `DATA_DIR` until a signed-in device reads and deletes it | R14 | Not built; files are imported on the device as now |
+| D18 | An upload address for activity files (R14): a token-scoped POST that holds a raw GPX under `DATA_DIR` until a signed-in device reads and deletes it | R14 | **Answered 2026-12-09: build as proposed**, off by default (R14 built, above; ADR 0017) |
 | D19 | Who reviews new "common mistakes" text (R11); ADR 0012 shows a guide as reviewed only with a named reviewer, and all 56 guides are drafts | R11 | Not built beyond the 56 |
 | D20 | Food, step and sleep targets (R8, R9) are the person's own numbers: empty until set, no suggested values, no colours or verdicts | R8, R9 | **Answered 2026-12-09: as proposed** |
 
@@ -223,5 +231,5 @@ Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).
 
-Round 3: phases 12 (R1, R2, R4, R6), 13 (R3, R8, R9) and 14 (R5, R7, R10) are built. Phase 15 is
-proposed, not approved.
+Round 3: phases 12 (R1, R2, R4, R6), 13 (R3, R8, R9), 14 (R5, R7, R10) and 15 (R12, R13, R14) are
+built. R11 waits for D19.

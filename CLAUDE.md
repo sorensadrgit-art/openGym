@@ -123,7 +123,8 @@ password, and a signed session cookie (HMAC with `DATA_DIR/secret`); a session t
 earlier pairing is still accepted as a bearer token, but no route gives out a new one. Optional pieces are gated by env vars: `ADMIN_UIDS`, `INVITE_ONLY`,
 `ALLOW_GUEST`, `PASSWORD_LOGIN`, `AUDIT_*`, `API_TOKENS` (scoped `ogt_` tokens, `tokens.js`,
 docs/API_TOKENS.md: never a session, only `/api/token/*`), `INTEGRATIONS` (`api/integrations/`: providers, sealed
-connections in `DATA_DIR/integrations/`, the outbound webhook; docs/INTEGRATIONS.md). Web Push (`web-push`, VAPID keys in `data/vapid.json`)
+connections in `DATA_DIR/integrations/`, the outbound webhook; docs/INTEGRATIONS.md), `ACTIVITY_UPLOADS` (the
+upload address for activity files, an upload-only `inbox` token, files in `DATA_DIR/inbox/`; ADR 0017). Web Push (`web-push`, VAPID keys in `data/vapid.json`)
 drives rest-timer and reminder notifications.
 
 ### Sync
