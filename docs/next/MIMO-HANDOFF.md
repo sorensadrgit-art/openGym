@@ -3,7 +3,7 @@
 Repository: https://github.com/sorensadrgit-art/openGym
 Owner: Soren
 Branch: `mimo/opengym-engineering-continuation`, PR #245 against `main`
-Head at the time of writing: `1a30f812`
+Head at the time of writing: `9f0c4bc2` (a merge of the owner's legal-draft commit and this work)
 
 This ledger is the resume point for the next agent. Read it before touching code.
 
@@ -44,6 +44,8 @@ Three settings are required and must not be "fixed" in the repo:
 | `fec553ff` | A session already saved keeps its identity when the retained text is edited, so a retry cannot write it twice |
 | `5552018e` | Docs: `CAPABILITIES.md` records the work as built, `DATA_IMPORTS.md` describes several sessions, and `docs/next/PHASE-B-C-PREPARATION.md` is new |
 | `1a30f812` | The three Minor findings from the independent review |
+| `213af6d2` | A corrected day follows its session when other sessions are removed from the text |
+| `0581bce4` | A date choice survives edits to that session's sets, and a repaired failure is still saved after an orphan question |
 
 ## 4. Verification: exact commands and results
 
@@ -77,6 +79,10 @@ green in CI on ubuntu. No test was weakened to hide them.
   Minor ones, all fixed in `1a30f812`: an edited already-saved session could be written twice, the
   pure save's rotation, target and day-plan effects had no regression pin, and failure reasons were
   shown in raw English.
+- Three further Codex P2 findings arrived on the later commits and were fixed the same way, each
+  with a failing test first: a set-only unfamiliar band line closing its exercise, a saved session
+  losing its identity when the text is edited, and a corrected day being lost when other sessions
+  are removed. All twelve review conversations on #245 are resolved.
 
 ## 6. Unresolved and known limits
 
