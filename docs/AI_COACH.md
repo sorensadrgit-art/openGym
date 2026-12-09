@@ -488,7 +488,7 @@ archive.
 
 ## What actually leaves your server
 
-`api/coach/payload.js` is built as an allowlist: every field is copied in **by name**, nothing
+`api/coach/core/payload.js` is built as an allowlist: every field is copied in **by name**, nothing
 is spread and nothing is passed through, so a field added to the state blob next year cannot
 ride along by accident. The five categories it can send — the same list the consent screen
 renders from, so the screen cannot drift from the payload — are:

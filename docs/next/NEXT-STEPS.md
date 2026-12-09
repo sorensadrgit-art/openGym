@@ -174,7 +174,7 @@ the full [GitHub Tests workflow](https://github.com/sorensadrgit-art/openGym/act
 
 **Verified merged and working on main** (do not redo):
 - Beginner core EP21-EP25: experience levels, Find my plan, load finder, glossary/Term on Workout,
-  Plan and Progress, Learn with 8 playable sessions, 55 exercise guides (draft, ADR 0012), first
+  Plan and Progress, Learn with 8 playable sessions, 56 exercise guides (draft, ADR 0012), first
   wins, rest-day streak freeze.
 - EP26: guided workout, weekly sets per muscle, workout feedback/haptics, skill ladders
   (`lib/ladders.js`, sheet from Learn), mannequin demos E5a+E5b (#130, #136, #137).
@@ -211,7 +211,7 @@ base, not because merging them would wipe the EP wave); `next/EP24-learn-session
 `next/ready-20261114` (patch-equivalent or historic); `next/cloud-preview` (deployment branch,
 kept equal to main, never merged into main); `cla-signatures` (bot).
 
-**Owner-gated (unchanged):** named review of the 55 draft guides and Learn content (ADR 0012),
+**Owner-gated (unchanged):** named review of the 56 draft guides and Learn content (ADR 0012),
 native-speaker locale review, real phones, five-person usability study, media licence (ADR 0009)
 and Stripe (parked), production domain and promotion, hosted QA resources.
 
@@ -406,7 +406,7 @@ With no routines or with a proposed plan open, a message uses the plan builder i
 | 7 | Native-speaker review of the machine-translated strings (cs, da, fa, id, lt, vi + EP13 labels, the twelve EP24-T03 strings in all packs, and all 49 glossary entries in each pack including the derived Swiss German text) | reviewer | Reviewer named in a PR |
 | 8 | EP09-T03 (apply a progression rule to a routine). Only if users ask for it. | — | — |
 | 9 | EP15: start only after a licensed PT reviewer is named in writing | — | — |
-| 10 | **Read the 55 draft exercise guides** in `frontend/src/content/exercise-guides.js`; correct them or set `review: 'reviewed'` with a name and date (ADR 0012). Then the 36 remaining distinct routine exercises (EP23-T03) | owner, then agent | No guide is `draft` that the owner has read; `lib/exercise-guide.test.js` passes |
+| 10 | **Read the 56 draft exercise guides** in `frontend/src/content/exercise-guides.js`; correct them or set `review: 'reviewed'` with a name and date (ADR 0012). Then the 36 remaining distinct routine exercises (EP23-T03) | owner, then agent | No guide is `draft` that the owner has read; `lib/exercise-guide.test.js` passes |
 | 11 | Named review of the eight EP24-T03 Learn sessions prepared on `next/EP24-learn-sessions`, EP24-T01 (the glossary on more screens), the remaining exercises of EP23-T03 | agent | Per the plan's acceptance column |
 | 12 | Cloud, owner's dashboard steps (`supabase/README.md`, "What only the owner can switch on"): leaked-password protection, custom SMTP, the email templates' links, the OAuth server for ADR 0013, `APP_ORIGIN`, and the cloud build's three variables in Vercel | owner | Sign-up and reset emails arrive; the API's "Sign in with Ironvane" completes on a preview |
 | 13 | EP18-T04 (media manifest) and EP26-T01 (mannequin demos). The squat rig (E5a) merged in #130; the eight draft E5b examples await independent and named movement review | agent | Before any live Stripe key |

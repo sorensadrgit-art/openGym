@@ -116,7 +116,7 @@ build.
 | Weekly sets per muscle against ranges; optionally hard sets only (O5) | `lib/muscle-targets.js` (`hardSetsOnly`), `lib/weekly-sets.js`, `components/WeeklySets.jsx`, `components/RoutineWeeklySets.jsx` | Built (hard sets off by default, D3) |
 | Routine variants A to D (N21) | `lib/routine-variants.js`, `views/RoutineEdit.jsx`, `components/StartSheets.jsx` | Built (plan files, links and the printout carry variant A only) |
 | Choose which session edits go back into the routine (N8); "3 × 5+" notation for a last set to failure (N7) | `lib/routines.js` (`routineChangesFromEntry`), `lib/history.js` (`setsRepsText`) | Built |
-| Eight starter plans and four "away" plans; "Find my plan" from goal, days, minutes, equipment and experience (rule-based generator, O7) | `api/coach/core/starter-plans.js` (`STARTER_PLANS`: ppl, upper-lower, full-body, 5x5, home-bw, dumbbells, bands, hotel; `AWAY_PLANS`), `api/coach/core/plan-generator.js`, `lib/planner.js`, `views/Onboarding.jsx` (`/start`) | Built |
+| Four starter plans and four "away" plans (eight entries in `STARTER_PLANS`); "Find my plan" from goal, days, minutes, equipment and experience (rule-based generator, O7) | `api/coach/core/starter-plans.js` (`STARTER_PLANS`: ppl, upper-lower, full-body, 5x5, home-bw, dumbbells, bands, hotel; `AWAY_PLANS`), `api/coach/core/plan-generator.js`, `lib/planner.js`, `views/Onboarding.jsx` (`/start`) | Built |
 | "Compose for me": fill an interval or circuit block from a pool (O14) | `components/IntervalComposer.jsx`, `lib/interval-pool.js` | Built |
 | Combine routines in one session; save a logged workout as a routine | `lib/session-merge.js`, `components/RoutineFromWorkout.jsx` | Built |
 | Share a plan as a file, link or QR, with custom exercises carried along (N20); print it as a PDF with pictures | `lib/plan-share.js`, `lib/routine-link.js`, `components/RoutineShare.jsx`, `components/PrintPlanSheet.jsx` | Built |
@@ -587,8 +587,6 @@ users ask; EP15 (rehab) only with a named licensed reviewer.
 
 Found while writing this map. None is a bug in the app; each is a document that has drifted.
 
-- `README.md` says "Four starter plans"; `api/coach/core/starter-plans.js` has eight (`STARTER_PLANS`)
-  plus four "away" plans.
 - `CLAUDE.md` says the frontend is "React + Router + Zustand"; `frontend/package.json` has ten runtime
   dependencies (also `three`, `echarts`, `motion`, `@mediapipe/tasks-vision`, `jsqr`, `lean-qr`).
   `sports-lib` and `fit-file-parser` are now dev dependencies only.
