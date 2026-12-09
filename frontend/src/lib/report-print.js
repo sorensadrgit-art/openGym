@@ -15,6 +15,7 @@ import { reportData, workSetsOf } from './report.js'
 import { viewEntry, exUnitTag } from './ex-unit.js'
 import { SPORT_LABEL } from './activities.js'
 import { isoRun } from './bidi.js'
+import { statsPrs } from './stats-exclude.js'
 
 /* ----------------------------------- pieces ----------------------------------- */
 
@@ -301,7 +302,8 @@ export function workoutPrintHTML(S, w, { owner = '', probe = false } = {}) {
   const m = probeMarks(probe)
   const unit = S.unit || 'kg'
   const speedUnit = speedUnitOf(S)
-  const prs = new Set(w.prs || [])
+  // Not the record of an exercise left out of statistics (R10, lib/stats-exclude.js).
+  const prs = new Set(statsPrs(S, w))
   const ms = workoutDuration(w)
   const day = workoutDay(w)
   const sets = workSetsOf(w)

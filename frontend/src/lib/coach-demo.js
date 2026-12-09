@@ -20,6 +20,7 @@ import { fmtNum } from './format.js'
 import { planHash } from './coach.js'
 import { waitingProposal } from '../../../api/coach/core/pending.js'
 import { t } from './i18n.js'
+import { statsPrs } from './stats-exclude.js'
 
 const DELAY = 2200      // long enough to see "the Coach is thinking…", short enough to forgive
 
@@ -132,7 +133,8 @@ function buildDebrief(S, workoutId) {
   const done = entries.reduce((n, en) => n + en.sets.filter(s => s.done && !isWarmupRow(s)).length, 0)
   const planned = entries.reduce((n, en) => n + en.sets.filter(s => !isWarmupRow(s)).length, 0)
   const vol = Math.round(Number.isFinite(w.vol) ? w.vol : workoutVolume({ ...w, entries }))
-  const prs = (w.prs || []).length
+  // A record of an exercise left out of statistics (R10, lib/stats-exclude.js) is none.
+  const prs = statsPrs(S, w).length
   const minutes = w.end && w.start ? Math.round((w.end - w.start) / 60000) : null
   const complete = planned > 0 && done >= planned
   const score = complete ? (prs ? 9 : 8) : 7

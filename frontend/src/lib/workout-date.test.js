@@ -56,6 +56,11 @@ describe('retimeWorkout', () => {
     expect(moved.prs).toEqual(['bench'])
     expect(moved.name).toBe('a')
   })
+  it('an import’s made-up start (noClock) becomes real once another time is set, not by a date alone', () => {
+    const imported = { ...w('a', '2026-03-10', '18:00', 60), noClock: true }
+    expect(retimeWorkout(imported, '2026-03-12', '18:00').noClock).toBe(true)
+    expect('noClock' in retimeWorkout(imported, '2026-03-12', '07:15')).toBe(false)
+  })
   it('a zero-length record stays zero-length', () => {
     const moved = retimeWorkout({ id: 'a', d: '2026-03-10', start: 10, end: 10 }, '2026-02-01', '07:30')
     expect(moved.end).toBe(moved.start)

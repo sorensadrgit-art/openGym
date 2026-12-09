@@ -256,6 +256,18 @@ test('a new recent workout is an event, a record another, an old or edited one i
   assert.equal(detectEvents(null, { workouts: 'nope', bodyweight: [null, 5] }, { now: NOW }).length, 0, 'junk is ignored');
 });
 
+test('a record of an exercise left out of statistics (R10) is no record event and no record in the payload', () => {
+  const next = {
+    unit: 'kg', exStatsOff: { '0025': { off: true, _ts: 1 } },
+    workouts: [W('new', 60000, { prs: ['0025'] }), W('both', 120000, { prs: ['0025', '0043'], entries: [...W('x', 0).entries, { id: '0043', sets: [{ w: 100, r: 5, done: true }] }] })],
+  };
+  const evs = detectEvents({}, next, { now: NOW });
+  assert.deepEqual(evs.map(e => e.type + ':' + e.entity), ['workout.finished:both', 'workout.pr:both', 'workout.finished:new']);
+  assert.deepEqual(eventData(evs[0], next).workout.records.map(r => r.id), ['0043']);
+  assert.deepEqual(eventData(evs[1], next).records.map(r => r.id), ['0043']);
+  assert.deepEqual(eventData(evs[2], next).workout.records, []);
+});
+
 /* ---------- the hub ---------- */
 
 function hubRig(env = {}) {

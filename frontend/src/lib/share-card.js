@@ -20,6 +20,7 @@ import { fmtDur, fmtNum, fmtVol, capWords } from './format.js'
 import { t, tn, exerciseNameClass } from './i18n-core.js'
 import { parseColor, mixColor, drawBrand, roundRect, BRAND, accTextOnLight } from './card-draw.js'
 import { isoRun } from './bidi.js'
+import { statsPrs } from './stats-exclude.js'
 import { workoutCardModel, wrapText, fitSize, mapColors, drawView, drawIcon, TROPHY, FLAME, FLAME_COLOR, CARD_FONT } from './workout-card.js'
 
 export const SHARE_TEMPLATES = ['classic', 'photo', 'lifts', 'sticker']
@@ -98,8 +99,8 @@ function bestSetText(entry, { unit = 'kg', speedUnit } = {}) {
  * in the order the detail sheet lists them, a lift done twice counted once.
  */
 export function shareCardModel(w, { unit = 'kg', nameOf, warmups = false, streak = 0, state = null, speedUnit } = {}) {
-  const base = workoutCardModel(w, { unit, nameOf, warmups, streak })
-  const prs = new Set(w.prs || [])
+  const base = workoutCardModel(w, { unit, nameOf, warmups, streak, state })
+  const prs = new Set(state ? statsPrs(state, w) : (w.prs || []))
   const entries = w.entries || []
   const lifts = []
   for (const i of sessionSections(entries).flatMap(section => section.units).flat()) {

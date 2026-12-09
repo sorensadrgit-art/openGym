@@ -186,6 +186,30 @@ function readSets(text, ctx, colon) {
 // Whether the text is sets for some exercise, before it is known which.
 const looksLikeSets = (text, colon) => [false, true].some(bodyweight => readSets(text, { unit: 'kg', to: 'kg', bodyweight }, colon))
 
+/* ------------------------------------------------------- the heading's facts -- */
+
+// Copy as text's second heading line (lib/workout-text.js): the duration, the volume and the body
+// weight, "58 min · 2,400 kg · Body weight 80 kg", in English or the language it was copied in.
+// The numbers are the language's own (fmtNum): "2.400", "2 400", "٢٬٤٠٠" once latinDigits has
+// run. Only the volume is always there: an import without a clock has no duration.
+const GROUPED = "\\d(?:[\\d.,'’\\s\u066b\u066c]*\\d)?"
+const loosePattern = tmpl => esc(tmpl).replace(/\\\{\d\\\}/g, '\\d+').replace(/\s+/g, '\\s*')
+const factsCache = { key: null, re: null }
+function factsPattern() {
+  const key = t('{0} min') + '|' + t('{0}h {1}m') + '|' + t('Body weight')
+  if (factsCache.key === key) return factsCache.re
+  const any = list => '(?:' + [...new Set(list)].map(loosePattern).join('|') + ')'
+  const dot = '\\s*·\\s*'
+  const weight = GROUPED + '\\s*(?:kg|lbs?)'
+  const dur = any(['{0}h {1}m', t('{0}h {1}m'), '{0} min', t('{0} min')])
+  const bw = any(['Body weight', t('Body weight')]) + '\\s*' + weight
+  factsCache.key = key
+  factsCache.re = new RegExp(`^(?:${dur}${dot})?${weight}(?:${dot}${bw})?$`, 'iu')
+  return factsCache.re
+}
+/** Whether a cleaned line is Copy as text's facts line. */
+const isFactsLine = line => factsPattern().test(line.replace(/\u061c/g, ''))
+
 /* ----------------------------------------------------------------- one line -- */
 
 function lexLine(raw, colonHeader) {
@@ -291,6 +315,7 @@ const cardioEx = (S, id) => isCardio(id) || isOwn(S, id)?.bp === 'cardio'
  *   skipped   understood and left out: a Traindown date or detail, a heading line
  *   name      the heading, taken as the workout's name
  *   note      a line of the workout's note
+ * Copy as text's facts line under the heading (duration, volume, body weight) gives no item.
  */
 export function readLogText(S, text, { picks } = {}) {
   const profile = S?.unit === 'lb' ? 'lb' : 'kg'
@@ -310,6 +335,11 @@ export function readLogText(S, text, { picks } = {}) {
   const firstBlock = []
   const i0 = lexed.findIndex(l => l.type !== 'blank')
   for (let i = i0; i >= 0 && i < lexed.length && lexed[i].type !== 'blank'; i++) firstBlock.push(i)
+  // The line under it, when it is Copy as text's own facts ("58 min · 2,400 kg"), is read and
+  // dropped: whatever it was lexed as, it is no note, no name and no exercise.
+  if (firstBlock.length > 1 && lexed[firstBlock[0]].type === 'text' && isFactsLine(lexed[firstBlock[1]].line)) {
+    lexed[firstBlock[1]] = { type: 'facts', line: lexed[firstBlock[1]].line }
+  }
   const headingBlock = firstBlock.length && lexed[firstBlock[0]].type === 'text'
     && !firstBlock.some(i => ['ex', 'sets', 'superset', 'tnote'].includes(lexed[i].type))
     && lexed.slice(firstBlock.at(-1) + 1).some(l => l.type !== 'blank')
@@ -333,6 +363,7 @@ export function readLogText(S, text, { picks } = {}) {
 
   lexed.forEach((l, i) => {
     if (l.type === 'blank') { cur = null; group = null; return }
+    if (l.type === 'facts') return
     if (l.type === 'meta' && l.key === 'unit' && /^(kgs?|lbs?)$/i.test(l.value)) { unit = unitWord(l.value); return }
     if (l.type === 'date' || l.type === 'meta') { items.push({ at: i, text: l.line, kind: 'skipped' }); return }
     if (inHeading.has(i)) {

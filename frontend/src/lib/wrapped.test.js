@@ -87,6 +87,22 @@ describe('yearStats', () => {
     expect(st.volume).toBe(1000)
   })
 
+  it('counts an import’s length but not the start the importer made up for it', () => {
+    // A date-only CSV with a length gets a stand-in 18:00 start (lib/import-csv.js, noClock).
+    const made = [1, 2, 3, 4, 5].map(n => W(`2026-01-0${n}`, '18:00', 60, [[BENCH, [set(50, 10)]]], { noClock: true }))
+    const real = W('2026-01-10', '07:00', 30, [[BENCH, [set(50, 10)]]])
+    const st = yearStats(S([...made, real]), 2026)
+    expect(st.ms).toBe(330 * 60000)
+    expect(st.avgMs).toBe(55 * 60000)
+    expect(st.daypart).toEqual({ part: 'morning', n: 1 })
+    expect(st.shares.early).toBe(1)
+    expect(st.shares.late).toBe(0)
+    // one real start is too few to read the clock from
+    expect(personalityOf(st)).not.toBe('early')
+    // a real 18:00 still counts
+    expect(yearStats(S([W('2026-01-12', '18:00', 60, [[BENCH, [set(50, 10)]]])]), 2026).daypart).toEqual({ part: 'evening', n: 1 })
+  })
+
   it('settles ties the same way every time', () => {
     // Same sets: the one with more volume. Same everything: by id.
     const tie = yearStats(S([W('2026-04-01', '10:00', 40, [[SQUAT, [set(100, 5)]], [BENCH, [set(60, 5)]]])]), 2026)

@@ -11,6 +11,7 @@
 import { effectiveRoutineId } from '../queue.js';
 import { excusedOn } from '../nudge.js';
 import { streakWalk } from '../coach/core/streak.js';
+import { isStatsExcluded } from '../coach/core/context.js';
 
 const DAY = 86400000;
 const records = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && !Array.isArray(x)) : []);
@@ -18,6 +19,10 @@ const isISO = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 const num = v => (Number.isFinite(+v) ? +v : 0);
 const on = (levels, cat) => !!levels && levels[cat] && levels[cat] !== 'off';
 const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+// The records a workout saved, as ids, without an exercise the member leaves out of statistics and
+// records (R10, frontend lib/stats-exclude.js): a trainer sees no trophy the member does not.
+const prsOf = (w, S) => (Array.isArray(w.prs) ? w.prs : [])
+  .filter(x => (typeof x === 'string' || typeof x === 'number') && !isStatsExcluded(S, x)).map(String);
 
 // Calendar maths on ISO dates at UTC noon, like nudge.js: no zone or DST edge moves a day.
 const ms = iso => Date.parse(iso + 'T12:00:00Z');
@@ -98,8 +103,7 @@ export function summarize(S, levels, { today, inactiveDays = 7, pending = 0 } = 
     out.perWeek = Math.round(ws.filter(w => w.d >= since4 && w.d <= today).length / 4 * 10) / 10;
     const missed = missedDays(S, today);
     if (missed.length) out.flags.push({ kind: 'missed', n: missed.length, days: missed });
-    const prDays = ws.filter(w => w.d >= addDays(today, -6) && Array.isArray(w.prs) && w.prs.length);
-    const prs = [...new Set(prDays.flatMap(w => w.prs.filter(x => typeof x === 'string' || typeof x === 'number').map(String)))];
+    const prs = [...new Set(ws.filter(w => w.d >= addDays(today, -6)).flatMap(w => prsOf(w, S)))];
     if (prs.length) out.flags.push({ kind: 'pr', n: prs.length, ...(on(levels, 'workouts') ? { ex: prs.slice(0, 5) } : {}) });
     const idle = last ? daysBetween(last.d, today) : null;
     if (idle != null && idle >= inactiveDays) out.flags.push({ kind: 'inactive', days: idle });
@@ -129,8 +133,9 @@ function cleanSet(s) {
   return o;
 }
 const byOf = b => (b && typeof b === 'object' && b.kind === 'trainer' ? { kind: 'trainer', id: str(b.id, 64), name: str(b.name, 60), at: num(b.at) } : null);
-/** A workout without media, photos and (unless notes are shared) notes. */
-export function cleanWorkout(w, { notes = false } = {}) {
+/** A workout without media, photos and (unless notes are shared) notes. `S` is the member's
+ *  profile, for the records it leaves out (R10). */
+export function cleanWorkout(w, { notes = false, S = null } = {}) {
   const entries = entriesOf(w).map(e => ({
     id: e.id, sets: e.sets.map(cleanSet),
     ...(e.topW ? { topW: e.topW } : {}), ...(e.sg ? { sg: e.sg } : {}),
@@ -139,7 +144,7 @@ export function cleanWorkout(w, { notes = false } = {}) {
   const by = byOf(w._by);
   return {
     id: w.id ?? `${w.d}|${w.start}`, d: w.d, start: num(w.start) || null, end: num(w.end) || null, name: str(w.name, 80),
-    routineId: w.routineId ?? null, entries, prs: Array.isArray(w.prs) ? w.prs.map(String).slice(0, 40) : [],
+    routineId: w.routineId ?? null, entries, prs: prsOf(w, S).slice(0, 40),
     volume: workoutVolume(w), sets: workoutSets(w), mins: minutes(w),
     ...(notes && typeof w.note === 'string' && w.note ? { note: str(w.note, 1000) } : {}),
     ...(by ? { _by: by } : {}), ...(byOf(w._edit) ? { _edit: byOf(w._edit) } : {}),
@@ -234,7 +239,7 @@ export function project(S, levels, { today, before = null, limit = 20, nutrition
     const all = dated(S).filter(w => !before || w.d < before);
     const page = all.slice(0, Math.max(1, Math.min(100, limit)));
     const notes = on(levels, 'notes');
-    out.workouts = { list: page.map(w => cleanWorkout(w, { notes })), next: all.length > page.length ? page[page.length - 1].d : null };
+    out.workouts = { list: page.map(w => cleanWorkout(w, { notes, S })), next: all.length > page.length ? page[page.length - 1].d : null };
     for (const w of page) for (const e of records(w.entries)) exIds.add(e.id);
     for (const l of out.metrics?.stats?.lifts || []) exIds.add(l.id);
   }

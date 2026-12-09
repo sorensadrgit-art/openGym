@@ -27,6 +27,14 @@ describe('startHourOf', () => {
     expect(startHourOf(null)).toBe(null)
   })
 
+  it('skips an import whose start the importer made up, and keeps a real 18:00', () => {
+    // A date-only CSV with a length (lib/import-csv.js): its 18:00 is a stand-in, said by noClock.
+    expect(startHourOf({ ...at('2026-11-02', 18, 0, 62), noClock: true })).toBe(null)
+    expect(startHourOf(at('2026-11-02', 18, 0, 62))).toBe(18)
+    const ws = [...[1, 2, 3].map(n => ({ ...at(`2026-11-0${n}`, 18), noClock: true })), at('2026-11-04', 18), at('2026-11-05', 7)]
+    expect(timeOfDay(ws)).toMatchObject({ total: 2, parts: { evening: 1, morning: 1 }, top: null })
+  })
+
   it('takes a start kept as a number string', () => {
     const w = at('2026-11-02', 7)
     expect(startHourOf({ ...w, start: String(w.start), end: String(w.end) })).toBe(7)

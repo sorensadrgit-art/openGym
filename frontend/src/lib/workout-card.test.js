@@ -42,6 +42,13 @@ describe('workoutCardModel', () => {
     expect(workoutCardModel(w, { unit: 'kg', nameOf }).records).toEqual(['Barbell Bench Press', 'Dumbbell Curl'])
   })
 
+  it('leaves out the record of an exercise left out of statistics (R10)', () => {
+    const state = { unit: 'kg', exStatsOff: { curl: { off: true, _ts: 1 } } }
+    const m = workoutCardModel(w, { unit: 'kg', nameOf, state })
+    expect(m.records).toEqual(['Barbell Bench Press'])
+    expect(stat(m)).toContain('PRs 1')
+  })
+
   it('leaves out a duration it does not know and works the volume out when none was saved', () => {
     const imported = { ...w, start: undefined, end: undefined, vol: undefined, prs: undefined }
     const m = workoutCardModel(imported, { unit: 'lb', nameOf })

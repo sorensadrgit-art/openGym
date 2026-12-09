@@ -20,7 +20,7 @@ import { MUSCLES, loadOfWorkouts } from './muscles.js'
 import { isoOf, weekKey, weekStartOf, weekOrder } from './format.js'
 import { LB_KG } from './units.js'
 import { isOn } from './modules.js'
-import { DAYPARTS, daypartOf } from './time-of-day.js'
+import { DAYPARTS, daypartOf, startHourOf } from './time-of-day.js'
 import { statsS, statsWorkouts, statsExcludedIds } from './stats-exclude.js'
 
 export const SEASON_FROM = [12, 1]   // Dec 1, local
@@ -162,7 +162,7 @@ export function yearStats(S, year) {
   const unit = S?.unit === 'lb' ? 'lb' : 'kg'
   const wkStart = weekStartOf(S)
 
-  let ms = 0, timed = 0, volume = 0, sets = 0, prs = 0
+  let ms = 0, timed = 0, clocked = 0, volume = 0, sets = 0, prs = 0
   const days = new Set()
   const perEx = new Map()            // id -> { sets, vol, name }
   const byWeekday = Array(7).fill(0)
@@ -184,7 +184,12 @@ export function yearStats(S, year) {
     if (dur >= MIN_SESSION_MS && Number.isFinite(Number(w.start))) {
       ms += dur
       timed++
-      const h = new Date(Number(w.start)).getHours()
+    }
+    // The hour only from a real start (lib/time-of-day.js startHourOf, the Stats card's rule): an
+    // import's made-up 18:00 (noClock) still brings its length above, not a time of day.
+    const h = startHourOf(w)
+    if (h !== null) {
+      clocked++
       byPart[daypartOf(h)]++
       if (h >= 4 && h < 9) early++
       if (h >= 20 || h < 4) late++
@@ -238,7 +243,7 @@ export function yearStats(S, year) {
     workouts: ws.length,
     days: days.size,
     perWeek: ws.length / weeksIn(year, ws),
-    ms, timed, avgMs: timed ? ms / timed : 0,
+    ms, timed, clocked, avgMs: timed ? ms / timed : 0,
     volume, volumeKg: unit === 'lb' ? volume * LB_KG : volume,
     sets,
     streak: longestStreak(ws, wkStart),
@@ -253,7 +258,7 @@ export function yearStats(S, year) {
     bestMonth: bestMonth == null ? null : { month: bestMonth, n: months[bestMonth].n, vol: months[bestMonth].vol },
     months: months.map(m => m.n),
     body: bodyChange(S, year),
-    shares: { legs: share(LEGS), upper: share(UPPER), cardio: sets ? cardioSets / sets : 0, early: timed ? early / timed : 0, late: timed ? late / timed : 0, weekend: weekend / ws.length },
+    shares: { legs: share(LEGS), upper: share(UPPER), cardio: sets ? cardioSets / sets : 0, early: clocked ? early / clocked : 0, late: clocked ? late / clocked : 0, weekend: weekend / ws.length },
     first: workoutDay(ws[0]),
   }
 }
@@ -375,8 +380,10 @@ export const PERSONALITIES = ['early', 'night', 'legs', 'streak', 'records', 'we
 export function personalityOf(st) {
   if (!st) return 'steady'
   const enough = st.timed >= 5
-  if (enough && st.shares.early >= 0.4) return 'early'
-  if (enough && st.shares.late >= 0.4) return 'night'
+  // The clock is read from real starts only (`clocked`; a year read before it was kept has `timed`).
+  const enoughClock = (st.clocked ?? st.timed) >= 5
+  if (enoughClock && st.shares.early >= 0.4) return 'early'
+  if (enoughClock && st.shares.late >= 0.4) return 'night'
   if (st.shares.legs >= 0.35 && LEGS.includes(st.topMuscle?.id)) return 'legs'
   if (st.streak.weeks >= 12) return 'streak'
   if (st.prs >= 20) return 'records'

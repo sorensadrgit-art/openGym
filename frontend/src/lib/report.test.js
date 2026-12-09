@@ -167,6 +167,11 @@ describe('report and workout printouts', () => {
     expect(html).toContain('class="pr"')
     expect(html).not.toMatch(/<img|\.webp|\.gif|\.mp4/)
   })
+  it('a workout: no new best for an exercise left out of statistics (R10)', () => {
+    const S = { ...state(), exStatsOff: { '0025': { off: true, _ts: 1 } } }
+    const html = workoutPrintHTML(S, S.workouts[4], { owner: 'Ana' })
+    expect(html).not.toContain('class="pr"')
+  })
   it('charts are plain SVG with round axis numbers', () => {
     const bars = barChartSVG([{ label: 'a', value: 1200 }, { label: 'b', value: 0 }, { label: 'c', value: 3100 }])
     expect(bars).toContain('class="bar hot"')
