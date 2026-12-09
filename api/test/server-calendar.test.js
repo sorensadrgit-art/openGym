@@ -113,3 +113,14 @@ test('a new address ends the old one; Turn off and sign out everywhere end it', 
   // a made-up token is a plain 404
   assert.equal((await h.text('/api/calendar/ogt_' + 'A'.repeat(43) + '.ics')).status, 404);
 });
+
+test('under BASE_PATH the feed address carries the prefix, the one path nginx forwards to the api', async t => {
+  const h = await startServer(t, { BASE_PATH: '/gym/' });
+  const on = await h.call('POST', '/api/calendar', { headers: page('u_t_1'), body: { done: false } });
+  assert.equal(on.status, 200);
+  assert.match(on.body.url, /^http:\/\/localhost:8080\/gym\/api\/calendar\/[^/]+\.ics$/);
+  // nginx takes the prefix off on the way in: the api itself answers below /api.
+  const feed = await h.text(feedPath(on.body.url).replace(/^\/gym/, ''));
+  assert.equal(feed.status, 200);
+  assert.match(feed.text, /BEGIN:VCALENDAR/);
+});

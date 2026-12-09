@@ -126,8 +126,16 @@ describe('API tokens page', () => {
 })
 
 describe('helpers', () => {
+  it('an upload address in the list says what it can do', async () => {
+    mocks.answers['/api/tokens'] = { tokens: [{ ...TOK, id: 't_2', name: 'Activity upload address', kind: 'inbox', scopes: {} }], days: [7, 30, 90, 365, 0], defaultDays: 90, mcp: false }
+    await render(<ApiTokensPage />)
+    expect(host.textContent).toContain('Can only send activity files')
+  })
+
   it('tokenLine and mcpAddress', () => {
     expect(tokenLine({ workouts: 'off' })).toBe('Sees nothing right now')
+    // the upload address (R14) holds no scope: it can only drop activity files in
+    expect(tokenLine({}, 'inbox')).toBe('Can only send activity files')
     expect(mcpAddress({ base: 'https://gym.example.com/' })).toBe('https://gym.example.com/mcp')
     expect(mcpAddress(null, { origin: 'https://g.example', pathname: '/' })).toBe('https://g.example/mcp')
   })

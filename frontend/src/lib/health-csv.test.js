@@ -7,6 +7,8 @@ import {
   headerKey, mappingFor, rememberMapping,
 } from './health-csv.js'
 import { importRecords } from './health-records.js'
+import { activitiesCSV, ACTIVITY_COLUMNS } from './export-csv.js'
+import { SPORTS } from './activities.js'
 
 const TZ = process.env.TZ
 beforeEach(() => { process.env.TZ = 'UTC' })
@@ -21,6 +23,61 @@ const strava = [
 const sessions = r => r.records.filter(x => x.kind === 'session')
 
 describe('guessing the columns', () => {
+  it('headers with the unit after an underscore or a space, as our own activities CSV writes them', () => {
+    const m = guessMapping(ACTIVITY_COLUMNS, [])
+    expect(m.columns).toMatchObject({ date: 0, time: 1, sport: 2, name: 3, duration: 4, distance: 5, hrAvg: 6, hrMax: 7, kcal: 8 })
+    expect(m.units.duration).toBe('min')
+    expect(m.units.distance).toBe('km')
+    const mi = guessMapping(['Date', 'Distance mi', 'Duration (s)'], [])
+    expect(mi.columns).toMatchObject({ distance: 1, duration: 2 })
+    expect(mi.units).toMatchObject({ distance: 'mi', duration: 's' })
+  })
+
+  it('the activities CSV this app exports reads back as the same sessions', () => {
+    const S = { unit: 'kg', activities: {
+      a1: { id: 'a1', d: '2026-11-10', at: Date.UTC(2026, 10, 10, 7), sport: 'run', title: 'Morning run', min: 31, km: 5.21, hr: { avg: 150, max: 171 }, kcal: 320 },
+      a2: { id: 'a2', d: '2026-11-11', at: Date.UTC(2026, 10, 11, 18, 15), sport: 'ride', min: 62, km: 24.6 },
+    } }
+    const t = csvTable(activitiesCSV(S))
+    const r = csvRecords(t, guessMapping(t.header, t.rows))
+    const got = sessions(r)
+    expect(got).toHaveLength(2)
+    expect(got.map(x => [x.min, x.km])).toEqual([[31, 5.21], [62, 24.6]])
+  })
+
+  it('every sport the activities CSV writes reads back as the same sport', () => {
+    const activities = {}
+    SPORTS.forEach((sport, i) => { activities['s' + i] = { id: 's' + i, d: '2026-11-10', at: new Date(2026, 10, 10, 6, i).getTime(), sport, min: 30 } })
+    const t = csvTable(activitiesCSV({ unit: 'kg', activities }))
+    const got = sessions(csvRecords(t, guessMapping(t.header, t.rows))).map(x => x.sport)
+    expect(got).toEqual(SPORTS)
+  })
+
+  it('an exported start time (a whole date and time in start_time) comes back as the start, not a date-only row', () => {
+    const at1 = new Date(2026, 10, 10, 7, 0).getTime(), at2 = new Date(2026, 10, 11, 18, 15).getTime()
+    const S = { unit: 'kg', activities: {
+      a1: { id: 'a1', d: '2026-11-10', at: at1, sport: 'run', min: 31, km: 5.21 },
+      a2: { id: 'a2', d: '2026-11-11', at: at2, sport: 'ride', min: 62 },
+      a3: { id: 'a3', d: '2026-11-12', sport: 'walk', min: 20 },
+    } }
+    const t = csvTable(activitiesCSV(S))
+    const got = sessions(csvRecords(t, guessMapping(t.header, t.rows)))
+    expect(got.map(x => [x.d, x.start, !!x.timeless])).toEqual([
+      ['2026-11-10', at1, false], ['2026-11-11', at2, false], ['2026-11-12', new Date(2026, 10, 12, 12).getTime(), true],
+    ])
+    // Two like runs on one day at different times stay two sessions (the start is in the id).
+    const twin = { unit: 'kg', activities: {
+      b1: { id: 'b1', d: '2026-11-10', at: new Date(2026, 10, 10, 7).getTime(), sport: 'run', min: 30, km: 5 },
+      b2: { id: 'b2', d: '2026-11-10', at: new Date(2026, 10, 10, 18).getTime(), sport: 'run', min: 30, km: 5 },
+    } }
+    const tt = csvTable(activitiesCSV(twin))
+    const ids = sessions(csvRecords(tt, guessMapping(tt.header, tt.rows))).map(x => x.id)
+    expect(new Set(ids).size).toBe(2)
+    // A plain clock in the time column still reads as before.
+    const plain = csvTable('date,start time,sport,duration_min\n2026-11-10,07:30,run,30')
+    expect(sessions(csvRecords(plain, guessMapping(plain.header, plain.rows)))[0].start).toBe(new Date(2026, 10, 10, 7, 30).getTime())
+  })
+
   it('a Strava export: date, sport, duration in seconds, distance, heart rate and calories', () => {
     const t = csvTable(strava)
     const m = guessMapping(t.header, t.rows)

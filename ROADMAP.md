@@ -15,6 +15,12 @@ new exercise database (v1.4.0).
   ([ADR 0016](docs/next/adr/0016-universal-web-app.md)), and routine folders (v1.4.6) →
   the rest of the progression engine → the list after that
 
+> **openGym Next fork:** several items listed below as future are already in this fork's code:
+> merge exercises (#656), per-stack cable weights (#671), account recovery (#584), wave
+> progression, AMRAP, mobility and cool-down phases (#57), weekly set coefficients (#771), routine
+> variants, distance progression, exercise goals and favourite lifts. The fork's current state is in
+> [docs/CAPABILITIES.md](docs/CAPABILITIES.md) section 2.
+
 ---
 
 ## v1.3.2 and v1.3.3: Cleaner workout  (released 2026-09-05)

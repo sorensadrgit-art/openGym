@@ -8,7 +8,12 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
 ([OPENGYM_FEATURE_INTEGRATION_ROADMAP.md](../roadmap/OPENGYM_FEATURE_INTEGRATION_ROADMAP.md)) is built:
 round 1 (O1 to O14) and round 2 (N1 to N23). What is left there is acceptance with real files and owner
 decisions, listed below. Round 3 ([ROUND3_OPPORTUNITY_RANKING.md](../research/ROUND3_OPPORTUNITY_RANKING.md)): phases 12
-and 13 are built (#241, merged); phase 14 is built and waits for review; phase 15 is proposed only.
+and 13 are built (#241, merged); phase 14 is built (#242, merged); phase 15 (R12, R13, R14) and the wrap-up fixes are built and wait for review (#244); R11 waits for D19.
+
+**The full map of what the app does and what is left is [CAPABILITIES.md](../CAPABILITIES.md)** (2026-12-09). Its
+section 4 is the current to-do list: open agent gaps, owner decisions, acceptance with real files and devices,
+release and people tasks. The round 3 browser check is
+[evidence/2026-12-09-round3-browser-acceptance.md](evidence/2026-12-09-round3-browser-acceptance.md).
 
 **Merged from 2026-12-06 to 2026-12-09** (one line per group; the roadmap's tables say where each item lives)
 - #204, #207, #208: the research behind the roadmap (feature inventory; repository, dataset, licence and
@@ -42,7 +47,7 @@ and 13 are built (#241, merged); phase 14 is built and waits for review; phase 1
   `STAGE_SCHEMES` (`lib/progression.js`, `api/coach/core/validate.js`), `blockOf` and `isRecoveryBlockEntry`
   (`lib/workout-model.js`, `api/coach/core/payload.js`), `isMissedAttempt` and `isMissedSet`, the `sum` policy's
   `sumTargetOf`.
-- New synced fields with stamps on both sync sides: `exGoals` (N3) and `vitals` (N23); `periodGoals` (R3); `exStatsOff` (R10).
+- New synced fields with stamps on both sync sides: `exGoals` (N3) and `vitals` (N23); `periodGoals` (R3); `exStatsOff` (R10); `gear` (R13).
 - A mobility or cool-down block (N19) is no main work: volume, records, stats, the exercise history's mode and
   the month and year stories skip it. Routine variants (N21) are `routine.variants [{id, name, ex}]`; anything that
   rewrites a routine's slots (unit switch, exercise merge) must rewrite each variant's `ex` too.
@@ -50,13 +55,14 @@ and 13 are built (#241, merged); phase 14 is built and waits for review; phase 1
 - No deployment is recorded after 2026-12-06 (`docs/deployment/ROLLBACK.md`): the hosted API runs #201, the MCP
   service #203 and the web app #206. Nothing from #207 on is live.
 
-**Remaining, agent-executable:** none on the roadmap. Round 3 phase 15 waits for the owner's approval.
+**Remaining, agent-executable:** none on the roadmap; the small gaps left after the wrap-up are in
+[CAPABILITIES.md](../CAPABILITIES.md) section 4a. Round 3's R11 (common mistakes) waits for D19.
 
 **Remaining, owner-gated**
 - Real files to accept the importers: a Flex `graphs.csv` and a Garmin strength `.fit` (D5, for O8 and O9); a
   Health Connect export and a Gadgetbridge database (D17, for N23).
 - D12: the masters (40+) age factors match neither published table. Keep, or re-source.
-- Round 3: approve, cut or reorder phase 15, and answer D18 and D19 (D20 is answered: as proposed).
+- Round 3: answer D19 (who reviews new "common mistakes" text) for R11. D18 and D20 are answered.
 - The release verdict and the items in section 0a below (hosted QA, the old SSH key, production differing from
   the repo, legal text that mentions the store and watch apps, the baseline tag), plus section 3's people tasks
   (real phones, native-speaker review, the draft exercise guides, manual a11y, clips for EP10-T04).
@@ -174,7 +180,7 @@ the full [GitHub Tests workflow](https://github.com/sorensadrgit-art/openGym/act
 
 **Verified merged and working on main** (do not redo):
 - Beginner core EP21-EP25: experience levels, Find my plan, load finder, glossary/Term on Workout,
-  Plan and Progress, Learn with 8 playable sessions, 55 exercise guides (draft, ADR 0012), first
+  Plan and Progress, Learn with 8 playable sessions, 56 exercise guides (draft, ADR 0012), first
   wins, rest-day streak freeze.
 - EP26: guided workout, weekly sets per muscle, workout feedback/haptics, skill ladders
   (`lib/ladders.js`, sheet from Learn), mannequin demos E5a+E5b (#130, #136, #137).
@@ -211,7 +217,7 @@ base, not because merging them would wipe the EP wave); `next/EP24-learn-session
 `next/ready-20261114` (patch-equivalent or historic); `next/cloud-preview` (deployment branch,
 kept equal to main, never merged into main); `cla-signatures` (bot).
 
-**Owner-gated (unchanged):** named review of the 55 draft guides and Learn content (ADR 0012),
+**Owner-gated (unchanged):** named review of the 56 draft guides and Learn content (ADR 0012),
 native-speaker locale review, real phones, five-person usability study, media licence (ADR 0009)
 and Stripe (parked), production domain and promotion, hosted QA resources.
 
@@ -406,7 +412,7 @@ With no routines or with a proposed plan open, a message uses the plan builder i
 | 7 | Native-speaker review of the machine-translated strings (cs, da, fa, id, lt, vi + EP13 labels, the twelve EP24-T03 strings in all packs, and all 49 glossary entries in each pack including the derived Swiss German text) | reviewer | Reviewer named in a PR |
 | 8 | EP09-T03 (apply a progression rule to a routine). Only if users ask for it. | — | — |
 | 9 | EP15: start only after a licensed PT reviewer is named in writing | — | — |
-| 10 | **Read the 55 draft exercise guides** in `frontend/src/content/exercise-guides.js`; correct them or set `review: 'reviewed'` with a name and date (ADR 0012). Then the 36 remaining distinct routine exercises (EP23-T03) | owner, then agent | No guide is `draft` that the owner has read; `lib/exercise-guide.test.js` passes |
+| 10 | **Read the 56 draft exercise guides** in `frontend/src/content/exercise-guides.js`; correct them or set `review: 'reviewed'` with a name and date (ADR 0012). Then the 36 remaining distinct routine exercises (EP23-T03) | owner, then agent | No guide is `draft` that the owner has read; `lib/exercise-guide.test.js` passes |
 | 11 | Named review of the eight EP24-T03 Learn sessions prepared on `next/EP24-learn-sessions`, EP24-T01 (the glossary on more screens), the remaining exercises of EP23-T03 | agent | Per the plan's acceptance column |
 | 12 | Cloud, owner's dashboard steps (`supabase/README.md`, "What only the owner can switch on"): leaked-password protection, custom SMTP, the email templates' links, the OAuth server for ADR 0013, `APP_ORIGIN`, and the cloud build's three variables in Vercel | owner | Sign-up and reset emails arrive; the API's "Sign in with Ironvane" completes on a preview |
 | 13 | EP18-T04 (media manifest) and EP26-T01 (mannequin demos). The squat rig (E5a) merged in #130; the eight draft E5b examples await independent and named movement review | agent | Before any live Stripe key |

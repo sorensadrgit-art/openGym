@@ -10,6 +10,7 @@ import { sessionVolume, workoutAt } from './history.js'
 import { isWarmupRow } from './workout-model.js'
 import { bestSetOf } from './onerm.js'
 import { weighInAt } from './bodyweight.js'
+import { statsPrs } from './stats-exclude.js'
 
 const median = arr => {
   const a = arr.filter(n => Number.isFinite(n)).sort((x, y) => x - y)
@@ -93,7 +94,8 @@ export function sessionInsights(S, workout) {
     volume: Math.round(sessionVolume(w, S)),
     sets: (w.entries || []).reduce((n, en) => n + (en.sets || []).filter(s => s.done && !isWarmupRow(s)).length, 0),
     minutes: w.end && w.start ? Math.round((w.end - w.start) / 60000) : null,
-    prs: (w.prs || []).length
+    // A record of an exercise left out of statistics (R10) is none.
+    prs: statsPrs(S, w).length
   })
   const now = stat(workout)
   const then = prev ? stat(prev) : null

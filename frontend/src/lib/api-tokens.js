@@ -24,7 +24,9 @@ export function mcpAddress(remote = null, loc = typeof location !== 'undefined' 
 }
 
 /** "Sees: Workouts, Plans & routines. May change: Plans & routines" for a token's scopes. */
-export function tokenLine(scopes) {
+export function tokenLine(scopes, kind) {
+  // The upload address (R14, components/ActivityInbox.jsx) holds no scope: it only drops files in.
+  if (kind === 'inbox') return t('Can only send activity files')
   const at = lv => TOKEN_CATEGORIES.filter(c => (lv === 'view' ? ['view', 'apply'].includes(scopes?.[c.id]) : scopes?.[c.id] === lv)).map(c => categoryLabel(c.id)).join(', ')
   const parts = []
   const sees = at('view'), changes = at('apply')

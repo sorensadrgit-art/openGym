@@ -102,4 +102,21 @@ describe('the sheet', () => {
     expect(periodGoalsOf(mocks.S)).toEqual([])
     expect(mocks.S.periodGoals.g1).toEqual({ _ts: expect.any(Number) })
   })
+  it('a sync while a goal is being changed keeps the typed number, and Save writes it', () => {
+    mocks.S = { unit: 'kg', workouts: [], periodGoals: withPeriodGoal({}, 'g1', { period: 'month', metric: 'workouts', target: 12 }, 1) }
+    render(<PeriodGoalSheet />)
+    click(host.querySelector('.lrow'))
+    type(host.querySelector('.stp input'), '14')
+    // Another device changes this goal and adds one; the store hands the sheet the new profile.
+    let m = withPeriodGoal(mocks.S.periodGoals, 'g1', { period: 'month', metric: 'workouts', target: 20 }, 2)
+    mocks.S = { ...mocks.S, periodGoals: withPeriodGoal(m, 'g2', { period: 'year', metric: 'workouts', target: 150 }, 2) }
+    act(() => root.render(<PeriodGoalSheet />))
+    expect(host.querySelector('[data-period-goal-edit]')).not.toBeNull()
+    expect(host.querySelector('.stp input').value).toBe('14')
+    click(button('Save'))
+    expect(periodGoalsOf(mocks.S)).toEqual([
+      { id: 'g1', period: 'month', metric: 'workouts', target: 14 },
+      { id: 'g2', period: 'year', metric: 'workouts', target: 150 },
+    ])
+  })
 })

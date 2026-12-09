@@ -129,6 +129,8 @@ import LogFromText from './components/LogFromText.jsx'
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout-date.js'
 import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing } from './lib/session-edit.js'
 import { stampWorkout } from './lib/sync-merge.js'
+import { workoutGear } from './lib/gear-totals.js'
+import { GearChips } from './components/Gear.jsx'
 import { hrLabel } from './lib/heart-rate.js'
 import { weeklyWeights } from './lib/bodyweight.js'
 import { unusualReadings } from './lib/weigh-insights.js'
@@ -1885,6 +1887,9 @@ function ExerciseDetail({ ex, close }) {
     <FormVideosSection exId={ex.id} />
     {/* The community library: where a copy came from, and tips from people on this server. */}
     <CommunityBits ex={ex} />
+    {/* Left out of statistics and records (R10): every kind of exercise, a class or a run too.
+        In view, not folded under Setup: people looking for it did not think to open that. */}
+    {!ex.missing && <StatsOffRow ex={ex} />}
     {/* What you set once for this exercise, folded: it was most of the sheet. The tour's
         "its own page" stop points here (lib/tour.js, c-unit). */}
     <div className="ex-setup" data-tour="ex-unit">
@@ -1910,8 +1915,6 @@ function ExerciseDetail({ ex, close }) {
           <DbLoadPicker ex={ex} value={dbLoadFor(st, ex.id)}
             onChange={v => update(s => { s.dbLoad = withDbLoad(s.dbLoad, ex.id, v) })} />
         </>}
-        {/* Left out of statistics and records (R10): every kind of exercise, a class or a run too. */}
-        {!ex.missing && <StatsOffRow ex={ex} />}
         <ExerciseAliasesEditor key={ex.id} ex={ex} />
         {/* Your own photo or video on a built-in exercise (#259, #534): shown instead of the
             animation or beside it, private to your account (components/OwnExerciseMedia.jsx). */}
@@ -4207,6 +4210,13 @@ function WorkoutDetail({ w, close }) {
       stampWorkout(rec)
     })
   }, [])
+  // Linking gear is an edit of the saved workout too, stamped the same way, and only when it changed.
+  const setGear = id => update(s => {
+    const rec = s.workouts.find(x => sameWorkout(x, w))
+    if (!rec || (workoutGear(rec) || null) === (id || null)) return
+    if (id) rec.gear = id; else delete rec.gear
+    stampWorkout(rec)
+  })
   const nameOf = e => (EXIDX[e.id] ? exerciseNameFor(EXIDX[e.id]) : (e.n || e.id))
   // How long each exercise took, from its ticks (lib/exercise-time.js); none for imported history.
   const times = entryTimes(w)
@@ -4385,6 +4395,8 @@ function WorkoutDetail({ w, close }) {
     <textarea ref={noteRef} className="input" rows={2} maxLength={NOTE_MAX} value={note} data-tour="wd-note"
       placeholder={t('How the session went as a whole.')}
       onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} onBlur={saveNote} />
+    {/* The shoes or kit it was done in (R13, lib/gear.js): a treadmill run in the running shoes. */}
+    <GearChips value={workoutGear(st.workouts?.find(x => sameWorkout(x, w)))} onChange={setGear} />
     <div style={{ height: 14 }} />
     {st.active && <p className="small muted">{t('Finish the current workout first.')}</p>}
     {/* The editor starts from the record as it is, so a note typed here goes in first — the same
@@ -5429,7 +5441,8 @@ function doFinishWorkout() {
       const touched = [...new Set([...(replaced?.entries || []), ...w.entries].map(e => e?.id).filter(id => id != null))]
       s.workouts = rebuildPrHistory(completeBackfill(s.workouts, A, w), touched, w)
       shown = s.workouts.find(x => x === w || (w.id != null && x.id === w.id)) || w
-      prs.push(...[...(shown.prs || [])])
+      // Not the record of an exercise left out of statistics (R10, lib/stats-exclude.js).
+      prs.push(...statsPrs(st, shown))
     } else {
       w.entries.forEach(e => {
         const mx = bestWeightForEntry(e)

@@ -152,7 +152,7 @@ export default function ShareWorkout({ w, close }) {
   const model = useMemo(() => shareCardModel(w, {
     unit: st.unit, warmups, streak: streakInfo(st, day).current, state: st, speedUnit: speedUnitOf(st),
     nameOf: e => (EXIDX[e.id] ? exerciseNameFor(EXIDX[e.id]) : (e.n || e.id)),
-  }), [w, st.unit, warmups, st.workouts, st.weekStart, day]) // eslint-disable-line react-hooks/exhaustive-deps
+  }), [w, st.unit, warmups, st.workouts, st.weekStart, st.exStatsOff, day]) // eslint-disable-line react-hooks/exhaustive-deps
   const hidden = hiddenOf(st)
   const show = shownElements(hidden)
   const photos = useMemo(() => workoutPhotos(w), [w])

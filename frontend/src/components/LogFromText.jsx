@@ -11,14 +11,15 @@ import { readLogText } from '../lib/log-text.js'
 import { EXIDX } from '../lib/exercises.js'
 import { exerciseNameText } from '../lib/format.js'
 import { setLabel } from '../lib/history.js'
+import { speedUnitOf } from '../lib/speed.js'
 import { Button, TextArea } from './ui.jsx'
 
 const exName = id => (EXIDX[id] ? exerciseNameText(EXIDX[id]) : id)
 
 // The sets as the history writes them, in the profile's unit when there is a weight.
-function setsText(it, unit) {
+function setsText(it, unit, speedUnit) {
   const cfg = { id: it.id, mode: it.mode, bodyweight: !!it.bodyweight, ...(it.dbLoad ? { dbLoad: it.dbLoad } : {}) }
-  const labels = it.sets.map(s => setLabel(it.id, s, cfg)).join(', ')
+  const labels = it.sets.map(s => setLabel(it.id, s, cfg, speedUnit)).join(', ')
   const loaded = it.sets.some(s => s.w > 0 || (s.drops || []).some(d => d.w > 0))
   return loaded ? `${labels} ${unit}` : labels
 }
@@ -38,17 +39,21 @@ export default function LogFromText({ onPick, onContinue }) {
     switch (it.kind) {
       case 'exercise': return <>
         <div className="ltx-ex"><b className={EXIDX[it.id] ? '' : 'nocap'}>{exName(it.id)}</b>{chooseButton(it, t('Change'))}</div>
-        <div className="small ltx-sets">{setsText(it, unit)}</div>
+        <div className="small ltx-sets">{setsText(it, unit, speedUnitOf(S))}</div>
         {it.note && <div className="small dim">{t('Note')}: {it.note}</div>}
       </>
-      case 'nomatch': return <><div className="small ltx-out">{t('No exercise matched “{0}”. Choose one or it’s left out.', it.name)}</div>{chooseButton(it, t('Choose exercise'))}</>
-      case 'several': return <><div className="small ltx-out">{t('More than one exercise matches “{0}”. Choose one or it’s left out.', it.name)}</div>{chooseButton(it, t('Choose exercise'))}</>
+      case 'nomatch': return <><div className="small ltx-out">{t('No exercise matched “{0}”. Choose one or it’s left out.', it.name)}</div>{chooseButton(it, t('Choose exercise'))}{it.note && <div className="small dim">{t('Note')}: {it.note}</div>}</>
+      case 'several': return <><div className="small ltx-out">{t('More than one exercise matches “{0}”. Choose one or it’s left out.', it.name)}</div>{chooseButton(it, t('Choose exercise'))}{it.note && <div className="small dim">{t('Note')}: {it.note}</div>}</>
       case 'badsets': return <>
         <div className="ltx-ex"><b>{exName(it.id)}</b>{chooseButton(it, t('Change'))}</div>
-        <div className="small ltx-out">{it.bodyweight ? t('Not understood. Try 12, or +10x8x3 with added weight.') : t('Not understood. Try 100x5 or 100x5x3.')}</div>
+        <div className="small ltx-out">{it.cardio ? t('Not understood. Try 30 min, or 5 km 25:00.')
+          : it.carry ? t('Not understood. Try 40 m, or 40 m · 32.')
+            : it.bodyweight ? t('Not understood. Try 12, or +10x8x3 with added weight.') : t('Not understood. Try 100x5 or 100x5x3.')}</div>
       </>
       case 'nosets': return <><div className="ltx-ex"><b>{exName(it.id)}</b></div><div className="small ltx-out">{t('No sets found. Left out.')}</div></>
       case 'name': return <div className="small dim">{t('Used as the workout’s name.')}</div>
+      case 'date': return <div className="small dim">{t('A date. The workout is logged on the day you picked.')}</div>
+      case 'later': return <div className="small ltx-out">{t('Another workout starts here. Log it on its own.')}</div>
       case 'note': return <div className="small dim">{t('Note')}</div>
       case 'skipped': return <div className="small dim">{t('Left out.')}</div>
       default: return <div className="small ltx-out">{t('Not understood. Left out.')}</div>

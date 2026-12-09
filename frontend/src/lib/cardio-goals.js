@@ -57,6 +57,16 @@ export function kindOfEntry(e, S) {
 const SPORT_KIND = { run: 'run', ride: 'ride', swim: 'swim', hike: 'hike', row: 'row', ski: 'ski', football: 'any', racket: 'any', ball: 'any', dance: 'any', fight: 'any' }
 export const kindOfSport = sport => SPORT_KIND[sport] || null
 
+/**
+ * Whether a session of this sport takes a distance typed by hand (the activity sheet): the sports
+ * with a kind of their own that a distance goal can count (run, ride, swim, hike, rowing, skiing).
+ * A match or a climbing night covers ground too, but nobody reads it as kilometres.
+ */
+export const sportTakesDistance = sport => {
+  const kind = kindOfSport(sport)
+  return !!kind && kind !== 'any' && unitsOf(kind).includes('km')
+}
+
 /** One entry's cardio: { min, km }, both 0 for an entry that is no cardio. */
 export function entryCardio(e) {
   const cardio = isCardio(e?.id)

@@ -90,7 +90,7 @@ export async function previewActivityFile(file) {
     distanceKm: round(distanceM == null ? null : distanceM / 1000, 2),
     durationMinutes: round(first.durS / 60, 1),
     distanceM, durationS: first.durS, startedAt: first.start, sport: SPORTS.includes(first.sport) ? first.sport : 'other',
-    ...(first.hr ? { hr: first.hr } : {}), ...(first.kcal ? { kcal: first.kcal } : {}),
+    ...(first.hr ? { hr: first.hr } : {}), ...(first.kcal ? { kcal: first.kcal } : {}), ...(first.laps ? { laps: first.laps } : {}),
     fileKey: fingerprint(source), activityCount: sessions.length,
     localOnly: true
   }
@@ -113,6 +113,7 @@ export function activityFromPreview(result, { now = new Date(), timeZone = Intl.
     title: String(result.filename || '').replace(/\.(gpx|tcx|fit)$/i, '').slice(0, 80),
     ...(result.hr ? { hr: result.hr } : {}),
     ...(result.kcal > 0 ? { kcal: result.kcal } : {}),
+    ...(result.laps ? { laps: result.laps } : {}),
     ...(['FIT', 'GPX', 'TCX'].includes(result.kind) ? { via: result.kind.toLowerCase() } : {}),
     src: 'import',
   }

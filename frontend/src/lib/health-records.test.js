@@ -121,6 +121,17 @@ describe('sessions, weights and body fat', () => {
     expect(importRecords(S, [run], { now: NOW + 1 }).activities).toBe(0)
   })
 
+  it('a session keeps its laps; the same file again adds no second set of them (R12)', () => {
+    const laps = [{ o: 0, s: 1260, m: 4000, hr: 148 }, { o: 1260, s: 1260, m: 4130, hr: 154, up: 20, kcal: 300 }]
+    const S = base()
+    importRecords(S, [{ ...run, laps }], { now: NOW })
+    expect(S.activities.ifit1.laps).toEqual(laps)
+    const first = structuredClone(S.activities.ifit1)
+    expect(previewRecords(S, [{ ...run, laps }]).kinds.session).toEqual({ total: 1, fresh: 0 })
+    expect(importRecords(S, [{ ...run, laps }], { now: NOW + 1 }).activities).toBe(0)
+    expect(S.activities.ifit1).toEqual(first)
+  })
+
   it('readActivity keeps plausible heart rate and energy only', () => {
     const a = readActivity({ d: '2025-12-07', sport: 'run', min: 30, hr: { avg: 400, max: 180 }, kcal: -3, via: 'nope' })
     expect(a.hr).toEqual({ max: 180 })
@@ -210,5 +221,36 @@ describe('sync', () => {
     const b = { _ts: 1, vitals: { '2025-12-07': { rhr: 55, _ts: 9 }, '2025-12-08': { steps: 1, _ts: 3 } } }
     const m = mergeStates(a, b)
     expect(m.vitals).toEqual({ '2025-12-06': { rhr: 50, _ts: 1 }, '2025-12-07': { rhr: 55, _ts: 9 }, '2025-12-08': { steps: 1, _ts: 3 } })
+  })
+
+  it('an activity\'s laps travel whole with it: the newer copy wins, laps and all (R12)', () => {
+    const laps = [{ o: 0, s: 300, m: 1000, hr: 150 }, { o: 300, s: 290, m: 1000, hr: 156 }]
+    const imported = { d: '2025-12-07', sport: 'run', min: 10, at: 1, src: 'import', via: 'fit', laps, _ts: 5 }
+    const phone = { _ts: 9, activities: { i1: { ...imported, note: 'windy', _ts: 9 } } }
+    const laptop = { _ts: 5, activities: { i1: imported } }
+    for (const [a, b] of [[phone, laptop], [laptop, phone]]) {
+      expect(mergeStates(a, b).activities.i1).toEqual({ ...imported, note: 'windy', _ts: 9 })
+    }
+    // A removal on the newer side takes the laps with it.
+    const gone = { _ts: 12, activities: { i1: { _ts: 12 } } }
+    expect(mergeStates(laptop, gone).activities.i1).toEqual({ _ts: 12 })
+  })
+})
+
+describe('how much of an import was usable', () => {
+  const start = new Date(2025, 11, 7, 7, 30).getTime()
+  const run = { kind: 'session', id: 'ifit9', source: 'gpx', start, min: 42, sport: 'run', km: 8.13 }
+  it('counts the records it could read, new or already here, next to what came in', () => {
+    const S = base()
+    const first = importRecords(S, [run], { now: NOW })
+    expect(first).toMatchObject({ activities: 1, usable: 1 })
+    const again = importRecords(S, [run], { now: NOW + 1000 })
+    expect(again).toMatchObject({ activities: 0, usable: 1 })
+  })
+  it('a file of nothing it could keep (a 20 s track rounds to 0 min) has none usable', () => {
+    const S = base()
+    const res = importRecords(S, [{ ...run, id: 'igpx20', min: undefined, durS: 20 }, { kind: 'weight', d: '2025-12-07', kg: 3 }], { now: NOW })
+    expect(res).toMatchObject({ activities: 0, weights: 0, usable: 0 })
+    expect(Object.keys(S.activities)).toHaveLength(0)
   })
 })

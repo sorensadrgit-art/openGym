@@ -300,6 +300,8 @@ describe('coach-demo — the debrief', () => {
     const S = state()
     expect(think(() => demoDebrief(S)).score).toBe(8)
     expect(think(() => demoDebrief(state({ workouts: [workout({ prs: ['a', 'b'] })] }))).score).toBe(9)
+    // a record of an exercise left out of statistics (R10) is none
+    expect(think(() => demoDebrief(state({ workouts: [workout({ prs: ['a', 'b'] })], exStatsOff: { a: { off: true }, b: { off: true } } }))).score).toBe(8)
 
     const short = workout()
     short.entries[0].sets[2].done = false

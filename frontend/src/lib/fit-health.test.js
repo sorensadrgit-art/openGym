@@ -33,6 +33,20 @@ function runFile({ sport = 1, sub = 0, hrInSession = true, minutes = 40, km = 8.
   return encodeFit(msgs)
 }
 
+// A 3 km run with auto-lap at every kilometre and a ten-second pause in the first lap, the way a
+// watch closes each lap: lap messages as they end, then the session.
+function lapsFile() {
+  const T = fitTime(T0)
+  const lap = (start, elapsed, timer, hr, up, kcal) => ({ global: 19, fields: [[253, 'uint32', start + elapsed], [2, 'uint32', start],
+    [7, 'uint32', elapsed * 1000], [8, 'uint32', timer * 1000], [9, 'uint32', 100000], [11, 'uint16', kcal], [15, 'uint8', hr], [16, 'uint8', hr + 10],
+    [21, 'uint16', up]] })
+  return encodeFit([fileId(),
+    lap(T, 310, 300, 148, 12, 70), lap(T + 310, 290, 290, 156, 4, 72), lap(T + 600, 280, 280, 163, undefined, 75),
+    { global: 18, fields: [[253, 'uint32', T + 880], [2, 'uint32', T], [5, 'enum', 1], [6, 'enum', 0], [7, 'uint32', 880000], [8, 'uint32', 870000],
+      [9, 'uint32', 300000], [11, 'uint16', 217], [16, 'uint8', 156], [17, 'uint8', 173]] },
+  ])
+}
+
 const sub = (cat, name) => FIT_EXERCISE_NAMES[cat].split(' ').indexOf(name)
 // A strength file the way a watch writes one (as lib/import-fit.test.js): sets with rests between.
 function strengthFile(sets) {
@@ -96,6 +110,40 @@ describe('activities', () => {
     const { records } = fitRecords(encodeFit([fileId(), s(T, 5), s(T + 700, 2), s(T + 1400, 1)]))
     expect(records.map(r => r.sport)).toEqual(['swim', 'ride', 'run'])
     expect(new Set(records.map(r => r.id)).size).toBe(3)
+  })
+
+  it('a run with one lap has no laps: the lap is the run (R12)', () => {
+    expect(fitRecords(runFile()).records[0]).not.toHaveProperty('laps')
+  })
+
+  it('keeps each lap: start in the run, moving time, distance, heart rate, ascent and energy (R12)', () => {
+    const [r] = fitRecords(lapsFile()).records
+    expect(r).toMatchObject({ kind: 'session', sport: 'run', durS: 870, km: 3 })
+    expect(r.laps).toEqual([
+      { o: 0, s: 300, m: 1000, hr: 148, up: 12, kcal: 70 },
+      { o: 310, s: 290, m: 1000, hr: 156, up: 4, kcal: 72 },
+      { o: 600, s: 280, m: 1000, hr: 163, kcal: 75 },
+    ])
+  })
+
+  it('reads the laps the way fit-file-parser reads them (R12)', async () => {
+    const { default: FitParser } = await import('fit-file-parser')
+    const bytes = lapsFile()
+    const old = await new FitParser({ force: true, mode: 'list', elapsedRecordField: false }).parseAsync(bytes.slice().buffer)
+    const [r] = fitRecords(bytes).records
+    expect(r.laps.map(l => [l.s, l.m, l.hr ?? null])).toEqual(old.laps.map(l => [Math.round(l.total_timer_time), Math.round(l.total_distance), l.avg_heart_rate ?? null]))
+  })
+
+  it('gives each session of a multisport file its own laps', () => {
+    const T = fitTime(T0)
+    const s = (start, sport) => ({ global: 18, fields: [[253, 'uint32', start + 600], [2, 'uint32', start], [5, 'enum', sport], [7, 'uint32', 600000], [8, 'uint32', 600000], [9, 'uint32', 300000]] })
+    const lap = (start, secs, cm) => ({ global: 19, fields: [[253, 'uint32', start + secs], [2, 'uint32', start], [7, 'uint32', secs * 1000], [8, 'uint32', secs * 1000], [9, 'uint32', cm]] })
+    const { records } = fitRecords(encodeFit([fileId(),
+      lap(T, 300, 150000), lap(T + 300, 300, 150000), s(T, 2),
+      lap(T + 700, 600, 300000), s(T + 700, 1),
+      lap(T + 1400, 200, 100000), lap(T + 1600, 200, 100000), lap(T + 1800, 200, 100000), s(T + 1400, 1),
+    ]))
+    expect(records.map(r => r.laps?.map(l => l.o))).toEqual([[0, 300], undefined, [0, 200, 400]])
   })
 
   it('takes the same id and numbers the Addons importer gave the same file', async () => {

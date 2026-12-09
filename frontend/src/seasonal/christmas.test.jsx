@@ -484,3 +484,19 @@ describe('the stat of the day', () => {
     expect(statOf(S, 'streak', 2026).big).toBe('1 week')
   })
 })
+
+describe('the snow and the sleigh together', () => {
+  it('share the layer without a key clash (the browser check saw "two children with the same key")', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] }); vi.setSystemTime(new Date(2026, 11, 5, 9))
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const m = await load()
+      m._resetFlightForTests()
+      render(<m.Layer hidden={false} fresh />)
+      act(() => { vi.advanceTimersByTime(11000) })
+      expect(host.querySelector('.xm-snowfall')).not.toBeNull()
+      expect(host.querySelector('.xm-flight')).not.toBeNull()
+      expect(err.mock.calls.some(c => String(c[0]).includes('same key'))).toBe(false)
+    } finally { err.mockRestore() }
+  })
+})

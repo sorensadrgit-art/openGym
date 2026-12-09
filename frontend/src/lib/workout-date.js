@@ -42,6 +42,9 @@ export function retimeWorkout(w, iso, time) {
   const start = backfillStart(iso, time)
   const moved = { ...w, d: iso, start, end: start + duration }
   if (w.id == null) moved.id = legacySyncKey(w)
+  // An import's stand-in start (lib/import-csv.js noClock) is the person's own once they set
+  // another time; a new date alone leaves it made up.
+  if (moved.noClock && time !== startTimeOf(w)) delete moved.noClock
   return moved
 }
 

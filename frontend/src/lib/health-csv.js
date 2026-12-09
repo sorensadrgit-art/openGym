@@ -14,7 +14,7 @@
 // km), so the same row in another export of the same history is the same session.
 import { parseCSV, parseWhen } from './import-csv.js'
 import { sportOf } from './addon-activity.js'
-import { sportOfName } from './activities.js'
+import { sportOfName, SPORT_LABEL } from './activities.js'
 import { hashId } from './weigh-ins.js'
 import { cleanVital } from './health-records.js'
 
@@ -27,7 +27,7 @@ const base = h => String(h || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
   .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
 // The unit a header names, in brackets or as its last word: "Weight (lb)", "Distance mi".
 const unitWord = h => {
-  const s = String(h || '').toLowerCase()
+  const s = String(h || '').toLowerCase().replace(/_/g, ' ')
   const m = /[([]\s*([^)\]]+?)\s*[)\]]/.exec(s)
   return m ? m[1] : (/\b(kg|lbs?|pounds|km|mi|miles|meters|m|hours|hrs|h|minutes|mins|min|sec|secs|seconds|s|rmssd|sdnn)\s*$/.exec(s) || [])[1] || ''
 }
@@ -84,9 +84,12 @@ export function guessMapping(header, rows = []) {
   const columns = {}
   const used = new Set()
   const names = (header || []).map(base)
+  // The same names with a unit as their last word taken off: "distance_km", "Duration min".
+  const bare = (header || []).map(h => (unitWord(h) && !/[([]/.test(h) ? base(h).replace(/\s*\S+$/, '') : ''))
   for (const [field, list] of NAMES) {
     for (const want of list) {
-      const i = names.findIndex((n, j) => n === want && !used.has(j))
+      let i = names.findIndex((n, j) => n === want && !used.has(j))
+      if (i < 0) i = bare.findIndex((n, j) => n && n === want && !used.has(j))
       if (i >= 0) { columns[field] = i; used.add(i); break }
     }
   }
@@ -153,8 +156,12 @@ function sleepOf(v, unit) {
   return unit === 'min' ? n : n * 60
 }
 // The day and the time in the day (ms, or null) of a row, an "AM"/"PM" read.
+// A time column that holds a whole date and time (our own activities CSV, "2026-11-10 07:00")
+// is read alone: joined to the date it would read as a day with no time.
 function whenOf(row, c) {
-  const raw = String(row[c.date] ?? '').trim() + (Number.isInteger(c.time) ? ' ' + String(row[c.time] ?? '').trim() : '')
+  const clockCell = Number.isInteger(c.time) ? String(row[c.time] ?? '').trim() : ''
+  const whole = clockCell ? parseWhen(clockCell) : null
+  const raw = whole?.t != null ? clockCell : String(row[c.date] ?? '').trim() + (clockCell ? ' ' + clockCell : '')
   const w = parseWhen(raw)
   if (!w) return null
   let t = w.t
@@ -165,6 +172,8 @@ function whenOf(row, c) {
   }
   return { d: w.d, t }
 }
+// The sport names our own activities CSV writes ("Racket sports", "Ball games"), read back first.
+const OWN_SPORT = new Map(Object.entries(SPORT_LABEL).map(([k, v]) => [v.toLowerCase(), k]))
 const p2 = n => String(n).padStart(2, '0')
 
 /**
@@ -188,7 +197,7 @@ export function csvRecords(table, mapping, { unit = 'kg' } = {}) {
     const min = minutesOf(cell(row, 'duration'), u.duration)
     if (min > 0) {
       const raw = String(cell(row, 'sport') ?? '').trim()
-      const known = raw ? sportOf(raw) : 'other'
+      const known = raw ? (OWN_SPORT.get(raw.toLowerCase()) || sportOf(raw)) : 'other'
       const sport = known !== 'other' ? known : (raw && sportOfName(raw)) || 'other'
       const km = numOf(cell(row, 'distance')) * (KM[u.distance] ?? 1)
       // The wall-clock time on that day (a day the clocks change is not 24 h long).

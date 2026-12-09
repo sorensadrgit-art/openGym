@@ -25,6 +25,12 @@ describe('apiBlob', () => {
     expect(fetchImpl.mock.calls[0][1].headers).toBeUndefined()
   })
 
+  it('sends the headers it is given, such as the account the file is for', async () => {
+    const fetchImpl = vi.fn(async () => answer(200, { length: 1, body: stream([new Uint8Array([1])]) }))
+    await apiBlob('/api/inbox/files/abc', { expectSize: 1, headers: { 'X-OpenGym-Account': 'u1' }, fetchImpl })
+    expect(fetchImpl.mock.calls[0][1].headers).toEqual({ 'X-OpenGym-Account': 'u1' })
+  })
+
   it('refuses an answer that announces more than the file can be, before reading it', async () => {
     const read = vi.fn()
     const fetchImpl = async () => answer(200, { length: 50 * 1024 * 1024, body: { getReader: () => ({ read }) } })

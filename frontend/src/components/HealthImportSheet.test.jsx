@@ -77,7 +77,7 @@ describe('Watch or health app sheet', () => {
     const acts = Object.values(mocks.S.activities)
     expect(acts).toHaveLength(1)
     expect(acts[0]).toMatchObject({ d: '2026-11-10' })
-    expect(mocks.toast).toHaveBeenCalledWith('Imported 1 new entries.')
+    expect(mocks.toast).toHaveBeenCalledWith('Imported 1 new entry.')
     expect(close).toHaveBeenCalled()
   })
 

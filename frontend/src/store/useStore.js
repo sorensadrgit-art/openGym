@@ -207,6 +207,9 @@ export const DEF = {
   periodGoals: {},
   // Exercises left out of statistics and records (lib/stats-exclude.js, R10), a stamped map like exGoals.
   exStatsOff: {},
+  // Shoes and kit with their distance, time and expected life (lib/gear.js, R13), a stamped map like
+  // periodGoals. Activities and workouts link to an entry by its id (`gear`).
+  gear: {},
   // A watch's or health app's daily resting heart rate, HRV, sleep and steps, one stamped entry
   // per day (lib/health-records.js, N23). With vitalsLocal on they stay in this device's storage
   // instead and S.vitals holds only the stamped clears.

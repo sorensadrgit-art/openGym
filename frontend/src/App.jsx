@@ -1,6 +1,8 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DEMO } from './lib/demo.js'
 import { useDailyWebdav } from './lib/use-daily-webdav.js'
+import { useActivityInbox } from './lib/use-activity-inbox.js'
+import { inboxOn } from './lib/activity-inbox.js'
 import { hideBoot } from './lib/boot.js'
 import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation, useNavigationType } from 'react-router-dom'
 import { keepConnect, takeConnect } from './lib/connect-resume.js'
@@ -151,6 +153,9 @@ function Shell() {
   useEffect(() => { setVibrate(S.vibrate !== false) }, [S.vibrate])
   // Backup to WebDAV (#582): this device's daily copy, when one is set up (lib/webdav-run.js).
   useDailyWebdav(ready && !DEMO)
+  // The upload address (R14): files another app sent to the server come in while signed in.
+  const serverConfig = useStore(s => s.config)
+  useActivityInbox(ready && inboxOn(serverConfig, user, DEMO))
   // A circuit's clock that was running before a reload carries on from where it is now.
   useEffect(() => { if (!ready) return; wireCircuit(); restoreCircuit() }, [ready])
   // Back from "Sign in with OpenRouter" on the admin card (lib/openrouter-signin.js): the code in
