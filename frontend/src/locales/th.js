@@ -6166,4 +6166,7 @@ export default {
   "Leave out of statistics": "ไม่นับในสถิติ",
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "เซ็ตของท่านี้ยังอยู่ในประวัติและยังช่วยปรับน้ำหนักของคุณ แต่กราฟ ยอดรวม และสถิติสูงสุดจะไม่นับรวม",
   "Left out of statistics": "ไม่นับในสถิติ",
+  // R12: the laps of an imported run or ride, on its activity sheet.
+  "Lap": "รอบ",
+  "Laps": "รอบ",
 }

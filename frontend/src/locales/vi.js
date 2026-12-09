@@ -6121,4 +6121,7 @@ export default {
   "Leave out of statistics": "Không tính vào thống kê",
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Các hiệp của bài này vẫn nằm trong lịch sử và vẫn giúp tăng mức tạ của bạn, nhưng biểu đồ, tổng số và kỷ lục sẽ bỏ qua chúng.",
   "Left out of statistics": "Không tính vào thống kê",
+  // R12: the laps of an imported run or ride, on its activity sheet.
+  "Lap": "Vòng",
+  "Laps": "Các vòng",
 };

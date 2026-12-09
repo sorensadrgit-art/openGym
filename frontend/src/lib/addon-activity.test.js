@@ -75,6 +75,21 @@ describe('importing a previewed activity into S.activities (ADR 0001/0002)', () 
     expect(r.distanceM).toBe(5000)
   })
 
+  it('carries the laps of a file that has two or more, through to the stored activity (R12)', async () => {
+    const twoLaps = tcxDoc([{}]).replace('</Lap>', '</Lap><Lap StartTime="2026-11-10T10:30:00Z"><TotalTimeSeconds>600</TotalTimeSeconds><DistanceMeters>2000</DistanceMeters></Lap>')
+    const r = await previewActivityFile(textFile('watch.tcx', twoLaps))
+    expect(r.laps).toEqual([{ o: 0, s: 1800, m: 5000 }, { o: 1800, s: 600, m: 2000 }])
+    const a = activityFromPreview(r, { timeZone: 'UTC' })
+    expect(a.laps).toEqual(r.laps)
+    const S = { activities: {} }
+    mergeImportedActivities(S, [a], 5)
+    mergeImportedActivities(S, [activityFromPreview(r, { timeZone: 'UTC' })], 6)
+    expect(Object.keys(S.activities)).toEqual([a.id])
+    expect(S.activities[a.id].laps).toEqual(r.laps)
+    // One lap (the usual GPX or a run without auto-lap): nothing extra.
+    expect(await previewActivityFile(textFile('watch.tcx', tcxDoc([{}])))).not.toHaveProperty('laps')
+  })
+
   it('builds a valid import record with a stable id and src import', () => {
     const a = activityFromPreview(preview(), { timeZone: 'UTC' })
     expect(a).toMatchObject({ d: '2026-11-10', sport: 'run', min: 30, km: 5, src: 'import', title: 'watch' })

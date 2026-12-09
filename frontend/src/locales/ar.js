@@ -6210,4 +6210,7 @@ export default {
   "Leave out of statistics": "استبعاد من الإحصائيات",
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "تبقى مجموعاته في السجل وتواصل رفع أوزانك، لكن الرسوم البيانية والمجاميع والأرقام القياسية لا تحتسبها.",
   "Left out of statistics": "مستبعد من الإحصائيات",
+  // R12: the laps of an imported run or ride, on its activity sheet.
+  "Lap": "اللفة",
+  "Laps": "اللفات",
 }

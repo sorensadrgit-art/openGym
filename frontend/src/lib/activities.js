@@ -17,8 +17,10 @@
 // Stored one entry per session, keyed by its id, like recovery sessions:
 //
 //   S.activities = { '<id>': { d: '2026-11-06', sport: 'run', min: 42, km?: 8.1, at?: ms, title?: '…',
-//                              hr?: { avg, max }, kcal?, via?: 'fit' | 'gpx' | …,
+//                              hr?: { avg, max }, kcal?, via?: 'fit' | 'gpx' | …, laps?: [{ o, s, m?, … }],
 //                              src: 'hc' | 'ah' | 'import' | 'manual' | 'or', _ts }, … }
+//
+// (`laps`, R12: a FIT or TCX file's laps, below at lapsOf.)
 //
 // A removal is a stamped empty entry (`{ _ts }`), never a deleted key, so it syncs. An entry that
 // came from the health store keeps its id (derived from the store's own id), so reading it again
@@ -81,6 +83,7 @@ export function readActivity(entry) {
   const note = typeof entry.note === 'string' ? entry.note.trim().slice(0, NOTE_MAX) : ''
   const hr = heartRateOf(entry.hr)
   const kcal = Math.round(Number(entry.kcal))
+  const laps = lapsOf(entry.laps)
   return {
     d: entry.d, sport, min: Math.min(ACTIVITY_MIN_MAX, min),
     ...(km > 0 && km < ACTIVITY_KM_MAX ? { km: roundKm(km) } : {}),
@@ -90,6 +93,7 @@ export function readActivity(entry) {
     ...(hr ? { hr } : {}),
     ...(kcal > 0 && kcal < KCAL_MAX ? { kcal } : {}),
     ...(VIA.includes(entry.via) ? { via: entry.via } : {}),
+    ...(laps ? { laps } : {}),
     src: SOURCES.includes(entry.src) ? entry.src : 'manual',
   }
 }
@@ -108,6 +112,40 @@ function heartRateOf(v) {
     if (n >= HR_RANGE[0] && n <= HR_RANGE[1]) out[k] = n
   }
   return Object.keys(out).length ? out : null
+}
+
+// R12: the laps of an imported run or ride, as a FIT or TCX file recorded them (lib/fit-health.js,
+// lib/track-files.js), in canonical units like the rest of the entry:
+//
+//   laps: [{ o, s, m?, hr?, up?, kcal? }, …]
+//
+// `o` the lap's start in seconds after the activity's start, `s` its moving time in seconds, `m`
+// its distance in metres, `hr` its average heart rate in bpm, `up` the metres climbed, `kcal` the
+// energy the device counted. Whole numbers. Kept only with two laps or more (one lap is the
+// activity itself) and at most LAPS_MAX: a file with more keeps none at all, so a table never
+// stops partway and reads as the whole run; the activity's own totals are the session's either
+// way. A lap with no length is dropped, an implausible value left out. The laps are part of the
+// entry and travel with it (stamped and merged whole, removed with it); nothing else reads them.
+export const LAPS_MAX = 50
+const LAP_UP_MAX = 10000
+function lapsOf(v) {
+  if (!Array.isArray(v) || v.length < 2 || v.length > LAPS_MAX) return null
+  const out = []
+  for (const l of v) {
+    if (!isMap(l)) continue
+    const s = Math.round(Number(l.s))
+    if (!(s >= 1 && s <= ACTIVITY_MIN_MAX * 60)) continue
+    const o = Math.round(Number(l.o)), m = Math.round(Number(l.m)), hr = Math.round(Number(l.hr))
+    const up = Math.round(Number(l.up)), kcal = Math.round(Number(l.kcal))
+    out.push({
+      ...(o >= 0 && o <= ACTIVITY_MIN_MAX * 60 ? { o } : {}), s,
+      ...(m > 0 && m < ACTIVITY_KM_MAX * 1000 ? { m } : {}),
+      ...(hr >= HR_RANGE[0] && hr <= HR_RANGE[1] ? { hr } : {}),
+      ...(up > 0 && up < LAP_UP_MAX ? { up } : {}),
+      ...(kcal > 0 && kcal < KCAL_MAX ? { kcal } : {}),
+    })
+  }
+  return out.length >= 2 ? out : null
 }
 
 /** Every activity, newest day first, as { id, d, sport, min, … }. */

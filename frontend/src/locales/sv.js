@@ -6202,4 +6202,7 @@ export default {
   "Leave out of statistics": "Utelämna från statistik",
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Seten finns kvar i historiken och höjer fortfarande dina vikter, men diagram, summor och rekord hoppar över dem.",
   "Left out of statistics": "Utelämnad från statistik",
+  // R12: the laps of an imported run or ride, on its activity sheet.
+  "Lap": "Varv",
+  "Laps": "Varv",
 }

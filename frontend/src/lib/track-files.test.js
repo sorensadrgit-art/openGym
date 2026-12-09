@@ -67,6 +67,10 @@ describe('GPX', () => {
     }
   })
 
+  it('has no laps: GPX does not record them (R12)', () => {
+    expect(trackRecords(gpx()).records[0]).not.toHaveProperty('laps')
+  })
+
   it('a track with no heart rate has none', () => {
     expect(trackRecords(gpx({ hr: false })).records[0].hr).toBeUndefined()
   })
@@ -107,6 +111,32 @@ describe('TCX', () => {
 
   it('works out the heart rate from the track points when the laps have none', () => {
     expect(trackRecords(tcx({ lapHr: false })).records[0].hr).toEqual({ avg: 141, max: 160 })
+  })
+
+  it('keeps each lap: its start in the session, length, distance, heart rate and energy (R12)', () => {
+    expect(trackRecords(tcx()).records[0].laps).toEqual([
+      { o: 0, s: 1500, m: 10000, hr: 130, kcal: 300 },
+      { o: 1500, s: 1200, m: 8500, hr: 150, kcal: 250 },
+    ])
+    expect(trackRecords(tcx({ lapHr: false })).records[0].laps).toEqual([
+      { o: 0, s: 1500, m: 10000, kcal: 300 },
+      { o: 1500, s: 1200, m: 8500, kcal: 250 },
+    ])
+  })
+
+  it('one lap is the session itself: no laps', () => {
+    const one = tcx().replace(/<Lap StartTime="2026-11-11T17:25[\s\S]*?<\/Lap>/, '')
+    const [r] = trackRecords(one).records
+    expect(r.durS).toBe(1500)
+    expect(r).not.toHaveProperty('laps')
+  })
+
+  it('a file with more laps than an activity keeps has none (R12)', () => {
+    const lap = i => `<Lap StartTime="${new Date(Date.UTC(2026, 10, 11, 17, 0, i * 60)).toISOString()}"><TotalTimeSeconds>60</TotalTimeSeconds><DistanceMeters>250</DistanceMeters></Lap>`
+    const many = `<?xml version="1.0"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running"><Id>2026-11-11T17:00:00Z</Id>${Array.from({ length: 51 }, (_, i) => lap(i)).join('')}</Activity></Activities></TrainingCenterDatabase>`
+    const [r] = trackRecords(many).records
+    expect(r).toMatchObject({ durS: 51 * 60, km: 12.75 })
+    expect(r).not.toHaveProperty('laps')
   })
 
   it('maps the sport, Other included', () => {

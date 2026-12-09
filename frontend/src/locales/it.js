@@ -6165,4 +6165,7 @@ export default {
   "Leave out of statistics": "Escludi dalle statistiche",
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Le sue serie restano nella cronologia e fanno ancora avanzare i tuoi pesi, ma grafici, totali e record le ignorano.",
   "Left out of statistics": "Escluso dalle statistiche",
+  // R12: the laps of an imported run or ride, on its activity sheet.
+  "Lap": "Giro",
+  "Laps": "Giri",
 }

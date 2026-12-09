@@ -6,6 +6,7 @@ import { fmtDate, fmtNum, todayISO, uid } from '../lib/format.js'
 import { NOTE_MAX } from '../lib/history.js'
 import { tappable, useSheetKeyboard } from '../lib/use-sheet-keyboard.js'
 import { SPORTS, SPORT_LABEL, SPORT_ICON, SPORT_PRESETS, ACTIVITY_MIN_MAX, activitiesOf, withActivity, activityName } from '../lib/activities.js'
+import { lapTable } from '../lib/activity-laps.js'
 import DateField from './DateField.jsx'
 import Icon from './Icon.jsx'
 import { Button, Stepper } from './ui.jsx'
@@ -24,6 +25,24 @@ const SOURCE_LINE = {
 // Distances in the profile's unit: km, or miles next to lb.
 const MI = 1.609344
 export const distText = (S, km) => (S?.unit === 'lb' ? t('{0} mi', fmtNum(Math.round(km / MI * 10) / 10)) : t('{0} km', fmtNum(Math.round(km * 10) / 10)))
+
+// R12: the laps a FIT or TCX file recorded (lib/activities.js `laps`), two or more, read only.
+function ActivityLaps({ a, S }) {
+  const table = lapTable(a, S)
+  if (!table) return null
+  return <><div className="small muted" aria-hidden="true" style={{ marginBottom: 6 }}>{t('Laps')}</div>
+  <table className="reptable act-laps" aria-label={t('Laps')} style={{ marginBottom: 12 }}>
+    <thead><tr>
+      <th scope="col">{t('Lap')}</th><th scope="col">{t('Time')}</th><th scope="col">{t('Distance')}</th>
+      <th scope="col">{table.rate === 'speed' ? t('Speed') : t('Pace')}</th>
+      {table.hasHr && <th scope="col">{t('Heart rate')}</th>}
+    </tr></thead>
+    <tbody>{table.rows.map(r => <tr key={r.n}>
+      <th scope="row">{r.n}</th><td>{r.time}</td><td>{r.dist || '–'}</td><td>{r.rate || '–'}</td>
+      {table.hasHr && <td>{r.hr != null ? t('{0} bpm', r.hr) : '–'}</td>}
+    </tr>)}</tbody>
+  </table></>
+}
 
 function ActivityLog({ id = null, day = null, close }) {
   const S = useStore(s => s.S)
@@ -53,6 +72,7 @@ function ActivityLog({ id = null, day = null, close }) {
       {had && SOURCE_LINE[had.src] ? t(SOURCE_LINE[had.src]) + '. ' : ''}
       {t('Sport outside the gym. It shows in your history and calendar and tires the muscles it used, but adds no sets.')}
     </div>
+    {had && <ActivityLaps a={had} S={S} />}
     <div className="chips rec-kinds" role="radiogroup" aria-label={t('Sport')} style={{ margin: '0 0 12px', flexWrap: 'wrap' }}>
       {SPORTS.map(k => <button key={k} type="button" role="radio" aria-checked={sport === k}
         className={'chip nocap ichip' + (sport === k ? ' on' : '')} onClick={() => setSport(k)}>

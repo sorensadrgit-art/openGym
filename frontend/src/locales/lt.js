@@ -6146,4 +6146,7 @@ export default {
   "Leave out of statistics": "Neįtraukti į statistiką",
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Jo serijos lieka istorijoje ir toliau kelia jūsų svorius, bet grafikai, sumos ir rekordai jų neskaičiuoja.",
   "Left out of statistics": "Neįtraukta į statistiką",
+  // R12: the laps of an imported run or ride, on its activity sheet.
+  "Lap": "Ratas",
+  "Laps": "Ratai",
 }

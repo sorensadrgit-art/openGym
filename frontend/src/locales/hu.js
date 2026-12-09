@@ -6158,4 +6158,7 @@ export default {
   "Leave out of statistics": "Kihagyás a statisztikából",
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "A szériái az előzményekben maradnak, és továbbra is léptetik a súlyaidat, de a grafikonok, az összesítések és a rekordok kihagyják őket.",
   "Left out of statistics": "Kihagyva a statisztikából",
+  // R12: the laps of an imported run or ride, on its activity sheet.
+  "Lap": "Kör",
+  "Laps": "Körök",
 }

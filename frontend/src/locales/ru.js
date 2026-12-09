@@ -6159,4 +6159,7 @@ export default {
   "Leave out of statistics": "Не учитывать в статистике",
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Его подходы остаются в истории и по-прежнему двигают ваши веса, но графики, итоги и рекорды их пропускают.",
   "Left out of statistics": "Не учитывается в статистике",
+  // R12: the laps of an imported run or ride, on its activity sheet.
+  "Lap": "Круг",
+  "Laps": "Круги",
 }

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   readActivity, activitiesOf, withActivity, activityTotals, activityStimuli, activityFromHealth, mergeHealthActivities,
   sportOfName, activitiesFromHealthExport, splitSportWorkouts, mergeImportedActivities, isOwnRecord, hkSportName, activityLine,
+  LAPS_MAX,
 } from './activities.js'
 import { streakInfo } from './streak.js'
 import { fatigueOf } from './recovery.js'
@@ -33,6 +34,55 @@ describe('activities: the stored entry', () => {
     expect(tot).toMatchObject({ n: 3, min: 150, km: 18.5, days: 2 })
     expect(tot.sports[0]).toMatchObject({ sport: 'run', n: 2, min: 90 })
     expect(activityLine({ sport: 'run', min: 42, km: 8.1 })).toBe('Run · {0} min · 8.1 km')
+  })
+})
+
+describe('activities: the laps of an imported run or ride (R12)', () => {
+  const run = laps => ({ d: '2026-11-02', sport: 'run', min: 10, at: 1, src: 'import', laps })
+  const lap = (o, s, m, extra = {}) => ({ o, s, m, ...extra })
+
+  it('keeps two or more laps, rounded to whole seconds and metres, with what each lap had', () => {
+    const a = readActivity(run([lap(0, 299.6, 1000.4, { hr: 150.2, up: 12.4, kcal: 70.6 }), lap(299.6, 300.2, 1000, { hr: 158 })]))
+    expect(a.laps).toEqual([{ o: 0, s: 300, m: 1000, hr: 150, up: 12, kcal: 71 }, { o: 300, s: 300, m: 1000, hr: 158 }])
+  })
+
+  it('an entry without laps reads exactly as before, and one lap is no table', () => {
+    expect(readActivity({ d: '2026-11-02', sport: 'run', min: 42, src: 'hc' })).toEqual({ d: '2026-11-02', sport: 'run', min: 42, src: 'hc' })
+    expect(readActivity(run([lap(0, 600, 2000)]))).not.toHaveProperty('laps')
+    expect(readActivity(run([]))).not.toHaveProperty('laps')
+    expect(readActivity(run('3 laps'))).not.toHaveProperty('laps')
+  })
+
+  it('drops a lap with no length and an implausible value, never the activity', () => {
+    const a = readActivity(run([lap(0, 300, 1000, { hr: 400, up: -3, kcal: 'x' }), lap(300, 0, 5), null, lap(300, 300, -1), lap(600, 300, 1000)]))
+    expect(a.min).toBe(10)
+    expect(a.laps).toEqual([{ o: 0, s: 300, m: 1000 }, { o: 300, s: 300 }, { o: 600, s: 300, m: 1000 }])
+    // What is left of a broken list is one lap: no laps at all.
+    expect(readActivity(run([lap(0, 300, 1000), lap(300, 0, 1000)]))).not.toHaveProperty('laps')
+  })
+
+  it(`keeps at most ${LAPS_MAX}: a file with more keeps none, so a table never stops partway`, () => {
+    const many = n => Array.from({ length: n }, (_, i) => lap(i * 60, 60, 200))
+    expect(readActivity(run(many(LAPS_MAX))).laps).toHaveLength(LAPS_MAX)
+    expect(readActivity(run(many(LAPS_MAX + 1)))).not.toHaveProperty('laps')
+  })
+
+  it('an edit (the note, the sport) keeps the laps; a removal takes them with it', () => {
+    const laps = [lap(0, 300, 1000), lap(300, 280, 1000)]
+    let map = withActivity({}, 'i1', run(laps), 10)
+    const [a] = activitiesOf({ activities: map })
+    map = withActivity(map, 'i1', { ...a, note: 'windy' }, 20)
+    expect(map.i1).toMatchObject({ note: 'windy', laps, _ts: 20 })
+    map = withActivity(map, 'i1', null, 30)
+    expect(map.i1).toEqual({ _ts: 30 })
+  })
+
+  it('an imported list keeps the laps; the same id twice is still one entry with one set of laps', () => {
+    const laps = [lap(0, 300, 1000), lap(300, 280, 1000)]
+    const S = { activities: {} }
+    expect(mergeImportedActivities(S, [{ id: 'i1', ...run(laps) }], 5)).toBe(1)
+    expect(mergeImportedActivities(S, [{ id: 'i1', ...run([...laps, lap(580, 100, 300)]) }], 6)).toBe(0)
+    expect(S.activities.i1.laps).toEqual(laps)
   })
 })
 

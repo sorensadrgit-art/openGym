@@ -6155,4 +6155,7 @@ export default {
   "Leave out of statistics": "İstatistiklerin dışında tut",
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Setleri geçmişte kalır ve ağırlıklarını ilerletmeye devam eder, ama grafikler, toplamlar ve rekorlar onları atlar.",
   "Left out of statistics": "İstatistiklerin dışında",
+  // R12: the laps of an imported run or ride, on its activity sheet.
+  "Lap": "Tur",
+  "Laps": "Turlar",
 }

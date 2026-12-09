@@ -6155,4 +6155,7 @@ export default {
   "Leave out of statistics": "आँकड़ों से बाहर रखें",
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "इसके सेट इतिहास में रहते हैं और आपके वज़न अब भी बढ़ाते हैं, लेकिन चार्ट, कुल और रिकॉर्ड इन्हें नहीं गिनते।",
   "Left out of statistics": "आँकड़ों से बाहर",
+  // R12: the laps of an imported run or ride, on its activity sheet.
+  "Lap": "लैप",
+  "Laps": "लैप्स",
 }

@@ -6148,4 +6148,7 @@ export default {
   "Leave out of statistics": "不列入統計",
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "組數仍會留在歷史紀錄中，也照樣推進你的重量，但圖表、總計和紀錄都不會計入。",
   "Left out of statistics": "未列入統計",
+  // R12: the laps of an imported run or ride, on its activity sheet.
+  "Lap": "圈",
+  "Laps": "分圈",
 }

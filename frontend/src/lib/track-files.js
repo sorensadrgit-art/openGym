@@ -9,12 +9,13 @@
 //   TCX (Garmin's Training Center): each <Activity Sport=…> is a session, its start the <Id>.
 //       Its laps carry the totals: TotalTimeSeconds, DistanceMeters, Calories and the average and
 //       highest heart rate (the average weighted by each lap's time). A lap without heart rate
-//       leaves it to the track points' <HeartRateBpm>.
+//       leaves it to the track points' <HeartRateBpm>. Two laps or more are also kept one by one
+//       on the activity (R12); GPX has no laps.
 //
 // A session's id is the one lib/addon-activity.js gave the same file, so a file imported before
 // N23 is not imported twice.
 import { fingerprint, sportOf } from './addon-activity.js'
-import { sportOfName } from './activities.js'
+import { sportOfName, LAPS_MAX } from './activities.js'
 import { hashId } from './weigh-ins.js'
 
 const R = 6371000
@@ -77,6 +78,17 @@ function gpxSessions(s) {
   return { out, skipped }
 }
 
+// The laps kept on the activity (lib/activities.js lapsOf, R12): two or more, at most LAPS_MAX,
+// each its start after the session's, its time, distance, average heart rate and energy. TCX has
+// no climb per lap.
+function lapList(laps, start) {
+  if (laps.length < 2 || laps.length > LAPS_MAX) return null
+  return laps.map(l => ({
+    ...(l.start != null ? { o: Math.round((l.start - start) / 1000) } : {}), s: Math.round(l.secs),
+    ...(l.m > 0 ? { m: Math.round(l.m) } : {}), ...(l.avg > 0 ? { hr: Math.round(l.avg) } : {}), ...(l.kcal > 0 ? { kcal: Math.round(l.kcal) } : {}),
+  }))
+}
+
 function tcxSessions(s) {
   const out = []
   let skipped = 0
@@ -98,7 +110,7 @@ function tcxSessions(s) {
       ? { avg: Math.round(timed.reduce((a, l) => a + l.avg * l.secs, 0) / timed.reduce((a, l) => a + l.secs, 0)), ...(laps.some(l => l.max > 0) ? { max: hi(laps.map(l => l.max || 0)) } : {}) }
       : summary(points.map(p => p.hr))
     const kcal = laps.reduce((a, l) => a + l.kcal, 0)
-    out.push({ start, durS: Math.round(durS), m, hr, kcal, sport: TCX_SPORT[String(attr(head, 'Sport') || '').toLowerCase()] || 'other' })
+    out.push({ start, durS: Math.round(durS), m, hr, kcal, laps: lapList(laps, start), sport: TCX_SPORT[String(attr(head, 'Sport') || '').toLowerCase()] || 'other' })
   }
   return { out, skipped }
 }
@@ -120,6 +132,7 @@ export function trackRecords(input, { name = '' } = {}) {
     ...(x.m > 0 ? { km: Math.round(x.m / 10) / 100 } : {}),
     ...(x.hr ? { hr: x.hr } : {}),
     ...(x.kcal > 0 ? { kcal: x.kcal } : {}),
+    ...(x.laps ? { laps: x.laps } : {}),
     ...(title ? { title } : {}),
   }))
   return { records, skipped, source: kind }

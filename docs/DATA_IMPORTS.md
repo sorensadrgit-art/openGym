@@ -163,6 +163,16 @@ Those daily values sync to your server like the rest of your data (one number pe
 raw samples). **Keep vitals on this device only**, on the same screen, keeps them in this browser
 instead and clears the synced copy.
 
+A run or a ride from a `.fit` or `.tcx` file with two laps or more (a manual lap button, or
+auto-lap every kilometre or mile) keeps its laps: open the activity in History to see each lap's
+time, distance, pace (speed for a ride) and average heart rate, in kilometres or miles as your
+profile shows distances. Up to 50 laps are kept per activity; a file with more keeps none, so a
+table never stops partway, and the activity's own totals are the same either way. The laps sync
+as part of their activity and go when it is removed. A GPX file has no laps. Apple Health's
+export marks laps with a time only, with no distance, and the Health Connect reader does not read
+them, so activities from those two have no laps table. An activity imported before laps were
+kept stays as it is, and so does one imported again from the same file.
+
 Opening a zip needs a browser that can decompress one (Safari 16.4 or later, any current Chrome,
 Edge or Firefox). On an older one, unzip the export first and choose the file inside it.
 
