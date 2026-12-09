@@ -56,6 +56,14 @@ describe('guessing the columns', () => {
     expect(got.map(x => [x.d, x.start, !!x.timeless])).toEqual([
       ['2026-11-10', at1, false], ['2026-11-11', at2, false], ['2026-11-12', new Date(2026, 10, 12, 12).getTime(), true],
     ])
+    // Two like runs on one day at different times stay two sessions (the start is in the id).
+    const twin = { unit: 'kg', activities: {
+      b1: { id: 'b1', d: '2026-11-10', at: new Date(2026, 10, 10, 7).getTime(), sport: 'run', min: 30, km: 5 },
+      b2: { id: 'b2', d: '2026-11-10', at: new Date(2026, 10, 10, 18).getTime(), sport: 'run', min: 30, km: 5 },
+    } }
+    const tt = csvTable(activitiesCSV(twin))
+    const ids = sessions(csvRecords(tt, guessMapping(tt.header, tt.rows))).map(x => x.id)
+    expect(new Set(ids).size).toBe(2)
     // A plain clock in the time column still reads as before.
     const plain = csvTable('date,start time,sport,duration_min\n2026-11-10,07:30,run,30')
     expect(sessions(csvRecords(plain, guessMapping(plain.header, plain.rows)))[0].start).toBe(new Date(2026, 10, 10, 7, 30).getTime())
