@@ -5,6 +5,7 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useStore } from '../store/useStore.js'
+import { fmtDate } from '../lib/format.js'
 import LogFromText from './LogFromText.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -49,7 +50,10 @@ describe('log from text', () => {
     type(host.querySelector('textarea'), '2026-09-03\n\nRun 5 km 25:00\nRun 5 km\n\n2026-09-05\nSquat 100x5')
     const [date, run, noTime, later] = rows()
     expect(rows().map(r => r.dataset.kind)).toEqual(['date', 'exercise', 'badsets', 'later'])
-    expect(date.textContent).toContain('A date. The workout is logged on the day you picked.')
+    // A03: this session has a day of its own to confirm, so the row no longer claims the picked
+    // day; the chooser under the list is what says which day it will be logged on.
+    expect(date.textContent).not.toContain('A date. The workout is logged on the day you picked.')
+    expect(host.querySelectorAll('input[name="ltx-date"]').length).toBeGreaterThan(0)
     expect(run.textContent).toContain('25 min · 5 km · 5:00 /km')
     expect(run.textContent).not.toContain('kg')
     expect(noTime.textContent).toContain('Not understood. Try 30 min, or 5 km 25:00.')
@@ -88,5 +92,153 @@ describe('log from text', () => {
     expect(read.items.find(i => i.kind === 'exercise')).toMatchObject({ id: '0043', note: 'felt good' })
     expect(useStore.getState().S.workouts).toEqual([])
     expect(useStore.getState().S.active).toBeNull()
+  })
+})
+
+describe('the date the text names (A03)', () => {
+  const radios = () => [...host.querySelectorAll('[data-log-text-date] input[type=radio]')]
+
+  it('proposes the day the text names, and hands it on with Continue', () => {
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5')
+    expect(host.textContent).toContain(fmtDate('2026-09-03', true, true))
+    expect(host.textContent).toContain('the day the text names')
+    expect(radios().map(r => r.checked)).toEqual([true, false])
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'text', chosenDate: '2026-09-03' })
+    // the day picked stays one tap away
+    act(() => { radios()[1].click() })
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[1][0]).toMatchObject({ dateChoice: 'picked', chosenDate: null })
+  })
+
+  it('keeps the day picked when the text names none', () => {
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
+    type(host.querySelector('textarea'), 'Squat 100x5')
+    expect(host.querySelector('[data-log-text-date]')).toBeNull()
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'picked', chosenDate: null })
+  })
+
+  it('proposes nothing for a future day, and says so', () => {
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
+    type(host.querySelector('textarea'), '2199-06-15\n\nSquat 100x5')
+    expect(host.textContent).toContain('a day in the future')
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'picked', chosenDate: null })
+  })
+
+  it('proposes nothing when the text names two days', () => {
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
+    type(host.querySelector('textarea'), '2026-09-03\n2026-09-05\n\nSquat 100x5')
+    expect(host.textContent).toContain('more than one day')
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'picked', chosenDate: null })
+  })
+
+  it('lets the proposed day be corrected', async () => {
+    const { pickDate } = await import('./DateField.test-util.js')
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5')
+    expect(pickDate(host.querySelector('[data-log-text-date] [data-datefield]'), '2026-09-04')).toBe(true)
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'text', chosenDate: '2026-09-04' })
+  })
+
+  it('says when the proposed day already has a workout', () => {
+    useStore.setState(s => ({ S: { ...s.S, workouts: [{ id: 'w', d: '2026-09-03', start: 1, entries: [] }] } }))
+    render(<LogFromText onPick={() => {}} onContinue={() => {}} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5')
+    expect(host.textContent).toContain('There is already a workout on that day.')
+  })
+})
+
+describe('holds per side and unfamiliar bands (A04)', () => {
+  it('shows a hold per side as its exercise', () => {
+    render(<LogFromText onPick={() => {}} onContinue={() => {}} />)
+    type(host.querySelector('textarea'), 'Side plank, 30 seconds per side')
+    expect(rows()[0].dataset.kind).toBe('exercise')
+    expect(rows()[0].textContent).toContain('0:30')
+  })
+
+  it('names the unfamiliar band and offers the band editor, creating nothing itself', () => {
+    const onEquipment = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={() => {}} onEquipment={onEquipment} />)
+    type(host.querySelector('textarea'), 'Band pull-apart 15 × Purple')
+    const row = rows()[0]
+    expect(row.dataset.kind).toBe('unknown')
+    expect(row.textContent).toContain('Unknown bands: Purple.')
+    expect(button('Continue').disabled).toBe(true)
+    act(() => button('Add bands').click())
+    expect(onEquipment).toHaveBeenCalledTimes(1)
+    expect(useStore.getState().S.bands || []).toEqual([])
+  })
+})
+
+describe('several sessions in one text (A05)', () => {
+  const text = '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nBench 80x8'
+  const tabs = () => [...host.querySelectorAll('[data-log-text-sessions] button')]
+
+  it('shows each session on its own tab, the first as before', () => {
+    render(<LogFromText onPick={() => {}} onContinue={() => {}} />)
+    type(host.querySelector('textarea'), text)
+    expect(tabs()).toHaveLength(2)
+    expect(tabs()[0].textContent).toContain('Workout 1 of 2')
+    expect(tabs()[1].textContent).toContain('Workout 2 of 2')
+    expect(rows().map(r => r.dataset.kind)).toEqual(['date', 'exercise', 'later'])
+  })
+
+  it('lets the second session be reviewed and corrected on its own', () => {
+    const onPick = vi.fn()
+    render(<LogFromText onPick={onPick} onContinue={() => {}} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nZzyzx frobnicate 80x8')
+    act(() => { tabs()[1].click() })
+    expect(rows().map(r => r.dataset.kind)).toEqual(['date', 'nomatch'])
+    act(() => button('Choose exercise').click())
+    act(() => onPick.mock.calls[0][0]({ id: '0025' }))
+    expect(rows().map(r => r.dataset.kind)).toEqual(['date', 'exercise'])
+    expect(rows()[1].textContent).toContain('Barbell Bench Press')
+    // the first session is untouched by the correction
+    act(() => { tabs()[0].click() })
+    expect(rows().map(r => r.dataset.kind)).toEqual(['date', 'exercise', 'later'])
+  })
+
+  it('continues with the reviewed session only, never merged', () => {
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
+    type(host.querySelector('textarea'), text)
+    act(() => { tabs()[1].click() })
+    act(() => button('Continue').click())
+    const read = onContinue.mock.calls[0][0]
+    expect(read.sessionIndex).toBe(1)
+    expect(read.sessions).toHaveLength(2)
+    expect(read.items.map(i => i.kind)).toEqual(['date', 'exercise'])
+    expect(read.items.find(i => i.kind === 'exercise')).toMatchObject({ id: '0025' })
+    expect(read).toMatchObject({ date: '2026-09-05', chosenDate: '2026-09-05', dateChoice: 'text' })
+  })
+
+  it('a session with nothing understood in it cannot be continued, and loses nothing', () => {
+    render(<LogFromText onPick={() => {}} onContinue={() => {}} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nblah blah 3x')
+    act(() => { tabs()[1].click() })
+    expect(button('Continue').disabled).toBe(true)
+    expect(host.textContent).toContain('Nothing understood yet.')
+    act(() => { tabs()[0].click() })
+    expect(button('Continue').disabled).toBe(false)
+  })
+
+  it('a single session shows no tabs', () => {
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
+    type(host.querySelector('textarea'), 'Squat 100x5')
+    expect(host.querySelector('[data-log-text-sessions]')).toBeNull()
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ sessionIndex: 0 })
+    expect(onContinue.mock.calls[0][0].sessions).toHaveLength(1)
   })
 })
