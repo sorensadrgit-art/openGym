@@ -107,7 +107,7 @@ Phase 12 as built:
 | D12 | The masters (40+) age factors in `lib/strength-level.js` (60: 1.30, 75: 1.79) match neither the revised McCulloch table (60: 1.340, 75: 1.835) nor USA Powerlifting's 2023 masters table (60: 1.194, 75: 1.562): keep, or re-source from one of them | none (an existing feature) | Keep as is; N13 only added the Foster factors below 23 |
 | D18 | An upload address for activity files (R14): a token-scoped POST that holds a raw GPX under `DATA_DIR` until a signed-in device reads and deletes it | R14 | Not built; files are imported on the device as now |
 | D19 | Who reviews new "common mistakes" text (R11); ADR 0012 shows a guide as reviewed only with a named reviewer, and all 56 guides are drafts | R11 | Not built beyond the 56 |
-| D20 | Food, step and sleep targets (R8, R9) are the person's own numbers: empty until set, no suggested values, no colours or verdicts | R8, R9 | As proposed |
+| D20 | Food, step and sleep targets (R8, R9) are the person's own numbers: empty until set, no suggested values, no colours or verdicts | R8, R9 | **Answered 2026-12-09: as proposed** |
 
 ## Out of scope
 
