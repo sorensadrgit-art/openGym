@@ -678,6 +678,16 @@ describe('review fixes', () => {
     expect(squat.sets).toEqual([{ w: 100, r: 5 }])
   })
 
+  it('keeps the exercise open past a set-only line with an unfamiliar band', () => {
+    const S = profile({ bands: [{ id: 'b-red', name: 'Red', color: '#eb5757' }] })
+    const r = read('Band pull-apart\n15 × Red\n15 × Purple\n* keep elbows straight\n12 × Red', S)
+    const [apart] = exercises(r)
+    expect(exercises(r)).toHaveLength(1)
+    expect(apart.sets).toEqual([{ w: 0, r: 15, bands: ['b-red'] }, { w: 0, r: 12, bands: ['b-red'] }])
+    expect(apart.note).toBe('keep elbows straight')
+    expect(r.items.filter(i => i.kind === 'unknown')).toMatchObject([{ bandNames: ['Purple'] }])
+  })
+
   it('carries a file\'s "# unit: lbs" into a later session', () => {
     const r = read('# unit: lbs\n2026-01-05\nSquat 225x5\n2026-01-07\nBench 135x5', profile({ unit: 'kg' }))
     expect(r.sessions).toHaveLength(2)

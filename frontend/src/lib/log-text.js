@@ -732,11 +732,11 @@ export function readLogText(S, text, { picks, today } = {}) {
       return
     }
     // Sets with a band that is not one of yours: left out, the band named so it can be added.
-    // The exercise above it ends here, so a set-only line that follows cannot be logged against it.
-    // An explicitly named one still starts the session, so a later date opens a new one.
+    // A named one ends the exercise above it, so a set-only line that follows cannot be logged
+    // against it; a set-only one is skipped and the exercise stays open. A named one still starts
+    // the session, so a later date opens a new one.
     if (l.type === 'bands' || l.type === 'bandsets') {
-      s.cur = null
-      if (l.name) s.seen = true
+      if (l.name) { s.cur = null; s.seen = true }
       s.items.push({ at: i, text: l.line, kind: 'unknown', ...(l.name ? { name: l.name } : {}), bandNames: l.bandNames })
       return
     }
