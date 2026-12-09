@@ -96,7 +96,8 @@ import { clampIncline, inclineFits, INCLINE_MAX, INCLINE_STEP, clampLevel, level
 import { savedEntryRecords, repRecordTable, liveRecordsOn, sessionRank, sessionRankText } from './lib/set-records.js'
 import { goalOf, withExGoal, goalProgress } from './lib/ex-goals.js'
 import { goalLineText } from './components/ExGoalLine.jsx'
-import { RecordBadge } from './components/SetRecord.jsx'
+import { RecordBadge, recordKindLabel } from './components/SetRecord.jsx'
+import { motionRecordList, motionRecordValue } from './lib/motion-records.js'
 import { sessionPrs, buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
 import { refillAfter } from './lib/rotation.js'
 import { isWarmupRow, hasCompletedWork, isSideSet, blockOf } from './lib/workout-model.js'
@@ -1977,11 +1978,17 @@ function ExerciseHistory({ exId }) {
   // Records per rep count (gm-live 1.4.5, lib/set-records.js): the heaviest for 1 to 12 reps with
   // its date, and greyed beside it what the best estimated 1RM says is possible for that many.
   const repTable = h.metric === 'weight' ? repRecordTable(st, exId, { as: currentDbLoad(st, exId), formula }) : []
-  // The trophies each set of a session earned, against the sessions before it.
+  // The records of a hold, a carry or cardio (R4, lib/motion-records.js): the longest hold, the
+  // longest distance and duration and the best pace, each with the day it was first reached.
+  const motionList = motionRecordList(st, exId)
+  const motionCfg = h.sessions.find(s => s.mode === 'distance')?.target
+  // The trophies each set of a session earned, against the sessions before it: rep work, and
+  // holds, carries and cardio (R4) alike. The block goes along, wherever the session stored it,
+  // so a mobility or cool-down block (N19) earns none.
   const recsOf = s => {
     if (!liveRecordsOn(st)) return []
     const wk = st.workouts.find(x => x.id != null && x.id === s.id)
-    return wk && s.mode === 'reps' ? savedEntryRecords(st, wk, { id: exId, sets: s.sets }, { as: currentDbLoad(st, exId), formula }) : []
+    return wk ? savedEntryRecords(st, wk, { id: exId, ...(s.target ? { target: s.target } : {}), ...(s.block ? { block: s.block } : {}), sets: s.sets }, { as: currentDbLoad(st, exId), formula }) : []
   }
   const tail = s => [
     s.volume > 0 && t('Volume') + ' ' + fmtVol(s.volume, st.unit),
@@ -2008,6 +2015,7 @@ function ExerciseHistory({ exId }) {
     {h.metric === 'weight' && <ExGoalRow S={raw} exId={exId} />}
     {onRel && <div className="small dim">{relTop ? t('Heaviest set as a share of body weight, per workout') : t('Estimated 1RM as a share of body weight, per workout')}</div>}
     {repTable.length > 0 && <RepRecords rows={repTable} unit={st.unit} assisted={isAssisted(exId)} />}
+    {motionList.length > 0 && <MotionRecords rows={motionList} st={st} cfg={motionCfg} />}
     <FormVideosSection exId={exId} />
     <h4 className="sec">{h.sessions.length < h.total ? t('Last {0} sessions', h.sessions.length) : t('Sessions')}</h4>
     <div className="list">
@@ -2038,6 +2046,18 @@ function RepRecords({ rows, unit, assisted }) {
       </tr>)}</tbody>
     </table>
     {!assisted && shown.some(r => r.possible) && <div className="small dim" style={{ marginTop: 4 }}>{t('Possible: what your best estimated 1RM says you could do for that many reps.')}</div>}
+  </>
+}
+// The records of a hold, a carry or cardio in the history sheet (R4): what, how much, and when.
+function MotionRecords({ rows, st, cfg }) {
+  return <>
+    <h4 className="sec">{t('Records')}</h4>
+    <table className="reptable motion-recs">
+      <tbody>{rows.map(r => <tr key={r.mode + r.kind}>
+        <th scope="row">{recordKindLabel(r.kind)}</th>
+        <td><b className="nocap">{motionRecordValue(r, st, cfg)}</b> <span className="dim">{fmtDate(r.d, true)}</span></td>
+      </tr>)}</tbody>
+    </table>
   </>
 }
 // The goal line of the history sheet, or a way to set one; either opens the editor.

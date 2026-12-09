@@ -4605,5 +4605,26 @@ export const PT_BR_OVERRIDES = {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Repetições perdidas no último estágio. De volta para {0} × {1} com {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Repetições perdidas no último estágio. De volta para {0} × {1} com {2} {3} de ajuda.",
   "Stages": "Estágios",
+  "The same weight and reps felt harder three sessions in a row.": "O mesmo peso e as mesmas repetições pareceram mais difíceis em três sessões seguidas.",
+  "Getting harder at the same weight: {0}": "Cada vez mais difícil com o mesmo peso: {0}",
+  // When you train (R2): pt-PT's "treinas" is the European tu form.
+  "When you train": "Quando você treina",
+  "No workouts with a start time in this period.": "Nenhum treino com hora de início neste período.",
+  "Longest hold": "Isometria mais longa",
+  "Longest distance": "Maior distância",
+  "Longest duration": "Maior duração",
+  "Best pace": "Melhor ritmo",
+  "Your targets": "Suas metas",
+  "Steps a day": "Passos por dia",
+  "Sleep a night": "Sono por noite",
+  "Your own numbers. Leave a field empty to clear it.": "Seus próprios números. Deixe um campo vazio para limpá-lo.",
+  // Food targets: pt-PT says os teus/Deixa/Guardar (European); Brazilian wording is overridden here.
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Seus próprios números, mostrados ao lado dos totais do dia. Deixe um campo vazio para não ter meta.",
+  "Save targets": "Salvar metas",
+  "Month and year goals": "Metas do mês e do ano",
+  "Every month": "Todo mês",
+  "Every year": "Todo ano",
+  "All training": "Todo o treino",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Seu próprio número para um mês ou um ano: treinos, tempo, distância ou volume. Recomeça a cada novo mês ou ano.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

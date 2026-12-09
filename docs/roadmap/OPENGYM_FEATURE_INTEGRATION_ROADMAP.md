@@ -65,7 +65,7 @@ Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 | N4 | `lib/set-records.js` sessionRank, sessionRankText; workout detail | Per lift in a saved workout, with the trophies. Ruling: "#N ever" needs the top 5 and the top half. |
 | N6 | `lib/anniversaries.js`; `components/Anniversary.jsx` on the streak card | The first workout and saved weight records, a year or more ago in the last 7 days. |
 
-### Round 3 (proposed 2026-12-09, not approved)
+### Round 3 (proposed 2026-12-09; phases 12 and 13 approved and built the same day)
 
 Rounds 1 and 2 are built. Round 3 read seven more projects and what is left of the upstream backlog:
 [ROUND3_SOURCES_AUDIT.md](../research/ROUND3_SOURCES_AUDIT.md),
@@ -75,10 +75,27 @@ built until the owner approves a phase.
 
 | Phase | Items | Score | Gate | Size |
 |---|---|---|---|---|
-| 12. Read what is logged | R1 rising effort at the same load in the plateau view, R2 workouts by time of day, R4 hold and cardio records, R6 best set on a folded exercise card | 79, 76, 73, 73 | Owner approval. No new stored state | 4 × S |
-| 13. Goals and targets | R3 goals for a month or a year, R8 food targets, R9 step and sleep targets | 75, 70, 70 | Owner approval; D20 for R8 and R9; R3 is one new synced list | M, S, S |
+| 12. Read what is logged | R1 rising effort at the same load in the plateau view, R2 workouts by time of day, R4 hold and cardio records, R6 best set on a folded exercise card | 79, 76, 73, 73 | **Approved 2026-12-09, built** (table below). No new stored state | 4 × S |
+| 13. Goals and targets | R3 goals for a month or a year, R8 food targets, R9 step and sleep targets | 75, 70, 70 | **Approved 2026-12-09 with D20, built** (table below). R3 is one new synced map; R8 and R9 are plain settings | M, S, S |
 | 14. Logging and programmes | R5 log a past workout from text, R7 programme weeks by sessions done, R10 leave an exercise out of statistics | 73, 70, 68 | Owner approval. R7 keeps the calendar as the default | M, M, S |
 | 15. Waits for the owner | R11 common mistakes, R12 laps of imported runs, R13 gear, R14 upload address | 63, 63, 62, 60 | D19 for R11, D18 for R14; R12 and R13 on request only | L (review), S, M, M |
+
+Phase 12 as built:
+
+| Item | Where | Note |
+|---|---|---|
+| R1 | `lib/effort-creep.js` effortAtLoad, effortReadsOf, risingEffort; `lib/plateaus.js` effortCreepOf; `components/PlateausCard.jsx` | "Getting harder at the same weight: RIR 3 → 2 → 0" under the stalled lifts. Rulings: the last 3 sessions in a row on the plateau view's routine line; effort never eases, falls by 2 or more and ends at RIR 1 or harder; load and reps never rise; done work sets at the session's heaviest weight (no warm-ups, missed attempts, back-off sets, recovery blocks); a session with no rating there gives no signal; rep work only, assisted lifts left out; a lift already stalled is not listed twice. RPE profiles read RPE. |
+| R2 | `lib/time-of-day.js` (`daypartOf` and `DAYPARTS` moved here, re-exported by `lib/wrapped.js`); Stats, "When you train" | 24 hour bars and the parts of the day for a chosen range (3M by default), "Most often in the evening" unless two parts tie. Rulings: the workout's own start, counted only when it ended at least a minute later (Wrapped's rule); the device's clock; the list Stats already counts; hidden until 5 workouts have a start time. Known gap: a date-only CSV import with a duration gets the made-up 18:00 start and is counted. |
+| R4 | `lib/motion-records.js`; `lib/set-records.js`; `components/SetRecord.jsx`; the workout screen, saved workouts and the exercise history's Records list | Longest hold, longest distance, longest duration and best pace (seconds per km, shown per km or mile) earn trophies like rep sets. Rulings: the mode from `modeForSet`; warm-ups, open sets and recovery blocks never count, a value must be above zero; the first session of a mode is a baseline, ties are no record (rounded to a tenth); distance by speed is speed × time; carry metres never meet run metres; splits inside a run and imported activities are out. The "how close to a record" line stays rep work only. |
+| R6 | `lib/exercise-history.js` bestSetIn (bestSetFor now uses it); `views/Workout.jsx` `wl-summary` | A folded card reads "3 sets · 70×3": the count and the best set done, written by `setLabel` in the exercise's own unit. Rulings: the comparison is the history's Best set line, so both agree (heaviest then reps, least help when assisted, longest hold, longest cardio); warm-ups and missed attempts never count; recovery blocks keep the count only; nothing done reads as before. |
+
+Phase 13 as built (D20: every target is the person's own number; none is suggested, coloured or judged):
+
+| Item | Where | Note |
+|---|---|---|
+| R3 | `lib/period-goals.js`; `components/PeriodGoals.jsx` on Stats after the cardio card; `S.periodGoals`, a stamped map in `lib/sync-merge.js` and `api/sync-stamps.js` (parity test extended) | Workouts, training time, distance or volume in a calendar month or year, for all training or one activity. Rulings: one stamped entry per goal (as `exGoals`), so goals added on two devices both survive and a removal wins over an older copy; the device's local calendar; goals repeat every period, none is dated; stored as counts, minutes, km and kg, shown in the profile's units; time leaves out sessions over 6 hours (the lifetime rule), volume sums as the Stats total does (no warm-ups, missed attempts or recovery blocks), distance needs one cardio activity; the real total shows past the target and the bar stops at full, with no "met" colour. |
+| R8 | `lib/nutrition/targets.js`; `components/nutrition/FoodTargets.jsx` on Nutrition; the day's totals and the Home card | Calories, protein, carbs and fat as "1,640 / 2,200". Rulings: four plain settings (`foodTargetKcal`, `foodTargetProteinG`, `foodTargetCarbsG`, `foodTargetFatG`), stamped per key like `waterGoalMl`; each optional and empty until typed; an empty field or 0 clears that one; whole numbers, 1 to 20,000 kcal and 1 to 2,000 g; a field the browser marks invalid saves nothing; kcal only, as the diary has no kJ. Known gap: a sync arriving while a target is being typed resets the form. |
+| R9 | `lib/vital-targets.js`; `components/DailyFormCard.jsx` beside the vitals | Steps and sleep as "8,200 / 10,000" and "6 h 40 min / 7 h 30 min". Rulings: two plain settings (`stepsGoal`, `sleepGoalMin`), stamped per key; sleep stored in minutes and entered as hours and minutes, 1 minute to 16 hours; steps 1 to 150,000 (vitals' own limit); a night belongs to the day it ends on; a half-typed number saves nothing; the card shows the latest day only, so there is no count of days reached and no day without data counts as a miss. |
 
 ## Decisions for the owner
 
@@ -98,7 +115,7 @@ built until the owner approves a phase.
 | D12 | The masters (40+) age factors in `lib/strength-level.js` (60: 1.30, 75: 1.79) match neither the revised McCulloch table (60: 1.340, 75: 1.835) nor USA Powerlifting's 2023 masters table (60: 1.194, 75: 1.562): keep, or re-source from one of them | none (an existing feature) | Keep as is; N13 only added the Foster factors below 23 |
 | D18 | An upload address for activity files (R14): a token-scoped POST that holds a raw GPX under `DATA_DIR` until a signed-in device reads and deletes it | R14 | Not built; files are imported on the device as now |
 | D19 | Who reviews new "common mistakes" text (R11); ADR 0012 shows a guide as reviewed only with a named reviewer, and all 56 guides are drafts | R11 | Not built beyond the 56 |
-| D20 | Food, step and sleep targets (R8, R9) are the person's own numbers: empty until set, no suggested values, no colours or verdicts | R8, R9 | As proposed |
+| D20 | Food, step and sleep targets (R8, R9) are the person's own numbers: empty until set, no suggested values, no colours or verdicts | R8, R9 | **Answered 2026-12-09: as proposed** |
 
 ## Out of scope
 
@@ -198,5 +215,5 @@ Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).
 
-Round 3: proposed, not approved (phases 12 to 15 above, decisions D18 to D20). Phase 12 is the
-recommended start: four small read-only helpers over data openGym already holds.
+Round 3: phases 12 (R1, R2, R4, R6) and 13 (R3, R8, R9) are built. Phases 14 and 15 are proposed,
+not approved.

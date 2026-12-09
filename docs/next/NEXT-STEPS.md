@@ -7,7 +7,8 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
 `main` is at the merge of PR #238. The feature integration roadmap
 ([OPENGYM_FEATURE_INTEGRATION_ROADMAP.md](../roadmap/OPENGYM_FEATURE_INTEGRATION_ROADMAP.md)) is built:
 round 1 (O1 to O14) and round 2 (N1 to N23). What is left there is acceptance with real files and owner
-decisions, listed below. Round 3 is a proposal only: [ROUND3_OPPORTUNITY_RANKING.md](../research/ROUND3_OPPORTUNITY_RANKING.md).
+decisions, listed below. Round 3 ([ROUND3_OPPORTUNITY_RANKING.md](../research/ROUND3_OPPORTUNITY_RANKING.md)): phases 12
+and 13 are built in #241 (not merged yet); phases 14 and 15 are proposed only.
 
 **Merged from 2026-12-06 to 2026-12-09** (one line per group; the roadmap's tables say where each item lives)
 - #204, #207, #208: the research behind the roadmap (feature inventory; repository, dataset, licence and
@@ -41,7 +42,7 @@ decisions, listed below. Round 3 is a proposal only: [ROUND3_OPPORTUNITY_RANKING
   `STAGE_SCHEMES` (`lib/progression.js`, `api/coach/core/validate.js`), `blockOf` and `isRecoveryBlockEntry`
   (`lib/workout-model.js`, `api/coach/core/payload.js`), `isMissedAttempt` and `isMissedSet`, the `sum` policy's
   `sumTargetOf`.
-- New synced fields with stamps on both sync sides: `exGoals` (N3) and `vitals` (N23).
+- New synced fields with stamps on both sync sides: `exGoals` (N3) and `vitals` (N23); in #241, `periodGoals` (R3).
 - A mobility or cool-down block (N19) is no main work: volume, records, stats, the exercise history's mode and
   the month and year stories skip it. Routine variants (N21) are `routine.variants [{id, name, ex}]`; anything that
   rewrites a routine's slots (unit switch, exercise merge) must rewrite each variant's `ex` too.
@@ -49,13 +50,13 @@ decisions, listed below. Round 3 is a proposal only: [ROUND3_OPPORTUNITY_RANKING
 - No deployment is recorded after 2026-12-06 (`docs/deployment/ROLLBACK.md`): the hosted API runs #201, the MCP
   service #203 and the web app #206. Nothing from #207 on is live.
 
-**Remaining, agent-executable:** none on the roadmap. Round 3 candidates wait for the owner's approval.
+**Remaining, agent-executable:** none on the roadmap. Round 3 phases 14 and 15 wait for the owner's approval.
 
 **Remaining, owner-gated**
 - Real files to accept the importers: a Flex `graphs.csv` and a Garmin strength `.fit` (D5, for O8 and O9); a
   Health Connect export and a Gadgetbridge database (D17, for N23).
 - D12: the masters (40+) age factors match neither published table. Keep, or re-source.
-- Round 3: approve, cut or reorder its phases, and answer any new decisions it lists.
+- Round 3: approve, cut or reorder phases 14 and 15, and answer D18 and D19 (D20 is answered: as proposed).
 - The release verdict and the items in section 0a below (hosted QA, the old SSH key, production differing from
   the repo, legal text that mentions the store and watch apps, the baseline tag), plus section 3's people tasks
   (real phones, native-speaker review, the draft exercise guides, manual a11y, clips for EP10-T04).

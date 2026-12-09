@@ -1074,6 +1074,12 @@ body.chips-dragging *{cursor:inherit}
 .dfc-vital b i{font-style:normal;font-weight:400;font-size:var(--fs-footnote);color:var(--label-2)}
 .dfc-vital-s{font-size:var(--fs-caption);color:var(--label-2)}
 .dfc-src{margin-top:8px}
+.dfc-tg{margin-top:8px}
+.dfc-tg summary{cursor:pointer;color:var(--label-2)}
+.dfc-tg-b{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:8px}
+.dfc-tg-f{display:flex;flex-direction:column;gap:4px;border:0;padding:0;margin:0;min-width:0}
+.dfc-tg-f>span,.dfc-tg-f legend{font-size:var(--fs-caption);color:var(--label-2);padding:0}
+.dfc-tg-f input{width:7.5em}
 .dfc-ins{display:flex;flex-direction:column;margin-top:12px;background:var(--surface-2);border-radius:var(--r);overflow:hidden}
 .dfc-in{display:flex;align-items:center;gap:12px;padding:11px 14px}
 .dfc-in+.dfc-in{box-shadow:inset 0 .5px 0 var(--sep)}
@@ -4160,6 +4166,9 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .cardio-goal-row .cg-num{color:var(--label-2);font-variant-numeric:tabular-nums}
 .cardio-week .cardio-goal-row .pbar{grid-column:1/-1;height:5px;margin:0}
 .cardio-goal-row.met .cg-num{color:var(--win-ink)}
+/* Month and year goals (components/PeriodGoals.jsx, R3): the cardio goal rows, grouped by period. */
+.period-goals .cardio-goal-row .pbar{grid-column:1/-1;height:5px;margin:0}
+.period-goals-h{margin:12px 0 -4px}
 
 /* Plan: routines in folders (1.4.5, Q11). The folder is a quiet header that folds its routines
    away; the chevron turns with it. */
@@ -4200,6 +4209,8 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .reptable tbody th{width:3.5em;font-weight:600;color:var(--label-2)}
 .reptable td:last-child{text-align:end;white-space:nowrap}
 .reptable tr:last-child th,.reptable tr:last-child td{border-bottom:0}
+/* The records of a hold, a carry or cardio (R4): a label, not a rep count, in the first column. */
+.reptable.motion-recs tbody th{width:auto;font-weight:500}
 /* Recovery in hours (Stats → Muscles → Fatigue): each tired muscle and when it is ready again.
    One line each, the wait and the clock time in tabular figures so the column reads down. */
 .rec-etas{margin-top:12px;border-top:var(--hair) solid var(--sep);padding-top:8px}

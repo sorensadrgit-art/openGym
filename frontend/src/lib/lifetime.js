@@ -11,7 +11,7 @@ import { todayISO, fmtNum } from './format.js'
 import { t } from './i18n-core.js'
 
 // A session longer than this is a timer left running, not training: it would add a day to the hours.
-const LONGEST_MS = 6 * 3600e3
+export const LONGEST_MS = 6 * 3600e3
 
 /** { workouts, sets, hours } over the whole history. Imported sessions without a clock add no hours. */
 export function lifetimeTotals(S) {

@@ -69,7 +69,7 @@ import { hasConsent } from '../lib/coach.js'
 import { sessionNoProg, setSessionNoProg, setEntryNoProg, joinSessionNoProg } from '../lib/session-noprog.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
-import { bestSetFor } from '../lib/exercise-history.js'
+import { bestSetFor, bestSetIn } from '../lib/exercise-history.js'
 import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited, blockOf } from '../lib/workout-model.js'
 import { blockRuns, BLOCK_NAME, BLOCK_ICON } from '../lib/routine-blocks.js'
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry } from '../lib/active-workout-order.js'
@@ -82,12 +82,12 @@ import { SeasonDeco } from '../components/Seasonal.jsx'
 import { entryDbLoad, bellsIn, ownedWeightsFor, stepOwned } from '../lib/dumbbells.js'
 import { sessionGymView, gymsOf, activeGym, gymLabel, switchGym, reRoundOpenSets } from '../lib/gym-inventory.js'
 import { gymNoteFor } from '../lib/journal.js'
-import { exView, viewEntry, inEntryUnit, exUnitOf } from '../lib/ex-unit.js'
+import { exView, viewEntry, inEntryUnit, exUnitOf, exUnitTag } from '../lib/ex-unit.js'
 import { parseShorthand, applyShorthand } from '../lib/set-shorthand.js'
 import { setTrendOn, setTrendsFor, trendGlyph, trendLabel } from '../lib/set-trend.js'
 import { formulaOf } from '../lib/onerm.js'
 import { cues } from '../lib/spoken-cues.js'
-import { recordBaseline, entryRecords, recordHint, liveRecordsOn, recordHintsOn } from '../lib/set-records.js'
+import { recordBaseline, entryRecords, recordHint, liveRecordsOn, recordHintsOn, mergeKinds } from '../lib/set-records.js'
 import { RecordMark, RecordHintLine } from '../components/SetRecord.jsx'
 import { setNoteOf } from '../lib/set-notes.js'
 import { SET_TAGS, setTagOf, setTagName, withSetTag } from '../lib/set-tags.js'
@@ -394,21 +394,26 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
   const meaning = entryDbLoad(entry)
   const bestHist = bestWeightFor(H, entry.id, meaning)
   // Records on the set (lib/set-records.js): the trophy on a set the moment it is ticked, and the
-  // quiet line before the next one saying how close it is. Rep work only, and not while a saved
-  // workout is being corrected: its records are History's to show.
-  const recBase = mode === 'reps' && !editing && (liveRecordsOn(S) || recordHintsOn(S)) ? recordBaseline(H, entry.id, { as: meaning, formula: formulaOf(S) }) : null
+  // quiet line before the next one saying how close it is. Not while a saved workout is being
+  // corrected: its records are History's to show. Holds, carries and cardio have trophies too
+  // (R4, lib/motion-records.js, from the same cached baseline); the line before a set is rep work's.
+  const recBase = !editing && (liveRecordsOn(S) || (mode === 'reps' && recordHintsOn(S))) ? recordBaseline(H, entry.id, { as: meaning, formula: formulaOf(S) }) : null
   const recs = recBase && liveRecordsOn(S) ? entryRecords(entry, recBase, formulaOf(S)) : null
-  const hintAt = recBase && recordHintsOn(S) ? entry.sets.findIndex(x => !x.done && !isWarmupRow(x)) : -1
+  const hintAt = recBase && mode === 'reps' && recordHintsOn(S) ? entry.sets.findIndex(x => !x.done && !isWarmupRow(x)) : -1
   const hint = hintAt >= 0 ? (() => {
     const row = entry.sets[hintAt]
     // A per-side row is planned as one load for both sides: its first open side speaks for it.
     const side = isSideSet(row) ? (!row.sides.L.done ? row.sides.L : row.sides.R) : row
     return recordHint({ w: side.w, r: side.r }, recBase, formulaOf(S))
   })() : null
-  const recordLine = i => <>
-    {recs?.[i]?.length > 0 && <RecordMark kinds={recs[i]} assisted={recBase.assisted} />}
-    {hint && hintAt === i && <RecordHintLine hint={hint} assisted={recBase.assisted} />}
-  </>
+  // `j`: the other row of a per-side hold shown as one pair (L and R), whose trophy shows here too.
+  const recordLine = (i, j = null) => {
+    const kinds = j == null ? recs?.[i] : mergeKinds(recs?.[i], recs?.[j])
+    return <>
+      {kinds?.length > 0 && <RecordMark kinds={kinds} assisted={recBase.assisted} />}
+      {hint && hintAt === i && <RecordHintLine hint={hint} assisted={recBase.assisted} />}
+    </>
+  }
   const bestKept = (H.exWeights[entry.id] || {}).w || 0
   const best = cardio ? 0
     : bestHist > 0 && bestKept > 0 ? betterWeight(entry.id, bestHist, bestKept) : Math.max(bestHist, bestKept)
@@ -1188,7 +1193,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
           {!pairTail && bandsHere && <BandChips value={setBandsOf(s)} label={t('Bands for set {0}', setNumOf(s, i))}
             onToggle={id => mutSet(i, row => toggleSetBand(row, id))} />}
           {/* The trophy a set earned, and how close the next one is (lib/set-records.js), under its plates. */}
-          {!pairTail && recordLine(i)}
+          {!pairTail && recordLine(i, pairHead ? i + 1 : null)}
           {/* The set's own note (lib/set-notes.js): a quiet line under the row, a tap edits it. */}
           {!pairTail && setNoteOf(s) && <button type="button" className="setnote-line" aria-label={t('Edit note') + ': ' + setNoteOf(s)}
             onClick={() => setNoteSheet(entryIdx, i, isWarmupRow(s) ? t('Warm-up') : t('Set {0}', setNumOf(s, i)))}>
@@ -1712,6 +1717,13 @@ function ActiveWorkout() {
     return () => cancel(frame)
   }, [workoutView])
 
+  // A folded card's best set as its label, null when none is done (lib/exercise-history.js
+  // bestSetIn). One pass over that entry's sets, and only for the cards that are folded.
+  const foldedBest = stored => {
+    const en = viewEntry(S, stored)
+    const set = bestSetIn(en)
+    return set ? setLabel(en.id, set, en.target, speedUnitOf(S)) + exUnitTag(S, en.id) : null
+  }
   const total = setUnitsTotal(A.entries)
   const done = setsDoneActive(A)
   // The volume so far (#774), in the header every layout shares. It shows from the first second
@@ -2377,7 +2389,7 @@ function ActiveWorkout() {
   const cheerRecord = (idx, i) => {
     const st = useStore.getState().S
     const e = st.active?.entries?.[idx]
-    if (!e || !liveRecordsOn(st) || modeAt(idx) !== 'reps') return
+    if (!e || !liveRecordsOn(st)) return
     const formula = formulaOf(st)
     const kinds = entryRecords(e, recordBaseline(sessionHistory(st), e.id, { as: entryDbLoad(e), formula }), formula)[i] || []
     if (!kinds.length) return
@@ -2821,10 +2833,15 @@ function ActiveWorkout() {
                 to fix a number, without making it the current exercise. */}
             {isCollapsed ? <button type="button" className="wl-summary" aria-expanded="false" title={t('Show the sets')}
               onClick={() => setUnitOpen(u.join('-'), true)}>
-              {u.map(idx => <span key={idx} className="row between" style={{ gap: 8 }}>
-                <span className={exerciseNameClass(exOr(A.entries[idx].id))} style={{ fontWeight: 600 }}>{exerciseNameFor(exOr(A.entries[idx].id))}</span>
-                <span className="tag acc nocap"><Icon name="check" />{t('{0} sets', A.entries[idx].sets.length)}</span>
-              </span>)}
+              {u.map(idx => {
+                // The best set done, after the count (R6): "3 sets · 100×5", written as the history
+                // and the Best set line write it, in the exercise's own unit (lib/ex-unit.js).
+                const best = foldedBest(A.entries[idx])
+                return <span key={idx} className="row between" style={{ gap: 8 }}>
+                  <span className={exerciseNameClass(exOr(A.entries[idx].id))} style={{ fontWeight: 600 }}>{exerciseNameFor(exOr(A.entries[idx].id))}</span>
+                  <span className="tag acc nocap"><Icon name="check" />{t('{0} sets', A.entries[idx].sets.length)}{best && <> · <bdi dir={isoDir(best)}>{best}</bdi></>}</span>
+                </span>
+              })}
             </button> : multi ? (
               <div className="ss-card">
                 <div className="ss-hd" style={{ justifyContent: 'space-between' }}>

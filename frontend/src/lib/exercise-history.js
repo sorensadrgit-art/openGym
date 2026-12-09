@@ -1,5 +1,5 @@
 import { metricEntriesForExercise, metricRowsForEntry, bestWeightForEntry, completedRepsOf, modeOf, workoutAt, countsWarmups } from './history.js'
-import { completedVolumeOf, isWarmupRow, isRecoveryBlockEntry, blockOf } from './workout-model.js'
+import { completedVolumeOf, isWarmupRow, isRecoveryBlockEntry, blockOf, isMissedAttempt } from './workout-model.js'
 import { bestSetOf } from './onerm.js'
 import { beatsWeight } from './exercises.js'
 import { currentDbLoad, historyAs, volumeFactor, workoutAs } from './dumbbells.js'
@@ -121,15 +121,7 @@ export function exerciseHistory(S, exId, { limit = HISTORY_SESSIONS } = {}) {
  * Returns { d, set, target } or null.
  */
 export function bestSetFor(S, exId, mode = modeOf({ id: exId }), as) {
-  const keys = s => mode === 'cardio' ? [Number(s.min) || 0, Number(s.speed) || 0]
-    : mode === 'time' ? [Number(s.sec) || 0, Number(s.w) || 0]
-      : mode === 'distance' ? [Number(s.w) || 0, Number(s.m) || 0]
-      : [Number(s.w) || 0, Number(s.r) || 0]
-  const better = (a, b) => {
-    const [a1, a2] = keys(a), [b1, b2] = keys(b)
-    if (a1 !== b1) return mode === 'reps' ? beatsWeight(exId, a1, b1) : a1 > b1
-    return a2 > b2
-  }
+  const better = betterSet(exId, mode)
   // One pass over the history as it is stored, with no copy and no sort: this runs on every
   // render of every exercise card while the line shows the best set, and every stepper tap
   // re-renders them all, so sorting a long imported history each time was the cost of a tap.
@@ -150,4 +142,42 @@ export function bestSetFor(S, exId, mode = modeOf({ id: exId }), as) {
     }
   }
   return best && { d: best.d, set: best.set, target: best.target }
+}
+
+// Is set `a` better than set `b` of this exercise, in `mode`? The one "best" of bestSetFor and
+// bestSetIn: the heavier load (the least help on an assistance machine), then the more reps; a
+// hold by its seconds, then its load; cardio by its minutes, then its speed; a carry by its load,
+// then its metres. An exercise never loaded comes down to its reps.
+function betterSet(exId, mode) {
+  const keys = s => mode === 'cardio' ? [Number(s.min) || 0, Number(s.speed) || 0]
+    : mode === 'time' ? [Number(s.sec) || 0, Number(s.w) || 0]
+      : mode === 'distance' ? [Number(s.w) || 0, Number(s.m) || 0]
+      : [Number(s.w) || 0, Number(s.r) || 0]
+  return (a, b) => {
+    const [a1, a2] = keys(a), [b1, b2] = keys(b)
+    if (a1 !== b1) return mode === 'reps' ? beatsWeight(exId, a1, b1) : a1 > b1
+    return a2 > b2
+  }
+}
+
+/**
+ * The best set done in one entry of the workout, for its folded card (R6): "4 sets · 100×5".
+ * The same "best" as the Best set line (bestSetFor), over today's sets instead of the log, so
+ * the two never disagree about which set is the better one. Only done work sets count: no
+ * warm-up, and no missed attempt (0 reps), which the working weight leaves out as well
+ * (finish-workout.js). A back-off set is a work set and simply loses to the heavier top set; a
+ * drop-set counts by its main set, its drops following it in the label. A per-side set is
+ * compared by its row (the heavier side, the reps of both), and read back as the card writes it.
+ * A tie keeps the set done first. A mobility or cool-down block (N19) has none, as it has no
+ * Best set line. Returns the set row itself (for setLabel), or null when nothing is done yet.
+ */
+export function bestSetIn(entry, mode = modeOf({ ...(entry?.target || {}), id: entry?.id })) {
+  if (!entry || isRecoveryBlockEntry(entry)) return null
+  const better = betterSet(entry.id, mode)
+  let best = null
+  for (const set of metricRowsForEntry(entry, mode)) {
+    if (isMissedAttempt(set, entry.target) || (best && !better(set, best))) continue
+    best = set
+  }
+  return best
 }

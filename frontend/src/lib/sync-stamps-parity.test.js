@@ -146,6 +146,24 @@ describe('what the server stamps holds in the merge', () => {
   })
 })
 
+describe('your own goals for a month or a year (periodGoals, R3)', () => {
+  it('are a stamped map per goal on both sides, never one setting stamped whole', () => {
+    expect(S.STAMPED_MAPS).toContain('periodGoals')
+    expect(S.highestStamp({ periodGoals: { g: { _ts: 77 } } })).toBe(highestStamp({ periodGoals: { g: { _ts: 77 } } }))
+    const prev = { _ts: 1, periodGoals: { g: { period: 'month', metric: 'workouts', target: 16, _ts: 1 } } }
+    const next = clone(prev); next.periodGoals.g.target = 20
+    expect(stampEdits(prev, next, 5).edited?.periodGoals).toBeUndefined()
+  })
+  it('an older app that does not know them keeps them through its push, and through the merge', () => {
+    const T = 1_800_000_000_000
+    const cur = { _ts: T, unit: 'kg', workouts: [], restSec: 90, periodGoals: { g: { period: 'year', metric: 'volume', target: 500000, _ts: T } } }
+    const old = clone(cur); delete old.periodGoals; old.restSec = 120; old._ts = T + 9000
+    S.stampPut(cur, old, { overRead: true, now: T + 9000 })
+    expect(old.periodGoals).toEqual(cur.periodGoals)
+    for (const m of [mergeStates(cur, old), mergeStates(old, cur)]) expect(m.periodGoals).toEqual(cur.periodGoals)
+  })
+})
+
 describe('the write ids are no setting', () => {
   it('neither a change nor a restored backup stamps them', () => {
     const prev = { _ts: 1, _wid: 'a', _wids: ['x'], restSec: 90 }
