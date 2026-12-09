@@ -1789,7 +1789,9 @@ function EquipmentCard({ S, update }) {
    old state and keep everything, which is the safe side. Then this device keeps only the files a
    stash refers to: another account's changes kept here are not this reset's to delete.
    The files waiting at the upload address (R14) go as well, at once: brought in after the reset,
-   they would put back runs the person just wiped. The address itself stays. */
+   they would put back runs the person just wiped. The address itself stays. If this request
+   fails (offline), every later check deletes files older than the reset instead
+   (lib/activity-inbox-run.js). */
 async function clearMediaAfterReset(signedIn) {
   const st = useStore.getState()
   if (signedIn && st.config?.activity_uploads) await api('/api/inbox/clear', { method: 'POST', body: '{}' }).catch(() => {})

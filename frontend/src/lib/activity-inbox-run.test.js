@@ -148,7 +148,9 @@ describe('Reset everything while a check is running (R14)', () => {
   // What the store's resetEverything does to this copy: a fresh profile with a new reset stamp.
   const reset = () => { store.S = { unit: 'kg', bodyweight: [], measurements: [], workouts: [], resetAt: Date.now() } }
   const waiting = () => {
-    server.files = [{ id: id('a'), kind: 'gpx', size: 400, received: 1 }, { id: id('b'), kind: 'gpx', size: 400, received: 2 }]
+    // Sent after any reset in these tests (a file older than the reset is deleted, see below).
+    const later = Date.now() + 60000
+    server.files = [{ id: id('a'), kind: 'gpx', size: 400, received: later }, { id: id('b'), kind: 'gpx', size: 400, received: later + 1 }]
     server.blobs[id('a')] = gpx('2026-12-01T07:00:00Z')
     server.blobs[id('b')] = gpx('2026-12-02T07:00:00Z', 'Evening run')
   }
@@ -184,6 +186,19 @@ describe('Reset everything while a check is running (R14)', () => {
     expect(await checkInbox({ force: true })).toBeNull()
     expect(Object.keys(store.S.activities || {})).toHaveLength(0)
     expect(server.deleted).toEqual([])
+  })
+
+  it('files that reached the server before the last reset are deleted, not brought in (the reset could not clear them)', async () => {
+    store.S.resetAt = 5000
+    server.files = [{ id: id('a'), kind: 'gpx', size: 400, received: 4000 }, { id: id('b'), kind: 'gpx', size: 400, received: 6000 }]
+    server.blobs[id('a')] = gpx('2026-12-01T07:00:00Z')
+    server.blobs[id('b')] = gpx('2026-12-02T07:00:00Z')
+    const r = await checkInbox({ force: true })
+    expect(r.collected).toEqual([id('b')])
+    expect(Object.keys(store.S.activities)).toHaveLength(1)
+    expect(server.deleted.map(d => d.id).sort()).toEqual([id('a'), id('b')])
+    expect(server.deleted.find(d => d.id === id('a')).headers).toEqual({ 'X-OpenGym-Account': 'u1' })
+    expect(inboxStatus().files).toEqual([])
   })
 
   it('the next check after the reset looks again and works as usual', async () => {

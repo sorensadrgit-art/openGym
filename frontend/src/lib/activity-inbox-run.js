@@ -85,7 +85,17 @@ export function checkInbox({ force = false, now = Date.now() } = {}) {
       const view = await getInbox()
       if (userId() !== account) return null
       if (current() !== account) return dropped()
-      const files = Array.isArray(view?.files) ? view.files : []
+      // Files that reached the server before the profile's last reset belong to what was wiped.
+      // The reset asks the server to clear them, but that request can fail (offline, or the
+      // server's config not loaded yet), and the reset may have been made on another device: so
+      // every check deletes them instead of bringing them in. `received` is the server's clock,
+      // `resetAt` the resetting device's; a file sent in the seconds of a skew is the cost.
+      const all = Array.isArray(view?.files) ? view.files : []
+      const stale = mark ? all.filter(f => Number(f.received) <= mark) : []
+      for (const f of stale) { try { await discardFile(f.id, account) } catch { /* tried again next check */ } }
+      if (userId() !== account) return null
+      if (current() !== account) return dropped()
+      const files = stale.length ? all.filter(f => !stale.includes(f)) : all
       const unit = useStore.getState().S?.unit === 'lb' ? 'lb' : 'kg'
       const res = await collectInbox(files, {
         account,
