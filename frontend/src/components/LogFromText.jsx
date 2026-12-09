@@ -50,14 +50,21 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
   const today = todayISO()
   const proposed = session.proposedDate || null
   const conflict = session.dateConflict || null
-  // One choice per session, kept when another tab is opened. Only that session's own parsed
-  // dates start it again: switching tabs used to discard a correction or a chosen day.
+  // One choice per session, kept when another tab is opened and when other sessions are
+  // removed or reordered: each session is matched by what it says, not by its position, so a
+  // correction follows its session to another index. Two sessions saying the same thing keep
+  // their own choices by their order among the identical ones. Only that session's own parsed
+  // dates start it again.
   const dateKey = [proposed, (conflict || []).join(','), session.date].join('|')
+  const sessionSig = s => [s.name, s.date, s.note, s.items.map(i => i.text).join('\n')].join('|')
+  const sigs = read.sessions.map(sessionSig)
+  const sigKey = (v, i) => v + '#' + sigs.slice(0, i).filter(x => x === v).length
+  const mySig = sigKey(sessionSig(session), safeSel)
   const [dateChoices, setDateChoices] = useState({})
-  const stored = dateChoices[safeSel]
-  if (!stored || stored.key !== dateKey) setDateChoices(u => ({ ...u, [safeSel]: { key: dateKey, choice: null, fix: '' } }))
+  const stored = dateChoices[mySig]
+  if (!stored || stored.key !== dateKey) setDateChoices(u => ({ ...u, [mySig]: { key: dateKey, choice: null, fix: '' } }))
   const dateUi = stored && stored.key === dateKey ? stored : { key: dateKey, choice: null, fix: '' }
-  const setDateUi = updater => setDateChoices(u => ({ ...u, [safeSel]: updater(dateUi) }))
+  const setDateUi = updater => setDateChoices(u => ({ ...u, [mySig]: updater(dateUi) }))
   const fix = dateUi.fix || ''
   const dateChoice = proposed ? (dateUi.choice || 'text') : (fix ? 'text' : 'picked')
   const chosenDate = dateChoice === 'text' ? (fix || proposed || null) : null
@@ -75,7 +82,7 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
     const p = s.proposedDate || null
     const c = s.dateConflict || null
     const key = [p, (c || []).join(','), s.date].join('|')
-    const st = dateChoices[k]
+    const st = dateChoices[sigKey(sessionSig(s), k)]
     const ui = st && st.key === key ? st : { key, choice: null, fix: '' }
     const f = ui.fix || ''
     const choice = p ? (ui.choice || 'text') : (f ? 'text' : 'picked')

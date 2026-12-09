@@ -256,6 +256,21 @@ describe('several sessions in one text (A05)', () => {
     expect(onContinue.mock.calls[0][0]).toMatchObject({ sessionIndex: 0 })
     expect(onContinue.mock.calls[0][0].sessions).toHaveLength(1)
   })
+
+  // Review finding: correcting a later session's day and then removing an earlier session from
+  // the text used to discard the correction, because the choice was looked up by array index.
+  it('keeps the second session’s corrected day when the first session is removed from the text', async () => {
+    const { pickDate } = await import('./DateField.test-util.js')
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nBench 80x8')
+    act(() => { tabs()[1].click() })
+    expect(pickDate(host.querySelector('[data-log-text-date] [data-datefield]'), '2026-09-04')).toBe(true)
+    type(host.querySelector('textarea'), '2026-09-05\n\nBench 80x8')
+    expect(host.textContent).toContain(fmtDate('2026-09-04', true, true))
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'text', chosenDate: '2026-09-04' })
+  })
 })
 
 describe('several sessions logged at once (A05 continuation)', () => {
