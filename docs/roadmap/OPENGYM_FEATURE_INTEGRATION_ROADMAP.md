@@ -123,7 +123,7 @@ Phase 15 as built (R11 is held: D19 has no reviewer, so no new "common mistakes"
 | D4 | Wording: "Wave (percentage of training max)", with "5/3/1-style" in help text only | O12 | As proposed |
 | D5 | Provide Flex and Garmin export files that may be committed as fixtures | Phase 6 | O8 and O9 are built but not accepted until a real Flex `graphs.csv` and a real Garmin strength `.fit` read as expected |
 | D6 | Web Bluetooth heart rate | none (out of scope) | Stays out; it was removed on 2026-12-06 |
-| D7 | List `fit-file-parser` (MIT, already shipped inside sports-lib) as a direct frontend dependency, so O9 can read FIT set messages | O9 | **Answered 2026-12-08: yes**, pinned to the 6.2.7 already in the lockfile |
+| D7 | List `fit-file-parser` (MIT, already shipped inside sports-lib) as a direct frontend dependency, so O9 can read FIT set messages | O9 | **Answered 2026-12-08: yes**, pinned to the 6.2.7 already in the lockfile; since N23 (D16) a dev dependency only, the app reads FIT with `lib/fit-decode.js` |
 | D8 | `lib/strength-level.js` thresholds are rounded from strengthlevel.com's tables: keep, re-source from published research, or replace | none (an existing feature) | Keep as is; add no more third-party standards |
 | D9 | Friends between two profiles on one server (a feed, as LiftLog does with end-to-end encryption) | Out of round 2 | Out |
 | D10 | Show BMR, daily energy and waist ratios (N16), which reads as health guidance | N16 | **Answered 2026-12-08: the owner asked to build it**, labelled as estimates with no advice, ranges or verdicts (N16 built, below) |

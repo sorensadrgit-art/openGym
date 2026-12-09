@@ -109,7 +109,7 @@ Pull requests are gated by `.github/workflows/test.yml`. A release is the Docker
 - **`components/`**: shared UI (charts, modals, timers, media).
 - **`locales/`**: one i18n pack per language, keyed by the English string (`lib/i18n.js`,
   `i18n-core.js`). A new `t()` string goes into every pack; pt-BR inherits from pt and has a
-  fingerprint test (`scripts/pt-br-inheritance-fingerprint.mjs`).
+  fingerprint test (`frontend/scripts/pt-br-inheritance-fingerprint.mjs`).
 
 ### API (`api/server.js`)
 
@@ -188,7 +188,8 @@ tool.
 
 ## Guidelines from CONTRIBUTING.md worth knowing before changing code
 
-- **Dependency-light is a hard constraint.** Frontend: React + Router + Zustand. `api/`: three
+- **Dependency-light is a hard constraint.** Frontend: React + Router + Zustand at the core, plus
+  `three`, `echarts`, `motion`, `@mediapipe/tasks-vision`, `jsqr` and `lean-qr` for specific screens. `api/`: three
   dependencies. New dependencies are a hard sell either side.
 - Don't commit `data/`. Don't add or replace anything in `catalogue/media/`.
 - Training-logic changes (progression, 1RM, session read-back) need a unit test in `src/lib`

@@ -512,9 +512,9 @@ renders from, so the screen cannot drift from the payload — are:
 
 Before the first request that would send anything to an AI provider, the app asks once: a sheet
 that names the provider (OpenAI, Anthropic, Google Gemini, or the host of a compatible endpoint),
-lists what goes there (the categories above plus whatever you type to the Coach) and says whether
-it goes straight from the phone with your key or through your openGym server to the provider its
-admin picked. "Not now" sends nothing. The intake's own consent screen names the same provider
+lists what goes there (the categories above plus whatever you type to the Coach) and says that it
+goes through your openGym server to the provider its admin picked (the app itself never calls a
+provider, see [On the phone](#on-the-phone)). "Not now" sends nothing. The intake's own consent screen names the same provider
 and list, so agreeing there counts as this yes and a first-timer is asked once. The answer is kept on that device, per provider and host
 (`frontend/src/lib/coach-consent.js`), so pointing the Coach somewhere else asks again; the Coach
 menu's **AI data sharing** (and Settings → AI Coach on the phone) lists what was allowed and takes

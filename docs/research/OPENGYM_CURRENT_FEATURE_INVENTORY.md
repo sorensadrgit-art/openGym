@@ -163,7 +163,7 @@ the state document plus its sync stamp and merge rule, not a SQL migration.
 | Capability | Status | Evidence |
 |---|---|---|
 | Job kinds: plan/create, review, debrief, ask, adapt (mid-workout) | IMPLEMENTED | `api/coach/jobs.js`, `api/coach/core/pipeline.js`, `lib/coach-adapt.js`; `api/coach/prompts/create.md` constrains model-backed weekly plans by days, session time, equipment, limitations and working weights; `CoachChat.jsx` previews and imports them. A separate deterministic constraint solver is a proposed addition, not a missing create-plan flow. |
-| Providers: Anthropic, OpenAI, Gemini, OpenRouter, OpenAI-compatible/Ollama, Azure; CLI adapters | IMPLEMENTED, UNVERIFIED with real providers in hosted QA | `api/coach/core/providers.js`, `api/coach/adapters/*`, `api/test/adapters*.test.js` |
+| Providers: Anthropic, OpenAI, Gemini, OpenRouter, OpenAI-compatible (Ollama, Azure and other compatible hosts); CLI adapters | IMPLEMENTED, UNVERIFIED with real providers in hosted QA | `api/coach/core/providers.js`, `api/coach/adapters/*`, `api/test/adapters*.test.js` |
 | Output validated against schemas; plan validator shared with the app | IMPLEMENTED | `api/coach/core/schemas.js`, `validate.js`, `api/test/coach-schemas.test.js` |
 | Deterministic logic kept separate (app computes, Coach proposes, user approves) | IMPLEMENTED | `lib/coach-adapt.js`, preview/approve in `components/CoachActions.jsx` |
 | Consent, budgets, quota guidance | IMPLEMENTED | `components/CoachConsentSheet.jsx`, `api/budgets.js`, `api/consent.js` |
