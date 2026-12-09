@@ -62,7 +62,6 @@ describe('the recap card on Home', () => {
     useStore.setState(s => ({ S: { ...s.S, weekStart: 1, workouts: [bench('2026-10-20'), bench('2026-10-22')] } }))
   })
   it('is not a button: its text names the action in reading order, and the × is a sibling', () => {
-  it('is not a button: its text is, named by the words on it, and the × is a sibling', () => {
     const host = render(<RecapHomeCard S={useStore.getState().S} />)
     const card = host.querySelector('.recap-card')
     expect(card.getAttribute('role')).toBeNull()
