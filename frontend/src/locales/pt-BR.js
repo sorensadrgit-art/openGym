@@ -4629,5 +4629,15 @@ export const PT_BR_OVERRIDES = {
   // Programme weeks by sessions: pt-PT says falhada, à tua espera, segura-a and repete-se (European); Brazilian wording is overridden here.
   "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Sessões por semana: {0}. Uma semana termina quando elas forem feitas, em qualquer dia, então uma sessão perdida fica esperando por você. Pausar congela a contagem.",
   "Week {0} runs once more.": "A semana {0} vai se repetir mais uma vez.",
+  "Log from text": "Registrar a partir de texto",
+  "One exercise per line, like “Squat 140x5x3” or “Bench 80x8, 80x7”. A workout copied as text reads back too.": "Um exercício por linha, como “Squat 140x5x3” ou “Bench 80x8, 80x7”. Um treino copiado como texto também pode ser lido.",
+  "No exercise matched “{0}”. Choose one or it’s left out.": "Nenhum exercício corresponde a “{0}”. Escolha um ou a linha fica de fora.",
+  "More than one exercise matches “{0}”. Choose one or it’s left out.": "Mais de um exercício corresponde a “{0}”. Escolha um ou a linha fica de fora.",
+  "Choose exercise": "Escolher exercício",
+  "No sets found. Left out.": "Nenhuma série encontrada. Fica de fora.",
+  "Used as the workout’s name.": "Usado como nome do treino.",
+  "Left out.": "Fica de fora.",
+  "Not understood. Left out.": "Não entendido. Fica de fora.",
+  "Nothing understood yet.": "Nada entendido ainda.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

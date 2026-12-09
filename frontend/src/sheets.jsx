@@ -123,6 +123,8 @@ import { buildCombinedEntries, deriveSessionName } from './lib/session-merge.js'
 import { BASE_VARIANT, hasVariants, nextVariant, routineAs, variantOf, variantsOf } from './lib/routine-variants.js'
 import { leadEntries } from './lib/leftovers.js'
 import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, sessionHistory } from './lib/backfill.js'
+import { logTextEntries } from './lib/log-text.js'
+import LogFromText from './components/LogFromText.jsx'
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout-date.js'
 import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing } from './lib/session-edit.js'
 import { stampWorkout } from './lib/sync-merge.js'
@@ -4715,20 +4717,32 @@ function LogPastWorkout({ initial, close }) {
     ...st.routines.map(r => ({ value: r.id, label: r.name })),
   ]
 
-  const go = replaceId => {
+  // `fromText`: what Log from text read (lib/log-text.js); its exercises replace the routine's.
+  const go = (replaceId, fromText) => {
     close()
-    const routineIds = routineId === PLANNED_DAY ? planned.map(r => r.id) : routineId ? [routineId] : []
-    beginBackfill({ iso: date, time, durationMin: Math.max(1, dur), routineIds, replaceId })
+    const routineIds = fromText ? [] : routineId === PLANNED_DAY ? planned.map(r => r.id) : routineId ? [routineId] : []
+    beginBackfill({ iso: date, time, durationMin: Math.max(1, dur), routineIds, replaceId, fromText })
   }
-  const submit = () => {
-    if (!date || date > today) { toast(t('Pick a day up to today')); return }
-    if (!(dur >= 1)) { toast(t('Enter how long it took (at least 1 minute).')); return }
-    if (dur > MAX_DURATION_MIN) { toast(t('That’s more than a day. Keep it to 24 hours or less.')); return }
-    if (endsInFuture(date, time, dur)) { toast(t('That’s still in the future. Try an earlier start.')); return }
-    const existing = workoutsOn(st, date)
-    if (!existing.length) { go(null); return }
+  const valid = () => {
+    if (!date || date > today) { toast(t('Pick a day up to today')); return false }
+    if (!(dur >= 1)) { toast(t('Enter how long it took (at least 1 minute).')); return false }
+    if (dur > MAX_DURATION_MIN) { toast(t('That’s more than a day. Keep it to 24 hours or less.')); return false }
+    if (endsInFuture(date, time, dur)) { toast(t('That’s still in the future. Try an earlier start.')); return false }
+    return true
+  }
+  const submit = fromText => {
+    if (!valid()) return
+    const existing = workoutsOn(S(), date)
+    if (!existing.length) { go(null, fromText); return }
     ui().openSheet(c => <SameDayChoice iso={date} existing={existing} close={c}
-      onReplace={id => { c(); go(id) }} onAdd={() => { c(); go(null) }} />, { kind: 'center' })
+      onReplace={id => { c(); go(id, fromText) }} onAdd={() => { c(); go(null, fromText) }} />, { kind: 'center' })
+  }
+  // R5: the day, start and length as above, the exercises from text. The text sheet opens over
+  // this one, so backing out of it comes back here with the date as it was.
+  const fromText = () => {
+    if (!valid()) return
+    ui().openSheet(c => <LogFromText onContinue={read => { c(); submit(read) }}
+      onPick={cb => { const picker = exercisePicker(ex => { picker.close(); cb(ex) }, { title: t('Choose exercise'), actionIcon: 'check' }) }} />)
   }
 
   return <>
@@ -4744,7 +4758,9 @@ function LogPastWorkout({ initial, close }) {
     <div style={{ height: 8 }} />
     <SelectRow icon="dumbbell" title={t('Routine')} value={routineId} options={options} onChange={setRoutineId} />
     <div style={{ height: 18 }} />
-    <Button variant="primary" onClick={submit}>{t('Continue')}</Button>
+    <Button variant="primary" onClick={() => submit(null)}>{t('Continue')}</Button>
+    <div style={{ height: 8 }} />
+    <Button variant="ghost" icon="note" onClick={fromText}>{t('Log from text')}</Button>
   </>
 }
 // Three ways out when the day already has a workout. Replacing with several on that day means
@@ -4778,18 +4794,25 @@ export function logPastWorkoutSheet(initial) {
 // top-level routineId. One routine from the picker, or every routine of a missed combined day.
 // Only from the history before that day (historyAsOf): a session logged later must not hand its
 // progression back to the day it skipped.
-function beginBackfill({ iso, time, durationMin, routineIds, replaceId }) {
+// `fromText` (Log from text, R5): the exercises read from the text, each built as a freestyle
+// add and every set ticked (lib/log-text.js logTextEntries), with the text's heading as the name
+// and its closing lines as the note. Nothing is saved until Finish, as for any session.
+function beginBackfill({ iso, time, durationMin, routineIds, replaceId, fromText }) {
   const st = S()
   const start = backfillStart(iso, time)
   const past = historyAsOf(st, { d: iso, start, replaceId })
   // A routine with variants trains the one up next as of that day (lib/routine-variants.js).
-  const { entries, routineIds: rids, routines, variants } = buildCombinedEntries(past, routineIds || [], { day: iso })
+  const { entries, routineIds: rids, routines, variants } = fromText
+    ? { entries: logTextEntries(past, fromText.items), routineIds: [], routines: [], variants: {} }
+    : buildCombinedEntries(past, routineIds || [], { day: iso })
   update(s => {
     s.active = {
       id: uid(), d: iso, start,
       routineIds: rids,
       ...(Object.keys(variants).length ? { variants } : {}),
-      name: routines.length ? deriveSessionName(routines.map(r => r.name)) : t('Freestyle'),
+      name: fromText?.name || (routines.length ? deriveSessionName(routines.map(r => r.name)) : t('Freestyle')),
+      ...(fromText?.name ? { customName: true } : {}),
+      ...(fromText?.note ? { note: fromText.note } : {}),
       bw: null, cur: 0, entries,
       backfill: { durationMin, replaceId: replaceId || null },
       // Same layout snapshot as a live session (see beginWorkout).
