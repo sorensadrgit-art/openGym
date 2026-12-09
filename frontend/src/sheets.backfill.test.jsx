@@ -247,6 +247,26 @@ describe('log a past workout', () => {
       expect(prs[0].toLowerCase()).toContain('bench')
     })
 
+    // A03: a day written in the text is the day the workout is logged on once the preview
+    // confirms it, and the same-day question is asked about that day, not the picked one.
+    it('logs on the day the text names, once the preview confirms it', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {} } }))
+      fromText('2020-01-02', '2020-03-04\n\nSquat 140x5x3')
+      const A = useStore.getState().S.active
+      expect(A.d).toBe('2020-03-04')
+      expect(new Date(A.start).getHours()).toBe(18)
+      expect(useStore.getState().S.workouts.map(w => w.id)).toEqual(['old'])
+    })
+
+    it('asks about the day the text names when that day already has a workout', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {}, workouts: [{ id: 'other', d: '2020-03-04', start: 1, end: 2, name: 'Other', entries: [], prs: [] }] } }))
+      fromText('2020-01-02', '2020-03-04\n\nSquat 140x5x3')
+      const prompt = mountTopSheet()
+      expect(prompt.textContent).toContain('There is already a workout on that day.')
+      act(() => { button(prompt, 'Add as second workout').click() })
+      expect(useStore.getState().S.active.d).toBe('2020-03-04')
+    })
+
     it('asks about a day that already has a workout first, as Continue does', () => {
       fromText(todayISO(), 'Squat 100x5')
       const prompt = mountTopSheet()

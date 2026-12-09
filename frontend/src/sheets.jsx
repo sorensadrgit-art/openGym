@@ -4753,30 +4753,33 @@ function LogPastWorkout({ initial, close }) {
   ]
 
   // `fromText`: what Log from text read (lib/log-text.js); its exercises replace the routine's.
-  const go = (replaceId, fromText) => {
+  const go = (replaceId, fromText, iso = date) => {
     close()
     const routineIds = fromText ? [] : routineId === PLANNED_DAY ? planned.map(r => r.id) : routineId ? [routineId] : []
-    beginBackfill({ iso: date, time, durationMin: Math.max(1, dur), routineIds, replaceId, fromText })
+    beginBackfill({ iso, time, durationMin: Math.max(1, dur), routineIds, replaceId, fromText })
   }
-  const valid = () => {
-    if (!date || date > today) { toast(t('Pick a day up to today')); return false }
+  const valid = (iso = date) => {
+    if (!iso || iso > today) { toast(t('Pick a day up to today')); return false }
     if (!(dur >= 1)) { toast(t('Enter how long it took (at least 1 minute).')); return false }
     if (dur > MAX_DURATION_MIN) { toast(t('That’s more than a day. Keep it to 24 hours or less.')); return false }
-    if (endsInFuture(date, time, dur)) { toast(t('That’s still in the future. Try an earlier start.')); return false }
+    if (endsInFuture(iso, time, dur)) { toast(t('That’s still in the future. Try an earlier start.')); return false }
     return true
   }
-  const submit = fromText => {
-    if (!valid()) return
-    const existing = workoutsOn(S(), date)
-    if (!existing.length) { go(null, fromText); return }
-    ui().openSheet(c => <SameDayChoice iso={date} existing={existing} close={c}
-      onReplace={id => { c(); go(id, fromText) }} onAdd={() => { c(); go(null, fromText) }} />, { kind: 'center' })
+  // A03: a day written in the text, once the person confirms it in the preview, is the day the
+  // workout is logged on; the picked day stays the default when the text names none. The same
+  // checks (up to today, not in the future, already a workout on that day) run against it.
+  const submit = (fromText, iso = date) => {
+    if (!valid(iso)) return
+    const existing = workoutsOn(S(), iso)
+    if (!existing.length) { go(null, fromText, iso); return }
+    ui().openSheet(c => <SameDayChoice iso={iso} existing={existing} close={c}
+      onReplace={id => { c(); go(id, fromText, iso) }} onAdd={() => { c(); go(null, fromText, iso) }} />, { kind: 'center' })
   }
   // R5: the day, start and length as above, the exercises from text. The text sheet opens over
   // this one, so backing out of it comes back here with the date as it was.
   const fromText = () => {
     if (!valid()) return
-    ui().openSheet(c => <LogFromText onContinue={read => { c(); submit(read) }}
+    ui().openSheet(c => <LogFromText onContinue={read => { c(); submit(read, read?.chosenDate || date) }}
       onPick={cb => { const picker = exercisePicker(ex => { picker.close(); cb(ex) }, { title: t('Choose exercise'), actionIcon: 'check' }) }} />)
   }
 
