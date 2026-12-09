@@ -1,6 +1,6 @@
 // Responsive & layout acceptance (Phase C3):
-// Verifies Home, Library, Workout (active), History, Settings across 8 viewports
-// (320x640 .. 1920x1080 + landscape 844x390) for horizontal overflow, primary-control
+// Verifies Home, Plan, Library, Workout (active), Progress, History, Settings across 9 viewports
+// (320x640 .. 2560x1440 + landscape 844x390) for horizontal overflow, primary-control
 // visibility/hit-testing, dialog fit, mid-workout resize state retention, RTL (ar) layout,
 // prefers-reduced-motion compliance, and 200% zoom usability.
 import { mkdirSync } from 'node:fs'
@@ -29,6 +29,7 @@ const VIEWPORTS = [
   { name: '1024x768', width: 1024, height: 768 },
   { name: '1440x900', width: 1440, height: 900 },
   { name: '1920x1080', width: 1920, height: 1080 },
+  { name: '2560x1440', width: 2560, height: 1440 },
   { name: '844x390', width: 844, height: 390 },
 ]
 
@@ -36,12 +37,28 @@ const WORKOUT_CONTROLS = ['[data-tour="workout-more"]', '[data-tour="finish"]', 
 
 const SCREENS = [
   {
+    key: 'plan',
+    route: '/plan',
+    ready: page => page.locator('.iv-plan h1'),
+    controls: ['.iv-plan-more > summary', '[data-tour="plan-week"] .plan-day'],
+    tabs: true,
+    dialogTrigger: page => page.locator('[data-tour="plan-week"] .plan-day').first(),
+  },
+  {
     key: 'home',
     route: '/home',
     ready: page => page.locator('.iv-home h1'),
     controls: ['[data-tour="settings-gear"]', '[data-tour="today"]'],
     tabs: true,
     dialogTrigger: page => page.locator('.wday.today'),
+  },
+  {
+    key: 'progress',
+    route: '/stats',
+    ready: page => page.locator('.iv-stats h1'),
+    controls: ['.iv-stats-primary .btn', '[data-tour="stats-records"] .ex-pick .lrow'],
+    tabs: true,
+    dialogTrigger: page => page.locator('[data-tour="stats-records"] .ex-pick .lrow').first(),
   },
   {
     key: 'library',
@@ -84,10 +101,10 @@ const SHOT_DIR = join(process.cwd(), 'e2e-results', 'responsive')
 
 const BARBELL_SQUAT_ID = '0043'
 
-async function seedResponsiveState(page, lang = 'en') {
+async function seedResponsiveState(page, lang = 'en', hasActive = true) {
   // Start one guest document with all its layout fixtures. Rapid reloads while the previous
   // document was still booting cancelled same-origin config/session fetches in WebKit.
-  await seedOnNextLoad(page, ({ sq, lang, logged }) => {
+  await seedOnNextLoad(page, ({ sq, lang, logged, hasActive }) => {
     localStorage.setItem('gym_guest', '1')
     localStorage.setItem('gym_tour_v1', JSON.stringify({ done: 1 }))
     const s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}')
@@ -117,10 +134,121 @@ async function seedResponsiveState(page, lang = 'en') {
     s.langAuto = false
     s.theme = 'dark'
     s.gifSize = 'off'
+    s.modules = { ...(s.modules || {}), nutrition: true }
+    if (!hasActive) delete s.active
     localStorage.setItem('gym_state_v1', JSON.stringify(s))
-  }, { sq: BARBELL_SQUAT_ID, lang, logged: workout(1, BARBELL_SQUAT_ID, 3) })
+  }, { sq: BARBELL_SQUAT_ID, lang, logged: workout(1, BARBELL_SQUAT_ID, 3), hasActive })
   await page.goto('/#/home')
 }
+
+for (const viewport of [PHONE, { width: 1440, height: 900 }]) {
+  test.describe(`Home ordering ${viewport.width}px`, () => {
+    test.use({ viewport, screen: viewport })
+    test('the heading and training action precede the optional nutrition card', async ({ page }) => {
+      await seedResponsiveState(page)
+      const header = page.locator('.iv-home > .hdr')
+      const training = page.locator('.iv-home-training')
+      const nutrition = page.locator('.nutrition-card')
+      await expect(header).toBeVisible()
+      await expect(training).toBeVisible()
+      await expect(nutrition).toBeVisible()
+      const order = await page.evaluate(() => {
+        const header = document.querySelector('.iv-home > .hdr')
+        const training = document.querySelector('.iv-home-training')
+        const nutrition = document.querySelector('.nutrition-card')
+        return {
+          headingBeforeTraining: !!(header.compareDocumentPosition(training) & Node.DOCUMENT_POSITION_FOLLOWING),
+          trainingBeforeNutrition: !!(training.compareDocumentPosition(nutrition) & Node.DOCUMENT_POSITION_FOLLOWING),
+          headingBottom: header.getBoundingClientRect().bottom,
+          trainingTop: training.getBoundingClientRect().top,
+          nutritionTop: nutrition.getBoundingClientRect().top,
+        }
+      })
+      expect(order.headingBeforeTraining).toBe(true)
+      expect(order.trainingBeforeNutrition).toBe(true)
+      expect(order.trainingTop).toBeGreaterThanOrEqual(order.headingBottom - 1)
+      expect(order.nutritionTop).toBeGreaterThanOrEqual(order.trainingTop - 1)
+    })
+  })
+}
+
+for (const viewport of [PHONE, { width: 768, height: 1024 }]) {
+  test.describe(`Back preview ${viewport.width}px`, () => {
+    test.use({ viewport, screen: viewport })
+    test('the page keeps its position when the preview becomes the current page', async ({ page }) => {
+      await seedResponsiveState(page)
+      await openRoute(page, '/settings')
+      await expect(page.locator('.sp-root-title')).toBeVisible()
+      await page.evaluate(async () => { await document.fonts.ready; window.scrollTo(0, 0) })
+      await afterLayout(page)
+      const original = await page.locator('.sp-root-title').boundingBox()
+
+      await openRoute(page, '/settings/units')
+      const back = page.locator('.page:not(.under) [data-back="/settings"]')
+      await expect(back).toBeVisible()
+      // Navigation clears any old preview in a passive effect; let that route commit finish
+      // before sending the gesture's first event, as a rendered user gesture would do.
+      await afterLayout(page)
+      await page.evaluate(() => window.dispatchEvent(new CustomEvent('opengym:back-preview', { detail: { path: '/settings' } })))
+      const under = page.locator('#app > .page.under')
+      await expect(under.locator('.sp-root-title')).toBeAttached()
+      await expect(under).toHaveAttribute('aria-hidden', 'true')
+      await expect(under).toHaveAttribute('inert', '')
+      await afterLayout(page)
+      const preview = await under.locator('.sp-root-title').evaluate(el => el.getBoundingClientRect().toJSON())
+      expect(Math.abs(preview.x - original.x), 'preview horizontal position').toBeLessThanOrEqual(1)
+      expect(Math.abs(preview.y - original.y), 'preview vertical position').toBeLessThanOrEqual(1)
+
+      // Exercise the same commit event and existing back button as edge-swipe-back.js.
+      await page.evaluate(() => window.dispatchEvent(new CustomEvent('opengym:back-preview', { detail: { commit: '/settings' } })))
+      await back.click()
+      await expect(page).toHaveURL(/#\/settings$/)
+      await expect(under).toHaveCount(0)
+      await afterLayout(page)
+      const promoted = await page.locator('.sp-root-title').boundingBox()
+      expect(Math.abs(promoted.x - preview.x), 'promoted horizontal position').toBeLessThanOrEqual(1)
+      expect(Math.abs(promoted.y - preview.y), 'promoted vertical position').toBeLessThanOrEqual(1)
+    })
+  })
+}
+
+test('Home keeps its position when returning from the toolbar-free first plan question', async ({ page }) => {
+  await seedResponsiveState(page, 'en', false)
+  const heading = page.locator('.iv-home h1')
+  await expect(heading).toBeVisible()
+  await page.evaluate(async () => { await document.fonts.ready; window.scrollTo(0, 0) })
+  await afterLayout(page)
+  const original = await heading.boundingBox()
+
+  await openRoute(page, '/start')
+  await expect(page.locator('.iv-quiz-q')).toHaveText('What do you want most?')
+  await expect(page.locator('[data-app-navigator]')).toHaveCount(0)
+  const back = page.locator('.page:not(.under) [data-back="/home"]')
+  await expect(back).toBeVisible()
+  await afterLayout(page)
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('opengym:back-preview', { detail: { path: '/home' } })))
+  const under = page.locator('#app > .page.under')
+  await expect(under.locator('.iv-home h1')).toBeAttached()
+  await afterLayout(page)
+  const preview = await under.locator('.iv-home h1').evaluate(el => el.getBoundingClientRect().toJSON())
+  expect(Math.abs(preview.x - original.x), 'Home preview horizontal position').toBeLessThanOrEqual(1)
+  expect(Math.abs(preview.y - original.y), 'Home preview vertical position').toBeLessThanOrEqual(1)
+  await expect(page.locator('.iv-app-toolbar.is-measuring')).toHaveAttribute('aria-hidden', 'true')
+  await expect(page.locator('[data-app-navigator]')).not.toBeVisible()
+  await expect(page.locator('[data-app-navigator]')).toHaveAttribute('tabindex', '-1')
+  await page.keyboard.press('Control+k')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('opengym:back-preview', { detail: { commit: '/home' } })))
+  await back.click()
+  await expect(page).toHaveURL(/#\/home$/)
+  await expect(under).toHaveCount(0)
+  await expect(page.locator('[data-app-navigator]')).toBeVisible()
+  await afterLayout(page)
+  const promoted = await heading.boundingBox()
+  expect(Math.abs(promoted.x - preview.x), 'Home promoted horizontal position').toBeLessThanOrEqual(1)
+  expect(Math.abs(promoted.y - preview.y), 'Home promoted vertical position').toBeLessThanOrEqual(1)
+})
 
 async function assertNoOverflowAndControlsHitTestable(page, selectors, checkTabbar, viewport) {
   await afterLayout(page)

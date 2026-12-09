@@ -19,11 +19,11 @@
 /* ---------------------------------------------------------------- tokens -- */
 :root {
   /* surfaces — dark is the default */
-  --bg:        #000000;
-  --bg-el:     #0e0e10;   /* elevated backdrop (sheets, bars) */
-  --surface:   #1c1c1e;   /* card / grouped-list fill */
-  --surface-2: #2c2c2e;   /* pressed + nested fill */
-  --surface-3: #3a3a3c;   /* controls (segmented track, switch off) */
+  --bg:        #08090b;
+  --bg-el:     #101216;   /* elevated backdrop (sheets, bars) */
+  --surface:   #17191d;   /* card / grouped-list fill */
+  --surface-2: #22252a;   /* pressed + nested fill */
+  --surface-3: #30343b;   /* controls (segmented track, switch off) */
   /* Things that float over the page (the tour bubble, a dialog, the rest timer, a chart's tooltip,
      the back-to-top button): one step lighter than a card and edged with a hairline of light, so
      in the dark theme they read as lifted rather than as one more card under a shadow you cannot
@@ -115,6 +115,17 @@
   /* TabBar.jsx replaces this with the rendered height, safe-area padding included. */
   --tabbar-height:calc(88px + var(--sab));
   --rest-bar-height:72px;
+
+  /* Universal layout: one source for the shell, workspace, reading views and fixed actions.
+     Breakpoints in adaptive.css change available space, never the persisted workout state. */
+  --iv-content-max:1440px;
+  --iv-workspace-max:1120px;
+  --iv-reading-max:720px;
+  --iv-grid-gap:16px;
+  --iv-sidebar-width:240px;
+  --iv-nav-offset:0px;
+  --iv-gutter:16px;
+  --iv-control-min:44px;
 }
 
 :root[data-theme="light"] {
@@ -4845,14 +4856,7 @@ button.ex-num:not(:disabled):active{transform:scale(var(--press-scale-sm))}
 .text-big .today-row .ttl,.text-big .item .tt{-webkit-line-clamp:4}
 .text-big .item .tt,.text-big .item .ss{white-space:normal}
 .text-big .chips:not(.wchips){flex-wrap:wrap;overflow:visible;touch-action:auto}
-/* Today on a wide screen (release pass): the cards flow into two columns instead of a 640 px
-   strip in the middle of a monitor. Columns, not a grid, so cards of different heights pack
-   without gaps; the DOM order (and what a screen reader reads) stays the phone's. */
-@media (min-width:1240px){
-  #app .narrow.iv-home{max-width:1040px;columns:2;column-gap:16px}
-  #app .narrow.iv-home>*{break-inside:avoid}
-  #app .narrow.iv-home>.hdr{column-span:all}
-}
+/* Today's responsive grid lives in adaptive.css. Cards follow DOM order across each row. */
 /* First time on an exercise (release pass): the hint sits where "Last time" would. */
 .firsttime{margin:0 0 6px;line-height:1.35;color:var(--label-2)}
 .firsttime-find{margin:0 0 8px}

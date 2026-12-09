@@ -1,0 +1,63 @@
+{
+  "baselineCommit": "6750dde06abb44872ad07de51be8197a43890738",
+  "node": "24.22.3",
+  "browser": "Chromium 158.0.8127.0",
+  "runtime": "temporary @sparticuz/chromium 158.0.1; application dependency files unchanged",
+  "fixture": "Synthetic buildDemoState profile generated once and reused; no real user data",
+  "theme": "dark",
+  "accent": "ironvane",
+  "locale": "en",
+  "viewports": [
+    [
+      320,
+      740
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1920,
+      1080
+    ],
+    [
+      2560,
+      1440
+    ]
+  ],
+  "screens": [
+    "home",
+    "plan",
+    "library",
+    "stats"
+  ],
+  "checks": {
+    "captureTestsPassed": 7,
+    "screenshots": 28,
+    "horizontalOverflow": 0,
+    "externalRequests": 0,
+    "uncaughtPageErrors": 0,
+    "licensedMediaResponses": 0
+  },
+  "media": "All exercise-media, exercise-photos and exercise-demos requests intercepted with the repository media-safe fixture; CSP media-src none; service workers, tracing and video off",
+  "limits": [
+    "Chromium only; browser and viewport emulation, not physical phones or foldable hinges",
+    "Layout capture is separate from full E2E/a11y acceptance",
+    "Browser binary supplied by temporary QA runtime because normal browser CDN download returned 403"
+  ],
+  "fixtureFile": "../fixture.json",
+  "fixtureSha256": "25195bf75ea0be088244078e127f46311543b3978a5161e3a2616a6cf49b31d5",
+  "buildIndexSha256": "264fd4a13fe8c709feca639d2c85465be93f3b8c4e8ef29456beb362b42235bf"
+}

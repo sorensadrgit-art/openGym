@@ -197,7 +197,6 @@ export default function Home() {
   const splitDay = apartSessions.length > 1
 
   return <div className="narrow iv-home">
-    {isOn(S, 'nutrition') && <NutritionHomeCard S={S} nav={nav} />}
     <div className="hdr">
       <SeasonDeco spot="header-bats" />
       {/* The page's own name, as the tab bar and the sidebar call it: the brand is already in the
@@ -207,7 +206,7 @@ export default function Home() {
     </div>
     <TrainerNotice />
 
-    <div className="card">
+    <div className="card iv-home-training">
       {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}
       {progChip && <button type="button" className="chip ichip prog-chip" onClick={() => nav('/plan/programmes')}><Icon name="calendar" /><span>{progChip}</span></button>}
       {/* A coach week runs by order, not by weekday, so its progress row stands in for the
@@ -294,6 +293,8 @@ export default function Home() {
       <SeasonDeco spot="home-hero" />
     </div>
 
+    {isOn(S, 'nutrition') && <NutritionHomeCard S={S} nav={nav} />}
+
     {/* A profile with no plan yet meets the way to get one first, before anything else on Home (EP22). */}
     {!S.routines.length && !S.active && (
       <div className="card">
@@ -321,9 +322,6 @@ export default function Home() {
     )}
 
     <AskCoach level={experienceOf(S)} />
-
-    {/* Ironvane: tap your photo or the drawn body where you want to get stronger (Settings → Modules). */}
-    {on('bodyfocus') && <BodyFocus />}
 
     {/* Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home. */}
     <RecapHomeCard S={S} />
@@ -419,5 +417,9 @@ export default function Home() {
     </div>
       // Motivation off: no streak card, but the weekly sets line it carried keeps a card of its own.
       : S.homeMuscleSets === true && <div className="card wsets-solo"><WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?focus=weekly-muscle')} /></div>}
+
+    {/* Exploration follows today's training and its feedback. The same optional picker and
+        personal photo controls remain available, without pushing the dashboard below the fold. */}
+    {on('bodyfocus') && <BodyFocus />}
   </div>
 }

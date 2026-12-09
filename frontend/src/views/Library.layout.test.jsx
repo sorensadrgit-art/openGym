@@ -58,6 +58,28 @@ beforeEach(() => {
 afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) }) })
 
 describe('approved Library layout', () => {
+  it('continues a directory query and keeps selected exercises when another query arrives', () => {
+    const page = searchRequest => <MemoryRouter><Library searchRequest={searchRequest} /></MemoryRouter>
+    const host = render(page({ query: 'bench press' }))
+    const input = host.querySelector('#iv-library-search')
+    expect(input.value).toBe('bench press')
+    const selected = rows(host)[0].querySelector('.tt').textContent
+    expect(selected).toMatch(/bench.*press/i)
+    act(() => select(rows(host)[0]).click())
+    act(() => mounted.at(-1).render(page({ query: '  cable row  ' })))
+    expect(input.value).toBe('cable row')
+    expect(primary(host)).not.toBeNull()
+    act(() => primary(host).click())
+    expect(addToRoutineSheet).toHaveBeenCalledTimes(1)
+    expect(addToRoutineSheet.mock.calls[0][0].n).toBe(selected)
+  })
+
+  it('ignores malformed directory queries without disturbing the normal search field', () => {
+    const host = render(<MemoryRouter><Library searchRequest={{ query: { unexpected: true } }} /></MemoryRouter>)
+    expect(host.querySelector('#iv-library-search').value).toBe('')
+    expect(rows(host).length).toBeGreaterThan(0)
+  })
+
   it('has a labelled search, one main action, and no icon-only row Add buttons', () => {
     const host = render()
     expect(host.querySelector('h1').textContent).toBe('Library')

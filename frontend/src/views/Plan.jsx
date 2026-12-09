@@ -217,12 +217,12 @@ export default function Plan() {
     </button>}
     {view === 'routines'
       ? <Routines S={S} update={update} nav={nav} />
-      : <><TodayExercises S={S} nav={nav} start={(S.active || canStart) && <div className="iv-plan-start">
+      : <div className="iv-plan-workspace"><TodayExercises S={S} nav={nav} start={(S.active || canStart) && <div className="iv-plan-start">
           {/* In the page, under the session it starts: the tab bar's Start stays the one floating
               action, and nothing here can sit under a rest timer. */}
           <Button variant="tinted" icon="play" aria-label={S.active ? t('Resume workout') : t('Start today’s workout')} onClick={startToday}>
             {S.active ? t('Resume workout') : t('Start today’s workout')}</Button></div>} />
-        <Schedule S={S} update={update} nav={nav} mode={mode} /></>}
+        <div className="iv-plan-schedule"><Schedule S={S} update={update} nav={nav} mode={mode} /></div></div>}
   </div>
 }
 
