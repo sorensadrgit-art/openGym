@@ -228,9 +228,14 @@ function readSides(s, ctx) {
     sides[key] = { ...side, done: true }
   }
   if (!sides.L && !sides.R) return null
-  // A hold per side is a row for each side, tagged for the session (history.js buildSets); a side
-  // not done is left out, there being no undone row in what is logged.
-  if (mode === 'time') return { mode: 'time', meaning: null, side: true, rows: [sides.L, sides.R].filter(Boolean) }
+  // A hold per side is a row for each side, tagged for the session (history.js buildSets). A side
+  // not done stays as an unchecked placeholder, so the pairing survives: without it two sets with
+  // the same side skipped read as two adjacent rows for one side, and the row count halves the
+  // sets a saved routine counts (history.js setsFromRows). No duration is guessed for it.
+  if (mode === 'time') {
+    const rows = ['L', 'R'].map(key => sides[key] || { sec: 0, w: 0, side: key, done: false })
+    return { mode: 'time', meaning: null, side: true, rows }
+  }
   for (const key of ['L', 'R']) if (!sides[key]) sides[key] = { w: 0, r: 0, done: false }
   const row = { w: Math.max(sides.L.w, sides.R.w), r: sides.L.r + sides.R.r, sides, ...(failure ? { failure: true } : {}) }
   return { mode: 'reps', meaning: null, side: true, rows: [row] }
@@ -466,10 +471,13 @@ function readSets(text, ctx, colon) {
     ? readTraindown(text, ctx, !ctx.bodyweight) || readList(text, ctx)
     : readList(text, ctx) || readTraindown(text, ctx, false)
 }
-// Whether the text is sets for some exercise, before it is known which: 'reps' for sets of reps
-// or a hold, 'other' for cardio or a carry only (which a line of a note can end in), else false.
+// Whether the text is sets for some exercise, before it is known which: 'reps' for sets of reps,
+// 'other' for a hold, cardio or a carry (which a line of a note can end in), else false.
 function looksLikeSets(text, colon, base) {
-  if ([false, true].some(bodyweight => readSets(text, { ...base, unit: 'kg', to: 'kg', bodyweight }, colon))) return 'reps'
+  for (const bodyweight of [false, true]) {
+    const sets = readSets(text, { ...base, unit: 'kg', to: 'kg', bodyweight }, colon)
+    if (sets) return sets.mode === 'time' ? 'other' : 'reps'
+  }
   return readCardio(text) || readCarry(text, { unit: 'kg', to: 'kg' }) ? 'other' : false
 }
 // Whether the text is sets with a band that is not one of yours: the names, else null. Both
@@ -725,8 +733,10 @@ export function readLogText(S, text, { picks, today } = {}) {
     }
     // Sets with a band that is not one of yours: left out, the band named so it can be added.
     // The exercise above it ends here, so a set-only line that follows cannot be logged against it.
+    // An explicitly named one still starts the session, so a later date opens a new one.
     if (l.type === 'bands' || l.type === 'bandsets') {
       s.cur = null
+      if (l.name) s.seen = true
       s.items.push({ at: i, text: l.line, kind: 'unknown', ...(l.name ? { name: l.name } : {}), bandNames: l.bandNames })
       return
     }
@@ -824,9 +834,10 @@ export function logTextEntries(S, items) {
     let sets
     if (it.mode === 'time') {
       // Per side, each hold is a left and a right row (history.js buildSets); sides written out
-      // ("L 0:30 · R 0:45") keep their tags and their own durations.
+      // ("L 0:30 · R 0:45") keep their tags and their own durations. A side skipped in the text
+      // stays unchecked, so the pair it belongs to is still a pair.
       sets = it.sets.flatMap(s => {
-        const row = { sec: s.sec, w: s.w || 0, done: true, ...failure(s) }
+        const row = { sec: s.sec, w: s.w || 0, done: s.done !== false, ...failure(s) }
         if (!it.side) return [row]
         if (s.side === 'L' || s.side === 'R') return [{ ...row, side: s.side }]
         return [{ ...row, side: 'L' }, { ...row, side: 'R' }]

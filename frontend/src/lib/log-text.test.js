@@ -4,7 +4,7 @@ import { workoutText } from './workout-text.js'
 import { convertExact, EXACT_STORE } from './units.js'
 import { EXIDX } from './exercises.js'
 import { _setLangState, exerciseNameFor } from './i18n-core.js'
-import { setsDone } from './history.js'
+import { setsDone, setsFromRows } from './history.js'
 import { setKnownBands } from './bands.js'
 import { fmtDate } from './format.js'
 import de from '../exercise-names/de.js'
@@ -136,6 +136,15 @@ describe('cardio, carries, rest-pause, sides and bands', () => {
   it('a note that ends in a distance or a time stays a note', () => {
     const r = read('Squat 100x5\nfelt easy for 30 min')
     expect(exercises(r)[0].note).toBe('felt easy for 30 min')
+  })
+
+  it('a note that ends in seconds stays a note, keeping the sets around it', () => {
+    const r = read('Squat 100x5\nRest 30 seconds\n* belt on\n100x4')
+    const [squat] = exercises(r)
+    expect(squat.sets).toEqual([{ w: 100, r: 5 }, { w: 100, r: 4 }])
+    expect(squat.note).toBe('Rest 30 seconds\nbelt on')
+    expect(r.items.some(i => i.name === 'Rest')).toBe(false)
+    expect(logTextEntries(profile(), r.items).map(e => e.id)).toEqual(['0043'])
   })
 })
 
@@ -647,6 +656,16 @@ describe('several sessions in one text (A05)', () => {
     expect(logTextEntries(S, r.sessions[0].items).map(e => e.id)).toEqual(['0043'])
     expect(logTextEntries(S, r.sessions[1].items).map(e => e.id)).toEqual(['0025'])
   })
+
+  it('an unknown band still starts the session, so the next date opens a new one', () => {
+    const S2 = profile({ bands: [{ id: 'b-red', name: 'Red', color: '#eb5757' }] })
+    const r = read('2026-09-03\nBand pull-apart 15 \u00d7 Purple\n2026-09-05\nSquat 100x5', S2, { today: TODAY })
+    expect(r.sessions).toHaveLength(2)
+    expect(r.sessions[1]).toMatchObject({ date: '2026-09-05', proposedDate: '2026-09-05' })
+    expect(r.sessions[0].items.filter(i => i.kind === 'unknown')).toMatchObject([{ bandNames: ['Purple'] }])
+    expect(logTextEntries(S2, r.sessions[0].items)).toEqual([])
+    expect(logTextEntries(S2, r.sessions[1].items).map(e => e.id)).toEqual(['0043'])
+  })
 })
 
 // Review findings on PR #245: an unfamiliar band must not leave the exercise above it open, and a
@@ -666,5 +685,17 @@ describe('review fixes', () => {
     const second = r.sessions[1].items.filter(i => i.kind === 'exercise')
     expect(first[0].sets[0].w).toBeCloseTo(lb(225), 3)
     expect(second[0].sets[0].w).toBeCloseTo(lb(135), 3)
+  })
+
+  it('keeps a skipped timed side as an unchecked placeholder, so two sets stay two', () => {
+    const r = read('Side plank L 0:30 · R –, L 0:40 · R –')
+    const [entry] = logTextEntries(profile(), r.items)
+    expect(entry.sets).toEqual([
+      { sec: 30, w: 0, done: true, side: 'L' },
+      { sec: 0, w: 0, done: false, side: 'R' },
+      { sec: 40, w: 0, done: true, side: 'L' },
+      { sec: 0, w: 0, done: false, side: 'R' },
+    ])
+    expect(setsFromRows(entry.target, entry.sets.length)).toBe(2)
   })
 })
