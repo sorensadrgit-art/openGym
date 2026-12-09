@@ -6124,4 +6124,12 @@ export default {
   "Every year": "Kasmet",
   "All training": "Visos treniruotės",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Jūsų pačių skaičius mėnesiui ar metams: treniruotės, laikas, atstumas ar tūris. Su kiekvienu nauju mėnesiu ar metais skaičiuojama iš naujo.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "Skaičiuoti savaites pagal",
+  "Calendar": "Kalendorius",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Treniruočių per savaitę: {0}. Savaitė baigiasi, kai jos atliktos, bet kuriomis dienomis, todėl praleista treniruotė jūsų palauks. Pauzė ją sustabdo.",
+  "Sessions done: {0} of {1}": "Atlikta treniruočių: {0} iš {1}",
+  "Next week is week {0} again.": "Kitą savaitę vėl bus {0} savaitė.",
+  "Repeat week {0}": "Kartoti {0} savaitę",
+  "Week {0} runs once more.": "{0} savaitė bus kartojama dar kartą.",
 }

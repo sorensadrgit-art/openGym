@@ -6136,4 +6136,12 @@ export default {
   "Every year": "Minden évben",
   "All training": "Minden edzés",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "A saját számod egy hónapra vagy egy évre: edzések, idő, táv vagy volumen. Minden új hónappal vagy évvel újraindul.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "Hetek számolása",
+  "Calendar": "Naptár",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Edzések hetente: {0}. Egy hét akkor ér véget, amikor megvannak, bármelyik napon, így egy kihagyott edzés megvár. A szünet megállítja.",
+  "Sessions done: {0} of {1}": "Elvégzett edzések: {0} / {1}",
+  "Next week is week {0} again.": "Jövő héten újra ez jön: {0}. hét.",
+  "Repeat week {0}": "Ismétlés: {0}. hét",
+  "Week {0} runs once more.": "Még egyszer: {0}. hét.",
 }

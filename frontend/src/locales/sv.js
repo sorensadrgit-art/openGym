@@ -6180,4 +6180,12 @@ export default {
   "Every year": "Varje år",
   "All training": "All träning",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Ditt eget tal för en månad eller ett år: pass, tid, distans eller volym. Det börjar om med varje ny månad eller nytt år.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "Räkna veckor efter",
+  "Calendar": "Kalender",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Pass per vecka: {0}. En vecka tar slut när de är gjorda, vilka dagar som helst, så ett missat pass väntar på dig. En paus håller den kvar.",
+  "Sessions done: {0} of {1}": "Gjorda pass: {0} av {1}",
+  "Next week is week {0} again.": "Nästa vecka är vecka {0} igen.",
+  "Repeat week {0}": "Upprepa vecka {0}",
+  "Week {0} runs once more.": "Vecka {0} körs en gång till.",
 }

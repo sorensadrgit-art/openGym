@@ -6099,4 +6099,12 @@ export default {
   "Every year": "Mỗi năm",
   "All training": "Mọi buổi tập",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Con số của riêng bạn cho một tháng hoặc một năm: buổi tập, thời gian, quãng đường hoặc tổng khối lượng. Bắt đầu lại với mỗi tháng hoặc năm mới.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "Tính tuần theo",
+  "Calendar": "Lịch",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Số buổi mỗi tuần: {0}. Một tuần kết thúc khi các buổi đã xong, vào bất kỳ ngày nào, nên buổi bị lỡ sẽ chờ bạn. Tạm dừng sẽ giữ nguyên nó.",
+  "Sessions done: {0} of {1}": "Buổi đã xong: {0} / {1}",
+  "Next week is week {0} again.": "Tuần sau lại là tuần {0}.",
+  "Repeat week {0}": "Lặp lại tuần {0}",
+  "Week {0} runs once more.": "Tuần {0} sẽ chạy thêm một lần.",
 };

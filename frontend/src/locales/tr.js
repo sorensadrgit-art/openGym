@@ -6133,4 +6133,12 @@ export default {
   "Every year": "Her yıl",
   "All training": "Tüm antrenmanlar",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Bir ay ya da bir yıl için kendi sayın: antrenman, süre, mesafe ya da hacim. Her yeni ay ya da yılla yeniden başlar.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "Haftaları neye göre say",
+  "Calendar": "Takvim",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Haftada seans: {0}. Bir hafta, seanslar yapıldığında biter, hangi günde olursa olsun; kaçırdığın bir seans seni bekler. Ara vermek onu bekletir.",
+  "Sessions done: {0} of {1}": "Yapılan seanslar: {0} / {1}",
+  "Next week is week {0} again.": "Gelecek hafta yine {0}. hafta.",
+  "Repeat week {0}": "{0}. haftayı tekrarla",
+  "Week {0} runs once more.": "{0}. hafta bir kez daha.",
 }

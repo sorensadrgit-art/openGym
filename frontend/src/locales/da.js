@@ -6073,4 +6073,12 @@ export default {
   "Every year": "Hvert år",
   "All training": "Al træning",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Dit eget tal for en måned eller et år: pas, tid, distance eller volumen. Det starter forfra med hver ny måned eller hvert nyt år.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "Tæl uger efter",
+  "Calendar": "Kalender",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Træninger om ugen: {0}. En uge slutter, når de er gennemført, uanset hvilke dage, så en mistet træning venter på dig. En pause holder den.",
+  "Sessions done: {0} of {1}": "Gennemførte træninger: {0} af {1}",
+  "Next week is week {0} again.": "Næste uge er uge {0} igen.",
+  "Repeat week {0}": "Gentag uge {0}",
+  "Week {0} runs once more.": "Uge {0} kører én gang til.",
 }

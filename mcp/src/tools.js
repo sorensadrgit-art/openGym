@@ -22,7 +22,7 @@ import { loadOfWorkouts, rankOf, levelsOf } from '../../frontend/src/lib/muscles
 import { policyFor, profileRule, maxRpeOf } from '../../frontend/src/lib/progression.js'
 import { layoffGapOf } from '../../frontend/src/lib/layoff.js'
 import { buildSessionEntries, startsFromLast } from '../../frontend/src/lib/session-start.js'
-import { programmesOf, programmeStatus, programmeRoutineIds } from '../../frontend/src/lib/programmes.js'
+import { programmesOf, programmeStatus, programmeRoutineIds, advanceOf } from '../../frontend/src/lib/programmes.js'
 import { readingsOf, dailyModeOf } from '../../frontend/src/lib/weigh-ins.js'
 import { setVideosOf, setVideoCount } from '../../frontend/src/lib/set-videos.js'
 
@@ -722,7 +722,7 @@ export const previewSession = {
 /** get_programme — the programmes saved, and where the running one stands (#159). */
 export const getProgramme = {
   name: 'get_programme',
-  description: 'Show the user\'s programmes: routines run as a block of 1 to 16 calendar weeks, each week with optional targets (a %1RM per exercise, an RPE per exercise or for the whole week, a deload week). `running` is the one in progress, or null: its current week (1-based) of how many, whether it is paused or done, and this week\'s targets. While one runs, its schedule IS the user\'s weekday plan or rotation (get_week_plan shows it), and preview_session already opens sessions at its targets. `programmes` lists every saved one with its schedule and weeks. Targets are keyed by exercise id, or by "routineId:exerciseId" for one routine only.',
+  description: 'Show the user\'s programmes: routines run as a block of 1 to 16 weeks, each week with optional targets (a %1RM per exercise, an RPE per exercise or for the whole week, a deload week). A programme\'s `advance` says how its weeks move on: `calendar` (each calendar week, the default) or `sessions` (a week ends once the sessions it asks for are done, on any days, so a missed session waits). `running` is the one in progress, or null: its current week (1-based) of how many, whether it is paused or done, this week\'s targets, and by sessions how many of this week\'s are done (`sessions_done` of `sessions_per_week`). While one runs, its schedule IS the user\'s weekday plan or rotation (get_week_plan shows it), and preview_session already opens sessions at its targets. `programmes` lists every saved one with its schedule and weeks. Targets are keyed by exercise id, or by "routineId:exerciseId" for one routine only.',
   schema: {},
   handler: () => {
     const S = getState()
@@ -745,9 +745,12 @@ export const getProgramme = {
         paused: st.paused, done: st.done, round: st.cycle, started_on: st.run.startedOn,
         extra_pct_1rm: Number(st.run.bump) || 0,
         this_week: st.current ? weekOut(st.current) : null,
+        advance: st.advance,
+        ...(st.sessions ? { sessions_done: st.sessions.done, sessions_per_week: st.sessions.of } : {}),
+        ...(st.again ? { repeats_next_week: true } : {}),
       } : null,
       programmes: programmesOf(S).map(p => ({
-        id: p.id, name: p.name, weeks: p.weeks.length,
+        id: p.id, name: p.name, weeks: p.weeks.length, advance: advanceOf(p),
         schedule: p.sequence
           ? { kind: 'rotation', sequence: p.sequence.map(id => (id === 'rest' ? 'rest' : nameOf(id))) }
           : { kind: 'weekdays', days: Object.fromEntries(Object.entries(p.days || {}).map(([d, ids]) => [DAY_NAMES[d], ids.map(nameOf).filter(Boolean)])) },

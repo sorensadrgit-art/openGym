@@ -6133,4 +6133,12 @@ export default {
   "Every year": "每年",
   "All training": "全部训练",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "为一个月或一年设定你自己的数字：训练次数、时长、距离或总量。每到新的一个月或一年就重新开始计算。",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "周数计算方式",
+  "Calendar": "日历",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "每周训练：{0} 次。完成这些训练后一周才结束，哪天练都行，所以错过的训练会等着你。暂停会让它停住。",
+  "Sessions done: {0} of {1}": "已完成训练：{0}/{1}",
+  "Next week is week {0} again.": "下周仍是第 {0} 周。",
+  "Repeat week {0}": "重复第 {0} 周",
+  "Week {0} runs once more.": "第 {0} 周再来一次。",
 }

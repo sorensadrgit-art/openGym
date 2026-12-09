@@ -6212,4 +6212,12 @@ export default {
   "Every year": "প্রতি বছরে",
   "All training": "সব ট্রেনিং",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "এক মাস বা এক বছরের জন্য আপনার নিজের সংখ্যা: ওয়ার্কআউট, সময়, দূরত্ব বা ভলিউম। প্রতিটি নতুন মাস বা বছরে এটি আবার শুরু হয়।",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "সপ্তাহ গোনা হবে",
+  "Calendar": "ক্যালেন্ডার",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "প্রতি সপ্তাহে সেশন: {0}। সেশনগুলো শেষ হলে সপ্তাহ শেষ হয়, যেকোনো দিনে, তাই বাদ পড়া সেশন আপনার জন্য অপেক্ষা করে। বিরতি এটিকে থামিয়ে রাখে।",
+  "Sessions done: {0} of {1}": "শেষ হওয়া সেশন: {0} / {1}",
+  "Next week is week {0} again.": "পরের সপ্তাহ আবার সপ্তাহ {0}।",
+  "Repeat week {0}": "সপ্তাহ {0} আবার করুন",
+  "Week {0} runs once more.": "সপ্তাহ {0} আরও একবার চলবে।",
 }

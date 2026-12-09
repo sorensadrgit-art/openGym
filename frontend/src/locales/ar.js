@@ -6188,4 +6188,12 @@ export default {
   "Every year": "كل سنة",
   "All training": "كل التدريب",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "رقمك الخاص لشهر أو لسنة: التمارين أو الوقت أو المسافة أو حجم التدريب. يبدأ من جديد مع كل شهر أو سنة جديدة.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "احسب الأسابيع حسب",
+  "Calendar": "التقويم",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "الجلسات في الأسبوع: {0}. ينتهي الأسبوع عند إتمامها، في أي أيام، لذا تنتظرك الجلسة الفائتة. الإيقاف المؤقت يثبّته.",
+  "Sessions done: {0} of {1}": "الجلسات المنجزة: {0} من {1}",
+  "Next week is week {0} again.": "الأسبوع القادم هو الأسبوع {0} مرة أخرى.",
+  "Repeat week {0}": "كرّر الأسبوع {0}",
+  "Week {0} runs once more.": "الأسبوع {0} يتكرر مرة أخرى.",
 }

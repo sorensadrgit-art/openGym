@@ -6099,4 +6099,12 @@ export default {
   "Every year": "Každý rok",
   "All training": "Veškerý trénink",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Vlastní číslo na měsíc nebo rok: tréninky, čas, vzdálenost nebo objem. S každým novým měsícem nebo rokem začíná znovu.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "Počítat týdny podle",
+  "Calendar": "Kalendář",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Tréninků za týden: {0}. Týden skončí, až je odcvičíš, v libovolné dny, takže zmeškaný trénink na tebe počká. Pozastavení ho zastaví.",
+  "Sessions done: {0} of {1}": "Odcvičené tréninky: {0} z {1}",
+  "Next week is week {0} again.": "Příští týden je znovu {0}. týden.",
+  "Repeat week {0}": "Zopakovat {0}. týden",
+  "Week {0} runs once more.": "{0}. týden poběží ještě jednou.",
 }

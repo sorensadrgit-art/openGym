@@ -373,7 +373,10 @@ All built in `api/coach/core/context.js` and `payload.js`, by name, bounded, and
   and which of the bench, adjustable bench, pull-up bar and dip bars it has;
 - `challenges`: this month's three goals and which are done;
 - the warm-up choice of every exercise and the warm-up setting (`meta.warmups`);
-- `plan.programmes`: the six most recent programmes and which one runs, in which week;
+- `plan.programmes`: the six most recent programmes and which one runs, in which week (the week
+  the app shows; for a programme whose weeks move on by sessions done, how many of this week's
+  are done). How a programme moves on is yours to choose: the Coach can write and revise its
+  weeks, never change that;
 - body weight as one value per day, as Settings → Daily weigh-in value picks it, with how many
   weigh-ins the day had;
 - `rotation`: the routine loop and what is next, when the plan runs as one.

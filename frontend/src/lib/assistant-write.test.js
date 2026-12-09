@@ -341,6 +341,17 @@ describe('createProgramme', () => {
     expect(createProgramme(S, { name: 'one more', weeks: 1 }, { today: TODAY }).problems[0].field).toBe('programme')
     expect(programmesOf(S)).toHaveLength(32)
   })
+  it('moves on by the calendar unless asked to move on by sessions done (R7)', () => {
+    const S = profile()
+    expect(createProgramme(S, { name: 'Cal', weeks: 2 }, { today: TODAY }).programme.advance).toBeUndefined()
+    const r = createProgramme(S, { name: 'Count', weeks: 2, advance: 'sessions', start: true }, { today: TODAY, now: 7 })
+    expect(r.programme.advance).toBe('sessions')
+    expect(S.programme.from).toEqual({ week: 1, n: 0, d: TODAY, ts: 7 })
+    expect(createProgramme(S, { name: 'Same', weeks: 2, advance: 'calendar' }, { today: TODAY }).programme.advance).toBeUndefined()
+    const before = JSON.stringify(S)
+    expect(createProgramme(S, { name: 'Bad', weeks: 2, advance: 'moon' }, { today: TODAY }).problems[0].field).toBe('advance')
+    expect(JSON.stringify(S)).toBe(before)
+  })
   it('never sets a prototype through a target key', () => {
     const S = profile({ routines: [{ id: 'r1', name: 'Push', ex: [{ id: '__proto__', sets: 3, reps: 8 }] }], week: { 1: ['r1'] } })
     const r = createProgramme(S, { name: 'A', weeks: [{ targets: [{ exercise_id: '__proto__', pct_1rm: 70 }] }] }, { today: TODAY })
