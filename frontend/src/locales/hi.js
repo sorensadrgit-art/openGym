@@ -6153,6 +6153,10 @@ export default {
   "Used as the workout’s name.": "वर्कआउट के नाम के रूप में इस्तेमाल होगा।",
   "Left out.": "छोड़ दिया गया।",
   "Not understood. Left out.": "समझ नहीं आया। छोड़ दिया गया।",
+  "A date. The workout is logged on the day you picked.": "एक तारीख। वर्कआउट आपके चुने हुए दिन पर दर्ज होगा।",
+  "Another workout starts here. Log it on its own.": "यहाँ से दूसरा वर्कआउट शुरू होता है। उसे अलग से दर्ज करें।",
+  "Not understood. Try 30 min, or 5 km 25:00.": "समझ नहीं आया। 30 min या 5 km 25:00 आज़माएँ।",
+  "Not understood. Try 40 m, or 40 m · 32.": "समझ नहीं आया। 40 m या 40 m · 32 आज़माएँ।",
   "Nothing understood yet.": "अभी तक कुछ समझ नहीं आया।",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "आँकड़ों से बाहर रखें",

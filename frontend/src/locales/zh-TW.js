@@ -6146,6 +6146,10 @@ export default {
   "Used as the workout’s name.": "用作訓練名稱。",
   "Left out.": "已略過。",
   "Not understood. Left out.": "無法辨識。已略過。",
+  "A date. The workout is logged on the day you picked.": "這是日期。訓練會記錄在你選的那一天。",
+  "Another workout starts here. Log it on its own.": "這裡開始了另一次訓練。請另外記錄。",
+  "Not understood. Try 30 min, or 5 km 25:00.": "無法辨識。試試 30 min 或 5 km 25:00。",
+  "Not understood. Try 40 m, or 40 m · 32.": "無法辨識。試試 40 m 或 40 m · 32。",
   "Nothing understood yet.": "還沒有辨識出任何內容。",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "不列入統計",

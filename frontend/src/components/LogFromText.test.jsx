@@ -44,6 +44,19 @@ describe('log from text', () => {
     expect(button('Continue').disabled).toBe(false)
   })
 
+  it('shows cardio, a date heading and a second workout for what they are', () => {
+    render(<LogFromText onPick={() => {}} onContinue={() => {}} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nRun 5 km 25:00\nRun 5 km\n\n2026-09-05\nSquat 100x5')
+    const [date, run, noTime, later] = rows()
+    expect(rows().map(r => r.dataset.kind)).toEqual(['date', 'exercise', 'badsets', 'later'])
+    expect(date.textContent).toContain('A date. The workout is logged on the day you picked.')
+    expect(run.textContent).toContain('25 min · 5 km · 5:00 /km')
+    expect(run.textContent).not.toContain('kg')
+    expect(noTime.textContent).toContain('Not understood. Try 30 min, or 5 km 25:00.')
+    expect(later.textContent).toContain('Another workout starts here. Log it on its own.')
+    expect(later.textContent).toContain('Squat 100x5')
+  })
+
   it('says when nothing was understood', () => {
     render(<LogFromText onPick={() => {}} onContinue={() => {}} />)
     type(host.querySelector('textarea'), '80x8')

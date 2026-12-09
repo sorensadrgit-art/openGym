@@ -6153,6 +6153,10 @@ export default {
   "Used as the workout’s name.": "Antrenmanın adı olarak kullanılır.",
   "Left out.": "Atlandı.",
   "Not understood. Left out.": "Anlaşılmadı. Atlandı.",
+  "A date. The workout is logged on the day you picked.": "Bir tarih. Antrenman seçtiğin güne kaydedilir.",
+  "Another workout starts here. Log it on its own.": "Burada başka bir antrenman başlıyor. Onu ayrıca kaydet.",
+  "Not understood. Try 30 min, or 5 km 25:00.": "Anlaşılmadı. 30 min veya 5 km 25:00 dene.",
+  "Not understood. Try 40 m, or 40 m · 32.": "Anlaşılmadı. 40 m veya 40 m · 32 dene.",
   "Nothing understood yet.": "Henüz bir şey anlaşılmadı.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "İstatistiklerin dışında tut",

@@ -6118,6 +6118,10 @@ export default {
   "Used as the workout’s name.": "Dipakai sebagai nama sesi latihan.",
   "Left out.": "Dilewati.",
   "Not understood. Left out.": "Tidak dipahami. Dilewati.",
+  "A date. The workout is logged on the day you picked.": "Sebuah tanggal. Latihan dicatat pada hari yang kamu pilih.",
+  "Another workout starts here. Log it on its own.": "Latihan lain dimulai di sini. Catat secara terpisah.",
+  "Not understood. Try 30 min, or 5 km 25:00.": "Tidak dipahami. Coba 30 min atau 5 km 25:00.",
+  "Not understood. Try 40 m, or 40 m · 32.": "Tidak dipahami. Coba 40 m atau 40 m · 32.",
   "Nothing understood yet.": "Belum ada yang dipahami.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "Kecualikan dari statistik",

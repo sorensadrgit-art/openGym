@@ -6156,6 +6156,10 @@ export default {
   "Used as the workout’s name.": "Ez lesz az edzés neve.",
   "Left out.": "Kimarad.",
   "Not understood. Left out.": "Nem érthető. Kimarad.",
+  "A date. The workout is logged on the day you picked.": "Egy dátum. Az edzés a kiválasztott napra kerül.",
+  "Another workout starts here. Log it on its own.": "Itt egy másik edzés kezdődik. Rögzítsd külön.",
+  "Not understood. Try 30 min, or 5 km 25:00.": "Nem értem. Próbáld így: 30 min vagy 5 km 25:00.",
+  "Not understood. Try 40 m, or 40 m · 32.": "Nem értem. Próbáld így: 40 m vagy 40 m · 32.",
   "Nothing understood yet.": "Még semmi sem érthető.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "Kihagyás a statisztikából",

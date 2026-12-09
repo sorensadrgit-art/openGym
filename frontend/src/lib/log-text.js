@@ -10,24 +10,38 @@
 // exercise's shown name (your own, and the translated one), then log-workout.js resolveExercise,
 // the importer's match. A set is read by lib/set-shorthand.js, the "Type sets" field's reader.
 //
-// Not read (the line says so instead): cardio, distance, rest-pause bursts, sets logged per side,
-// bands; Traindown's dates (the date is the one picked for the session), its metadata other than
-// the unit, and more than one session in one text.
+// Also read: cardio ("Run 5 km 25:00", "30 min @ 8 km/h"), carries ("Farmer's walk 40 m · 32"),
+// rest-pause bursts ("60x10+4+2"), sets per side ("20x10x3 per side", "L 20×10 · R 20×8"), bands
+// by the names given them ("15 × Red + Yellow"), and a heading that is only a date (Copy as text
+// of a workout with no name), which is the date and not the name.
+//
+// Not read (the line says so instead): a band that is not one of yours, a timed hold per side;
+// Traindown's dates (the date is the one picked for the session) and its metadata other than the
+// unit. A second session in one text (a second dated heading) is not merged into the first: it
+// and everything after it is shown as left out, to be logged on its own.
 import { parseShorthand, applyShorthand, SHORTHAND_MAX_SETS } from './set-shorthand.js'
 import { resolveExercise, LOG_LIMITS } from './log-workout.js'
 import { exerciseCandidates } from './import-csv.js'
 import { aliasMatches, nameKey } from './import-choices.js'
 import { allExercises, canonicalExId, EXIDX, isAssisted, isCardio } from './exercises.js'
 import { exerciseAliases } from './exercise-aliases.js'
-import { exerciseNameFor, t } from './i18n-core.js'
-import { isBw, isPerSide, pickedExerciseConfig, freestyleConfig, bestWeightForEntry, EFFORT } from './history.js'
+import { dateLocale, exerciseNameFor, t } from './i18n-core.js'
+import { isBw, isPerSide, modeOf, pickedExerciseConfig, freestyleConfig, bestWeightForEntry, EFFORT } from './history.js'
 import { buildSessionEntry } from './session-start.js'
 import { latinDigits } from './number-input.js'
 import { convertExact, EXACT_STORE } from './units.js'
+import { bandsOf, MAX_SET_BANDS } from './bands.js'
+import { KMH_PER_MPH } from './speed.js'
+import { M_PER_YD } from './distance.js'
+import { clampIncline, clampLevel } from './incline.js'
+import { syncSideAggregate } from './workout-model.js'
+import { isoOf } from './format.js'
 
 export const LOG_TEXT_MAX_LINES = 300
 const MAX_W = 2000
 const MAX_R = 999
+// The longest carry or sled push read, in metres.
+const MAX_M = 10000
 const NUM = '(\\d+(?:[.,]\\d+)?)'
 // The direction marks Copy as text puts around a set label in Arabic and Persian (lib/bidi.js).
 const BIDI = /[‎‏⁦-⁩]/g
@@ -39,6 +53,64 @@ const looseKey = s => String(s || '').toLocaleLowerCase().replace(/[^\p{L}\p{N}]
 const toStore = (w, from, to) => (from === to ? w : convertExact(w, from, to, EXACT_STORE))
 // A line that tried to be a set ("140x", "3x5 @") is not taken for a note.
 const triedSets = s => /\d\s*[x×*]|[x×*]\s*\d|^\d/i.test(s)
+// What a shorthand reader is told: the unit typed in, the one stored, and bodyweight.
+const sh = ctx => ({ unit: ctx.unit, to: ctx.to, bodyweight: ctx.bodyweight })
+// A list of sets: a comma with a space after it, or a semicolon, between them.
+const splitSets = text => {
+  const parts = text.trim().split(/\s*;\s*|,\s+/).map(p => p.trim())
+  while (parts.length && !parts.at(-1)) parts.pop()
+  return parts
+}
+// A template ("{0}% incline") as a pattern for its number, at the start of the text.
+const templateRe = tmpl => new RegExp('^' + esc(tmpl).replace('\\{0\\}', NUM), 'i')
+
+/* ------------------------------------------------------------------- dates -- */
+
+// Copy as text dates its heading the way fmtDate(d, true, true) shows a day, in the app's
+// language: "Thu, 3 Sep 2026". Read back by writing every day of the year it names the same way,
+// in the language the app is in now and in English, so nothing about a format is guessed. A
+// Thai year is the Buddhist one, 543 ahead.
+const DATE_OPTIONS = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }
+const dateFormats = new Map()
+const dateFormat = locale => {
+  if (!dateFormats.has(locale)) dateFormats.set(locale, new Intl.DateTimeFormat(locale, DATE_OPTIONS))
+  return dateFormats.get(locale)
+}
+const plainDate = s => latinDigits(String(s).replace(BIDI, '')).replace(/\s+/g, ' ').trim().toLocaleLowerCase()
+// Every day of year `y` as `locale` writes it, to its ISO date; kept, since a text has one year or two.
+const yearDays = new Map()
+function daysOf(locale, y) {
+  const key = locale + '|' + y
+  if (!yearDays.has(key)) {
+    if (yearDays.size > 60) yearDays.clear()
+    const days = new Map()
+    const f = dateFormat(locale)
+    for (let d = new Date(y, 0, 1, 12); d.getFullYear() === y; d.setDate(d.getDate() + 1)) days.set(plainDate(f.format(d)), isoOf(d))
+    yearDays.set(key, days)
+  }
+  return yearDays.get(key)
+}
+
+/** The day `text` is, as an ISO date, when the whole of it is a date; else null. */
+function dateOf(text) {
+  const s = plainDate(text)
+  if (!/\d{4}/.test(s) || s.length > 48) return null
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    const d = new Date(s + 'T12:00:00')
+    return !Number.isNaN(d.getTime()) && isoOf(d) === s ? s : null
+  }
+  // A day of the month beside the year, or it is not a date this reads.
+  if (!/(^|\D)\d{1,2}(\D|$)/.test(s)) return null
+  const years = new Set([...s.matchAll(/\d{4}/g)].flatMap(m => [Number(m[0]), Number(m[0]) - 543]))
+  for (const y of years) {
+    if (y < 1970 || y > 2200) continue
+    for (const locale of new Set([dateLocale(), 'en-GB', 'en-US'])) {
+      const iso = daysOf(locale, y).get(s)
+      if (iso) return iso
+    }
+  }
+  return null
+}
 
 /* ------------------------------------------------------------------ one set -- */
 
@@ -55,14 +127,99 @@ function stripMeaning(part) {
   return { part, meaning: null }
 }
 
+// "per side", "each side", "/side" after a set: the reps are each side's (history.js isPerSide).
+const sideMark = () => new RegExp('\\s*(?:/\\s*side|\\s(?:per|each|a)\\s+side|\\s' + esc(t('per side')) + ')$', 'i')
+
+// Rest-pause bursts: "60x10+4+2" (bodyweight "8+3+2"), the activation set and then each burst. The
+// row's `r` is the total and its `clusters` the bursts after the first, the way a set given its
+// bursts on the workout screen is stored (workout-model.js clustersOf); `ctx.restSec` is the
+// rest the screen puts between them.
+function readBursts(part, ctx) {
+  const m = /^(.*?)(\d+)((?:\s*\+\s*\d+)+)$/.exec(part)
+  if (!m || (m[1] && !/[x×*]\s*$/i.test(m[1]))) return null
+  const first = Number(m[2])
+  const bursts = m[3].split('+').slice(1).map(Number)
+  if (!(first >= 1) || bursts.some(r => !(r >= 1))) return null
+  const one = parseShorthand(m[1] + (first + bursts.reduce((a, b) => a + b, 0)), sh(ctx))
+  if (!one || one.length !== 1) return null
+  return [{ ...one[0], type: 'restpause', clusters: bursts.map(r => ({ r, restSec: ctx.restSec })) }]
+}
+
+// Bands by the names they were given (lib/bands.js), "Red + Yellow"; null when one is not yours.
+function bandIds(text, ctx) {
+  const key = s => s.toLocaleLowerCase().replace(/\s+/g, ' ').trim()
+  const names = text.split('+').map(key)
+  if (!names.length || names.length > MAX_SET_BANDS || names.some(n => !n)) return null
+  const ids = names.map(n => (ctx.bands || []).find(b => key(b.name) === n)?.id)
+  return ids.every(Boolean) ? [...new Set(ids)] : null
+}
+
+// A set with bands, as Copy as text writes one (history.js setLabel): "15 × Red + Yellow" with
+// the band alone, "20×15 + Red" with a weight as well.
+function readBanded(part, ctx) {
+  if (!ctx.bands?.length) return null
+  let m = /^(\d+(?:\s*\+\s*\d+)*)\s*[x×*]\s*(\p{L}.*)$/u.exec(part)
+  if (m) {
+    const ids = bandIds(m[2], ctx)
+    const reps = m[1].split('+').map(Number)
+    if (!ids || reps.some(r => !(r >= 1)) || !(reps.reduce((a, b) => a + b, 0) <= MAX_R)) return null
+    const r = reps.reduce((a, b) => a + b, 0)
+    const bursts = reps.length > 1 ? { type: 'restpause', clusters: reps.slice(1).map(x => ({ r: x, restSec: ctx.restSec })) } : {}
+    return [{ w: 0, r, ...bursts, bands: ids }]
+  }
+  m = /^(.*?\d)\s*\+\s*(\p{L}.*)$/u.exec(part)
+  const ids = m && bandIds(m[2], ctx)
+  const rows = ids && (parseShorthand(m[1], sh(ctx)) || readBursts(m[1], ctx))
+  return rows ? rows.map(row => ({ ...row, bands: ids })) : null
+}
+
+const readOne = (part, ctx) => parseShorthand(part, sh(ctx)) || readBursts(part, ctx) || readBanded(part, ctx)
+
+/**
+ * A set logged per side, as Copy as text writes one: "L 20×10 · R 20×8", a side not done as "–".
+ * Undefined when the text is not written that way; null when it is and does not read.
+ */
+function readSides(s, ctx) {
+  const parts = s.split(/\s+·\s+/)
+  if (parts.length !== 2) return undefined
+  const after = (part, key) => {
+    for (const label of new Set([key, t(key)])) if (part.startsWith(label + ' ')) return part.slice(label.length + 1).trim()
+    return null
+  }
+  const text = { L: after(parts[0], 'L'), R: after(parts[1], 'R') }
+  if (text.L == null || text.R == null) return undefined
+  const sides = {}
+  let failure = false
+  for (const key of ['L', 'R']) {
+    if (/^[–-]$/.test(text[key])) { sides[key] = { w: 0, r: 0, done: false }; continue }
+    const one = readToken(text[key], ctx)
+    if (!one || one.mode !== 'reps' || one.side || one.rows.length !== 1) return null
+    const { failure: f, ...side } = one.rows[0]
+    if (f) failure = true
+    sides[key] = { ...side, done: true }
+  }
+  if (!sides.L.done && !sides.R.done) return null
+  const row = { w: Math.max(sides.L.w, sides.R.w), r: sides.L.r + sides.R.r, sides, ...(failure ? { failure: true } : {}) }
+  return { mode: 'reps', meaning: null, side: true, rows: [row] }
+}
+
 /**
  * One set as written, as rows: `{ w, r }` (several for "140x5x3"), or a hold `{ sec, w }`. A
- * failure mark ("F"), an effort ("(RIR 2)", "RPE 8", "@8") and a drop-set ("100×8 ↘ 80×6") ride
- * along. Null when it is not a set.
+ * failure mark ("F"), an effort ("(RIR 2)", "RPE 8", "@8"), a drop-set ("100×8 ↘ 80×6"),
+ * rest-pause bursts ("60x10+4+2") and bands ride along; "per side" sets `side`. Null when it is
+ * not a set.
  */
 function readToken(token, ctx) {
   let s = token.trim()
+  const sided = readSides(s, ctx)
+  if (sided !== undefined) return sided
   const extra = {}
+  let side = false
+  const stripSide = () => {
+    const mark = sideMark().exec(s)
+    if (mark) { side = true; s = s.slice(0, mark.index).trim() }
+  }
+  stripSide()
   let m = /\s*\(\s*(rir|rpe)\s*(\d+(?:[.,]\d+)?)\s*\)$/i.exec(s) || /\s+(rir|rpe)\s*(\d+(?:[.,]\d+)?)$/i.exec(s)
   let effort = m ? [m[1].toLowerCase(), numOf(m[2])] : null
   if (!m && (m = /\s*@\s*(\d+(?:[.,]\d+)?)$/.exec(s))) effort = ['rpe', numOf(m[1])]
@@ -72,11 +229,14 @@ function readToken(token, ctx) {
     extra[kind] = v
     s = s.slice(0, m.index).trim()
   }
+  if (!side) stripSide()
   const fail = new RegExp('\\s+(?:f|' + esc(t('F')) + ')$', 'i').exec(s)
   if (fail) { extra.failure = true; s = s.slice(0, fail.index).trim() }
   // A hold: "0:45", with its load after a dot ("1:00 · 10"), as Copy as text writes it.
   const hold = new RegExp(`^(\\d{1,3}):([0-5]\\d)(?:\\s*·\\s*${NUM}\\s*(kg|lbs?)?)?$`, 'i').exec(s)
   if (hold) {
+    // A hold per side is laid out as a row for each side (history.js setsFromRows): not read.
+    if (side) return null
     const sec = Number(hold[1]) * 60 + Number(hold[2])
     const w = hold[3] ? numOf(hold[3]) : 0
     if (!(sec >= 1 && sec <= LOG_LIMITS.maxSec) || !(w <= MAX_W)) return null
@@ -87,15 +247,16 @@ function readToken(token, ctx) {
   const read = parts.map(raw => {
     const { part, meaning: said } = stripMeaning(raw)
     if (said) meaning = said
-    return parseShorthand(part, { unit: ctx.unit, to: ctx.to, bodyweight: ctx.bodyweight })
+    return parts.length > 1 ? parseShorthand(part, sh(ctx)) : readOne(part, ctx)
   })
   if (read.some(x => !x)) return null
   const [main, ...drops] = read
+  const sides = side ? { side: true } : {}
   if (drops.length) {
     if (main.length !== 1 || drops.some(d => d.length !== 1)) return null
-    return { mode: 'reps', meaning, rows: [{ ...main[0], ...extra, type: 'dropset', drops: drops.map(d => d[0]) }] }
+    return { mode: 'reps', meaning, ...sides, rows: [{ ...main[0], ...extra, type: 'dropset', drops: drops.map(d => d[0]) }] }
   }
-  return { mode: 'reps', meaning, rows: main.map(row => ({ ...row, ...extra })) }
+  return { mode: 'reps', meaning, ...sides, rows: main.map(row => ({ ...row, ...extra })) }
 }
 
 /**
@@ -106,24 +267,25 @@ function readToken(token, ctx) {
 function readList(text, ctx) {
   let s = text.trim()
   const tail = /\s*\((kg|lbs?)\)$/i.exec(s) || /\s+(kg|lbs?)$/i.exec(s)
-  if (tail && /[x×*]/i.test(s.slice(0, tail.index))) {
+  // "3x8 @ 60 kg": the unit is the weight's after "@", not the line's.
+  if (tail && /[x×*]/i.test(s.slice(0, tail.index)) && !/@\s*\d+(?:[.,]\d+)?$/.test(s.slice(0, tail.index))) {
     ctx = { ...ctx, unit: unitWord(tail[1]) }
     s = s.slice(0, tail.index)
   }
-  const parts = s.split(/\s*;\s*|,\s+/).map(p => p.trim())
-  while (parts.length && !parts.at(-1)) parts.pop()
+  const parts = splitSets(s)
   if (!parts.length) return null
   const rows = []
-  let mode = null, meaning = null
+  let mode = null, meaning = null, side = false
   for (const part of parts) {
     for (const one of part ? splitCommas(part, ctx) : [null]) {
       if (!one || (mode && one.mode !== mode)) return null
       mode = one.mode
       meaning = meaning || one.meaning || null
+      side = side || !!one.side
       rows.push(...one.rows)
     }
   }
-  return { mode, meaning, rows }
+  return { mode, meaning, ...(side ? { side: true } : {}), rows }
 }
 
 // "100x5,100x5,102,5x5": each piece is a set, unless it is only the whole part of a weight whose
@@ -176,15 +338,104 @@ function readTraindown(text, ctx, loose) {
   return { mode: 'reps', meaning: null, rows }
 }
 
+/* ------------------------------------------------------------- cardio, carries -- */
+
+// The pieces of a cardio set, each at most once, in any order: a time ("25:00", "1:02:00"), its
+// minutes ("30 min"), a distance ("5 km", "3.1 mi", "2000 m"), a speed ("8 km/h", "5 mph"), Copy as
+// text's pace ("5:00 /km", worked out again from the distance and time), incline and level.
+const cardioParts = () => [
+  ['pace', /^(\d{1,2}):([0-5]\d)\s*\/\s*(?:km|mi)\b/i],
+  ['time', /^(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)(?![\d:])/],
+  ['min', new RegExp(`^${NUM}\\s*(?:min|mins|minutes?)\\b`, 'i')],
+  ['speed', new RegExp(`^${NUM}\\s*(km/h|kmh|kph|mph)(?![\\p{L}])`, 'iu')],
+  ['dist', new RegExp(`^${NUM}\\s*(km|mi|m)(?![\\p{L}/])`, 'iu')],
+  ...['{0}% incline', t('{0}% incline')].map(tmpl => ['incline', templateRe(tmpl)]),
+  ...['Level {0}', t('Level {0}')].map(tmpl => ['level', templateRe(tmpl)]),
+]
+
+/**
+ * One cardio set: `{ min, speed, km?, incline?, level? }` the way the workout screen stores one
+ * (speed in km/h, distance in km, lib/distance.js), or null. It needs its time; minutes are whole,
+ * as the screen keeps them. A distance stands in for the speed and is kept.
+ */
+function readCardioSet(text) {
+  const got = {}
+  let rest = text.trim()
+  const parts = cardioParts()
+  while ((rest = rest.replace(/^(?:\s+|·|@|in(?=\s))+/i, ''))) {
+    const hit = parts.find(([, re]) => re.test(rest))
+    if (!hit) return null
+    const [key, re] = hit
+    if (got[key]) return null
+    got[key] = re.exec(rest)
+    rest = rest.slice(got[key][0].length)
+  }
+  if (!got.time === !got.min || (got.pace && !got.dist) || (got.speed && got.dist)) return null
+  const min = Math.round(got.time
+    ? Number(got.time[1] || 0) * 60 + Number(got.time[2]) + Number(got.time[3]) / 60
+    : numOf(got.min[1]))
+  if (!(min >= 1 && min <= LOG_LIMITS.maxCardioMin)) return null
+  const row = { min, speed: 0 }
+  if (got.dist) {
+    const v = numOf(got.dist[1]), u = got.dist[2].toLowerCase()
+    const km = Math.round((u === 'mi' ? v * KMH_PER_MPH : u === 'm' ? v / 1000 : v) * 10000) / 10000
+    if (!(km > 0)) return null
+    row.km = km
+    row.speed = Math.round(km / (min / 60) * 100) / 100
+  } else if (got.speed) {
+    const v = numOf(got.speed[1])
+    row.speed = /^mph$/i.test(got.speed[2]) ? Math.round(v * KMH_PER_MPH * 100) / 100 : v
+  }
+  if (!(row.speed <= LOG_LIMITS.maxKmh)) return null
+  const incline = got.incline ? clampIncline(numOf(got.incline[1])) : null
+  const level = got.level ? clampLevel(numOf(got.level[1])) : null
+  if (incline > 0) row.incline = incline
+  if (level > 0) row.level = level
+  return row
+}
+
+/**
+ * A carry or a sled push: its distance, then its load, "40 m · 32" as Copy as text writes it
+ * (history.js setLabel), "40 m 32 kg" or "20 yd". `{ m, w }`, metres always (lib/distance.js).
+ */
+function readCarrySet(text, ctx) {
+  let s = text.trim()
+  const fail = new RegExp('\\s+(?:f|' + esc(t('F')) + ')$', 'i').exec(s)
+  if (fail) s = s.slice(0, fail.index).trim()
+  const m = new RegExp(`^${NUM}\\s*(m|yd|km)(?:\\s*(?:·|[x×*@])?\\s*${NUM}\\s*(kg|lbs?)?)?$`, 'i').exec(s)
+  if (!m || /,\d{3}$/.test(m[1])) return null
+  const v = numOf(m[1]), u = m[2].toLowerCase()
+  const metres = Math.round((u === 'yd' ? v * M_PER_YD : u === 'km' ? v * 1000 : v) * 10000) / 10000
+  const w = m[3] != null ? numOf(m[3]) : 0
+  if (!(metres > 0 && metres <= MAX_M) || !(w >= 0 && w <= MAX_W)) return null
+  return { m: metres, w: toStore(w, m[4] ? unitWord(m[4]) : ctx.unit, ctx.to), ...(fail ? { failure: true } : {}) }
+}
+
+// A list of cardio sets or carries, as readList reads sets: null unless every one reads.
+function readEach(text, mode, one) {
+  const parts = splitSets(text)
+  const rows = parts.map(one)
+  return rows.length && rows.every(Boolean) ? { mode, meaning: null, rows } : null
+}
+const readCardio = text => readEach(text, 'cardio', readCardioSet)
+const readCarry = (text, ctx) => readEach(text, 'distance', part => readCarrySet(part, ctx))
+
 // The readers in the order a line under this header tries them: a Traindown movement ("Squat:")
 // reads its own performances first, the app's form second; any other line the other way round.
+// A cardio exercise reads cardio only; a carry its distance first.
 function readSets(text, ctx, colon) {
+  if (ctx.mode === 'cardio') return readCardio(text)
+  if (ctx.mode === 'distance' && !colon) { const carry = readCarry(text, ctx); if (carry) return carry }
   return colon
     ? readTraindown(text, ctx, !ctx.bodyweight) || readList(text, ctx)
     : readList(text, ctx) || readTraindown(text, ctx, false)
 }
-// Whether the text is sets for some exercise, before it is known which.
-const looksLikeSets = (text, colon) => [false, true].some(bodyweight => readSets(text, { unit: 'kg', to: 'kg', bodyweight }, colon))
+// Whether the text is sets for some exercise, before it is known which: 'reps' for sets of reps
+// or a hold, 'other' for cardio or a carry only (which a line of a note can end in), else false.
+function looksLikeSets(text, colon, base) {
+  if ([false, true].some(bodyweight => readSets(text, { ...base, unit: 'kg', to: 'kg', bodyweight }, colon))) return 'reps'
+  return readCardio(text) || readCarry(text, { unit: 'kg', to: 'kg' }) ? 'other' : false
+}
 
 /* ------------------------------------------------------- the heading's facts -- */
 
@@ -212,15 +463,22 @@ const isFactsLine = line => factsPattern().test(line.replace(/\u061c/g, ''))
 
 /* ----------------------------------------------------------------- one line -- */
 
-function lexLine(raw, colonHeader) {
+// `base`: what reading a set needs from the profile before the exercise is known (its bands).
+function lexLine(raw, colonHeader, base) {
   const line = latinDigits(raw.replace(BIDI, '')).trim()
   if (!line) return { type: 'blank' }
   if (line.startsWith('@')) return { type: 'date', line }
+  // A dated heading, as Copy as text writes one: "Push · Thu, 3 Sep 2026", or the date alone.
+  if (/\d{4}/.test(line)) {
+    const parts = line.split(' · ')
+    const date = dateOf(parts.at(-1))
+    if (date) return { type: 'dated', line, date, name: parts.slice(0, -1).join(' · ').trim() || null }
+  }
   let m = /^#\s*([^:]*):\s*(.*)$/.exec(line)
   if (m) return { type: 'meta', line, key: m[1].trim().toLowerCase(), value: m[2].trim() }
   if ((m = /^\*\s*(.*)$/.exec(line))) return { type: 'tnote', line, text: m[1].trim() }
   if (looseKey(line) === looseKey('Superset') || looseKey(line) === looseKey(t('Superset'))) return { type: 'superset', line }
-  if (looksLikeSets(line, colonHeader)) return { type: 'sets', line, str: line }
+  if (looksLikeSets(line, colonHeader, base)) return { type: 'sets', line, str: line }
   // "+ Bench:" pairs it with the movement before it (Traindown's superset).
   const plus = /^\+\s*/.exec(line)
   const body = plus ? line.slice(plus[0].length) : line
@@ -229,7 +487,8 @@ function lexLine(raw, colonHeader) {
     const head = words.slice(0, i).join(' ')
     const colon = /:$/.test(head)
     const rest = words.slice(i).join(' ')
-    if (looksLikeSets(rest, colon)) return { type: 'ex', line, name: head.replace(/\s*:$/, ''), str: rest, colon, plus: !!plus }
+    const sets = looksLikeSets(rest, colon, base)
+    if (sets) return { type: 'ex', line, name: head.replace(/\s*:$/, ''), str: rest, colon, plus: !!plus, ...(sets === 'other' ? { loose: true } : {}) }
   }
   if (/:$/.test(body)) return { type: 'ex', line, name: body.replace(/\s*:$/, ''), str: null, colon: true, plus: !!plus }
   return { type: 'text', line }
@@ -314,18 +573,26 @@ const cardioEx = (S, id) => isCardio(id) || isOwn(S, id)?.bp === 'cardio'
  *   unknown   not understood
  *   skipped   understood and left out: a Traindown date or detail, a heading line
  *   name      the heading, taken as the workout's name
+ *   date      a heading that is a date (`date`, ISO), not a name
  *   note      a line of the workout's note
  * Copy as text's facts line under the heading (duration, volume, body weight) gives no item.
+ *   later     a second session (a dated heading after the first one's exercises) and everything
+ *             after it, in one item: left out, not merged into the first
+ * An exercise item may also carry `side` (its sets are per side), `cardio` or `carry` (what the
+ * exercise logs, for the hint on sets that did not read).
+ *
+ * `date` is the day a dated heading names (ISO), or null; the session is logged on the day picked.
  */
 export function readLogText(S, text, { picks } = {}) {
   const profile = S?.unit === 'lb' ? 'lb' : 'kg'
   const lines = String(text ?? '').replace(/\r\n?/g, '\n').split('\n').slice(0, LOG_TEXT_MAX_LINES)
+  const base = { bands: bandsOf(S), restSec: Number(S?.restPauseSec) || 15 }
   // Two passes: a line under a "Squat:" header reads Traindown's bare loads, so the header's colon
   // has to be known when its lines are lexed.
   const lexed = []
   let colonHeader = false
   for (const raw of lines) {
-    const l = lexLine(raw, colonHeader)
+    const l = lexLine(raw, colonHeader, base)
     if (l.type === 'ex') colonHeader = l.colon
     else if (l.type === 'blank' || l.type === 'text') colonHeader = false
     lexed.push(l)
@@ -337,10 +604,10 @@ export function readLogText(S, text, { picks } = {}) {
   for (let i = i0; i >= 0 && i < lexed.length && lexed[i].type !== 'blank'; i++) firstBlock.push(i)
   // The line under it, when it is Copy as text's own facts ("58 min · 2,400 kg"), is read and
   // dropped: whatever it was lexed as, it is no note, no name and no exercise.
-  if (firstBlock.length > 1 && lexed[firstBlock[0]].type === 'text' && isFactsLine(lexed[firstBlock[1]].line)) {
+  if (firstBlock.length > 1 && ['text', 'dated'].includes(lexed[firstBlock[0]].type) && isFactsLine(lexed[firstBlock[1]].line)) {
     lexed[firstBlock[1]] = { type: 'facts', line: lexed[firstBlock[1]].line }
   }
-  const headingBlock = firstBlock.length && lexed[firstBlock[0]].type === 'text'
+  const headingBlock = firstBlock.length && ['text', 'dated'].includes(lexed[firstBlock[0]].type)
     && !firstBlock.some(i => ['ex', 'sets', 'superset', 'tnote'].includes(lexed[i].type))
     && lexed.slice(firstBlock.at(-1) + 1).some(l => l.type !== 'blank')
   const inHeading = new Set(headingBlock ? firstBlock : [])
@@ -348,6 +615,9 @@ export function readLogText(S, text, { picks } = {}) {
   const items = []
   const noteLines = []
   let name = null
+  let date = null
+  let headed = false
+  let later = null
   let unit = null
   let cur = null
   let seen = false
@@ -362,12 +632,24 @@ export function readLogText(S, text, { picks } = {}) {
   }
 
   lexed.forEach((l, i) => {
+    // A second session: it and the rest of the text are one item, left out.
+    if (later) { if (l.type !== 'blank') later.text += '\n' + l.line; return }
+    if ((l.type === 'dated' || l.type === 'date') && seen) { later = { at: i, text: l.line, kind: 'later' }; items.push(later); return }
     if (l.type === 'blank') { cur = null; group = null; return }
     if (l.type === 'facts') return
     if (l.type === 'meta' && l.key === 'unit' && /^(kgs?|lbs?)$/i.test(l.value)) { unit = unitWord(l.value); return }
     if (l.type === 'date' || l.type === 'meta') { items.push({ at: i, text: l.line, kind: 'skipped' }); return }
+    if (l.type === 'dated') {
+      if (inHeading.has(i)) headed = true
+      if (date == null) date = l.date
+      if (l.name && name == null) { name = l.name.slice(0, 80); items.push({ at: i, text: l.line, kind: 'name' }) }
+      else items.push({ at: i, text: l.line, kind: 'date', date: l.date })
+      return
+    }
     if (inHeading.has(i)) {
-      if (name == null) {
+      // The heading's first line is the name; a dated one already said whether there is one.
+      if (!headed) {
+        headed = true
         name = l.line.split(' · ')[0].trim().slice(0, 80) || null
         items.push({ at: i, text: l.line, kind: 'name' })
       } else items.push({ at: i, text: l.line, kind: 'skipped' })
@@ -379,7 +661,10 @@ export function readLogText(S, text, { picks } = {}) {
       else { noteLines.push(l.text); items.push({ at: i, text: l.text, kind: 'note' }) }
       return
     }
-    if (l.type === 'ex') { startExercise(i, l, l.name, l.str, l.colon, l.plus); return }
+    // A line of a note can end in a time or a distance ("felt easy for 30 min"): under an
+    // exercise, such a line is its note unless it names an exercise.
+    const loose = l.type === 'ex' && l.loose && cur && !l.colon && !l.plus && !(picks && Object.hasOwn(picks, i)) && !matchExerciseName(S, l.name).strong
+    if (l.type === 'ex' && !loose) { startExercise(i, l, l.name, l.str, l.colon, l.plus); return }
     if (l.type === 'sets') {
       if (cur) { cur.strs.push(l.str); cur.lines.push(l.line) } else items.push({ at: i, text: l.line, kind: 'unknown' })
       return
@@ -394,34 +679,39 @@ export function readLogText(S, text, { picks } = {}) {
     items.push({ at: i, text: l.line, kind: 'unknown' })
   })
 
-  const out = items.map(item => (item.kind ? item : resolveItem(S, item, { picks, to: profile })))
+  const out = items.map(item => (item.kind ? item : resolveItem(S, item, { picks, to: profile, base })))
   // A superset needs two exercises in it to be one.
   const count = {}
   for (const it of out) if (it.kind === 'exercise' && it.sg) count[it.sg] = (count[it.sg] || 0) + 1
   for (const it of out) if (it.sg && !(it.kind === 'exercise' && count[it.sg] > 1)) delete it.sg
-  return { name, note: noteLines.join('\n').slice(0, 500), items: out }
+  return { name, date, note: noteLines.join('\n').slice(0, 500), items: out }
 }
 
-function resolveItem(S, raw, { picks, to }) {
-  const base = { at: raw.at, text: raw.lines.join('\n'), name: raw.name, ...(raw.sg ? { sg: raw.sg } : {}) }
+function resolveItem(S, raw, { picks, to, base }) {
+  const item = { at: raw.at, text: raw.lines.join('\n'), name: raw.name, ...(raw.sg ? { sg: raw.sg } : {}) }
   const note = raw.notes.join('\n').trim().slice(0, 280)
   // A pick holds while its line still names what it was picked for ({ id, name }).
   const p = picks && Object.hasOwn(picks, raw.at) ? picks[raw.at] : null
   const pick = typeof p === 'string' ? p : p && p.name === raw.name ? p.id : null
   const hit = knownId(S, pick) ? { id: pick, picked: true } : matchExerciseName(S, raw.name)
-  if (!hit.id) return { ...base, kind: hit.several ? 'several' : 'nomatch', candidates: hit.candidates || [], ...(note ? { note } : {}) }
+  if (!hit.id) return { ...item, kind: hit.several ? 'several' : 'nomatch', candidates: hit.candidates || [], ...(note ? { note } : {}) }
   const id = hit.id
   const bodyweight = bodyweightOf(S, id)
-  const known = { ...base, id, bodyweight, ...(hit.picked ? { picked: true } : {}), ...(note ? { note } : {}) }
+  // What the exercise logs: cardio is minutes and speed or distance, a carry metres and a load.
+  const exMode = cardioEx(S, id) ? 'cardio' : modeOf({ ...pickedExerciseConfig(id, undefined, S), id })
+  const known = {
+    ...item, id, bodyweight, ...(hit.picked ? { picked: true } : {}), ...(note ? { note } : {}),
+    ...(exMode === 'cardio' ? { cardio: true } : exMode === 'distance' ? { carry: true } : {}),
+  }
   if (!raw.strs.length) return { ...known, kind: 'nosets' }
-  if (cardioEx(S, id)) return { ...known, kind: 'badsets' }
-  const ctx = { unit: raw.unit || to, to, bodyweight }
+  const ctx = { ...base, unit: raw.unit || to, to, bodyweight, mode: exMode }
   const read = raw.strs.map(s => readSets(s, ctx, raw.colon))
   const mode = read[0]?.mode
   const sets = read.flatMap(r => r?.rows || [])
   if (read.some(r => !r || r.mode !== mode) || !sets.length || sets.length > LOG_LIMITS.maxSets) return { ...known, kind: 'badsets' }
   const meaning = read.map(r => r.meaning).find(Boolean)
-  return { ...known, kind: 'exercise', mode, sets, ...(meaning && !bodyweight ? { dbLoad: meaning } : {}) }
+  const side = mode === 'reps' && read.some(r => r.side)
+  return { ...known, kind: 'exercise', mode, sets, ...(side ? { side: true } : {}), ...(meaning && !bodyweight ? { dbLoad: meaning } : {}) }
 }
 
 /* --------------------------------------------------------------- the session -- */
@@ -436,18 +726,30 @@ export function logTextEntries(S, items) {
   return (items || []).filter(it => it?.kind === 'exercise' && knownId(S, it.id)).map(it => {
     const seed = freestyleConfig(S, { id: it.id, ...pickedExerciseConfig(it.id, it.mode, S) })
     const cfg = { ...seed, mode: it.mode }
-    if (it.mode === 'time') delete cfg.side
+    // "per side" in the text makes this session's exercise one logged per side (history.js isPerSide).
+    if (it.mode !== 'reps') delete cfg.side
+    else if (it.side) cfg.side = true
     const built = buildSessionEntry(S, it.id, cfg, null)
     const target = it.dbLoad ? { ...built.target, dbLoad: it.dbLoad } : built.target
+    const failure = s => (s.failure ? { failure: true } : {})
     let sets
     if (it.mode === 'time') {
-      sets = it.sets.map(s => ({ sec: s.sec, w: s.w || 0, done: true, ...(s.failure ? { failure: true } : {}) }))
+      sets = it.sets.map(s => ({ sec: s.sec, w: s.w || 0, done: true, ...failure(s) }))
+    } else if (it.mode === 'cardio') {
+      sets = it.sets.map(s => ({ ...s, done: true }))
+    } else if (it.mode === 'distance') {
+      sets = it.sets.map(s => ({ m: s.m, w: s.w || 0, done: true, ...failure(s) }))
     } else {
       const perSide = isPerSide(target)
       sets = applyShorthand({ target, sets: [] }, it.sets.map(({ w, r }) => ({ w, r })), { perSide }).sets
         .map((row, i) => {
-          const { w: _w, r: _r, ...extra } = it.sets[i]
-          return perSide ? (extra.failure ? { ...row, failure: true } : row) : { ...row, ...extra }
+          const { w: _w, r: _r, sides, failure: _f, bands, ...extra } = it.sets[i]
+          const own = { ...failure(it.sets[i]), ...(bands ? { bands } : {}) }
+          if (!perSide) return { ...row, ...extra, ...own }
+          // Per side, what the text said of a set (its effort, bursts or drops) is each side's,
+          // or each side's own when it was written per side ("L 20×10 · R 20×8").
+          const each = side => ({ ...row.sides[side], ...(sides ? sides[side] : extra) })
+          return { ...syncSideAggregate({ ...row, sides: { L: each('L'), R: each('R') } }), ...own }
         })
     }
     const entry = { id: it.id, ...(it.sg ? { sg: it.sg } : {}), ...built, target, sets, ...(it.note ? { note: it.note } : {}) }
