@@ -42,14 +42,17 @@ export function exerciseHistory(S, exId, { limit = HISTORY_SESSIONS } = {}) {
     if (!entries.length) return
     const mode = entries.at(-1).mode
     const sameMode = entries.filter(item => item.mode === mode)
-    const rows = sameMode.flatMap(item => item.rows)
-    const en = { ...sameMode.at(-1).entry, sets: rows }
+    // A mobility or cool-down block (N19) is no best, no point on the curve and no volume, as a
+    // warm-up is none of them. Beside main work in the same session only the main work is read;
+    // done only in a block, the session is listed as it was, with none of those numbers.
+    const main = sameMode.filter(item => !isRecoveryBlockEntry(item.entry))
+    const prep = !main.length
+    const read = prep ? sameMode : main
+    const rows = read.flatMap(item => item.rows)
+    const en = { ...read.at(-1).entry, sets: rows }
     // Its done warm-ups, only ever added to the session's volume and only when the profile
     // counts them (#719): the sets, the best and the curve stay work sets.
-    const warm = countsWarmups(S) ? sameMode.flatMap(item => (item.entry.sets || []).filter(isWarmupRow)) : []
-    // Done only in a mobility or cool-down block (N19): listed as the session it was, but it is no
-    // best, no point on the curve and no volume, as a warm-up is none of them.
-    const prep = sameMode.every(item => isRecoveryBlockEntry(item.entry))
+    const warm = countsWarmups(S) ? read.flatMap(item => (item.entry.sets || []).filter(isWarmupRow)) : []
     if (rows.length) logged.push({ w, en, mode, rows, warm, prep })
   })
   logged.sort((a, b) => workoutAt(a.w) - workoutAt(b.w))

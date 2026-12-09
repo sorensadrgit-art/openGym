@@ -17,6 +17,21 @@ const work = (w, r, done = true) => ({ w, r, done })
 const warm = (w, r) => ({ w, r, done: true, phase: 'warmup' })
 
 describe('exerciseHistory', () => {
+  it('reads only the main work when a session has the exercise in main work and a recovery block too', () => {
+    // N19: the same lift done heavy as main work and light in a cool-down. The cool-down sets are
+    // no best, no point on the curve and no volume, even sharing the session with main work.
+    const S = { workouts: [{ id: 'w0', d: iso(0), start: T0, entries: [
+      { id: 'bench', target: { mode: 'reps' }, sets: [work(60, 5)] },
+      { id: 'bench', block: 'cooldown', target: { mode: 'reps', block: 'cooldown' }, sets: [work(100, 1), work(20, 30)] },
+    ] }] }
+    const h = exerciseHistory(S, 'bench')
+    expect(h.best).toBe(60)
+    expect(h.points.map(p => p.y)).toEqual([60])
+    expect(h.sessions[0].sets).toEqual([work(60, 5)])
+    expect(h.sessions[0].volume).toBe(300)
+    expect(h.sessions[0].block).toBeUndefined()
+  })
+
   it('puts Best and PR on the least help on an assistance machine', () => {
     const id = EXDB.find(e => e.eq === 'leverage machine' && /assist/i.test(e.n)).id
     const S = { workouts: [60, 50, 40].map((w, i) => ({ id: 'a' + i, d: iso(i), start: T0 + i * DAY,
