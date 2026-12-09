@@ -97,15 +97,18 @@ function prune(db, now) {
 // `kind: 'calendar'` (integrations/calendar.js): a token for one calendar feed address. It is
 // listed with the others and revoked like them, but no token route takes it (tokenAuth), and the
 // feed route takes nothing else.
-export const TOKEN_KINDS = ['calendar'];
+// `kind: 'inbox'` (inbox-routes.js, ADR 0017): the upload address for activity files. It sees
+// nothing (its scopes are all off, whatever was asked) and only the upload route takes it.
+export const TOKEN_KINDS = ['calendar', 'inbox'];
 // `evict(row)`: rows that may make room when the profile is at TOKENS_MAX, the least recently
 // used first. The connector sign-in (oauth.js) passes its own earlier connections: Claude
 // registers a new client on every fresh connection, so "remove and add the connector again" ten
 // times would otherwise end at a consent screen that cannot say yes.
 export function createToken(db, user, { name, scopes, days, kind, evict } = {}, now = Date.now()) {
   prune(db, now);
-  const clean = cleanTokenScopes(scopes);
-  if (grantsNothing(clean)) throw new ScopeError(400, 'nothing-granted', 'a token needs at least one thing it may see');
+  const inbox = kind === 'inbox';
+  const clean = cleanTokenScopes(inbox ? {} : scopes);
+  if (grantsNothing(clean) && !inbox) throw new ScopeError(400, 'nothing-granted', 'a token needs at least one thing it may see');
   // Ended by an earlier session version: dead for good, so they make room.
   db.apiTokens = db.apiTokens.filter(r => r.userId !== user.id || r.sv === (user.sv || 0));
   const mine = () => db.apiTokens.filter(r => r.userId === user.id);

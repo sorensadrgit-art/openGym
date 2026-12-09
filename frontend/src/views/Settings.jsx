@@ -1782,9 +1782,12 @@ function EquipmentCard({ S, update }) {
    first and, once the server holds it, the server is asked to drop every file that state no
    longer refers to (POST /api/media/sweep) — asked before the push landed, it would still see the
    old state and keep everything, which is the safe side. Then this device keeps only the files a
-   stash refers to: another account's changes kept here are not this reset's to delete. */
+   stash refers to: another account's changes kept here are not this reset's to delete.
+   The files waiting at the upload address (R14) go as well, at once: brought in after the reset,
+   they would put back runs the person just wiped. The address itself stays. */
 async function clearMediaAfterReset(signedIn) {
   const st = useStore.getState()
+  if (signedIn && st.config?.activity_uploads) await api('/api/inbox/clear', { method: 'POST', body: '{}' }).catch(() => {})
   if (signedIn && typeof st.pushState === 'function') {
     await st.pushState()
     const now = useStore.getState()

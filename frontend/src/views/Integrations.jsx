@@ -19,6 +19,9 @@ import { isOn } from '../lib/modules.js'
 import { tokensOn } from '../lib/api-tokens.js'
 import { useWebdavConfig, webdavSheet } from '../components/WebDavBackup.jsx'
 import { calendarSheet } from '../components/CalendarFeed.jsx'
+import { activityInboxSheet } from '../components/ActivityInbox.jsx'
+import { getInbox } from '../lib/activity-inbox-run.js'
+import { useInboxStatus } from '../lib/use-inbox-status.js'
 import { useNutritionLink, nutritionSheet } from '../components/SisterApps.jsx'
 import { getCalendar } from '../lib/api-tokens.js'
 
@@ -113,8 +116,13 @@ export default function IntegrationsPage() {
   // The calendar feed's state, asked once per visit where the server has tokens.
   const [calendar, setCalendarState] = useState(null)
   useEffect(() => { if (tokens) getCalendar().then(setCalendarState).catch(() => {}) }, [tokens])
+  // The upload address (R14): only where the server's owner turned it on (config.activity_uploads).
+  const uploads = tokens && !!config?.activity_uploads
+  const [inbox, setInbox] = useState(null)
+  const inboxStatus = useInboxStatus()
+  useEffect(() => { if (uploads) getInbox().then(v => setInbox(v?.address || null)).catch(() => {}) }, [uploads])
   const ctx = {
-    webdav, tokens, calendar, nutrition,
+    webdav, tokens, calendar, nutrition, uploads, inbox, inboxUnreadable: (inboxStatus.unreadable || []).length,
     user, demo: DEMO, admin: !!user?.admin, server: server.data, offered,
     mod: id => isOn(S, id),
     coach: coachAvailable(config, user, { demo: DEMO }), coachMode: coachLocal?.mode === 'server' || coachLocal?.mode === 'byok' ? coachLocal.mode : null,
@@ -152,6 +160,7 @@ export default function IntegrationsPage() {
       case 'calendar':
         if (status === 'server') return infoSheet(card, t('The calendar link is served by your own openGym server, so it needs one. Connect this device to it in Account.'))
         return calendarSheet(setCalendarState)
+      case 'inbox': return activityInboxSheet(setInbox)
       case 'coach': return nav('/coach')
       case 'opennutrition': return nutritionSheet()
       case 'mcp':
@@ -169,6 +178,7 @@ export default function IntegrationsPage() {
     if (card.id === 'strava' && card.state.action === 'manage') return act(card)
     if (card.id === 'webdav' && card.state.action === 'manage') return webdavSheet()
     if (card.id === 'calendar' && card.state.action === 'manage') return calendarSheet(setCalendarState)
+    if (card.id === 'inbox' && card.state.action === 'manage') return activityInboxSheet(setInbox)
     if (card.id === 'opennutrition' && card.state.action === 'manage') return nutritionSheet()
     detailSheet(card, { act: () => act(card) })
   }

@@ -159,6 +159,11 @@ run read twice, or read from two sources (a Garmin file and Health Connect's cop
 once: two activities starting within two minutes of each other and about as long are one. A day of
 vitals you removed is never brought back.
 
+Your server can also take the files for you: with an **upload address** (Settings → Integrations,
+where the server's owner turned it on), FitoTrack or another app sends each finished run there and
+your device brings it in the next time you open openGym, through this same reader and dedupe
+([INTEGRATIONS.md](INTEGRATIONS.md#upload-address)).
+
 Those daily values sync to your server like the rest of your data (one number per day, never the
 raw samples). **Keep vitals on this device only**, on the same screen, keeps them in this browser
 instead and clears the synced copy.

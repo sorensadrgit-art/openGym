@@ -107,8 +107,9 @@ const timedOut = () => failure(t('The server did not answer in time.'), 'timeout
  * memory. There is no total time limit — a video on a slow line takes what it takes — only an
  * idle one: no bytes for `idleMs` and the download counts as offline (code 'timeout').
  * Errors carry { status, code } like api()'s: the server's code on a refusal (media-missing).
+ * `headers` extra request headers (the upload inbox names the account it expects).
  */
-export async function apiBlob(path, { expectSize, idleMs = 30000, fetchImpl = globalThis.fetch } = {}) {
+export async function apiBlob(path, { expectSize, idleMs = 30000, headers, fetchImpl = globalThis.fetch } = {}) {
   const max = typeof expectSize === 'number' && expectSize >= 0 ? expectSize + 1024 : Infinity
   const ctl = typeof AbortController === 'function' ? new AbortController() : null
   let timer = null
@@ -124,7 +125,7 @@ export async function apiBlob(path, { expectSize, idleMs = 30000, fetchImpl = gl
   const orStall = p => { p.catch(() => {}); return Promise.race([p, stall]) }
   arm()
   try {
-    const r = await orStall(fetchImpl(mediaUrl(path), { cache: 'no-store', ...(ctl ? { signal: ctl.signal } : {}) }))
+    const r = await orStall(fetchImpl(mediaUrl(path), { cache: 'no-store', ...(headers ? { headers } : {}), ...(ctl ? { signal: ctl.signal } : {}) }))
     if (!r.ok) {
       let body = null
       try { body = await r.json() } catch { /* not JSON: a proxy's page */ }

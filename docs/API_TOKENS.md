@@ -47,6 +47,22 @@ that moved is a `409` with the current scoped document, never a blind overwrite.
 A planner that writes your week (#566) holds Plans at Change directly, reads `/api/token/data`,
 changes `queue` or `routines`, and PUTs it back with the revision it read.
 
+## Tokens with one job
+
+Two kinds of token are made elsewhere and hold no category at all. They show in the token list
+and end like every token, but no route above takes them:
+
+| Kind | Made in | The only route that takes it |
+|---|---|---|
+| `calendar` | Integrations → Calendar feed ([CALENDAR.md](CALENDAR.md)) | `GET /api/calendar/{token}.ics` |
+| `inbox` | Integrations → Upload address, with `ACTIVITY_UPLOADS=on` | `POST /api/inbox/upload/{token}`, or `POST /api/inbox/upload` with the token as `Authorization: Bearer` |
+
+An upload address token can only drop a GPX, TCX or FIT file into its own profile's waiting
+folder; it cannot read, change or delete anything. One per profile, no end date, **Make a new
+address** replaces it. Each stored file is a `token.write` line in the activity log. Details:
+[INTEGRATIONS.md](INTEGRATIONS.md#upload-address) and
+[next/adr/0017-activity-upload-address.md](next/adr/0017-activity-upload-address.md).
+
 ## Limits and logs
 
 - Per token: `TOKEN_READS_PER_MIN` (120) and `TOKEN_WRITES_PER_HOUR` (60); past them, `429` with
@@ -70,3 +86,4 @@ session version moves), a disabled account, a deleted account. Each counts from 
 | `TOKEN_READS_PER_MIN` | 120 | reads per token per minute |
 | `TOKEN_WRITES_PER_HOUR` | 60 | writes per token per hour |
 | `MCP` | off | `on` when the mcp container runs: Settings shows its address |
+| `ACTIVITY_UPLOADS` | off | `on` lets each profile make an upload address (needs `API_TOKENS` on) |

@@ -218,6 +218,15 @@ tags:
       Only its SHA-256 is stored. A token reaches the `/api/token/*` routes and nothing else,
       never more than its profile, and ends with "sign out everywhere". `API_TOKENS=off` makes
       every route here a 404.
+  - name: inbox
+    description: >-
+      The upload address for activity files (docs/INTEGRATIONS.md, ADR 0017). FitoTrack and anything
+      else that can POST a GPX sends each finished workout to a profile's own address; the server
+      keeps the raw file, without reading it, until a signed-in device of the same profile collects
+      it, imports it with the app's own readers and deletes it. GPX, TCX and FIT only (told by
+      their first bytes), at most 5 MiB each and 50 waiting per profile, and a file nobody collects
+      goes after 30 days. Every route here is a 404 unless the server runs with
+      `ACTIVITY_UPLOADS=on` (and `API_TOKENS` is not off).
   - name: integrations
     description: >-
       Settings → Integrations: outbound webhooks now, more providers later. Off unless the
@@ -510,6 +519,8 @@ paths:
                       always wins; a tag the app has no translation for is ignored.
                   media:
                     $ref: '#/components/schemas/MediaConfig'
+                  activity_uploads:
+                    $ref: '#/components/schemas/InboxLimits'
                   integrations:
                     type: object
                     description: >-
@@ -1180,6 +1191,181 @@ paths:
               schema: { type: string }
         '404': { description: No such feed (never was, or turned off). }
         '429': { description: Fetched too often. }
+  /api/inbox:
+    get:
+      tags: [inbox]
+      operationId: inboxGet
+      summary: The profile's upload address and the files waiting
+      description: The app asks this when it starts and when it comes back to the screen, and collects what is waiting. Files older than the expiry are removed first.
+      responses:
+        '200':
+          description: The address (or `on false`), the files oldest first, and the limits.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InboxView' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Activity uploads are off on this server. }
+  /api/inbox/address:
+    post:
+      tags: [inbox]
+      operationId: inboxAddress
+      summary: Make the upload address, or a new one
+      description: With an address already on, it stays. `renew` makes a new address and ends the old one. The address is a token of kind `inbox`, listed with the profile's tokens; it sees nothing and only the upload route takes it.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                renew: { type: boolean }
+      responses:
+        '200':
+          description: The address.
+          content:
+            application/json:
+              schema: { type: object, properties: { address: { $ref: '#/components/schemas/InboxAddress' } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Activity uploads are off on this server. }
+        '409': { description: The profile has as many tokens as it may hold. }
+        '503': { description: The server secret is missing, so the address cannot be sealed. }
+  /api/inbox/address/revoke:
+    post:
+      tags: [inbox]
+      operationId: inboxAddressRevoke
+      summary: Turn the upload address off
+      description: The address stops working at once. Files that already arrived stay until they are collected, discarded or expire.
+      responses:
+        '200':
+          description: Off.
+          content:
+            application/json:
+              schema: { type: object, properties: { address: { $ref: '#/components/schemas/InboxAddress' } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Activity uploads are off on this server. }
+  /api/inbox/clear:
+    post:
+      tags: [inbox]
+      operationId: inboxClear
+      summary: Discard every waiting file
+      description: For "Reset everything" and Discard all. Only the caller's own files.
+      responses:
+        '200':
+          description: How many went.
+          content:
+            application/json:
+              schema: { type: object, properties: { ok: { type: boolean }, removed: { type: integer } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Activity uploads are off on this server. }
+        '409': { description: '`X-OpenGym-Account` names another account than the session (`account-mismatch`).' }
+  /api/inbox/files/{id}:
+    get:
+      tags: [inbox]
+      operationId: inboxFile
+      summary: One waiting file's bytes
+      description: For the device to read with its own GPX, TCX or FIT reader. Only the caller's own files; another profile's id is not found. Sent as a download (`application/octet-stream`, `nosniff`, a sandbox CSP, no cache); `X-OpenGym-Kind` says gpx, tcx or fit.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[0-9a-f]{64}$' }
+      responses:
+        '200':
+          description: The file.
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: No such file waiting (collected, discarded, expired or another profile's), or activity uploads are off. }
+        '409': { description: '`X-OpenGym-Account` names another account than the session (`account-mismatch`).' }
+    delete:
+      tags: [inbox]
+      operationId: inboxFileDelete
+      summary: Delete one waiting file
+      description: After the device saved what the file holds, or when the person discards a file the device could not read.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[0-9a-f]{64}$' }
+      responses:
+        '200':
+          description: Whether it went (`removed false` when there was no such file of this profile).
+          content:
+            application/json:
+              schema: { type: object, properties: { ok: { type: boolean }, removed: { type: boolean } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Activity uploads are off on this server. }
+        '409': { description: '`X-OpenGym-Account` names another account than the session (`account-mismatch`).' }
+  /api/inbox/upload:
+    post:
+      tags: [inbox]
+      operationId: inboxUpload
+      summary: Send an activity file (token in the Authorization header)
+      description: >-
+        For a client that sends `Authorization: Bearer <token>` with the address's token (newer
+        FitoTrack, scripts). The body is the raw file; its Content-Type is not read, its first bytes
+        decide (GPX, TCX or FIT). FitoTrack's own headers (`FitoTrack-Type` and the rest) are
+        accepted and not used. A session, a cookie or any other token is refused. The same bytes
+        sent again are the same file (200 with `duplicate`). Every upload counts against
+        `TOKEN_WRITES_PER_HOUR` for the address and is in the admin activity log as a token write.
+      security: [{ tokenAuth: [] }]
+      requestBody:
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        '201':
+          description: Kept.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InboxUploaded' }
+        '200':
+          description: The same file was already waiting.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InboxUploaded' }
+        '401': { $ref: '#/components/responses/TokenRefused' }
+        '404': { description: Activity uploads are off on this server. }
+        '413': { description: 'Larger than the server keeps (5 MiB, `too-large`).' }
+        '415': { description: 'Not a GPX, TCX or FIT file (`not-activity`).' }
+        '429': { description: Too many uploads with this address this hour (`TOKEN_WRITES_PER_HOUR`, 60). }
+        '507': { description: 'Too many files are waiting for this profile (`inbox-full`, 50), or the server is out of space (`storage-full`).' }
+  /api/inbox/upload/{token}:
+    post:
+      tags: [inbox]
+      operationId: inboxUploadPath
+      summary: Send an activity file (token in the address)
+      description: >-
+        The same as `POST /api/inbox/upload`, with the token in the path, for a client that can only
+        be given an address (FitoTrack 16.3 and older). No cookie or header is read. An address
+        that is not an upload address (never was, renewed, turned off, ended) is a 404. The bundled
+        nginx does not write this path to its access log; a reverse proxy in front may.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string, pattern: '^ogt_[A-Za-z0-9_-]{43}$' }
+      requestBody:
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        '201':
+          description: Kept.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InboxUploaded' }
+        '200':
+          description: The same file was already waiting.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InboxUploaded' }
+        '404': { description: No such address, or activity uploads are off on this server. }
+        '413': { description: 'Larger than the server keeps (5 MiB, `too-large`).' }
+        '415': { description: 'Not a GPX, TCX or FIT file (`not-activity`).' }
+        '429': { description: Too many uploads with this address this hour. }
+        '507': { description: 'Too many files are waiting (`inbox-full`), or the server is out of space (`storage-full`).' }
   /api/token/me:
     get:
       tags: [tokens]
@@ -6292,6 +6478,46 @@ components:
         bodyweight: { type: string, enum: [off, view, apply] }
         measurements: { type: string, enum: [off, view, apply] }
         notes: { type: string, enum: [off, view] }
+    InboxLimits:
+      type: object
+      description: >-
+        Present for a signed-in caller when the server runs with ACTIVITY_UPLOADS=on (and API
+        tokens on): the upload address for activity files is offered, with these limits.
+      properties:
+        maxMB: { type: number, example: 5, description: The largest file kept. }
+        maxFiles: { type: integer, example: 50, description: Files that may wait per profile. }
+        days: { type: integer, example: 30, description: How long a file nobody collects is kept. }
+    InboxAddress:
+      type: object
+      properties:
+        on: { type: boolean }
+        id: { type: string, description: The address's token row, as in the token list. }
+        url: { type: string, description: 'The address, with its token in the path: what FitoTrack 16.3 and older take.' }
+        base: { type: string, description: 'The address without a token, for a client that sends `Authorization: Bearer <token>`.' }
+        token: { type: string, description: 'The address''s token, for that header.' }
+        created: { type: integer }
+        used: { type: integer, nullable: true, description: Last upload, to the minute. }
+    InboxFile:
+      type: object
+      properties:
+        id: { type: string, pattern: '^[0-9a-f]{64}$', description: The SHA-256 of the file's bytes. }
+        kind: { type: string, enum: [gpx, tcx, fit] }
+        size: { type: integer }
+        received: { type: integer, description: When it arrived (ms). }
+    InboxUploaded:
+      type: object
+      properties:
+        ok: { type: boolean }
+        id: { type: string, description: The SHA-256 of the file's bytes. }
+        kind: { type: string, enum: [gpx, tcx, fit] }
+        size: { type: integer }
+        duplicate: { type: boolean, description: The same file was already waiting. }
+    InboxView:
+      type: object
+      properties:
+        address: { $ref: '#/components/schemas/InboxAddress' }
+        files: { type: array, items: { $ref: '#/components/schemas/InboxFile' } }
+        limits: { $ref: '#/components/schemas/InboxLimits' }
     CalendarFeed:
       type: object
       properties:
@@ -6318,7 +6544,7 @@ components:
         created: { type: integer }
         exp: { type: integer, nullable: true }
         used: { type: integer, nullable: true, description: Last use, to the minute. }
-        kind: { type: string, enum: [calendar], description: Set on a calendar feed's token, which only its feed takes. }
+        kind: { type: string, enum: [calendar, inbox], description: "Set on a calendar feed's token, which only its feed takes, and on an upload address (`inbox`), which only the upload route takes and which sees nothing." }
     Error:
       type: object
       required: [error]
