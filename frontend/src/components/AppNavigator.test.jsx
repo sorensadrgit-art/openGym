@@ -117,7 +117,7 @@ describe('app navigator', () => {
     mocks.sheetEntry = true
     const fallback = dialog().querySelector('.app-nav-next [data-navigation-route="/library"]')
     await act(async () => fallback.click())
-    expect(mocks.nav).toHaveBeenCalledWith('/library', { replace: true, state: { librarySearch: { query: 'Front squat' } } })
+    expect(mocks.nav).toHaveBeenCalledWith('/library', { replace: true, state: { librarySearch: { query: 'Front squat', id: expect.any(String) } } })
     expect(dialog()).toBeNull()
     expect(JSON.stringify(useStore.getState().S)).toBe(before)
   })

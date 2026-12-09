@@ -19,6 +19,8 @@ import { afterScrollRestore } from './Modals.jsx'
 import { SearchField } from './ui.jsx'
 import './AppNavigator.css'
 
+let librarySearchSequence = 0
+const nextLibrarySearchId = () => `${Date.now()}-${++librarySearchSequence}`
 const fold = value => String(value || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 const blocksNavigation = path => path === '/workout' || /^\/coach(?:\/|$)/.test(path)
 const editing = target => !!target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')
@@ -95,7 +97,7 @@ function NavigatorSheet({ close, onNavigate }) {
       </EmptyState>}
     </div>
     {words.length > 0 && <div className="app-nav-next" aria-label={t('Search')}>
-      <button type="button" className="btn" data-navigation-route="/library" onClick={() => go({ route: '/library', state: { librarySearch: { query: query.trim() } } })}><Icon name="dumbbell" />{t('Library')}</button>
+      <button type="button" className="btn" data-navigation-route="/library" onClick={() => go({ route: '/library', state: { librarySearch: { query: query.trim(), id: nextLibrarySearchId() } } })}><Icon name="dumbbell" />{t('Library')}</button>
       <button type="button" className="btn" data-navigation-route="/settings" onClick={() => go({ route: '/settings' })}><Icon name="gear" />{t('Search settings')}</button>
     </div>}
   </div>

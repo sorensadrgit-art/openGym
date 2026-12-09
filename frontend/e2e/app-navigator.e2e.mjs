@@ -105,6 +105,12 @@ test('search finds existing settings and recovers from no results without losing
   await expect(page).toHaveURL(/#\/library$/)
   await expect(page.locator('#iv-library-search')).toHaveValue('bench press')
   await expect(page.locator('.iv-lib-row').filter({ hasText: /bench press/i }).first()).toBeVisible()
+  const librarySearch = page.locator('#iv-library-search')
+  await librarySearch.fill('cable row')
+  await page.getByRole('button', { name: 'Filters', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).click()
+  await closed(page)
+  await expect(librarySearch).toHaveValue('cable row')
 })
 
 test('feature visibility follows module choices and guest server capabilities', async ({ page }) => {

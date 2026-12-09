@@ -74,6 +74,23 @@ describe('approved Library layout', () => {
     expect(addToRoutineSheet.mock.calls[0][0].n).toBe(selected)
   })
 
+  it('preserves edited search text when the same handoff is restored, but accepts a new handoff of the same query', () => {
+    const page = searchRequest => <MemoryRouter><Library searchRequest={searchRequest} /></MemoryRouter>
+    const original = { id: 'request-1', query: 'bench press' }
+    const host = render(page(original))
+    const input = host.querySelector('#iv-library-search')
+    expect(input.value).toBe('bench press')
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+    act(() => { set.call(input, 'cable row'); input.dispatchEvent(new Event('input', { bubbles: true })) })
+    expect(input.value).toBe('cable row')
+    // Sheet history may temporarily omit state and then restore a structured clone of it.
+    act(() => mounted.at(-1).render(page(undefined)))
+    act(() => mounted.at(-1).render(page({ ...original })))
+    expect(input.value).toBe('cable row')
+    act(() => mounted.at(-1).render(page({ ...original, id: 'request-2' })))
+    expect(input.value).toBe('bench press')
+  })
+
   it('ignores malformed directory queries without disturbing the normal search field', () => {
     const host = render(<MemoryRouter><Library searchRequest={{ query: { unexpected: true } }} /></MemoryRouter>)
     expect(host.querySelector('#iv-library-search').value).toBe('')
