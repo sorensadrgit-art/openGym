@@ -222,10 +222,10 @@ The page head also loads analytics (lines 10 and 32-33): a preconnect to
 > - Guest mode keeps data in that browser only. Where the server allows guests,
 >   "Continue without account" stores your data in that browser and never talks to
 >   the server.
-> - You decide what goes further than your server. Only these can, and only once you
->   switch them on: the AI coach, Strava, webhooks, the calendar feed, the upload
->   address, a WebDAV backup, an identity provider you sign in with, a Hevy import,
->   and a food lookup.
+> - Optional external connections include the AI coach, Strava, webhooks, the
+>   calendar feed, the upload address, a WebDAV backup, an identity provider you
+>   sign in with, a Hevy import, a food lookup, and YouTube videos you choose to
+>   watch. The details and controls for these connections are below.
 >
 > Where your data lives
 >
@@ -249,17 +249,21 @@ The page head also loads analytics (lines 10 and 32-33): a preconnect to
 >
 > When the app talks to someone else
 >
-> Only for these, and only once you set them up:
+> Optional services and connections include:
 >
 > - The AI coach. Optional and off until the server admin switches it on and you
->   agree. Before anything is sent, the app names the provider and lists exactly
->   what goes there: your routines, training log, body weight, goals and what you
->   type to the coach, and nothing else. The request goes from your server to the
->   provider its admin picked, under your server's account and that provider's
->   terms. Your name and account details are never part of it. You can take back
->   your agreement in the coach's menu under AI data sharing. A model running on
->   your own machine or network is not a third party, so there is nothing to agree
->   to there.
+>   agree. Before sending data, the app names the provider and describes the
+>   data categories. Requests may include your routines, training history, body
+>   weight, goals, Coach intake answers, preferences and messages. For reviews
+>   and questions, the "What the Coach sees" switches also control strength
+>   trends and body measurements (both on by default), health and nutrition
+>   (both off by default). Health can include recent daily check-ins, available
+>   vitals summaries and the latest blood pressure; nutrition includes daily
+>   calorie and macronutrient totals, not food names. The request goes from your
+>   server to the provider its admin picked, under your server's account and that
+>   provider's terms. You can take back your agreement in the coach's menu under
+>   AI data sharing. A model running on your own machine or network is not a
+>   third party.
 > - Strava. Finished workouts go up to Strava from your server once you connect it:
 >   cardio as the activity it was, strength sessions only if you switch that on.
 >   Nothing is read back from Strava.
@@ -286,6 +290,12 @@ The page head also loads analytics (lines 10 and 32-33): a preconnect to
 > - Food lookup. Where both the server owner and you switch it on, typing a barcode
 >   and choosing Lookup sends only that barcode to Open Food Facts to preview the
 >   product. Nothing is saved unless you save the entry.
+> - YouTube videos. A YouTube link attached to an exercise or routine loads
+>   Google's privacy-enhanced player (youtube-nocookie.com) only after you tap
+>   Watch video. Google receives the connection's IP address, the requested
+>   video and the origin of your openGym instance as a referrer. The player
+>   may use its own browser storage under Google's privacy policy. You can
+>   also choose to open the video on YouTube itself.
 > - API tokens and assistants. You can make keys for your own programs, so an
 >   assistant or script can read or change parts of your profile. Each key sees
 >   only the categories you tick, never another profile, and never photos, the
@@ -375,10 +385,11 @@ The page head also loads analytics (lines 10 and 32-33): a preconnect to
   openGym is one web app on every screen (`docs/MOBILE.md`, `README.md` "On a
   phone"). "No account" and "stays on your phone" are no longer true, since a
   signed-in profile lives on a server and syncs between devices.
-- Removed Health Connect, Apple Health, Apple Watch, Wear OS, gym reminder,
-  YouTube, animation downloads, missed-day reminder and the APK update check.
-  None of these exist in the web app (`docs/MOBILE.md` lists the first five as
-  not available; no store or APK builds remain to carry the rest).
+- Removed the obsolete native Health Connect, Apple Health, Apple Watch, Wear OS,
+  gym reminder, animation downloads, missed-day reminder and APK update descriptions
+  (`docs/MOBILE.md`). Kept YouTube disclosure for the web player: `CustomMedia.jsx`
+  and `YouTubeVideo.jsx` mount the privacy-enhanced iframe only after a tap, with
+  an origin referrer. Removed only the obsolete native-platform distinctions.
 - Removed the App stores section. With no store versions, no store handles
   openGym data. One line in the proposal says so.
 - Added "Where your data lives". Server-side storage, passkey and password
@@ -389,8 +400,10 @@ The page head also loads analytics (lines 10 and 32-33): a preconnect to
 - Rewrote the AI coach item. The request no longer goes from the phone under the
   user's key; it goes from the server to the provider its admin picked, after a
   consent screen that names the provider and the payload (`docs/AI_COACH.md`
-  "Asking before it goes", "What actually leaves your server"). The LAN model
-  exception is kept, reworded to machine or network.
+  "Asking before it goes", "What actually leaves your server"). The switch defaults
+  and transmitted categories are checked against `api/coach/core/categories.js`,
+  `payload.js` and `context.js`: records and measurements default on, health and
+  nutrition default off. The LAN model distinction is kept.
 - Added Strava, webhooks, calendar feed, upload address, WebDAV backup,
   identity provider sign-in, Hevy import, food lookup, and API tokens. Each is
   documented behaviour with data leaving the server or browser
