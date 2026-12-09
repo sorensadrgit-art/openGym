@@ -51,12 +51,13 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
   const proposed = session.proposedDate || null
   const conflict = session.dateConflict || null
   // One choice per session, kept when another tab is opened and when other sessions are
-  // removed or reordered: each session is matched by what it says, not by its position, so a
-  // correction follows its session to another index. Two sessions saying the same thing keep
-  // their own choices by their order among the identical ones. Only that session's own parsed
-  // dates start it again.
+  // removed or reordered: each session is matched by its own parsed dates, not by its
+  // position, so a correction follows its session to another index. Sets, load, note, name
+  // and exercise picks leave the match alone; only that session's own parsed dates start it
+  // again. Two sessions naming the same days keep their own choices by their order among
+  // the identical ones.
   const dateKey = [proposed, (conflict || []).join(','), session.date].join('|')
-  const sessionSig = s => [s.name, s.date, s.note, s.items.map(i => i.text).join('\n')].join('|')
+  const sessionSig = s => [s.proposedDate || null, ((s.dateConflict || []).join(',')), s.date].join('|')
   const sigs = read.sessions.map(sessionSig)
   const sigKey = (v, i) => v + '#' + sigs.slice(0, i).filter(x => x === v).length
   const mySig = sigKey(sessionSig(session), safeSel)

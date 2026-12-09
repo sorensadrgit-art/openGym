@@ -221,6 +221,29 @@ describe('log every session at once', () => {
     }
   })
 
+  // Review finding: after a partial save, removing a saved session and repairing a failed
+  // one used to mark the repaired session as skipped, so it was never imported.
+  it('removing a saved session does not skip a repaired failure', () => {
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5\n\n2020-01-04\n\nBench 80x8')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 2 of 3')
+    expect(useStore.getState().S.workouts).toHaveLength(2)
+    act(() => { button(first, 'Done').click() })
+    typeText(sheet.querySelector('textarea'), '2020-01-03\n\nBench 60x8\n\n2020-01-04\n\nBench 80x8')
+    logAll(sheet)
+    const warn = mountTopSheet()
+    expect(warn.textContent).toContain('stay as they are')
+    expect(useStore.getState().S.workouts).toHaveLength(2)
+    act(() => { button(warn, 'Continue').click() })
+    const second = mountTopSheet()
+    expect(second.textContent).toContain('Workouts logged')
+    expect(second.textContent).toContain('Saved 2 of 2')
+    const saved = useStore.getState().S.workouts
+    expect(saved).toHaveLength(3)
+    expect(saved.map(w => w.d).sort()).toEqual(['2020-01-02', '2020-01-03', '2020-01-04'])
+  })
+
   it('editing a saved session to an empty day warns before writing and saves no duplicate', () => {
     const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5\n\n2020-01-04\n\nBench 80x8')
     logAll(sheet)

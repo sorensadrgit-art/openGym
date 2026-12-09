@@ -4891,16 +4891,36 @@ function LogPastWorkout({ initial, close }) {
       // silently and the edited text is never saved as a duplicate. Unchanged sessions keep
       // their ids as before, and new ones with no orphans still save as before.
       const orphanSaved = []
+      const orphanAt = []
+      const otherAt = []
       for (let j = 0; j < prevKeys.length; j++) {
         if (used[j]) continue
         const prevId = plannedIds[j]
         const prev = allResults[j]
-        if (prev && prev.status === 'saved') orphanSaved.push(prevId)
-        else if (prevId != null && savedIds.indexOf(prevId) >= 0) orphanSaved.push(prevId)
-        else if (prev && prev.status === 'skipped' && prev.reason === 'already saved') orphanSaved.push(prevId)
-        else if (prevId != null && (S().workouts || []).some(w => w.id === prevId)) orphanSaved.push(prevId)
+        const orphan = (prev && prev.status === 'saved')
+          || (prevId != null && savedIds.indexOf(prevId) >= 0)
+          || (prev && prev.status === 'skipped' && prev.reason === 'already saved')
+          || (prevId != null && (S().workouts || []).some(w => w.id === prevId))
+        if (orphan) { orphanSaved.push(prevId); orphanAt.push(j) }
+        else otherAt.push(j)
       }
       if (orphanSaved.length) {
+        // Only text that still reads as an already-saved workout is left out: its day, or an
+        // exercise it understood. A repaired failure keeps its failed day, a new session reads
+        // as neither, so both still save; removing a saved session never holds another back.
+        const exOf = s => (s.items || []).filter(it => it && it.kind === 'exercise' && it.id).map(it => it.id)
+        const sharesEx = (a, b) => {
+          const ids = exOf(a)
+          return ids.length > 0 && ids.some(id => exOf(b).indexOf(id) >= 0)
+        }
+        const edited = []
+        for (const i of unmatched) {
+          const day = sessions[i] && sessions[i].iso
+          if (otherAt.some(j => allSessions[j] && allSessions[j].iso === day)) continue
+          if (otherAt.some(j => sharesEx(sessions[i], allSessions[j]))) continue
+          if (orphanAt.some(j => allSessions[j] && allSessions[j].iso === day)) { edited.push(i); continue }
+          if (orphanAt.some(j => sharesEx(sessions[i], allSessions[j]))) edited.push(i)
+        }
         confirmSheet({
           message: t('Workouts you already saved changed in the text. Those saved workouts stay as they are and the changed text is not saved again.'),
           confirmText: t('Continue'),
@@ -4909,7 +4929,7 @@ function LogPastWorkout({ initial, close }) {
             allResults = nextResults
             replaceIds = nextReplace
             allSessions = sessions
-            for (const i of unmatched) allResults[i] = { index: i, id: nextIds[i], status: 'skipped', reason: 'edited' }
+            for (const i of edited) allResults[i] = { index: i, id: nextIds[i], status: 'skipped', reason: 'edited' }
             proceed()
           },
           onCancel: () => { saving = false },

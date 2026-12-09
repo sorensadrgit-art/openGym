@@ -128,6 +128,21 @@ describe('the date the text names (A03)', () => {
     expect(onContinue.mock.calls[1][0]).toMatchObject({ dateChoice: 'picked', chosenDate: null })
   })
 
+  // Review finding: editing a session's sets used to discard its date choice, because the
+  // choice was keyed by every item's raw text, so Continue could save on a rejected day.
+  it('keeps a rejected day when only its sets are edited', () => {
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5')
+    expect(radios().map(r => r.checked)).toEqual([true, false])
+    act(() => { radios()[1].click() })
+    expect(radios()[1].checked).toBe(true)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x6')
+    expect(radios()[1].checked).toBe(true)
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'picked', chosenDate: null })
+  })
+
   it('keeps the day picked when the text names none', () => {
     const onContinue = vi.fn()
     render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
