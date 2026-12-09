@@ -1,4 +1,4 @@
-import { byOverlap } from './similar-exercises.js'
+import { byOverlap, sameTarget, isOwnExercise, muscleSlugs } from './similar-exercises.js'
 
 // Reviewed catalogue IDs only: names alone also match stretches, holds and different movements.
 // shortcut: unclassified movements use a labelled muscle/type fallback; extend families after review.
@@ -32,16 +32,42 @@ export function suggestedSubstitutes(list, exercise) {
     candidate.tg === exercise.tg && familyOf.get(candidate.id) === family).slice(0, 3)
 }
 
+/**
+ * The kind of exercise a substitute has to be (the catalogue's `cat`). Your own exercises have no
+ * type (the form asks for none), so it is read from what they say (N20, #199): cardio by its body
+ * part, body-weight work as the catalogue's calisthenics, anything else as strength. Without a
+ * body part or a type there is nothing to go on.
+ */
+export function substituteTypeOf(ex) {
+  if (ex?.cat) return ex.cat
+  if (!isOwnExercise(ex) || !ex.bp) return ''
+  return ex.bp === 'cardio' ? 'cardio' : ex.eq === 'body weight' ? 'calisthenics' : 'strength'
+}
+
+// Every muscle an exercise names. Between two catalogue exercises in the catalogue's own words, as
+// always; with one of your own involved as the map's muscles (similar-exercises.js sameTarget).
+const namedMuscles = ex => [ex.tg, ex.mg, ...(ex.sm || []), ...(isOwnExercise(ex) ? [...(ex.primaries || []), ...(ex.secondaries || [])] : [])]
+  .filter(m => typeof m === 'string' && m)
+const asSlugs = names => names.flatMap(muscleSlugs)
+
 // Prefer the same type and primary muscle, then related muscles, then a labelled type change.
 // Within each, the most muscles in common first (similar-exercises.js muscleOverlap, O4); a tie
-// keeps the caller's order, which already put its equipment and favourites first.
+// keeps the caller's order, which already put its equipment and favourites first. Your own
+// exercises take part on the same terms, both ways (N20): what decides is the muscles and the
+// type, and the caller's list has already left out what the gym's kit cannot do.
 export function relatedSubstitutes(list, exercise) {
-  if (!exercise?.tg || !exercise.cat) return []
-  const candidates = list.filter(candidate => candidate.id !== exercise.id)
-  const sameType = candidates.filter(candidate => candidate.cat === exercise.cat)
-  const sameMuscle = sameType.filter(candidate => candidate.tg === exercise.tg)
+  const type = substituteTypeOf(exercise)
+  if (!exercise?.tg || !type) return []
+  const candidates = list.filter(candidate => candidate && candidate.id !== exercise.id)
+  const sameType = candidates.filter(candidate => substituteTypeOf(candidate) === type)
+  const sameMuscle = sameType.filter(candidate => sameTarget(candidate, exercise))
   if (sameMuscle.length) return byOverlap(sameMuscle, exercise).slice(0, 3)
-  const muscles = new Set([exercise.tg, exercise.mg, ...(exercise.sm || [])].filter(Boolean))
-  const related = sameType.filter(candidate => [candidate.tg, candidate.mg, ...(candidate.sm || [])].some(muscle => muscle && muscles.has(muscle)))
-  return byOverlap(related.length ? related : candidates.filter(candidate => candidate.tg === exercise.tg), exercise).slice(0, 3)
+  const named = namedMuscles(exercise)
+  const words = new Set(named)
+  const slugs = new Set(asSlugs(named))
+  const own = isOwnExercise(exercise)
+  const related = sameType.filter(candidate => (own || isOwnExercise(candidate)
+    ? asSlugs(namedMuscles(candidate)).some(muscle => slugs.has(muscle))
+    : namedMuscles(candidate).some(muscle => words.has(muscle))))
+  return byOverlap(related.length ? related : candidates.filter(candidate => sameTarget(candidate, exercise)), exercise).slice(0, 3)
 }

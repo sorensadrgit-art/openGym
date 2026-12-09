@@ -46,7 +46,7 @@ export const WARMUP_MODES = ['auto', 'own', 'none'];
 const MAX_PROGRAMME_WEEKS = 16;
 const MAX_WEEK_TARGETS = 24;
 const halfStep = v => Math.round(v * 2) / 2;
-const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum', 'time'];
+const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum', 'stages', 'time', 'distance'];
 const MODES = ['reps', 'time', 'cardio'];
 const MAX_INC = 50;
 // A prescription, not a world record. Anything past this is a model slip or a hostile answer,
@@ -66,6 +66,40 @@ const isStr = v => typeof v === 'string' && v.trim().length > 0;
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const clampStr = (v, n) => String(v == null ? '' : v).slice(0, n);
+// GZCLP stages (N14): under the stages rule the schemes, not sets and reps, build each session.
+// Hand-copied from the app's STAGE_SCHEMES and okStage (frontend/src/lib/progression.js; parity
+// test api/test/validate.test.js), since the API cannot import the frontend.
+export const STAGE_SCHEMES = {
+  t1: [{ sets: 5, reps: 3 }, { sets: 6, reps: 2 }, { sets: 10, reps: 1 }],
+  t2: [{ sets: 3, reps: 10 }, { sets: 3, reps: 8 }, { sets: 3, reps: 6 }],
+};
+const STAGE_MAX = 5;
+const okStage = s => !!s && isInt(s.sets, 1, 10) && isInt(s.reps, 1, 30);
+const startsAt = (list, sets, reps) => list[0].sets === sets && list[0].reps === reps;
+const copyStages = list => list.map(s => ({ sets: s.sets, reps: s.reps }));
+const isRepSlot = e => (e?.mode ? e.mode === 'reps' : e?.sec == null && e?.min == null);
+// The schemes a rep slot keeps under `prog`: { stages }, {} (none needed: not the stages rule, or
+// T1's 5 × 3, the app's default) or { error }. Without a list of its own a slot runs T1, so a
+// prescription neither default starts at is refused, never quietly rebuilt as 5 × 3 once started.
+function stageFields(e, prog, sets, reps) {
+  if (prog !== 'stages') return {};
+  if (e.stages != null) {
+    const own = e.stages;
+    if (!Array.isArray(own) || own.length < 2 || own.length > STAGE_MAX || !own.every(okStage)) {
+      return { error: `stages must list 2 to ${STAGE_MAX} schemes, each { sets 1-10, reps 1-30 }` };
+    }
+    return { stages: copyStages(own) };
+  }
+  if (startsAt(STAGE_SCHEMES.t1, sets, reps)) return {};
+  if (startsAt(STAGE_SCHEMES.t2, sets, reps)) return { stages: copyStages(STAGE_SCHEMES.t2) };
+  return { error: `prog "stages" without its own stages starts at 5 × 3 (T1) or 3 × 10 (T2), not ${sets} × ${reps}: give stages [{ sets, reps }, ...] (2 to ${STAGE_MAX}) starting there, or another policy` };
+}
+// A switch to the stages rule keeps the slot's sets and reps only when its schemes start there.
+const stageSwitchError = (slot, where) => {
+  if (!isRepSlot(slot) || slot.stages != null && stageFields(slot, 'stages', slot.sets, slot.reps).stages) return null;
+  if (startsAt(STAGE_SCHEMES.t1, isInt(slot.sets, 1, 10) ? slot.sets : 3, slot.reps)) return null;
+  return `${where}: "${slot.id}" is ${slot.sets ?? 3} × ${slot.reps}; the stages rule would restart it at 5 × 3 (T1). Leave its policy, or add it again with prog "stages" and its own stages`;
+};
 // Prose over the limit (a why, a summary, a note): cut at the last sentence (failing that, word) boundary and mark the cut with
 // an ellipsis, so the lifter never reads a coach's text that stops mid-word.
 const clampText = (v, n) => {
@@ -217,6 +251,11 @@ export function validatePlan(data, ctx = {}) {
         if (!POLICIES.includes(e.prog)) errors.push(`${where}.prog "${e.prog}" is not one of ${POLICIES.join(', ')}`);
         else clean.prog = e.prog;
       }
+      if (clean.mode === 'reps') {
+        const sf = stageFields(e, clean.prog ?? (POLICIES.includes(r.prog) ? r.prog : null), clean.sets, clean.reps);
+        if (sf.error) { errors.push(`${where}: ${sf.error}`); return; }
+        if (sf.stages) clean.stages = sf.stages;
+      }
       if (isNum(e.inc) && e.inc > 0 && e.inc <= MAX_INC) clean.inc = e.inc;
       if (isInt(e.repsMin, 1, 100)) clean.repsMin = e.repsMin;
       // The ceiling that makes bodyweight progression terminate (upstream #33): reaching it
@@ -238,6 +277,9 @@ export function validatePlan(data, ctx = {}) {
       if (e.bodyweight != null) clean.bodyweight = !!e.bodyweight;
       if (perSide) clean.side = true;
       if (isStr(e.sg)) clean.sg = clampStr(e.sg, 20);
+      // Its part of the session (N19, frontend lib/routine-blocks.js): a mobility block before the
+      // main work or a cool-down after it. Any other value is left out, never an error.
+      if (e.block === 'mobility' || e.block === 'cooldown') clean.block = e.block;
       if (isStr(e.why)) clean.why = clampText(e.why, 1500);
       // What to keep in mind while doing it ("brace before you unrack"), kept on the routine as
       // the exercise's plan note, which the workout shows under its name (#1003).
@@ -435,6 +477,10 @@ export function validateReview(data, plan, ctx = {}) {
         const perSide = !!a.side;
         if (perSide && isInt(a.reps, 1, 100) && a.reps % 2) { errors.push(ODD_PER_SIDE(`${where}.after.reps`)); return; }
         if (isInt(a.repsMax, 1, 100) && isInt(a.repsMin, 1, 100) && a.repsMax < a.repsMin) { errors.push(INVERTED_RANGE(`${where}.after`)); return; }
+        // Read as the app applies it (lib/coach.js add-exercise): 3 sets of 10 unless it says.
+        const addSf = (MODES.includes(a.mode) ? a.mode : 'reps') === 'reps'
+          ? stageFields(a, POLICIES.includes(a.prog) ? a.prog : routine.prog, isInt(a.sets, 1, 10) ? a.sets : 3, isInt(a.reps, 1, 100) ? a.reps : 10) : {};
+        if (addSf.error) { errors.push(`${where}.after: ${addSf.error}`); return; }
         out.after = {
           id: aid, name: libraryName(aid),
           sets: isInt(a.sets, 1, 10) ? a.sets : 3,
@@ -451,6 +497,7 @@ export function validateReview(data, plan, ctx = {}) {
           ...(isNum(a.tm) && a.tm > 0 && a.tm <= MAX_WEIGHT ? { tm: a.tm } : {}),
           ...(a.bodyweight != null ? { bodyweight: !!a.bodyweight } : {}),
           ...(perSide ? { side: true } : {}),
+          ...(addSf.stages ? { stages: addSf.stages } : {}),
           ...(isInt(a.position, 0, MAX_EX_PER_ROUTINE) ? { position: a.position } : {})
         };
         break;
@@ -504,6 +551,11 @@ export function validateReview(data, plan, ctx = {}) {
       case 'routine-prog':
       case 'exercise-prog':
         if (!POLICIES.includes(c.after)) { errors.push(`${where}.after must be one of ${POLICIES.join(', ')}`); return; }
+        if (c.after === 'stages') {
+          const slots = c.type === 'exercise-prog' ? [planned] : (routine.ex || []).filter(e => !POLICIES.includes(e.prog));
+          const bad = slots.map(e => stageSwitchError(e, where)).find(Boolean);
+          if (bad) { errors.push(bad); return; }
+        }
         break;
       case 'reorder': {
         if (!Array.isArray(c.after)) { errors.push(`${where}.after must be an array of exercise ids in the new order`); return; }
@@ -560,10 +612,14 @@ export function validateReview(data, plan, ctx = {}) {
         if (!ex.length) { errors.push(`${where}.after.ex must list at least one exercise from the library`); return; }
         const odd = ex.find(e => e.side && isInt(e.reps, 1, 100) && e.reps % 2);
         if (odd) { errors.push(ODD_PER_SIDE(`${where}.after.ex "${odd.id}"`)); return; }
+        const stagesOfEx = ex.map(e => ((MODES.includes(e.mode) ? e.mode : 'reps') === 'reps'
+          ? stageFields(e, POLICIES.includes(e.prog) ? e.prog : POLICIES.includes(a.prog) ? a.prog : null, isInt(e.sets, 1, 10) ? e.sets : 3, isInt(e.reps, 1, 100) ? e.reps : 10) : {}));
+        const stageBad = stagesOfEx.findIndex(sf => sf.error);
+        if (stageBad >= 0) { errors.push(`${where}.after.ex "${ex[stageBad].id}": ${stagesOfEx[stageBad].error}`); return; }
         out.after = {
           name: clampStr(a.name, 40), emoji: glyphStr(a.emoji),
           ...(POLICIES.includes(a.prog) ? { prog: a.prog } : {}),
-          ex: ex.map(e => ({
+          ex: ex.map((e, ei) => ({
             id: e.id, name: libraryName(e.id),
             sets: isInt(e.sets, 1, 10) ? e.sets : 3,
             mode: MODES.includes(e.mode) ? e.mode : 'reps',
@@ -578,7 +634,8 @@ export function validateReview(data, plan, ctx = {}) {
             ...(POLICIES.includes(e.prog) ? { prog: e.prog } : {}),
             ...(isNum(e.inc) && e.inc > 0 && e.inc <= MAX_INC ? { inc: e.inc } : {}),
             ...(e.bodyweight != null ? { bodyweight: !!e.bodyweight } : {}),
-            ...(e.side ? { side: true } : {})
+            ...(e.side ? { side: true } : {}),
+            ...(stagesOfEx[ei].stages ? { stages: stagesOfEx[ei].stages } : {})
           }))
         };
         break;

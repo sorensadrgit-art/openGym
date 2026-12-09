@@ -46,7 +46,15 @@ third-party data or media.
 | 10. Rules and scores | N9 sum-of-reps rule, N10 rule preview, N11 video start time, N12 consistency grades, N13 more relative-strength scores | see ranking | **Approved 2026-12-08, built** | 5 × S |
 | 11. Universal health-watch connection | N23: one internal model for workouts, heart rate, resting HR, HRV, sleep, steps, weight and body fat; FIT, GPX/TCX, Apple Health, Health Connect / Gadgetbridge and CSV adapters; no Garmin cloud adapter (D15) | owner request | **Approved 2026-12-08, built** (D13 to D17 at their defaults) | L |
 
-N14 to N22 wait for the owner.
+N15 (missed attempts kept out of 1RM, records and progression, score 73): **approved 2026-12-08, built.**
+A done work set logged at exactly 0 reps is a missed attempt (`lib/workout-model.js` isMissedAttempt;
+no new field). It stays in the history and still reads the session as missed, but it is no load
+record, heaviest weight, record baseline, month-story record or Coach working weight, and
+progression reads a session at the load lifted (at the load tried only when every set was missed).
+The 1RM and rep records already left it out. Ruling: a row with no reps entered is not a miss, so
+older and imported records read as before.
+N14 and N16 to N22 were built the same day at the owner's request (all eight at once; tables below,
+after phase 11). D10 is answered for N16.
 
 Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 
@@ -70,7 +78,7 @@ Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 | D7 | List `fit-file-parser` (MIT, already shipped inside sports-lib) as a direct frontend dependency, so O9 can read FIT set messages | O9 | **Answered 2026-12-08: yes**, pinned to the 6.2.7 already in the lockfile |
 | D8 | `lib/strength-level.js` thresholds are rounded from strengthlevel.com's tables: keep, re-source from published research, or replace | none (an existing feature) | Keep as is; add no more third-party standards |
 | D9 | Friends between two profiles on one server (a feed, as LiftLog does with end-to-end encryption) | Out of round 2 | Out |
-| D10 | Show BMR, daily energy and waist ratios (N16), which reads as health guidance | N16 | Not built |
+| D10 | Show BMR, daily energy and waist ratios (N16), which reads as health guidance | N16 | **Answered 2026-12-08: the owner asked to build it**, labelled as estimates with no advice, ranges or verdicts (N16 built, below) |
 | D11 | Sign-in from a trusted reverse proxy's user header (#522) | Out of round 2 | Out; OIDC covers proxies with a login of their own |
 | D12 | The masters (40+) age factors in `lib/strength-level.js` (60: 1.30, 75: 1.79) match neither the revised McCulloch table (60: 1.340, 75: 1.835) nor USA Powerlifting's 2023 masters table (60: 1.194, 75: 1.562): keep, or re-source from one of them | none (an existing feature) | Keep as is; N13 only added the Foster factors below 23 |
 
@@ -112,12 +120,63 @@ Phase 11 as built ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDI
 |---|---|---|
 | N23 | `lib/health-records.js` and one adapter per source (`fit-health.js`, `track-files.js`, `apple-health.js`, `health-csv.js`, `health-connect.js`, `gadgetbridge.js`); `sqlite-read.js`, `unzip.js`; `HealthImportSheet.jsx` behind the Watch or health app card | Read on the device, never uploaded. Daily vitals sync in `S.vitals` unless Keep vitals on this device only is on. No new dependency; sports-lib and fit-file-parser left the app bundle. Acceptance with real Health Connect and Gadgetbridge exports is open (D17). |
 
+N17 built (2026-12-08):
+
+| Item | Where | Note |
+|---|---|---|
+| N17 | `lib/weigh-insights.js` weekdayPattern, unusualReadings, recentUnusual; `components/WeighInsights.jsx` under the weekly rate on Home and Stats; the "Unusual" tag in All weigh-ins and in the chart tooltips | "Monday weigh-ins run about 0.6 kg heavier": each weigh-in against N2's trend as it stood the day before, per weekday over the last 26 weeks, the weekdays' mean taken out (so a cut's lag cancels); at least 5 weigh-ins per weekday and 3 such weekdays; shown from 0.3 kg (0.6 lb). Unusual: \|z\| ≥ 2.5 against the 28 days before, at least 8 weigh-ins, spread floored at 0.5 % of body weight; a flagged one leaves later windows, and a weight that stays at its new level is not flagged. No new stored state. |
+
+N20 built (2026-12-08, upstream backlog #199):
+
+| Item | Where | Note |
+|---|---|---|
+| N20 | `lib/similar-exercises.js` sameTarget; `lib/exercise-substitutes.js` substituteTypeOf; `lib/backup-suggestions.js`; `lib/plan-share.js` cleanCustom, mergePlan; `lib/routine-link.js` routineLink, readRoutineBundle | Your own exercises are suggested as substitutes and backups like a catalogue one with the same muscles and type, and get catalogue suggestions of their own. Plans and links carry the definition of every custom exercise a routine uses, backups included (never its photo or video), and an import recreates them with fresh ids. Rulings: a custom exercise's type is cardio by body part, calisthenics for body weight, else strength; the reviewed movement families stay catalogue-only; "same exercise" on import is the same name and the same body part, equipment, kit and muscles, where a part only one side states does not count; a different exercise under a taken name arrives as "Name 2"; formats stay at version 1 (an older app drops the custom backups); a link over 2000 characters first leaves out the custom exercises' descriptions, other names and video links; the public routines library stays catalogue-only. |
+
+N18 built (2026-12-08):
+
+| Item | Where | Note |
+|---|---|---|
+| N18 | `lib/progression.js` `distance` policy ("Add distance"), readSession's distance branch; `lib/distance.js` M_PER_YD, mUnitOf, toLen, fromLen, distanceStepOf; `lib/rule-preview.js`; the exercise settings (Metres or Yards, Step); Workout, FocusView and CircuitPlayer; the Coach's validator and payload rule lists | A carry or sled whose every planned set covered the target goes up a step next session (5 m, or 5 yd, unless the exercise sets its own), and is held when a set fell short. Yards are per exercise (`mUnit: 'yd'` on the routine slot, copied onto each session's target), shown and typed in yards, stored in metres to four places. Rulings: the rule is off unless the exercise picks it (a routine rule never applies to distance work); no deload after misses; no new synced field, so no sync change; charts and Stats stay in metres. |
+
+N21 built (routine variants, backlog #1022):
+
+| Item | Where | Note |
+|---|---|---|
+| N21 | `lib/routine-variants.js`; `session-merge.js` buildCombinedEntries; `session-start.js` buildPlannedEntry; `finish-workout.js`; RoutineEdit's Variants switcher and "Add a variant"; Start's "Which variant?" sheet; the workout detail's "Variant B" | A routine may carry `variants: [{ id, name, ex }]`; its own `ex` is variant A, so a routine without variants and every older reader see what they always saw. A session stores `variants: { [routineId]: variantId }` (only for a variant other than A) and the next one is read from the routine's latest workout, never from a counter. Rulings: at most 4 (A to D); a lift planned alike in two variants is one line of progress, planned differently each plan goes on from its own last session (`variantLine`); Start always asks when a routine has variants, the next one picked; a past workout logged and a routine added mid-session take the next one without asking; plan files, routine links and the printout carry A only; the Coach and the MCP edit A and keep the variants; `variants` merges as one routine field, like `ex`. |
+
+N14 as built:
+
+| Item | Where | Note |
+|---|---|---|
+| N14 | `lib/progression.js` `stages` policy, STAGE_SCHEMES, stagesOf, stageSettingsOf; `lib/session-start.js` (rows and `target.stage`); the rule picker's Stages row; `lib/plan-share.js`; the Coach's validator and payload rule lists | GZCLP style: every rep done adds weight at the same stage; a miss keeps the weight and moves to the next set scheme (T1 5 × 3, 6 × 2, 10 × 1; T2 3 × 10, 3 × 8, 3 × 6); a miss on the last stage goes back to the first at the usual 90 % deload. Rulings: the stage is derived, stamped on each session's target like undulating's day, so nothing new is stored or synced; the scheme sets the sets and reps whatever the slot says, and picking the rule writes the first scheme's sets and reps (T2 on a slot of 6 reps or more); a plan edit or a borrowed session restarts at stage 1; a miss is not a stall (no DELOAD_AFTER, so no plateau flag); the RPE cap holds a raise but never the move to the next stage; bodyweight work with no load climbs reps as under every rule. The Coach knows the id but its prompt does not describe the rule. Its validator keeps a slot's own schemes when they read cleanly, gives a 3 × 10 slot T2's, and refuses a start neither default has, so an approved plan builds the sets and reps it showed (review fix); a switch of an existing slot to the rule is refused unless it starts at 5 × 3 or has its own schemes. |
+
+N16 built (2026-12-08, after D10 was answered):
+
+| Item | Where | Note |
+|---|---|---|
+| N16 | `lib/body-derived.js`; `views/Measurements.jsx` (Body estimates); `api/tokens.js` | BMR by Mifflin-St Jeor, or Katch-McArdle once a body-fat reading exists; daily energy as BMR × 1.2 to 1.9; waist-to-hip and waist-to-height. Tested against hand-worked textbook values. Inputs are the existing profile facts (`heightCm`, `birthYear`, `sex`, the latest weigh-in, the measurements); a missing input shows nothing. Labelled "Estimates from a formula, not measurements.", no ranges, targets, colours or verdicts. One new optional synced setting, `activityLevel` (a plain stamped scalar, so the sync merge needed no change); unset, only the BMR shows. Rulings: waist-to-hip comes from one check-in holding both lengths; Katch-McArdle uses the latest body-fat reading above 0 %; age is this year minus the year of birth, as the strength levels count it; an API token reads `activityLevel` with body weight or measurements, like height. The About you note now says these facts also feed the estimates. |
+
+N19 built (upstream #57, mobility and cool-down blocks): a routine slot may carry
+`block: 'mobility' | 'cooldown'` (absent means main work, so old routines read as before).
+`lib/workout-model.js` blockOf / isRecoveryBlockEntry, `lib/routine-blocks.js` (ordering and
+headings); a "Part of the session" picker in the routine editor's exercise sheet; block headings in
+the routine editor and the workout screen. Block work is built without a prescription or warm-ups,
+carried onto the saved entry, and kept out of volume, records, 1RM, progression, "last time",
+plateaus and the statistics, as warm-up rows are. Recovery counts it at the warm-up floor weight.
+Plan files, routine links and the Coach (validator and payload, with a parity test) keep the field.
+
+N22 built (one named cable stack for several exercises, upstream #671):
+
+| Item | Where | Note |
+|---|---|---|
+| N22 | `lib/dumbbells.js` stackEntryOf, stackOf, namedStacksOf, withNamedStack, withoutNamedStack, withStackRef, stackRefOf; `lib/gym-inventory.js` INV_KEYS; `sheets.jsx` StackEditor and the Shared stacks sheets; Settings, Equipment, Shared stacks | A gym names a stack once (`S.stacks[id] = { name, unit, weights, _ts }`, kept per gym like `stackWeights`) and an exercise links to it with `stackId` in its own `stackWeights` entry. stackOf is the one resolver, so rounding, steps, progression (ownedUp, ownedDeload, ownedAround), warm-ups, drops and the steppers all follow the link. `stacks` is a stamped map on both sync sides. Rulings: while linked, the named stack wins and the exercise's own list waits underneath (unlinking, or deleting or emptying the stack, brings it back); editing the own list ends the link; a removed stack is a stamped tombstone; copying one exercise's stack from another gym copies the weights it uses there as its own list, and the shared stacks themselves are not copied between gyms. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
 
 Round 2: phases 7 to 10 are built (in draft PR 237, since this fork's agent branch is the one
-branch it may push to). N14 to N22 wait for the owner. N23 (phase 11): the Step 1 audit of the
+branch it may push to). N14 to N22 are built (PR 238). N23 (phase 11): the Step 1 audit of the
 Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).

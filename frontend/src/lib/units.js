@@ -181,7 +181,13 @@ export function convertStateUnit(S, to) {
   // switching back finds the old list as you left it. The dumbbell list (S.dumbbells) and your
   // bars (S.barDefaults) are kept per unit the same way. The load kinds (S.loadKind) and what a
   // dumbbell weight means (S.dbLoad) hold no weight.
-  if (Array.isArray(S.routines)) out.routines = S.routines.map(r => ({ ...r, ex: (r.ex || []).map(convTarget) }))
+  // A routine's variants B to D (N21, lib/routine-variants.js) hold their own prescriptions, in
+  // the same unit as A's.
+  const convVariant = v => (v && Array.isArray(v.ex) ? { ...v, ex: v.ex.map(convTarget) } : v)
+  if (Array.isArray(S.routines)) out.routines = S.routines.map(r => ({
+    ...r, ex: (r.ex || []).map(convTarget),
+    ...(Array.isArray(r.variants) ? { variants: r.variants.map(convVariant) } : {}),
+  }))
   if (Array.isArray(S.workouts)) out.workouts = S.workouts.map(convSession)
   if (S.active) out.active = convSession(S.active)
   return out

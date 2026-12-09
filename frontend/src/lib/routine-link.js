@@ -3,7 +3,8 @@
 // The payload is a plan file (lib/plan-share.js buildPlanBundle) holding just that routine, so it
 // carries the same `opengym_plan` format version and the receiving app reads it with the same
 // parsePlan/mergePlan as an imported file: catalogue ids travel as they are, custom exercises
-// travel by name and body part and are created on import, nothing already there is touched.
+// (in a slot or as a backup) travel as their definition, never their photo or video, and are
+// created on import unless the friend has the same one (N20); nothing already there is touched.
 //
 //   <payload> = <link format>.<encoding>.<base64url>      e.g. 1.d.q1YqzkxRslIqS...
 //   encoding  d = deflate-raw (CompressionStream), j = plain JSON (a browser without one)
@@ -157,6 +158,12 @@ export async function decodePayload(payload) {
 
 export const linkFor = payload => `${LINK_BASE}#${payload}`
 
+/** A custom exercise of the bundle without the words about it: what it is, and nothing else. */
+const slimCustom = c => {
+  const { desc: _desc, aliases: _aliases, url: _url, ...what } = c
+  return what
+}
+
 /**
  * The link for a routine, or `{ tooLong: true }` when it would pass MAX_LINK (the caller shares a
  * plan file instead). { url, length, payload, bundle }.
@@ -165,7 +172,17 @@ export async function routineLink(S, routine, opts = {}) {
   const bundle = routineLinkBundle(S, routine, opts)
   const payload = await encodePayload(bundle, opts)
   const url = linkFor(payload)
-  return url.length > MAX_LINK ? { tooLong: true, length: url.length, bundle } : { url, length: url.length, payload, bundle }
+  if (url.length <= MAX_LINK) return { url, length: url.length, payload, bundle }
+  // Your own exercises' descriptions can be most of a link on their own (N20). Before giving up on
+  // the link, it goes without the words about them (description, other names, the link to a
+  // video) and keeps what they are; the plan file the caller falls back to carries everything.
+  if (bundle.customEx?.length) {
+    const slim = { ...bundle, customEx: bundle.customEx.map(slimCustom) }
+    const p = await encodePayload(slim, opts)
+    const u = linkFor(p)
+    if (u.length <= MAX_LINK) return { url: u, length: u.length, payload: p, bundle: slim }
+  }
+  return { tooLong: true, length: url.length, bundle }
 }
 
 /* ------------------------------- reading a link ------------------------------- */
@@ -210,6 +227,10 @@ export function readRoutineBundle(data, unit = 'kg') {
   parsed.routines = parsed.routines.slice(0, 1)
   const r = parsed.routines[0]
   if (!r || !r.ex.length) throw linkError('empty')
+  // Only the exercises of your own that routine uses, as a slot or a backup (N20): a hand-made
+  // link's other routines are left out, and so are theirs.
+  const used = new Set(r.ex.flatMap(e => [e.id, ...(Array.isArray(e.subs) ? e.subs : [])]))
+  parsed.customEx = parsed.customEx.filter(c => used.has(c.id))
   parsed.routineCount = 1
   parsed.exerciseCount = r.ex.length
   parsed.week = {}

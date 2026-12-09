@@ -793,3 +793,53 @@ test('a plan note is held to a cue or two', () => {
   assert.equal(r.ok, true);
   assert.ok(r.bundle.routines[0].ex[0].note.length <= 301);
 });
+
+// GZCLP stages (N14): the stage schemes decide the sets and reps a session builds, so a plan the
+// lifter approves must start where it says. A T2 prescription (3 × 10) without its own list gets
+// T2's schemes, a list of the model's own is kept when it reads cleanly, and a prescription that
+// neither default starts at is refused rather than quietly restarted at 5 × 3.
+const T2 = [{ sets: 3, reps: 10 }, { sets: 3, reps: 8 }, { sets: 3, reps: 6 }];
+test('stages: a T2 prescription without its own schemes runs T2, not T1', () => {
+  const r = validatePlan({ routines: [{ id: 'r1', name: 'A', ex: [{ id: '0001', sets: 3, reps: 10, prog: 'stages' }] }] });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.bundle.routines[0].ex[0].stages, T2);
+});
+test('stages: the routine-wide rule reads the same way', () => {
+  const r = validatePlan({ routines: [{ id: 'r1', name: 'A', prog: 'stages', ex: [{ id: '0001', sets: 3, reps: 10 }, { id: '0009', sets: 5, reps: 3 }] }] });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.bundle.routines[0].ex[0].stages, T2);
+  assert.equal('stages' in r.bundle.routines[0].ex[1], false);
+});
+test('stages: a list of its own is kept; a T1 start needs none', () => {
+  const own = [{ sets: 4, reps: 6 }, { sets: 5, reps: 4 }];
+  const r = validatePlan({ routines: [{ id: 'r1', name: 'A', ex: [{ id: '0001', sets: 4, reps: 6, prog: 'stages', stages: own }, { id: '0009', sets: 5, reps: 3, prog: 'stages' }] }] });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.bundle.routines[0].ex[0].stages, own);
+  assert.equal('stages' in r.bundle.routines[0].ex[1], false);
+});
+test('stages: a start neither default has, with no list, is refused', () => {
+  const r = validatePlan({ routines: [{ id: 'r1', name: 'A', ex: [{ id: '0001', sets: 4, reps: 6, prog: 'stages' }] }] });
+  assert.equal(r.ok, false);
+  assert.match(r.errors.join(' '), /stages/);
+  const bad = validatePlan({ routines: [{ id: 'r1', name: 'A', ex: [{ id: '0001', sets: 4, reps: 6, prog: 'stages', stages: [{ sets: 4, reps: 6 }] }] }] });
+  assert.equal(bad.ok, false);
+});
+test('stages: add-exercise and add-routine carry the schemes too', () => {
+  const added = review([change({ type: 'add-exercise', target: { routineId: 'r1' }, after: { id: '0009', sets: 3, reps: 10, prog: 'stages' } })]);
+  assert.equal(added.ok, true);
+  assert.deepEqual(added.proposal.changes[0].after.stages, T2);
+  const routine = review([change({ type: 'add-routine', target: {}, after: { name: 'C', prog: 'stages', ex: [{ id: '0001', sets: 3, reps: 10 }] } })]);
+  assert.equal(routine.ok, true);
+  assert.deepEqual(routine.proposal.changes[0].after.ex[0].stages, T2);
+});
+test('stages: switching a slot to stages is refused when it would restart at 5 × 3', () => {
+  // r1's 0001 is 3 × 10: the rule alone would rebuild it as T1's 5 × 3.
+  const r = review([change({ type: 'exercise-prog', target: { routineId: 'r1', exId: '0001' }, before: 'off', after: 'stages' })]);
+  assert.equal(r.ok, false);
+  assert.match(r.errors.join(' '), /stages/);
+});
+test('stages: the validator copy of the schemes matches the app', async () => {
+  const { STAGE_SCHEMES: app } = await import('../../frontend/src/lib/progression.js');
+  const { STAGE_SCHEMES: coach } = await import('../coach/core/validate.js');
+  assert.deepEqual(coach, app);
+});

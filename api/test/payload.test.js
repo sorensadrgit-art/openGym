@@ -128,6 +128,13 @@ test('creation payload carries working weights so baselines start from evidence'
   assert.equal(p.history.workingWeights.find(w => w.id === '0001').best, 20);
 });
 
+test('a missed attempt (0 reps) is no working weight the Coach may start from (N15)', () => {
+  const S = sampleState();
+  S.workouts[0].entries[0].sets.push({ w: 40, r: 0, done: true });
+  const p = payload.build(S, { handle: handleFor('u1'), kind: 'create' });
+  assert.equal(p.history.workingWeights.find(w => w.id === '0001').best, 20);
+});
+
 test('the library is filtered to the equipment someone actually has', () => {
   // Slice entries are slimmed to { id, n, bp } — resolve the equipment through the catalogue.
   const eqOf = id => (payload.LIBRARY.find(e => e.id === id) || {}).eq;

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { muscleOverlap, byOverlap } from './similar-exercises.js'
+import { muscleOverlap, byOverlap, sameMuscleFirst } from './similar-exercises.js'
 import { relatedSubstitutes } from './exercise-substitutes.js'
 import { backupSuggestions } from './backup-suggestions.js'
-import { EXIDX } from './exercises.js'
+import { EXDB, EXIDX } from './exercises.js'
 
 // Custom exercises carry their own weights, so each score is known exactly.
 const ex = (id, muscleWeights, extra = {}) => ({ id, n: id, custom: true, tg: 'chest', cat: 'strength', eq: 'barbell', muscleWeights, ...extra })
@@ -57,5 +57,26 @@ describe('suggestions rank by overlap after the reviewed families', () => {
     const twin = { ...EXIDX['0025'], id: 'twin', custom: true, muscleWeights: { ...Object.fromEntries(Object.entries(EXIDX['0025'].muscleWeights || {})) } }
     const out = backupSuggestions([twin, EXIDX['0289']], EXIDX['0025'], { n: 2 })
     expect(out[0].id).toBe('0289')
+  })
+})
+
+// N20 (#199): the swap picker's same-muscle list reads a custom exercise's muscle (the map's
+// words) and the catalogue's (its own words) as the same muscle.
+describe('sameMuscleFirst with your own exercises (N20)', () => {
+  const mine = { id: 'cMine', n: 'My press', bp: 'chest', eq: 'cable', tg: 'chest', primaries: ['chest'], custom: true, mv: 2 }
+  it('lists the catalogue chest exercises for a custom chest one, and the custom one for a catalogue chest one', () => {
+    const forMine = sameMuscleFirst(EXDB, mine)
+    expect(forMine.length).toBeGreaterThan(10)
+    expect(forMine.every(e => e.tg === 'pectorals')).toBe(true)
+    expect(sameMuscleFirst([mine, EXIDX['0031']], EXIDX['0025']).map(e => e.id)).toEqual(['cMine'])
+  })
+  it('a generic shoulder of your own matches every head', () => {
+    const sh = { ...mine, tg: 'deltoids', primaries: ['deltoids'] }
+    const heads = ['front delts', 'side delts', 'rear delts'].map(tg => EXDB.find(e => e.tg === tg))
+    expect(sameMuscleFirst([...heads, EXIDX['0031']], sh).map(e => e.tg)).toEqual(['front delts', 'side delts', 'rear delts'])
+  })
+  it('keeps the catalogue to its own words: an abductor exercise does not pull in the glutes', () => {
+    const abd = EXDB.find(e => e.tg === 'abductors')
+    expect(sameMuscleFirst(EXDB, abd).every(e => e.tg === 'abductors')).toBe(true)
   })
 })

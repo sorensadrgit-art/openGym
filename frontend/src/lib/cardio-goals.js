@@ -20,7 +20,7 @@ import { isCardio, exerciseOf } from './exercises.js'
 import { kindOfName } from './cardio-kind.js'
 export { kindOfName }
 import { activitiesOf } from './activities.js'
-import { distanceKmOf, distUnitOf } from './distance.js'
+import { distanceKmOf, distUnitOf, M_PER_YD } from './distance.js'
 import { weekKey, weekStartOf, todayISO, isoOf } from './format.js'
 
 export const CARDIO_KINDS = ['any', 'run', 'ride', 'swim', 'walk', 'hike', 'row', 'elliptical', 'stairs', 'rope', 'ski']
@@ -167,8 +167,6 @@ export function withCardioGoals(S, goals) {
 }
 
 /* --------------------------------------------------------------- on screen ---- */
-
-const M_PER_YD = 0.9144
 
 /** The unit a goal shows in: 'min', 'n', 'km' or 'mi', and 'm' or 'yd' for a swim. */
 export function shownUnit(goal, S) {

@@ -15,12 +15,13 @@ import { EXIDX, canonicalExId, isBodyweightEq, isCustomEx } from './exercises.js
 import { cleanBackups } from './routine-backups.js'
 import { cleanUrl } from './media-refs.js'
 import { modeOf, exLine, MAX_PLANNED_WARMUPS } from './history.js'
+import { blockOf } from './workout-model.js'
 import { deriveSessionName } from './session-merge.js'
 import { isPyramid, normalizePyramid, normalizePyramidRest, normalizePyramidWeight } from './pyramid.js'
 import { isBackoff } from './backoff.js'
 import { layoffGapOf } from './layoff.js'
 import { dbLoadOf } from './dumbbells.js'
-import { MAX_TRIPLE_SETS, maxRpeOf, waveSettingsOf } from './progression.js'
+import { MAX_TRIPLE_SETS, maxRpeOf, waveSettingsOf, stageSettingsOf } from './progression.js'
 import { uid, todayISO, DAYN, weekOrder, weekStartOf, exCount, routineCount } from './format.js'
 import { t, exerciseNameFor, exerciseNameClass } from './i18n-core.js'
 import { convertStep, convertWeight } from './units.js'
@@ -32,6 +33,7 @@ import { SG_NAME_MAX } from './superset-meta.js'
 import { esc, printShell, printDocument, probeMarks } from './print-doc.js'
 import { MEDIA_CREDIT, isPrintPicture, loadPrintPictures } from './print-pictures.js'
 import { normalizeAliases } from './exercise-aliases.js'
+import { cleanKit } from './equipment.js'
 import { bundleProgramme, importedProgramme, programmeById, programmeRoutineIds, programmesOf, IMPORT_MAX_PROGRAMMES } from './programmes.js'
 
 const PLAN_FMT = 1
@@ -82,8 +84,10 @@ function convertedBundle(bundle, destinationUnit) {
   }
 }
 
-// Keep only the meaningful config fields, so the file stays small and readable.
-function cleanEx(e) {
+// Keep only the meaningful config fields, so the file stays small and readable. `ownIds`: the ids
+// of the exercises of your own the file can carry, which may then be backups too.
+function cleanEx(e, ownIds) {
+  if (!(ownIds instanceof Set)) ownIds = null   // called by .map: the second argument is an index
   const o = { id: e.id, sets: e.sets }
   const mode = modeOf(e)
   if (mode === 'cardio') {
@@ -105,6 +109,8 @@ function cleanEx(e) {
     // arrived at the default 20 m, and a lift switched to distance as reps with no reps.
     o.mode = 'distance'
     if (e.m != null) o.m = e.m
+    // Shown in yards (N18): the metres are the same either way, the choice travels with them.
+    if (e.mUnit === 'yd') o.mUnit = 'yd'
     if (e.weight) o.weight = e.weight
   } else {
     if (e.reps != null) o.reps = e.reps
@@ -150,6 +156,8 @@ function cleanEx(e) {
   // The wave's training max and its weeks (progression.js wavePrescription), rep work only.
   if (mode === 'reps' && Number(e.tm) > 0) o.tm = Number(e.tm)
   if (mode === 'reps' && waveSettingsOf(e)) o.wave = waveSettingsOf(e)
+  // A slot's own stages (progression.js stagesOf), rep work only; the default ones need no writing.
+  if (mode === 'reps' && stageSettingsOf(e)) o.stages = stageSettingsOf(e)
   // Shorter rests' floor (progression.js densityRestOf), rep work only.
   if (mode === 'reps' && e.restMin > 0) o.restMin = Math.round(e.restMin)
   // The exercise's own rest (issue #10) is part of how it is prescribed, so it travels too —
@@ -159,9 +167,9 @@ function cleanEx(e) {
   else if (e.restOff === true) o.restOff = true   // "No timer" for this exercise
   if (e.warmupRestSec > 0) o.warmupRestSec = e.warmupRestSec   // the ramp's own rest travels with the work rest
   // The warm-ups' "no timer" and the break between sides travel the same way, only when set.
-  // Planned substitutes (lib/routine-backups.js): the catalogue's only, since the other end may
-  // not have someone's own exercises.
-  const subs = cleanBackups(e.subs, e.id, id => !!EXIDX[id] && !isCustomEx(EXIDX[id]))
+  // Planned substitutes (lib/routine-backups.js): the catalogue's, and your own exercises that the
+  // file carries the definition of (`ownIds`, N20), so the other end can create them too.
+  const subs = cleanBackups(e.subs, e.id, id => (!!EXIDX[id] && !isCustomEx(EXIDX[id])) || !!ownIds?.has(id))
   if (subs.length) o.subs = subs
   if (e.warmupRestOff === true) o.warmupRestOff = true
   if (e.side && e.sideRestOff === true) o.sideRestOff = true
@@ -178,6 +186,9 @@ function cleanEx(e) {
     if (circuit) o.sgCircuit = circuit
   }
   if (e.note) o.note = e.note
+  // Its part of the session (N19): a mobility or cool-down block, only when it is in one. An older
+  // app reads the slot as main work, which is what it was before blocks existed.
+  if (blockOf(e)) o.block = blockOf(e)
   // The lifting tempo (#572) is how the exercise is prescribed too; reps work only.
   if (mode === 'reps' && normalizeTempo(e.tempo)) o.tempo = normalizeTempo(e.tempo)
   const warm = cleanWarmupSets(e.warmupSets)
@@ -260,6 +271,12 @@ function cleanCustom(c) {
   const url = cleanUrl(c.url)
   if (url) o.url = url
   if (typeof c.eq === 'string' && c.eq) o.eq = c.eq
+  // Your own kit it needs (#323) and how it is done by default, a hold or by the metre (N20): part
+  // of what the exercise is, so it arrives showing at the same gyms and logging the same way.
+  const kit = cleanKit(c.kit)
+  if (kit.length) o.kit = kit
+  if (c.hd === true) o.hd = true
+  if (c.ds === true) o.ds = true
   // From before the 1.4.5 split (no `mv: 2`, an older app's file or exercise): "Lats & upper back"
   // was one muscle, so it is both, and what goes on is in the new model and says so.
   const split = list => (c.mv === MUSCLE_MODEL || !Array.isArray(list) ? list : list.flatMap(m => (m === 'upper-back' ? ['lats', 'upper-back'] : [m])))
@@ -278,15 +295,19 @@ function cleanCustom(c) {
 export function buildPlanBundle(S, name) {
   const unit = planUnit(S.unit == null ? 'kg' : S.unit)
   if (!unit) unitError()
+  const ownIds = new Set((S.customEx || []).filter(c => c && c.id).map(c => c.id))
   const routines = (S.routines || []).map(r => ({
     id: r.id, name: r.name, emoji: r.emoji,
     ...(r.prog ? { prog: r.prog } : {}),
     ...(r.excludeFromProgression === true ? { excludeFromProgression: true } : {}),
-    ex: (r.ex || []).map(cleanEx)
+    ex: (r.ex || []).map(e => cleanEx(e, ownIds))
   }))
   const usedIds = new Set(routines.flatMap(r => r.ex.map(e => e.id)))
+  // Your own exercises the plan uses, as a slot or as a backup (N20): their definition, never
+  // their photo or video, which stay on your device and server (cleanCustom).
+  const carried = new Set([...usedIds, ...routines.flatMap(r => r.ex.flatMap(e => e.subs || []))])
   const customEx = (S.customEx || [])
-    .filter(c => usedIds.has(c.id))
+    .filter(c => c && carried.has(c.id))
     .map(cleanCustom)
   // A weekday can hold several routines (merge order preserved). `[].concat` normalises a
   // legacy scalar id to a one-element list, so a bundle written before this change and one
@@ -355,8 +376,10 @@ export function parsePlan(raw, destinationUnit = 'kg') {
       const sideOff = !!e.side && e.sideRestOff === true
       const incline = clampIncline(e.incline)
       const level = clampLevel(e.level)
-      // Planned substitutes: the catalogue's only, as they are exported.
-      const subs = cleanBackups(Array.isArray(e.subs) ? e.subs.map(x => (typeof x === 'string' ? canonicalExId(x) : x)) : [], known.has(e.id) ? e.id : canonicalExId(e.id), x => !known.has(x) && !!EXIDX[x] && !isCustomEx(EXIDX[x]))
+      // Planned substitutes, as they are exported: the catalogue's, and the file's own exercises
+      // (N20). One the file does not define is left out: this profile's exercise of the same id
+      // would be a stranger's guess.
+      const subs = cleanBackups(Array.isArray(e.subs) ? e.subs.map(x => (typeof x === 'string' && !known.has(x) ? canonicalExId(x) : x)) : [], known.has(e.id) ? e.id : canonicalExId(e.id), x => known.has(x) || (!!EXIDX[x] && !isCustomEx(EXIDX[x])))
       // Superset meta only means something on a member of a superset; on a lone exercise it is dropped.
       const sgName = e.sg ? cleanSgName(e.sgName) : ''
       const sgRest = e.sg ? cleanRestSec(e.sgRest) : 0
@@ -365,9 +388,9 @@ export function parsePlan(raw, destinationUnit = 'kg') {
       const pyramidRest = pyramid.length ? normalizePyramidRest(e.pyramidRest, pyramid.length) : []
       const pyramidWeight = pyramid.length ? normalizePyramidWeight(e.pyramidWeight, pyramid.length) : []
       const warmChoice = cleanWarmupChoice(e)
-      const { warmupSets, warmup: _warmup, warmupRows: _warmupRows, intensifier, restSec, restOff: _restOff, warmupRestSec, warmupRestOff: _warmOff, sideRestSec: _sideRest, sideRestOff: _sideOff, subs: _subs, subCfg: _subCfg, pyramid: _pyramid, pyramidRest: _pyramidRest, pyramidWeight: _pyramidWeight, sgName: _sgName, sgRest: _sgRest, sgCircuit: _sgCircuit, incline: _incline, level: _level, tempo: _tempo, ...passthrough } = e
+      const { warmupSets, warmup: _warmup, warmupRows: _warmupRows, intensifier, restSec, restOff: _restOff, warmupRestSec, warmupRestOff: _warmOff, sideRestSec: _sideRest, sideRestOff: _sideOff, subs: _subs, subCfg: _subCfg, pyramid: _pyramid, pyramidRest: _pyramidRest, pyramidWeight: _pyramidWeight, sgName: _sgName, sgRest: _sgRest, sgCircuit: _sgCircuit, incline: _incline, level: _level, tempo: _tempo, block: _block, ...passthrough } = e
       if (!known.has(passthrough.id)) passthrough.id = canonicalExId(passthrough.id)
-      return convertedExercise({ ...passthrough, ...(pyramid.length ? { pyramid } : {}), ...(pyramidRest.length ? { pyramidRest } : {}), ...(pyramidWeight.length ? { pyramidWeight } : {}), ...(warm ? { warmupSets: warm } : {}), ...warmChoice, ...(intens ? { intensifier: intens } : {}), ...(rest ? { restSec: rest } : restOff ? { restOff: true } : {}), ...(warmOff ? { warmupRestOff: true } : warmRest ? { warmupRestSec: warmRest } : {}), ...(sideOff ? { sideRestOff: true } : sideRest ? { sideRestSec: sideRest } : {}), ...(subs.length ? { subs } : {}), ...(sgName ? { sgName } : {}), ...(sgRest ? { sgRest } : {}), ...(sgCircuit ? { sgCircuit } : {}), ...(incline > 0 ? { incline } : {}), ...(level > 0 ? { level } : {}), ...(normalizeTempo(_tempo) ? { tempo: normalizeTempo(_tempo) } : {}) }, sourceUnit || destination, destination)
+      return convertedExercise({ ...passthrough, ...(pyramid.length ? { pyramid } : {}), ...(pyramidRest.length ? { pyramidRest } : {}), ...(pyramidWeight.length ? { pyramidWeight } : {}), ...(warm ? { warmupSets: warm } : {}), ...warmChoice, ...(intens ? { intensifier: intens } : {}), ...(rest ? { restSec: rest } : restOff ? { restOff: true } : {}), ...(warmOff ? { warmupRestOff: true } : warmRest ? { warmupRestSec: warmRest } : {}), ...(sideOff ? { sideRestOff: true } : sideRest ? { sideRestSec: sideRest } : {}), ...(subs.length ? { subs } : {}), ...(sgName ? { sgName } : {}), ...(sgRest ? { sgRest } : {}), ...(sgCircuit ? { sgCircuit } : {}), ...(incline > 0 ? { incline } : {}), ...(level > 0 ? { level } : {}), ...(normalizeTempo(_tempo) ? { tempo: normalizeTempo(_tempo) } : {}), ...(blockOf(e) ? { block: blockOf(e) } : {}) }, sourceUnit || destination, destination)
     })
   }))
   // Exercise units (#657): only kg or lb, and only for exercises the plan still holds.
@@ -396,9 +419,51 @@ export function parsePlan(raw, destinationUnit = 'kg') {
   }
 }
 
+const nameKey = n => String(n || '').trim().toLowerCase()
+/** The same name, or a numbered copy of it an earlier import made ("Tower press 2"). */
+function sameName(have, want) {
+  const h = nameKey(have), w = nameKey(want)
+  return h === w || (!!w && h.startsWith(w + ' ') && /^\d+$/.test(h.slice(w.length + 1)))
+}
+/** `name`, or the first "name 2", "name 3" … not in `taken` (keys from nameKey). */
+function freeName(name, taken) {
+  if (!taken.has(nameKey(name))) return name
+  for (let i = 2; i < 1000; i++) if (!taken.has(nameKey(`${name} ${i}`))) return `${name} ${i}`
+  return name
+}
+const sortedKeys = v => (Array.isArray(v) ? v : []).map(x => String(x).toLowerCase()).sort().join('\n')
+/**
+ * Whether two custom exercises are the same exercise (N20): body part, equipment, your own kit and
+ * the muscles, read the same way on both sides (cleanCustom). Name, description, aliases and the
+ * link are words about it, not what it is. A part only one side states does not tell them apart:
+ * a file from before the definition travelled has a name and a body part only.
+ */
+function sameDefinition(a, b) {
+  const x = cleanCustom(a || {}), y = cleanCustom(b || {})
+  for (const k of ['bp', 'eq', 'tg']) {
+    if (x[k] && y[k] && String(x[k]).toLowerCase() !== String(y[k]).toLowerCase()) return false
+  }
+  for (const k of ['kit', 'primaries', 'secondaries']) {
+    if (x[k]?.length && y[k]?.length && sortedKeys(x[k]) !== sortedKeys(y[k])) return false
+  }
+  return true
+}
+/** A routine slot of the file with its exercise and its backups pointed at this profile's ids. */
+function remapSlot(e, exIdMap) {
+  const id = exIdMap[e.id] || canonicalExId(e.id)
+  const out = { ...e, id }
+  if (Array.isArray(e.subs)) {
+    const subs = cleanBackups(e.subs.map(x => exIdMap[x] || x), id)
+    if (subs.length) out.subs = subs
+    else delete out.subs
+  }
+  return out
+}
+
 /**
  * Merge a parsed bundle into a draft state `s` (call inside store.update).
- *  - customs: reuse one you already have with the same name + body part, else add it fresh
+ *  - customs: reuse one you already have with the same name and definition (N20), else add it
+ *    fresh, under a number when the name is taken by a different exercise; yours are never changed
  *  - ordinary imports: add fresh routines and optionally replace the weekly schedule
  *  - additive Coach imports: reuse matching prescriptions and append on the specified days
  */
@@ -408,15 +473,22 @@ export function mergePlan(s, bundle, { schedule, additive = false } = {}) {
   const source = convertedBundle(bundle, destination)
   s.customEx = s.customEx || []
   const exIdMap = {}
+  const taken = new Set(s.customEx.filter(Boolean).map(x => nameKey(x.n)))
   ;(source.customEx || []).forEach(c => {
-    const same = s.customEx.find(x => (x.n || '').toLowerCase() === (c.n || '').toLowerCase() && x.bp === c.bp)
+    // One you already have, under that name (or a numbered copy an earlier import made) and with
+    // the same definition, is used as it is and never changed (N20).
+    const same = s.customEx.find(x => x && sameName(x.n, c.n) && sameDefinition(x, c))
     if (same) { exIdMap[c.id] = same.id; return }
     const nid = uid()
     exIdMap[c.id] = nid
     // Stored exactly as the form would have created it — `custom: true` is what lets the recipient
-    // edit or delete it, and `sm` mirrors the secondaries the way the form writes them.
+    // edit or delete it, and `sm` mirrors the secondaries the way the form writes them. A name
+    // already taken by a different exercise gets a number ("Tower press 2"), as an imported
+    // routine does, so neither reads as the other.
     const clean = cleanCustom(c)
-    s.customEx.push({ ...clean, id: nid, ...(clean.secondaries ? { sm: clean.secondaries } : {}), custom: true })
+    const n = typeof clean.n === 'string' && clean.n.trim() ? freeName(clean.n.trim(), taken) : clean.n
+    if (typeof n === 'string') taken.add(nameKey(n))
+    s.customEx.push({ ...clean, ...(n !== clean.n ? { n } : {}), id: nid, ...(clean.secondaries ? { sm: clean.secondaries } : {}), custom: true })
   })
   const ridMap = {}
   source.routines.forEach(r => {
@@ -425,13 +497,14 @@ export function mergePlan(s, bundle, { schedule, additive = false } = {}) {
       emoji: r.emoji,
       ...(r.prog ? { prog: r.prog } : {}),
       ...(r.excludeFromProgression === true ? { excludeFromProgression: true } : {}),
-      ex: (r.ex || []).map(e => ({ ...e, id: exIdMap[e.id] || canonicalExId(e.id) }))
+      ex: (r.ex || []).map(e => remapSlot(e, exIdMap))
     }
     // Ask proposals use fresh source IDs on each visit. Compare the actual prescription
     // in this profile's units and exercise IDs, independent of sync stamps or object key order.
+    const mine = new Set(s.customEx.filter(Boolean).map(x => x.id))
     const same = additive && s.routines.find(existing => existing?.name === routine.name && Array.isArray(existing.ex) &&
       existing.prog === routine.prog && !!existing.excludeFromProgression === !!routine.excludeFromProgression &&
-      JSON.stringify(existing.ex.map(cleanEx)) === JSON.stringify(routine.ex.map(cleanEx)))
+      JSON.stringify(existing.ex.map(e => cleanEx(e, mine))) === JSON.stringify(routine.ex.map(e => cleanEx(e, mine))))
     ridMap[r.id] = same ? same.id : uid()
     if (!same) s.routines.push({ id: ridMap[r.id], ...routine })
   })

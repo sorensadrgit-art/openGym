@@ -58,3 +58,29 @@ describe('cardio by distance (#887)', () => {
     expect(row().km).toBeCloseTo(4.989, 3)
   })
 })
+
+// N18: a carry whose settings say yards is typed and shown in yards, and kept in metres.
+describe('a carry in yards (N18)', () => {
+  const CARRY = '2917'
+  function mountCarry(target) {
+    const S = JSON.parse(JSON.stringify(DEF))
+    S.active = { id: 'd', d: '2026-11-03', start: Date.now(), name: 'Strongman', bw: null, cur: 0,
+      entries: [{ id: CARRY, target: { mode: 'distance', sets: 1, weight: 32, ...target }, sets: [{ m: target.m, w: 32, done: false }] }] }
+    useStore.setState({ S, user: null })
+    container = document.createElement('div'); document.body.appendChild(container); root = createRoot(container)
+    act(() => root.render(<MemoryRouter><Workout /></MemoryRouter>))
+  }
+  it('reads the column in yards and stores what is typed in metres', () => {
+    mountCarry({ m: 18.288, mUnit: 'yd' })
+    expect(container.querySelector('.sethead .w-sp').textContent).toBe('Yards')
+    expect(cellAt(0).querySelector('input').value).toBe('20')
+    type(0, '25')
+    expect(row().m).toBe(22.86)
+  })
+  it('stays in metres without the choice', () => {
+    mountCarry({ m: 40 })
+    expect(container.querySelector('.sethead .w-sp').textContent).toBe('Metres')
+    type(0, '45')
+    expect(row().m).toBe(45)
+  })
+})

@@ -4,12 +4,12 @@ import { isOn } from './modules.js'
 import { todayISO, isoOf, weekKey, weekStartOf, fmtNum } from './format.js'
 import { fmtSpeed, speedUnitOf } from './speed.js'
 import { cardioStartSpeed } from './cardio-kind.js'
-import { fmtDist, fmtPace } from './distance.js'
+import { fmtDist, fmtPace, toLen, mUnitOf } from './distance.js'
 import { setBandsOf, bandText, bandsOf, usesBands, withSetBands, nextBandsUp } from './bands.js'
 import { hasIncline, inclineFrom, hasLevel, levelFrom } from './incline.js'
 import { isCardio, isHold, isDistanceEx, isOneLimb, isBodyweightEq, isAssisted, betterWeight, exerciseOf } from './exercises.js'
 import { barWeightFor } from './bar.js'
-import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, splitClusterReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, dropsOf, clustersOf } from './workout-model.js'
+import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isMissedAttempt, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, splitClusterReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, dropsOf, clustersOf, isRecoveryBlockEntry } from './workout-model.js'
 import { backoffAt, backoffStepOf, backoffWeights } from './backoff.js'
 import { dbLoadOf, bellsIn, volumeFactor, historyAs, ownedFloor } from './dumbbells.js'
 import { isRungRow, rungWeight } from './warmup-snap.js'
@@ -95,9 +95,10 @@ export const setsFromRows = (cfg, rows) => {
 }
 
 // mm:ss for a work duration — seconds alone read badly past a minute ("90 s" vs "1:30").
-/** Metres on screen: "40 m", "1.2 km" from a kilometre on. */
-export function fmtMetres(m) {
+/** Metres on screen: "40 m", "1.2 km" from a kilometre on; "20 yd" in yards (N18, mUnitOf). */
+export function fmtMetres(m, unit) {
   const v = Math.max(0, Number(m) || 0)
+  if (unit === 'yd') return `${fmtNum(Math.round(toLen(v, 'yd')))} yd`
   return v >= 1000 ? `${fmtNum(Math.round(v / 10) / 100)} km` : `${fmtNum(Math.round(v))} m`
 }
 
@@ -188,7 +189,7 @@ function setLabelText(id, s, cfg, speedUnit) {
   const fail = isFailureSet(s) ? ' ' + t('F') : ''
   if (mode === 'time') return fmtSec(s.sec) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
   // A carry or a sled (Reddit, #1011): the distance, then the load, "40 m · 32".
-  if (mode === 'distance') return fmtMetres(s.m) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
+  if (mode === 'distance') return fmtMetres(s.m, mUnitOf(c)) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
   const bw = isBw(c)
   // A dumbbell weight that says what it means (lib/dumbbells.js, issue #474) says it here too:
   // "20 each × 8" is one 20 in each hand, "40 total × 8" both together. Spaced like the "+10 × 12"
@@ -323,7 +324,7 @@ function setsRepsText(cfg) {
   const plus = cfg.lastToFailure === true ? '+' : ''
   if (mode === 'cardio') return `${n} × ${cfg.min || 20} min`
   if (mode === 'time') return `${n} × ${fmtSec(cfg.sec || 45)}${plus}`
-  if (mode === 'distance') return `${n} × ${fmtMetres(cfg.m || 20)}`
+  if (mode === 'distance') return `${n} × ${fmtMetres(cfg.m || 20, mUnitOf(cfg))}`
   if (isPyramid(cfg)) return pyramidLabel(cfg.pyramid)
   // Triple progression's set range reads as a range too: "3–5 × 8–12".
   const sets = cfg.setsMax > n ? `${n}–${cfg.setsMax}` : n
@@ -427,7 +428,9 @@ export function unpairSuperset(items, idx) {
  * build time — editing the routine flag later never rewrites a saved session.
  */
 export function entryExcluded(w, entry) {
-  return w?.excludeFromProgression === true || entry?.noProg === true
+  // A mobility or cool-down block (N19) is prep and recovery: never a baseline, never "last time"
+  // for the main work, and left out of the statistics (counted-log.js).
+  return w?.excludeFromProgression === true || entry?.noProg === true || isRecoveryBlockEntry(entry)
 }
 
 /**
@@ -569,7 +572,8 @@ export function bestWeightFor(S, exId, as) {
   // 0 means "nothing logged with a load yet" and must not win a min() for an assisted machine.
   let best = 0
   H.workouts.forEach(w => w.entries.forEach(e => {
-    if (e.id !== exId) return
+    // A mobility or cool-down block (N19) sets no record, as a warm-up sets none.
+    if (e.id !== exId || isRecoveryBlockEntry(e)) return
     const entryBest = bestWeightForEntry(e)
     if (entryBest > 0) best = best > 0 ? betterWeight(exId, best, entryBest) : entryBest
   }))
@@ -973,6 +977,9 @@ export function workoutVolume(w, { warmups = false, bodyweight = 0, bodyLoadFor 
   // a pull-up rep then moves that times the exercise's share plus the belt, an assisted one the
   // share less the machine's help (never below 0). Reps sets only; a hold has no tonnage.
   ;(Array.isArray(w?.entries) ? w.entries : []).forEach(e => {
+    // A mobility or cool-down block (N19) is no training volume, whatever the warm-up switch says:
+    // the switch is about warm-up rows, and this is prep and recovery work.
+    if (isRecoveryBlockEntry(e)) return
     const f = volumeFactor(e)
     // Readers can resolve saved entry meaning; existing consumers keep ID-based rules.
     const body = bodyweight > 0 ? bodyLoadFor(e) : null
@@ -1527,11 +1534,14 @@ export function bestWeightForEntry(entry = {}) {
   const assisted = isAssisted(entry.id ? { id: entry.id } : entry)
   let best = 0
   let hasUsableWeight = false
+  let missed = false
   completedRows.forEach(set => {
     const completedSets = isSideSet(set)
       ? [set.sides.L, set.sides.R].filter(side => side?.done === true)
       : [set]
     completedSets.forEach(completedSet => {
+      // A missed attempt (N15) was tried, not lifted: it is no load the lifter has handled.
+      if (isMissedAttempt(completedSet, target)) { missed = true; return }
       const weight = Number(completedSet?.w)
       if (!Number.isFinite(weight)) return
       // A 0 on an assistance machine is a row with no load entered, not a set done with no help
@@ -1547,6 +1557,8 @@ export function bestWeightForEntry(entry = {}) {
   // A real completed row, including an explicit zero for an unloaded bodyweight set, always
   // wins. A manual topW is only useful for old records whose rows did not carry a usable load.
   if (hasUsableWeight) return best
+  // Nothing but misses: the topW summary of an older save counted them, so it cannot stand in.
+  if (missed) return 0
 
   const parentMode = modeForSet({}, target)
   const hasNonRepsWorkRow = workRows.some(set => modeForSet(set, target) !== 'reps')

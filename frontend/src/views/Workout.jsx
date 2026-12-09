@@ -16,7 +16,7 @@ import { plateText } from '../lib/plate-text.js'
 import { effectiveRoutines, effectiveRoutineIds, lastEntryFor, bestWeightFor, bestWeightForEntry, freestyleConfig, pickedExerciseConfig, setsDoneActive, setUnits, setUnitsTotal, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, EFFORT, effortOf, stepEffort, cascadeWeight, liveReramp, insertWarmupRow, barFloor, makeWarmupAt, canBeWarmup, makeWorkAt, removeRowAt, removeLastSet, setSpanAt, copyRowAt, copySpanAt, insertRowAt, pairAdjacent, unpairSuperset, cleanupSg, pinnedNoteFor, exNoteFor, setsRepsOf, sessionVolume } from '../lib/history.js'
 import { cleanNum, fmtNum, fmtPlate, fmtVol, fmtWeight, exerciseNameText, fmtDate, fmtDaysAgo, todayISO, exCount, DAYN } from '../lib/format.js'
 import { speedUnitOf, toSpeed, fromSpeed } from '../lib/speed.js'
-import { byDistance, withCardioBy, distUnitOf, distLabel, toDist, fromDist, distanceKmOf, settleSpeed } from '../lib/distance.js'
+import { byDistance, withCardioBy, distUnitOf, distLabel, toDist, fromDist, distanceKmOf, settleSpeed, mUnitOf, toLen, fromLen } from '../lib/distance.js'
 import { clampIncline, inclineFrom, INCLINE_STEP, clampLevel, levelFrom, cardioCol } from '../lib/incline.js'
 import { unlock } from '../lib/sound.js'
 import { cue } from '../lib/feedback.js'
@@ -57,6 +57,7 @@ import { progressionGuidance } from '../lib/progression-copy.js'
 import { rpeAs } from '../lib/programmes.js'
 import { buildPlannedEntry, buildSessionEntry, plannedConfigOf, builtOutOfProgression } from '../lib/session-start.js'
 import { routineChangesFromEntry, updateRoutineFromEntry, routineSlotIndex, ownWarmupsChange, keepOwnWarmups, replaceSlotExercise } from '../lib/routines.js'
+import { routineAs, variantOf } from '../lib/routine-variants.js'
 import { ownRowsLine } from '../lib/warmup-ramp.js'
 import { loadFinderSheet } from '../components/LoadFinder.jsx'
 import { useCoachGate } from '../lib/use-coach-gate.js'
@@ -69,7 +70,8 @@ import { sessionNoProg, setSessionNoProg, setEntryNoProg, joinSessionNoProg } fr
 import { glyphOf } from '../lib/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
 import { bestSetFor } from '../lib/exercise-history.js'
-import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited } from '../lib/workout-model.js'
+import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited, blockOf } from '../lib/workout-model.js'
+import { blockRuns, BLOCK_NAME, BLOCK_ICON } from '../lib/routine-blocks.js'
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry } from '../lib/active-workout-order.js'
 import { nextOpenSet, workoutKeyAction } from '../lib/workout-keys.js'
 import { MUSCLE_NAME } from '../lib/muscles.js'
@@ -185,12 +187,13 @@ const SWITCH_SIDES_SEC = 10
 function LadderNext ({ entry, next }) {
   const update = useStore(s => s.update)
   const live = useStore(s => s.S)
-  const routine = entry?.rid ? (live.routines || []).find(r => r.id === entry.rid) : null
+  // The routine as the variant this session trains (lib/routine-variants.js).
+  const routine = entry?.rid ? routineAs((live.routines || []).find(r => r.id === entry.rid), variantOf(live.active, entry.rid)) : null
   const slot = routine ? routine.ex.findIndex(x => x.id === entry.id) : -1
   const [done, setDone] = useState(false)
   const swap = () => {
     update(s => {
-      const r = (s.routines || []).find(x => x.id === entry.rid)
+      const r = routineAs((s.routines || []).find(x => x.id === entry.rid), variantOf(s.active, entry.rid))
       const i = r ? r.ex.findIndex(x => x.id === entry.id) : -1
       if (i < 0) return
       const cur = r.ex[i]
@@ -428,15 +431,17 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
     // set count times the first target (#367). Its rows are the plan; nothing moves them.
     if (isPyramid(today)) return <div className="small dim planline" style={{ marginBottom: 4 }}>{t('Plan: {0}', pyramidLabel(today.pyramid))}</div>
     const todaySets = today.sets || planned.sets || 1
+    // A carry the "Add distance" rule moved (N18) says so, like a hold's seconds.
     const inPlan = timed
       ? today.sec == null || today.sec === planned.sec
+      : mode === 'distance' ? today.m == null || planned.m == null || today.m === planned.m
       : today.reps == null || (planned.repsMin > 0 ? today.reps >= planned.repsMin && today.reps <= planned.reps : today.reps === planned.reps)
     const note = todaySets !== (planned.sets || 1) || !inPlan
-      ? t('today {0}', setsRepsOf({ mode, sets: todaySets, reps: today.reps, sec: today.sec, m: today.m }))
+      ? t('today {0}', setsRepsOf({ mode, sets: todaySets, reps: today.reps, sec: today.sec, m: today.m, mUnit: today.mUnit }))
       : entry.carried ? t('reps from your last session') : null
     return <div className="small dim planline" style={{ marginBottom: 4 }}>
       {/* A session stamped before `planned` kept a carry's metres: today's, not the 20 m default. */}
-      {t('Plan: {0}', setsRepsOf({ ...(mode === 'distance' && today.m > 0 ? { m: today.m } : {}), ...planned, mode }))}{note ? ' · ' + note : ''}
+      {t('Plan: {0}', setsRepsOf({ ...(mode === 'distance' && today.m > 0 ? { m: today.m } : {}), ...planned, mode, mUnit: today.mUnit }))}{note ? ' · ' + note : ''}
     </div>
   })()
   // What the rows are held against (#173): the last time in this routine (#216), or the best set
@@ -453,7 +458,9 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
   // in the hover title and in what a screen reader hears.
   const refLabel = refBest ? t('Best set') : t('Last time')
   const refAgo = ref ? fmtDaysAgo(ref.d, S.active.d || todayISO()) : ''
-  const refSets = ref ? (refBest ? [ref.set] : ref.sets).map(s => setLabel(entry.id, s, ref.target, speedUnitOf(S))) : []
+  // A carry reads in the unit its rows are typed in today (N18), whatever it was logged in then.
+  const refCfg = ref && mode === 'distance' ? { ...(ref.target || {}), mode, mUnit: mUnitOf(entry.target) } : ref?.target
+  const refSets = ref ? (refBest ? [ref.set] : ref.sets).map(s => setLabel(entry.id, s, refCfg, speedUnitOf(S))) : []
   const refText = ref ? `${refLabel} (${refAgo}, ${fmtDate(ref.d, true, true)}): ` + refSets.join(', ') : refBest && last ? t('Best set: nothing logged this way yet') : null
   const refAction = refBest ? t('Show last time instead') : t('Show your best set instead')
   // The button's text is the reference, which says nothing about what a tap does; its name
@@ -502,11 +509,14 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
   // twos there so the number you land on is one you can actually split evenly.
   const repCol = { f: 'r', step: repStep(cfg), dec: false, hd: t('Reps') }
   // A carry or a sled (Reddit, #1011): the metres first, then the load, like a timed hold's seconds.
+  // In yards when the exercise's settings say so (N18): typed and stepped in yards, kept in metres.
   const distance = mode === 'distance'
+  const yards = distance && mUnitOf(entry.target) === 'yd'
   const col1 = cardio ? { f: 'min', step: 1, dec: false, hd: t('Duration (min)') }
     : timed ? { f: 'sec', step: 5, dec: false, hd: t('Seconds') }
-      : distance ? { f: 'm', step: 5, dec: false, hd: t('Metres') }
-        : loadCol
+      : yards ? { f: 'm', step: 5, dec: false, hd: t('Yards'), view: v => toLen(v, 'yd'), store: v => fromLen(v, 'yd') }
+        : distance ? { f: 'm', step: 5, dec: false, hd: t('Metres') }
+          : loadCol
   // Speed is stored in km/h and shown in the profile's unit (lib/speed.js): `view` turns the
   // stored number into the one on screen, `store` the one typed or stepped back into km/h.
   const speedUnit = speedUnitOf(S)
@@ -1413,6 +1423,12 @@ function ActiveWorkout() {
   const unit = A.entries.length ? unitOf(units, cur) : []
   const unitIdx = units.findIndex(u => u === unit)
   const isSuperset = unit.length > 1
+  // The routine's parts (N19, lib/routine-blocks.js): a heading over each run of the list once the
+  // session has a mobility or cool-down block, and over the card of an exercise in one.
+  const parts = blockRuns(A.entries)
+  const partOf = u => { const at = u.find(idx => parts.has(idx)); return at == null ? null : parts.get(at) }
+  const blockHead = part => part && <div className="block-h" role="heading" aria-level={3}><Icon name={BLOCK_ICON[part]} />{t(BLOCK_NAME[part])}</div>
+  const curBlock = unit.length ? blockOf(A.entries[unit[0]]) : null
   // Cards show one unit at a time with Prev/Next + swipe; list and compact stack every unit so
   // the whole session is visible and scrollable (Settings → During a workout → Workout view,
   // seeded onto s.active and overridable for this session from the header ⋮). compact is list
@@ -1843,7 +1859,8 @@ function ActiveWorkout() {
   const restWord = v => (Number(v) > 0 ? fmtRest(v) : Number(v) < 0 ? t('No timer') : t('Default ({0})', fmtRest(S.restSec)))
   const routineUpdateFor = idx => {
     const entry = A.entries[idx]
-    const routine = !editing && entry?.rid ? S.routines.find(r => r.id === entry.rid) : null
+    // The routine as the variant this session trains (lib/routine-variants.js): its slots are the ones updated.
+    const routine = !editing && entry?.rid ? routineAs(S.routines.find(r => r.id === entry.rid), variantOf(A, entry.rid)) : null
     const found = routine ? routineChangesFromEntry(routine, A.entries, idx, barFloor(S, entry.id)) : null
     if (!found) return null
     const activeId = A.id
@@ -1869,7 +1886,7 @@ function ActiveWorkout() {
           let applied = null
           update(s => {
             // The sheet can outlive the workout, or the exercise at this index: fail closed.
-            const target = s.routines.find(r => r.id === routine.id)
+            const target = routineAs(s.routines.find(r => r.id === routine.id), variantOf(s.active, routine.id))
             if (!target || s.active?.id !== activeId || s.active.entries?.[idx]?.id !== entryId) return
             applied = updateRoutineFromEntry(target, s.active.entries, idx, barFloor(s, entryId), Array.isArray(keys) ? keys : null)
           })
@@ -1883,7 +1900,7 @@ function ActiveWorkout() {
   // share of today's first work weight. Only on a planned exercise with warm-ups to keep.
   const keepWarmupsFor = idx => {
     const entry = A.entries[idx]
-    const routine = !editing && entry?.rid ? S.routines.find(r => r.id === entry.rid) : null
+    const routine = !editing && entry?.rid ? routineAs(S.routines.find(r => r.id === entry.rid), variantOf(A, entry.rid)) : null
     if (!routine || !(entry.sets || []).some(isWarmupRow)) return null
     const at = routineSlotIndex(routine, A.entries, idx)
     if (at < 0) return null
@@ -1893,7 +1910,7 @@ function ActiveWorkout() {
     return () => {
       let kept = false
       update(s => {
-        const target = s.routines.find(r => r.id === routine.id)
+        const target = routineAs(s.routines.find(r => r.id === routine.id), variantOf(s.active, routine.id))
         if (!target || s.active?.id !== activeId || s.active.entries?.[idx]?.id !== entryId) return
         const slot = target.ex[routineSlotIndex(target, s.active.entries, idx)]
         if (!slot) return
@@ -2784,7 +2801,7 @@ function ActiveWorkout() {
           const isCollapsed = collapsed.has(u.join('-'))
           // Finished and tapped open again: it says it can fold back, and does on a tap.
           const reopened = collapseOn && !isCur && !isCollapsed && opened.has(u.join('-')) && finished(u)
-          return <section key={u.join('-')} className={'wl-unit' + (isCur ? ' cur' : '')} data-exidx={u[0]} data-unit-key={u.join('-')}>
+          return <Fragment key={u.join('-')}>{blockHead(partOf(u))}<section className={'wl-unit' + (isCur ? ' cur' : '')} data-exidx={u[0]} data-unit-key={u.join('-')}>
             <div className="wl-hd">
               <span className="muted small">{multi ? t('Superset {0} / {1}', ui + 1, units.length) : t('Exercise {0} / {1}', ui + 1, units.length)}</span>
               <span className="row" style={{ gap: 6 }}>
@@ -2830,13 +2847,14 @@ function ActiveWorkout() {
                 {...blockProps(u[0])} />
             )}
             </div>
-          </section>
+          </section></Fragment>
         })}
       </div>
     ) : <>
       {/* The chips stand in for "Exercise 2 / 5": the number is on the current chip, and the
           others say what is done and what is waiting (#323). */}
       {chipRow || <div className="muted small" style={{ marginBottom: 6 }}>{isSuperset ? t('Superset {0} / {1}', unitIdx + 1, units.length) : t('Exercise {0} / {1}', unitIdx + 1, units.length)}</div>}
+      {blockHead(curBlock)}
       {/* A circuit's clock: one tap opens the full-screen player (components/CircuitPlayer.jsx). */}
       <CircuitCard unit={unit} />
       <SwipeCards index={unitIdx} count={units.length} revision={A}

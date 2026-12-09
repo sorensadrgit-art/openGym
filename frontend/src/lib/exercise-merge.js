@@ -61,7 +61,9 @@ export function mergedAway(S) {
 
 const exOf = (S, id) => list(S?.customEx).find(c => c?.id === id) || EXIDX[id] || null
 const entryHas = (w, id) => list(w?.entries).some(e => e?.id === id)
-const routineHas = (r, id) => list(r?.ex).some(c => c?.id === id || list(c?.subs).includes(id))
+const slotsHave = (ex, id) => list(ex).some(c => c?.id === id || list(c?.subs).includes(id))
+// A routine's variants B to D (N21, lib/routine-variants.js) hold slots of their own.
+const routineHas = (r, id) => slotsHave(r?.ex, id) || list(r?.variants).some(v => slotsHave(v?.ex, id))
 const programmeHas = (p, id) => list(p?.weeks).some(wk => isMap(wk?.t) && Object.keys(wk.t).some(k => k === id || k.endsWith(':' + id)))
 
 /**
@@ -122,25 +124,27 @@ function redirect(S, fromId, toId, { stamp = false, now = Date.now() } = {}) {
     if (stamp) stampWorkout(w, now)
     changed.push(w.id != null ? w.id : `${w.d}|${w.start}`)
   }
+  const redirectSlots = ex => list(ex).map(c => {
+    if (!c) return c
+    const next = c.id === fromId ? { ...c, id: toId } : { ...c }
+    if (Array.isArray(next.subs)) {
+      const subs = [...new Set(next.subs.map(id => (id === fromId ? toId : id)))].filter(id => id !== next.id)
+      if (subs.length) next.subs = subs; else delete next.subs
+      // A backup's own plan (#978) follows it to its new id, unless the target has one already.
+      if (isMap(next.subCfg)) {
+        const cfg = { ...next.subCfg }
+        if (cfg[fromId] && !cfg[toId]) cfg[toId] = cfg[fromId]
+        delete cfg[fromId]
+        for (const k of Object.keys(cfg)) if (!subs.includes(k)) delete cfg[k]
+        if (Object.keys(cfg).length) next.subCfg = cfg; else delete next.subCfg
+      }
+    }
+    return next
+  })
   for (const r of list(S.routines)) {
     if (!routineHas(r, fromId)) continue
-    r.ex = list(r.ex).map(c => {
-      if (!c) return c
-      const next = c.id === fromId ? { ...c, id: toId } : { ...c }
-      if (Array.isArray(next.subs)) {
-        const subs = [...new Set(next.subs.map(id => (id === fromId ? toId : id)))].filter(id => id !== next.id)
-        if (subs.length) next.subs = subs; else delete next.subs
-        // A backup's own plan (#978) follows it to its new id, unless the target has one already.
-        if (isMap(next.subCfg)) {
-          const cfg = { ...next.subCfg }
-          if (cfg[fromId] && !cfg[toId]) cfg[toId] = cfg[fromId]
-          delete cfg[fromId]
-          for (const k of Object.keys(cfg)) if (!subs.includes(k)) delete cfg[k]
-          if (Object.keys(cfg).length) next.subCfg = cfg; else delete next.subCfg
-        }
-      }
-      return next
-    })
+    r.ex = redirectSlots(r.ex)
+    if (Array.isArray(r.variants)) r.variants = r.variants.map(v => (v && Array.isArray(v.ex) ? { ...v, ex: redirectSlots(v.ex) } : v))
   }
   if (isMap(S.programmes)) {
     for (const [pid, p] of Object.entries(S.programmes)) {

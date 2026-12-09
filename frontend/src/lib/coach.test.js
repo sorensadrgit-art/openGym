@@ -226,6 +226,20 @@ describe('applying changes', () => {
     expect(apply(S, proposal([change({ type: 'routine-prog', target: { routineId: 'r1' }, before: 'linear', after: 'greyskull' })]), ['c1']).routines[0].prog).toBe('greyskull')
   })
 
+  it('carries the GZCLP stage schemes the Coach validated onto an added exercise and routine (N14)', () => {
+    const T2 = [{ sets: 3, reps: 10 }, { sets: 3, reps: 8 }, { sets: 3, reps: 6 }]
+    const added = apply(state(), proposal([change({
+      type: 'add-exercise', target: { routineId: 'r1' }, before: null,
+      after: { id: '0002', sets: 3, reps: 10, mode: 'reps', prog: 'stages', stages: T2 }
+    })]), ['c1'])
+    expect(added.routines[0].ex.find(e => e.id === '0002').stages).toEqual(T2)
+    const routine = apply(state(), proposal([change({
+      type: 'add-routine', target: {}, before: null,
+      after: { name: 'T2 day', prog: 'stages', ex: [{ id: '0002', sets: 3, reps: 10, mode: 'reps', stages: T2 }] }
+    })]), ['c1'])
+    expect(routine.routines.at(-1).ex[0].stages).toEqual(T2)
+  })
+
   it('adds an exercise at the position asked for', () => {
     const out = apply(state(), proposal([change({
       type: 'add-exercise', target: { routineId: 'r1' }, before: null,

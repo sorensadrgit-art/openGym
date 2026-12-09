@@ -6,9 +6,10 @@
 // triple's per-set aims, the wave's week, density's rest, sum of reps' total. It starts from the
 // lifter's real history and writes nothing: the state it walks is a copy.
 import { buildSessionEntries } from './session-start.js'
-import { isWarmupRow, isSideSet, syncSideAggregate } from './workout-model.js'
+import { isWarmupRow, isSideSet, syncSideAggregate, blockOf } from './workout-model.js'
 import { policyFor, profileRule, sumTargetOf } from './progression.js'
-import { modeOf } from './history.js'
+import { modeOf, fmtMetres } from './history.js'
+import { mUnitOf } from './distance.js'
 import { fmtNum, todayISO } from './format.js'
 import { currentGymId, brandAt } from './gym-split.js'
 import { storedTarget, shownWeight, exUnitOf } from './ex-unit.js'
@@ -18,12 +19,15 @@ const DAY = 86400000
 const addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10)
 
 /**
- * @returns {{ d: string, weight: number, aims: number[], kind: string|null }[]} one per session,
- *   empty for a rule that moves nothing (off) and for work that is not sets of reps.
+ * @returns {{ d: string, weight: number, aims: number[], kind: string|null, m?: number }[]} one per
+ *   session, empty for a rule that moves nothing (off) and for work that is not sets of reps or a
+ *   carry (N18: `m`, the metres its sets go, the first work set's).
  */
 export function previewRule(S, cfg, routine, { sessions = PREVIEW_SESSIONS, today = todayISO(), every = 2 } = {}) {
-  if (!cfg?.id || modeOf(cfg) !== 'reps') return []
-  const policy = policyFor(cfg, routine, 'reps', profileRule(S))
+  const mode = modeOf(cfg)
+  // A slot in a mobility or cool-down block (N19) opens at its own numbers: nothing moves.
+  if (!cfg?.id || (mode !== 'reps' && mode !== 'distance') || blockOf(cfg)) return []
+  const policy = policyFor(cfg, routine, mode, profileRule(S))
   if (policy === 'off') return []
   const r = { ...(routine || {}), id: routine?.id || 'preview', ex: [cfg] }
   // The session in progress is not the one being previewed: its day would pin every preview. Its
@@ -39,7 +43,8 @@ export function previewRule(S, cfg, routine, { sessions = PREVIEW_SESSIONS, toda
     const [entry] = buildSessionEntries(st, r, { day: d })
     if (!entry) break
     const work = (entry.sets || []).filter(s => !isWarmupRow(s))
-    out.push({ d, weight: Number(work[0]?.w) || 0, aims: work.map(s => Number(s.r) || 0), kind: entry.plan?.kind ?? null })
+    out.push({ d, weight: Number(work[0]?.w) || 0, aims: work.map(s => Number(s.r) || 0), kind: entry.plan?.kind ?? null,
+      ...(mode === 'distance' ? { m: Number(work[0]?.m) || 0 } : {}) })
     // Every row done, a per-side row on both sides: its aggregate is read from them.
     const done = (entry.sets || []).map(s => (isSideSet(s)
       ? syncSideAggregate({ ...s, done: true, sides: { L: { ...s.sides.L, done: true }, R: { ...s.sides.R, done: true } } })
@@ -88,6 +93,8 @@ export function previewText(list, unit) {
  */
 export function previewLine(S, draft, routine, opts) {
   const list = previewRule(S, storedTarget(S, draft?.id, draft), routine, opts)
+  // A carry reads as its sets and distance, "2 × 40 m → 2 × 45 m", in the unit it is shown in.
+  if (modeOf(draft) === 'distance') return list.map(s => `${s.aims.length} × ${fmtMetres(s.m, mUnitOf(draft))}`).join(' → ')
   const shown = list.map(s => ({ ...s, weight: s.weight > 0 ? shownWeight(S, draft.id, s.weight) : s.weight }))
   return previewText(shown, exUnitOf(S, draft?.id))
 }

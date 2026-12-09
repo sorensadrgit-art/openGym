@@ -2,7 +2,7 @@
 // exercise the exact shape the UI writes without mounting React or mutating store state.
 import { stopAt, pauseSpans, pausedBetween } from './workout-pause.js'
 import { bestWeightForEntry, bestWeightFor, cleanupSg } from './history.js'
-import { hasCompletedWork, isSideSet, isWarmupRow } from './workout-model.js'
+import { hasCompletedWork, isSideSet, isWarmupRow, isMissedAttempt, blockOf, isRecoveryBlockEntry } from './workout-model.js'
 import { beatsWeight, betterWeight } from './exercises.js'
 import { is1RMRecord } from './onerm.js'
 import { entryDbLoad } from './dumbbells.js'
@@ -51,6 +51,15 @@ function finishedRow(set) {
 // lib/workout-pause.js) is never a break.
 export const FORGOTTEN_GAP_MS = 20 * 60 * 1000
 export const LONG_BREAK_MS = 2 * 60 * 60 * 1000
+// The session's `variants` (lib/routine-variants.js) for the routines it kept: a string variant
+// id per routine id, or null when it trained none but the routines' own A.
+function variantsOf(active, routineIds) {
+  const v = active?.variants
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null
+  const out = Object.fromEntries(Object.entries(v).filter(([rid, vid]) => routineIds.includes(rid) && typeof vid === 'string' && vid))
+  return Object.keys(out).length ? out : null
+}
+
 const BURST_MS = 20 * 1000
 
 // How long a ticked row itself took: a cardio row its minutes, a hold its seconds (both sides of
@@ -107,7 +116,14 @@ export function sessionPrs(H, entries, { formula } = {}) {
   const prs = []
   const e1prs = []
   ;(entries || []).forEach(e => {
-    const loads = (e.sets || []).filter(s => s.done && !isWarmupRow(s)).map(s => s.w).filter(w => w > 0)
+    // A mobility or cool-down block (N19) sets no record, as a warm-up sets none.
+    if (isRecoveryBlockEntry(e)) return
+    // A missed attempt (N15) is no load record: the weight was tried, not lifted. A per-side row
+    // is read side by side, as bestWeightForEntry reads it: its aggregate carries the heavier
+    // side's weight and both sides' reps, so a missed side would otherwise pass as lifted.
+    const loads = (e.sets || []).filter(s => s.done && !isWarmupRow(s))
+      .flatMap(s => (isSideSet(s) ? [s.sides.L, s.sides.R].filter(side => side?.done === true) : [s]))
+      .filter(s => !isMissedAttempt(s, e.target)).map(s => s.w).filter(w => w > 0)
     const mx = loads.length ? loads.reduce((a, b) => betterWeight(e.id, a, b)) : 0
     if (isWeightPr(H, e.id, mx, entryDbLoad(e))) prs.push(e.id)
     const rec = formula ? is1RMRecord(H, e.id, e, formula) : is1RMRecord(H, e.id, e)
@@ -131,6 +147,9 @@ export function buildCompletedWorkout(active, { end = Date.now(), prs = [], snap
       // shape it always was. Without this the whitelist drops both at finish.
       ...(entry.rid ? { rid: entry.rid } : {}),
       ...(entry.noProg === true ? { noProg: true } : {}),
+      // The routine's mobility or cool-down block it was done in (N19), which keeps it out of
+      // volume, records and progression for good. Only when it has one.
+      ...(blockOf(entry) ? { block: blockOf(entry) } : {}),
       // What the routine asked for when the session was built (session-start.js), next to the
       // target the prescription moved — how the next session tells an edited plan (#275).
       ...(entry.planned ? { planned: entry.planned } : {}),
@@ -181,6 +200,8 @@ export function buildCompletedWorkout(active, { end = Date.now(), prs = [], snap
     end: stopAt(active, end),
     routineIds,
     routineId: routineIds[0] ?? null,
+    // Which variant of a routine it trained (lib/routine-variants.js), only one other than A.
+    ...(variantsOf(active, routineIds) ? { variants: variantsOf(active, routineIds) } : {}),
     name: active.name,
     ...(restDayMobility ? { restDayMobility: active.d } : {}),
     bw: active.bw,

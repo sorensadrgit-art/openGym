@@ -9,7 +9,7 @@
 // import) is asked sessionPrs against the history before it, so it is judged by the same rule.
 // Reads the profile, stores nothing, sends nothing.
 import { workoutDay, workoutDuration, sessionVolume, doneUnits } from './history.js'
-import { isWarmupRow } from './workout-model.js'
+import { isWarmupRow, isMissedAttempt, isSideSet, isRecoveryBlockEntry } from './workout-model.js'
 import { isAssisted } from './exercises.js'
 import { MUSCLES, MUSCLE_NAME, loadOfWorkouts, levelsOf } from './muscles.js'
 import { sessionPrs } from './finish-workout.js'
@@ -27,8 +27,14 @@ const MIN_SESSION_MS = 60000
 
 const byTime = (a, b) => (workoutDay(a) < workoutDay(b) ? -1 : workoutDay(a) > workoutDay(b) ? 1 : (Number(a.start) || 0) - (Number(b.start) || 0))
 const all = S => (Array.isArray(S?.workouts) ? S.workouts : []).filter(w => w && workoutDay(w)).sort(byTime)
-const workSets = e => (Array.isArray(e?.sets) ? e.sets : []).filter(s => !isWarmupRow(s) && doneUnits(s) > 0)
-const topWeight = e => Math.max(0, ...workSets(e).map(s => Number(s.w) || 0))
+// A mobility or cool-down block (N19) is no training set, as a warm-up is none: not in the totals,
+// the top exercise, a record's load or what was new.
+const workSets = e => (Array.isArray(e?.sets) && !isRecoveryBlockEntry(e) ? e.sets : []).filter(s => !isWarmupRow(s) && doneUnits(s) > 0)
+// A missed attempt (N15) is in the month's work, but not in the weight it lifted. A per-side row
+// is read side by side: its aggregate carries the heavier side's weight even when that side missed.
+const liftedOf = (s, target) => (isSideSet(s) ? [s.sides.L, s.sides.R].filter(side => side?.done === true) : [s])
+  .filter(x => !isMissedAttempt(x, target))
+const topWeight = e => Math.max(0, ...workSets(e).flatMap(s => liftedOf(s, e.target)).map(s => Number(s.w) || 0))
 
 /** 'YYYY-MM' of the month before. */
 export function prevMonth(ym) {

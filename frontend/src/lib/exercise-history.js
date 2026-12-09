@@ -1,5 +1,5 @@
 import { metricEntriesForExercise, metricRowsForEntry, bestWeightForEntry, completedRepsOf, modeOf, workoutAt, countsWarmups } from './history.js'
-import { completedVolumeOf, isWarmupRow } from './workout-model.js'
+import { completedVolumeOf, isWarmupRow, isRecoveryBlockEntry, blockOf } from './workout-model.js'
 import { bestSetOf } from './onerm.js'
 import { beatsWeight } from './exercises.js'
 import { currentDbLoad, historyAs, volumeFactor, workoutAs } from './dumbbells.js'
@@ -40,21 +40,31 @@ export function exerciseHistory(S, exId, { limit = HISTORY_SESSIONS } = {}) {
     // snapshot, but read every completed occurrence that shares the session's latest mode.
     const entries = metricEntriesForExercise(w, exId)
     if (!entries.length) return
-    const mode = entries.at(-1).mode
-    const sameMode = entries.filter(item => item.mode === mode)
-    const rows = sameMode.flatMap(item => item.rows)
-    const en = { ...sameMode.at(-1).entry, sets: rows }
+    // A mobility or cool-down block (N19) is no best, no point on the curve and no volume, as a
+    // warm-up is none of them. Beside main work in the same session only the main work is read,
+    // its mode too (a timed cool-down after rep work leaves the session a rep session); done only
+    // in a block, the session is listed as it was, with none of those numbers.
+    const mainAll = entries.filter(item => !isRecoveryBlockEntry(item.entry))
+    const prep = !mainAll.length
+    const pool = prep ? entries : mainAll
+    const mode = pool.at(-1).mode
+    const read = pool.filter(item => item.mode === mode)
+    const rows = read.flatMap(item => item.rows)
+    const en = { ...read.at(-1).entry, sets: rows }
     // Its done warm-ups, only ever added to the session's volume and only when the profile
     // counts them (#719): the sets, the best and the curve stay work sets.
-    const warm = countsWarmups(S) ? sameMode.flatMap(item => (item.entry.sets || []).filter(isWarmupRow)) : []
-    if (rows.length) logged.push({ w, en, mode, rows, warm })
+    const warm = countsWarmups(S) ? read.flatMap(item => (item.entry.sets || []).filter(isWarmupRow)) : []
+    if (rows.length) logged.push({ w, en, mode, rows, warm, prep })
   })
   logged.sort((a, b) => workoutAt(a.w) - workoutAt(b.w))
 
   const empty = { mode: modeOf({ id: exId }), metric: 'weight', best: 0, prId: null, total: 0, sessions: [], points: [], e1rmPoints: [] }
   if (!logged.length) return empty
 
-  const mode = logged[logged.length - 1].mode
+  // The mode and the metric are main work's: a session that had the exercise only in a block
+  // (N19) is listed, but a timed cool-down after rep work does not turn the history into seconds.
+  const main = logged.filter(l => !l.prep)
+  const mode = (main.length ? main : logged).at(-1).mode
   const repsOnly = mode === 'reps' && !logged.some(l => l.mode === 'reps' && bestWeightForEntry(l.en) > 0)
   const metric = mode === 'cardio' ? 'min' : mode === 'time' ? 'sec' : mode === 'distance' ? 'm' : repsOnly ? 'reps' : 'weight'
   const valueOf = ({ en, rows }) => {
@@ -67,19 +77,21 @@ export function exerciseHistory(S, exId, { limit = HISTORY_SESSIONS } = {}) {
 
   let best = 0, prId = null
   const sessions = [], points = [], e1rmPoints = []
-  logged.forEach(({ w, en, mode: m, rows, warm }) => {
+  logged.forEach(({ w, en, mode: m, rows, warm, prep }) => {
     const same = m === mode
     const value = same ? valueOf({ en, rows }) : null
+    const counts = value != null && !prep
     const e1rm = m === 'reps' ? (bestSetOf(en)?.est ?? null) : null
     const t = workoutAt(w)
     // "PR" goes on the session that first reached the all-time best, not on every session
     // that later matched it — one marker says where the record was set.
-    if (value != null && (metric === 'weight' ? beatsWeight(exId, value, best) : value > best)) { best = value; prId = w.id }
-    if (value != null && value > 0) points.push({ t, d: w.d, y: value, e1rm })
+    if (counts && (metric === 'weight' ? beatsWeight(exId, value, best) : value > best)) { best = value; prId = w.id }
+    if (counts && value > 0) points.push({ t, d: w.d, y: value, e1rm })
     if (e1rm != null) e1rmPoints.push({ t, d: w.d, y: e1rm })
     sessions.push({
       id: w.id, d: w.d, t, mode: m, target: en.target || null, sets: rows, value, e1rm,
-      volume: m === 'reps' ? entryVolume(warm.length ? [...warm, ...rows] : rows, en) : null,
+      volume: m === 'reps' && !prep ? entryVolume(warm.length ? [...warm, ...rows] : rows, en) : null,
+      ...(prep ? { block: blockOf(en) || blockOf(en.target) } : {}),
     })
   })
   // The "first reached" rule only holds for records above zero: a bodyweight session with
@@ -129,7 +141,8 @@ export function bestSetFor(S, exId, mode = modeOf({ id: exId }), as) {
     const w = as ? workoutAs(stored, exId, as) : stored
     let t = null
     for (const en of w.entries || []) {
-      if (en.id !== exId) continue
+      // A mobility or cool-down block (N19) is no best set to measure against.
+      if (en.id !== exId || isRecoveryBlockEntry(en)) continue
       for (const set of metricRowsForEntry(en, mode)) {
         t ??= workoutAt(w)
         if (!best || better(set, best.set) || (!better(best.set, set) && t < best.t)) best = { d: w.d, set, target: en.target || null, t }

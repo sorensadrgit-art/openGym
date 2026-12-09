@@ -12,7 +12,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tempData, sampleState } from './helpers.mjs';
-import { isWarmupRow } from '../../frontend/src/lib/workout-model.js';
+import { isWarmupRow, isMissedAttempt } from '../../frontend/src/lib/workout-model.js';
 import { readSession as frontendReadSession } from '../../frontend/src/lib/progression.js';
 import { NOTE_MAX as frontendNoteMax } from '../../frontend/src/lib/history.js';
 
@@ -35,6 +35,20 @@ test('isWarmupSet agrees with the frontend isWarmupRow', () => {
     { phase: 'warmup', warmup: false }, { phase: 'work', warmup: true },
   ];
   for (const c of cases) assert.equal(payload.isWarmupSet(c), isWarmupRow(c), JSON.stringify(c));
+});
+
+test('isMissedSet agrees with the frontend isMissedAttempt (N15)', () => {
+  const cases = [
+    {}, null, undefined,
+    { w: 100, r: 0, done: true }, { w: 100, r: '0', done: true }, { w: 100, r: 0, done: false },
+    { w: 100, r: 1, done: true }, { w: 100, r: '', done: true }, { w: 100, done: true },
+    { w: 100, r: 0, done: true, phase: 'warmup' }, { w: 100, r: 0, done: true, warmup: true },
+    { w: 20, r: 0, done: true, sec: 45 }, { w: 0, r: 0, done: true, min: 20 }, { r: 0, done: true, speed: 8 },
+    { w: 50, r: 0, done: true, mode: 'time' }, { w: 50, r: 0, done: true, mode: 'reps', sec: 30 },
+    { w: 50, r: 0, done: true, unit: 'sec' }, { w: 50, r: 0, done: true, m: 400 },
+    { w: 50, r: 0, done: true, mode: 'amrap', sec: 30 }, { w: 50, r: 0, done: true, unit: 'reps', min: 5 },
+  ];
+  for (const c of cases) assert.equal(payload.isMissedSet(c), isMissedAttempt(c), JSON.stringify(c));
 });
 
 /* readSession decides whether a logged session counts as a hit, feeding stallCount and every

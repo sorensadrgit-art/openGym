@@ -515,6 +515,9 @@ h4.sec{
 /* one line of icon, words and chevron: the words wrap inside their own box, the chevron stays at the end */
 .bw-rate{flex-wrap:nowrap}
 .bw-rate-t{min-width:0}
+/* N17: the weekday pattern is a line of text, not a button; an unusual weigh-in's tag in the list */
+.bw-insight{margin-top:0;cursor:default}
+.tag.bw-odd{color:var(--gold-ink)}
 .rate-range{display:grid;gap:8px;margin:14px 0 8px}
 
 /* ----------------------------------------------------------------- card -- */
@@ -3159,6 +3162,11 @@ button.cal-wk:active{background:var(--press-fill)}
   color:var(--acc-ink);margin-block:8px 5px;margin-inline-start:4px;display:flex;align-items:center;gap:5px;
 }
 .ss-label .icn{font-size:var(--fs-footnote)}
+/* A routine's parts (N19, lib/routine-blocks.js): Mobility, Main work, Cool-down, over each run in
+   the routine editor and the workout. Only a routine that has a block shows them. */
+.block-h{font-size:var(--fs-footnote);font-weight:600;letter-spacing:-.004em;color:var(--label-2);margin-block:14px 6px;margin-inline-start:4px;display:flex;align-items:center;gap:6px}
+.block-h:first-child{margin-block-start:2px}
+.block-h .icn{font-size:var(--fs-footnote)}
 /* The routine editor's label opens the superset's name and rest (#292). */
 .ss-label-btn{background:none;border:0;padding:4px 6px;margin-inline-start:-2px;border-radius:8px;cursor:pointer;font:inherit;font-size:var(--fs-caption);font-weight:600;min-height:28px;max-width:100%}
 .ss-label-btn:active{background:var(--press-fill)}
