@@ -65,7 +65,7 @@ Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 | N4 | `lib/set-records.js` sessionRank, sessionRankText; workout detail | Per lift in a saved workout, with the trophies. Ruling: "#N ever" needs the top 5 and the top half. |
 | N6 | `lib/anniversaries.js`; `components/Anniversary.jsx` on the streak card | The first workout and saved weight records, a year or more ago in the last 7 days. |
 
-### Round 3 (proposed 2026-12-09, not approved)
+### Round 3 (proposed 2026-12-09; phase 12 approved and built the same day)
 
 Rounds 1 and 2 are built. Round 3 read seven more projects and what is left of the upstream backlog:
 [ROUND3_SOURCES_AUDIT.md](../research/ROUND3_SOURCES_AUDIT.md),
@@ -75,10 +75,19 @@ built until the owner approves a phase.
 
 | Phase | Items | Score | Gate | Size |
 |---|---|---|---|---|
-| 12. Read what is logged | R1 rising effort at the same load in the plateau view, R2 workouts by time of day, R4 hold and cardio records, R6 best set on a folded exercise card | 79, 76, 73, 73 | Owner approval. No new stored state | 4 × S |
+| 12. Read what is logged | R1 rising effort at the same load in the plateau view, R2 workouts by time of day, R4 hold and cardio records, R6 best set on a folded exercise card | 79, 76, 73, 73 | **Approved 2026-12-09, built** (table below). No new stored state | 4 × S |
 | 13. Goals and targets | R3 goals for a month or a year, R8 food targets, R9 step and sleep targets | 75, 70, 70 | Owner approval; D20 for R8 and R9; R3 is one new synced list | M, S, S |
 | 14. Logging and programmes | R5 log a past workout from text, R7 programme weeks by sessions done, R10 leave an exercise out of statistics | 73, 70, 68 | Owner approval. R7 keeps the calendar as the default | M, M, S |
 | 15. Waits for the owner | R11 common mistakes, R12 laps of imported runs, R13 gear, R14 upload address | 63, 63, 62, 60 | D19 for R11, D18 for R14; R12 and R13 on request only | L (review), S, M, M |
+
+Phase 12 as built:
+
+| Item | Where | Note |
+|---|---|---|
+| R1 | `lib/effort-creep.js` effortAtLoad, effortReadsOf, risingEffort; `lib/plateaus.js` effortCreepOf; `components/PlateausCard.jsx` | "Getting harder at the same weight: RIR 3 → 2 → 0" under the stalled lifts. Rulings: the last 3 sessions in a row on the plateau view's routine line; effort never eases, falls by 2 or more and ends at RIR 1 or harder; load and reps never rise; done work sets at the session's heaviest weight (no warm-ups, missed attempts, back-off sets, recovery blocks); a session with no rating there gives no signal; rep work only, assisted lifts left out; a lift already stalled is not listed twice. RPE profiles read RPE. |
+| R2 | `lib/time-of-day.js` (`daypartOf` and `DAYPARTS` moved here, re-exported by `lib/wrapped.js`); Stats, "When you train" | 24 hour bars and the parts of the day for a chosen range (3M by default), "Most often in the evening" unless two parts tie. Rulings: the workout's own start, counted only when it ended at least a minute later (Wrapped's rule); the device's clock; the list Stats already counts; hidden until 5 workouts have a start time. Known gap: a date-only CSV import with a duration gets the made-up 18:00 start and is counted. |
+| R4 | `lib/motion-records.js`; `lib/set-records.js`; `components/SetRecord.jsx`; the workout screen, saved workouts and the exercise history's Records list | Longest hold, longest distance, longest duration and best pace (seconds per km, shown per km or mile) earn trophies like rep sets. Rulings: the mode from `modeForSet`; warm-ups, open sets and recovery blocks never count, a value must be above zero; the first session of a mode is a baseline, ties are no record (rounded to a tenth); distance by speed is speed × time; carry metres never meet run metres; splits inside a run and imported activities are out. The "how close to a record" line stays rep work only. |
+| R6 | `lib/exercise-history.js` bestSetIn (bestSetFor now uses it); `views/Workout.jsx` `wl-summary` | A folded card reads "3 sets · 70×3": the count and the best set done, written by `setLabel` in the exercise's own unit. Rulings: the comparison is the history's Best set line, so both agree (heaviest then reps, least help when assisted, longest hold, longest cardio); warm-ups and missed attempts never count; recovery blocks keep the count only; nothing done reads as before. |
 
 ## Decisions for the owner
 
@@ -198,5 +207,5 @@ Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).
 
-Round 3: proposed, not approved (phases 12 to 15 above, decisions D18 to D20). Phase 12 is the
-recommended start: four small read-only helpers over data openGym already holds.
+Round 3: phase 12 is built (R1, R2, R4, R6). Phases 13 to 15 are proposed, not approved; phase 13
+waits for D20.
