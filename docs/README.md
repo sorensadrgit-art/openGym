@@ -44,6 +44,7 @@ All settings live in `.env`; [`.env.example`](../.env.example) explains each one
 
 | Guide | Read it when |
 |---|---|
+| [Capabilities](CAPABILITIES.md) | You want everything openGym can do, where each part lives in the code, and what is still open |
 | [Contributing](../CONTRIBUTING.md) | Before your first pull request: setup, guidelines, what CI checks |
 | [Architecture](ARCHITECTURE.md) | You want the map: how the app and the server fit together, with diagrams |
 | [scripts/](../scripts/README.md) | You want to know which build script does what |

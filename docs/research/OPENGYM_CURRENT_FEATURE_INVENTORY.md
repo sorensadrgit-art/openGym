@@ -1,5 +1,7 @@
 # openGym: current feature inventory (stage 1 of the feature-discovery audit)
 
+> This is the 2026-12-06 snapshot, written before rounds 1 to 3 were built. The current map is [docs/CAPABILITIES.md](../CAPABILITIES.md).
+
 Research only. No application code was changed to write this.
 
 | | |
