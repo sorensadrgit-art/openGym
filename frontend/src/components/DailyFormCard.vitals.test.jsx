@@ -135,6 +135,26 @@ describe('Daily form card: setting your own targets (R9)', () => {
     save()
     expect(S().sleepGoalMin).toBe(450)
   })
+
+  // A sync from another device can land while a target is being typed: the typed target keeps what
+  // the person typed (hours and minutes are one target), the other follows the store, the section
+  // stays open, and Save writes what they see.
+  it('a sync mid-edit keeps what is being typed, and Save writes it', () => {
+    start({ stepsGoal: 10000, sleepGoalMin: 450 })
+    host.querySelector('[data-vital-targets]').open = true
+    input('sleepGoalH', '8')
+    act(() => useStore.setState(s => ({ S: { ...s.S, stepsGoal: 12000, sleepGoalMin: 420 } })))
+    expect(host.querySelector('[data-vital-targets]').open).toBe(true)
+    expect(host.querySelector('[name="sleepGoalH"]').value).toBe('8')
+    expect(host.querySelector('[name="sleepGoalM"]').value).toBe('30')
+    expect(host.querySelector('[name="stepsGoal"]').value).toBe('12000')
+    save()
+    expect(S().sleepGoalMin).toBe(510)
+    expect(S().stepsGoal).toBe(12000)
+    act(() => useStore.setState(s => ({ S: { ...s.S, sleepGoalMin: 400 } })))
+    expect(host.querySelector('[name="sleepGoalH"]').value).toBe('6')
+    expect(host.querySelector('[name="sleepGoalM"]').value).toBe('40')
+  })
 })
 
 describe('Daily form card: device-only vitals', () => {

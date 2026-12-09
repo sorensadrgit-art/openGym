@@ -110,6 +110,22 @@ describe('the editor', () => {
     expect(mocks.S.gear.old).toEqual({ _ts: expect.any(Number) })
     expect(gearOf(mocks.S).map(g => g.id)).toEqual(['road'])
   })
+  it('a sync while a piece is being changed keeps what was typed, and Save writes it', () => {
+    mocks.S = S1()
+    render(<GearSheet />)
+    click(host.querySelector('.lrow'))
+    setValue(host.querySelector('input[aria-label="Name"]'), 'Road shoes v2')
+    setValue(stepper('Expected life (optional)'), '800')
+    // Another device renames this pair and adds a bike; the store hands the sheet the new profile.
+    mocks.S = { ...mocks.S, gear: { ...mocks.S.gear, road: { ...road, name: 'Road shoes (old)', lifeKm: 600, _ts: 2 }, bike: { name: 'Road bike', kind: 'bike', _ts: 2 } } }
+    act(() => root.render(<GearSheet />))
+    expect(host.querySelector('[data-gear-edit]')).not.toBeNull()
+    expect(host.querySelector('input[aria-label="Name"]').value).toBe('Road shoes v2')
+    expect(stepper('Expected life (optional)').value).toBe('800')
+    click(button('Save'))
+    expect(mocks.S.gear.road).toMatchObject({ name: 'Road shoes v2', startKm: 100, lifeKm: 800 })
+    expect(mocks.S.gear.bike).toMatchObject({ name: 'Road bike', kind: 'bike' })
+  })
 })
 
 describe('linking a session', () => {
