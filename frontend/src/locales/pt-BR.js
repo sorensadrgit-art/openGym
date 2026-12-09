@@ -4587,5 +4587,17 @@ export const PT_BR_OVERRIDES = {
   "Main work": "Parte principal",
   "Part of the session": "Parte da sessão",
   "Mobility and cool-down don’t count toward volume, records or progression.": "Mobilidade e volta à calma não contam para volume, recordes nem progressão.",
+  "Shared stacks": "Pilhas compartilhadas",
+  "One stack for several exercises, like a cable tower.": "Uma pilha para vários exercícios, como uma torre de cabos.",
+  "Set up a stack once, then pick it on each exercise that uses it. Change it here and they all follow.": "Configure uma pilha uma vez e escolha-a em cada exercício que a usa. Mude-a aqui e todos acompanham.",
+  "New stack": "Nova pilha",
+  "Stack {0}": "Pilha {0}",
+  "Used by": "Usada por",
+  "No exercise uses it yet. Pick it under Weight stack on an exercise.": "Nenhum exercício a usa ainda. Escolha-a em Pilha de pesos em um exercício.",
+  "Exercises on it go back to their own lists.": "Os exercícios que a usam voltam às suas próprias listas.",
+  "Its own list": "A própria lista",
+  "From {0}. A change there applies to every exercise on it.": "De {0}. Uma mudança lá vale para todos os exercícios que a usam.",
+  "Share this list with other exercises": "Compartilhar esta lista com outros exercícios",
+  "No weights yet, so the exercises on it step by their increment as usual.": "Ainda sem pesos, então os exercícios que a usam sobem pelo incremento de sempre.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

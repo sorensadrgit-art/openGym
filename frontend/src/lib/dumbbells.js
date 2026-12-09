@@ -28,7 +28,8 @@
 //
 // A machine's own weight stack (issue #688) works the same way, per exercise: the weights a
 // LifeFitness fly really has (5, 11.3, 18.1 …), as S.stackWeights[exId] = { unit, weights, _ts }.
-// It wins over the rack on that one exercise, since it is what that machine really has.
+// It wins over the rack on that one exercise, since it is what that machine really has. Several
+// exercises can share one named stack instead (a cable tower, N22): see stackEntryOf below.
 //
 // Only lib/exercises.js is imported, so history.js, progression.js and plates.js can all use
 // this file without a cycle.
@@ -253,28 +254,125 @@ export function canHaveStack(exOrId) {
 }
 
 /**
+ * The stack an exercise steps through, as stored: `{ unit, weights }` (weights cleaned, in `unit`)
+ * or null. Follows a link to a named stack (N22, below) while that stack is there and has
+ * weights; otherwise the exercise's own list. Every reader goes through here (stackOf, and from
+ * it ownedWeightsFor, so rounding, steps, progression, warm-ups, drops and the steppers).
+ */
+export function stackEntryOf(S, exId) {
+  const e = isMap(S?.stackWeights) && Object.hasOwn(S.stackWeights, exId) ? S.stackWeights[exId] : null
+  if (!isMap(e)) return null
+  const named = e.stackId != null ? liveStack(S, e.stackId) : null
+  const src = named && cleanWeights(named.weights).length ? named : e
+  const ws = cleanWeights(src.weights)
+  return ws.length ? { unit: src.unit === 'lb' ? 'lb' : 'kg', weights: ws } : null
+}
+
+// A list kept in `from`, read in `to`: converted to the tenth, never reinterpreted.
+const inUnit = (ws, from, to) => (from === to ? ws : cleanWeights(ws.map(w => Math.round((to === 'lb' ? w / LB_KG : w * LB_KG) * 10) / 10)))
+
+/**
  * The weights this exercise's machine has, lightest first, in the profile's unit; [] when none
  * are listed. Kept in the unit they were typed in, so a stack entered in kg and read by a profile
  * now in lb is converted (to the tenth), not reinterpreted: the plates on the machine stay put.
+ * An exercise linked to a named stack reads that stack's weights (stackEntryOf).
  */
 export function stackOf(S, exId) {
-  const e = isMap(S?.stackWeights) ? S.stackWeights[exId] : null
-  if (!isMap(e)) return []
-  const ws = cleanWeights(e.weights)
-  const from = e.unit === 'lb' ? 'lb' : 'kg', to = unitOf(S)
-  if (from === to) return ws
-  return cleanWeights(ws.map(w => Math.round((to === 'lb' ? w / LB_KG : w * LB_KG) * 10) / 10))
+  const e = stackEntryOf(S, exId)
+  return e ? inUnit(e.weights, e.unit, unitOf(S)) : []
 }
 const LB_KG = 0.45359237
 
 /**
  * S.stackWeights with this exercise's list set to `weights` in the profile's unit, stamped. An
- * empty list is "no stack" again, kept as a stamped entry so the clear wins a sync too.
+ * empty list is "no stack" again, kept as a stamped entry so the clear wins a sync too. The entry
+ * is replaced whole, so an edit of the exercise's own list also ends a link to a named stack.
  */
 export function withStack(S, exId, weights, now = Date.now()) {
   const ws = cleanWeights(weights)
   return { ...(isMap(S?.stackWeights) ? S.stackWeights : {}), [exId]: ws.length ? { unit: unitOf(S), weights: ws, _ts: now } : { _ts: now } }
 }
+
+// ---- one named stack for several exercises (N22, upstream #671) --------------------------------
+//
+// A cable tower has one stack and a dozen exercises on it. Instead of typing it into each one, a
+// gym can name it once: S.stacks = { [id]: { name, unit, weights, _ts } }, a stamped map like
+// S.stackWeights (lib/sync-merge.js STAMPED_MAPS, mirrored in api/sync-stamps.js), and kept per
+// gym like the other inventories (lib/gym-inventory.js INV_KEYS). A removed stack is a stamped
+// tombstone, { gone: true, _ts }, so the removal wins a sync against the older copy.
+//
+// An exercise uses it through its own entry in S.stackWeights: `stackId` beside (not instead of)
+// its own `unit` and `weights`. So a link is per exercise and per gym, and syncs with that entry.
+// The ruling on which wins: while the link is set and the named stack exists with weights, the
+// named stack does; the exercise's own list stays underneath, untouched, and is what it reads
+// again once the link is removed or the named stack is deleted or emptied. Editing the own list
+// (withStack) replaces the entry and so ends the link: the last thing chosen for that exercise
+// is what it uses. An older app ignores `stackId` and keeps reading the exercise's own list.
+
+/** The longest name a named stack keeps. */
+export const STACK_NAME_MAX = 40
+const okStackId = id => typeof id === 'string' && /^[\w.-]{1,40}$/.test(id) && !(id in Object.prototype)
+const cleanStackName = v => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, STACK_NAME_MAX) : '')
+const stacksMap = S => (isMap(S?.stacks) ? S.stacks : {})
+
+// The stored named stack `id`, or null when there is none (never was, removed, or junk).
+function liveStack(S, id) {
+  const m = stacksMap(S)
+  if (!okStackId(id) || !Object.hasOwn(m, id)) return null
+  const e = m[id]
+  return isMap(e) && !e.gone && (typeof e.name === 'string' || Array.isArray(e.weights)) ? e : null
+}
+
+/** Named stack `id` as the app shows it: `{ id, name, unit, weights }`, weights in the profile's unit; null when gone. */
+export function namedStackOf(S, id) {
+  const e = liveStack(S, id)
+  if (!e) return null
+  const unit = e.unit === 'lb' ? 'lb' : 'kg'
+  return { id, name: cleanStackName(e.name), unit, weights: inUnit(cleanWeights(e.weights), unit, unitOf(S)) }
+}
+
+/** Every named stack of this gym, by name. */
+export const namedStacksOf = S => Object.keys(stacksMap(S)).map(id => namedStackOf(S, id)).filter(Boolean)
+  .sort((a, b) => a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1))
+
+/**
+ * S.stacks with named stack `id` set, stamped. `patch` is `{ name?, weights? }`: weights are in
+ * the profile's unit and stored in it; a rename keeps the weights in the unit they were entered in.
+ */
+export function withNamedStack(S, id, patch = {}, now = Date.now()) {
+  const all = stacksMap(S)
+  const cur = liveStack(S, id) || {}
+  const next = { name: cleanStackName(patch.name !== undefined ? patch.name : cur.name) }
+  if (patch.weights !== undefined) Object.assign(next, { unit: unitOf(S), weights: cleanWeights(patch.weights) })
+  else Object.assign(next, { unit: cur.unit === 'lb' ? 'lb' : cur.unit === 'kg' ? 'kg' : unitOf(S), weights: cleanWeights(cur.weights) })
+  return { ...all, [id]: { ...next, _ts: now } }
+}
+
+/** S.stacks with named stack `id` removed: a stamped tombstone. The exercises on it fall back to their own lists. */
+export const withoutNamedStack = (S, id, now = Date.now()) => ({ ...stacksMap(S), [id]: { gone: true, _ts: now } })
+
+/** The named stack this exercise is linked to and reads from, or null (no link, or the stack is gone). */
+export function stackRefOf(S, exId) {
+  const e = isMap(S?.stackWeights) && Object.hasOwn(S.stackWeights, exId) ? S.stackWeights[exId] : null
+  return isMap(e) && e.stackId != null && liveStack(S, e.stackId) ? e.stackId : null
+}
+
+/**
+ * S.stackWeights with this exercise linked to named stack `stackId` (null to unlink), stamped.
+ * The exercise's own list is kept as it is, underneath the link.
+ */
+export function withStackRef(S, exId, stackId, now = Date.now()) {
+  const all = isMap(S?.stackWeights) ? S.stackWeights : {}
+  const cur = isMap(all[exId]) && Object.hasOwn(all, exId) ? all[exId] : {}
+  const next = {}
+  if (Array.isArray(cur.weights) && cleanWeights(cur.weights).length) Object.assign(next, { unit: cur.unit === 'lb' ? 'lb' : 'kg', weights: cleanWeights(cur.weights) })
+  if (okStackId(stackId)) next.stackId = stackId
+  return { ...all, [exId]: { ...next, _ts: now } }
+}
+
+/** The exercises linked to named stack `stackId` at this gym. */
+export const exercisesOnStack = (S, stackId) => Object.entries(isMap(S?.stackWeights) ? S.stackWeights : {})
+  .filter(([, e]) => isMap(e) && e.stackId === stackId).map(([id]) => id)
 
 /** An even stack for the quick fill: `count` weights from `first` (or `step` when 0) up by `step`. */
 export function stackFromStep(first, step, count) {

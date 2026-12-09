@@ -167,3 +167,9 @@ the routine editor and the workout screen. Block work is built without a prescri
 carried onto the saved entry, and kept out of volume, records, 1RM, progression, "last time",
 plateaus and the statistics, as warm-up rows are. Recovery counts it at the warm-up floor weight.
 Plan files, routine links and the Coach (validator and payload, with a parity test) keep the field.
+
+N22 built (one named cable stack for several exercises, upstream #671):
+
+| Item | Where | Note |
+|---|---|---|
+| N22 | `lib/dumbbells.js` stackEntryOf, stackOf, namedStacksOf, withNamedStack, withoutNamedStack, withStackRef, stackRefOf; `lib/gym-inventory.js` INV_KEYS; `sheets.jsx` StackEditor and the Shared stacks sheets; Settings, Equipment, Shared stacks | A gym names a stack once (`S.stacks[id] = { name, unit, weights, _ts }`, kept per gym like `stackWeights`) and an exercise links to it with `stackId` in its own `stackWeights` entry. stackOf is the one resolver, so rounding, steps, progression (ownedUp, ownedDeload, ownedAround), warm-ups, drops and the steppers all follow the link. `stacks` is a stamped map on both sync sides. Rulings: while linked, the named stack wins and the exercise's own list waits underneath (unlinking, or deleting or emptying the stack, brings it back); editing the own list ends the link; a removed stack is a stamped tombstone; copying one exercise's stack from another gym copies the weights it uses there as its own list, and the shared stacks themselves are not copied between gyms. |
