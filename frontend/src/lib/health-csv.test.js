@@ -44,6 +44,23 @@ describe('guessing the columns', () => {
     expect(got.map(x => [x.min, x.km])).toEqual([[31, 5.21], [62, 24.6]])
   })
 
+  it('an exported start time (a whole date and time in start_time) comes back as the start, not a date-only row', () => {
+    const at1 = new Date(2026, 10, 10, 7, 0).getTime(), at2 = new Date(2026, 10, 11, 18, 15).getTime()
+    const S = { unit: 'kg', activities: {
+      a1: { id: 'a1', d: '2026-11-10', at: at1, sport: 'run', min: 31, km: 5.21 },
+      a2: { id: 'a2', d: '2026-11-11', at: at2, sport: 'ride', min: 62 },
+      a3: { id: 'a3', d: '2026-11-12', sport: 'walk', min: 20 },
+    } }
+    const t = csvTable(activitiesCSV(S))
+    const got = sessions(csvRecords(t, guessMapping(t.header, t.rows)))
+    expect(got.map(x => [x.d, x.start, !!x.timeless])).toEqual([
+      ['2026-11-10', at1, false], ['2026-11-11', at2, false], ['2026-11-12', new Date(2026, 10, 12, 12).getTime(), true],
+    ])
+    // A plain clock in the time column still reads as before.
+    const plain = csvTable('date,start time,sport,duration_min\n2026-11-10,07:30,run,30')
+    expect(sessions(csvRecords(plain, guessMapping(plain.header, plain.rows)))[0].start).toBe(new Date(2026, 10, 10, 7, 30).getTime())
+  })
+
   it('a Strava export: date, sport, duration in seconds, distance, heart rate and calories', () => {
     const t = csvTable(strava)
     const m = guessMapping(t.header, t.rows)

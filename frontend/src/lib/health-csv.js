@@ -156,8 +156,12 @@ function sleepOf(v, unit) {
   return unit === 'min' ? n : n * 60
 }
 // The day and the time in the day (ms, or null) of a row, an "AM"/"PM" read.
+// A time column that holds a whole date and time (our own activities CSV, "2026-11-10 07:00")
+// is read alone: joined to the date it would read as a day with no time.
 function whenOf(row, c) {
-  const raw = String(row[c.date] ?? '').trim() + (Number.isInteger(c.time) ? ' ' + String(row[c.time] ?? '').trim() : '')
+  const clockCell = Number.isInteger(c.time) ? String(row[c.time] ?? '').trim() : ''
+  const whole = clockCell ? parseWhen(clockCell) : null
+  const raw = whole?.t != null ? clockCell : String(row[c.date] ?? '').trim() + (clockCell ? ' ' + clockCell : '')
   const w = parseWhen(raw)
   if (!w) return null
   let t = w.t
