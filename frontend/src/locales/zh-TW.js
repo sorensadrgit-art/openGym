@@ -6096,4 +6096,18 @@ export default {
   "Stages": "階段",
   "The same weight and reps felt harder three sessions in a row.": "同樣的重量和次數，連續三次感覺更吃力。",
   "Getting harder at the same weight: {0}": "同樣重量越來越吃力：{0}",
+  // When you train (R2, Stats)
+  "When you train": "你何時訓練",
+  "Workouts by the hour they started, in local time.": "依開始的鐘點統計訓練，以當地時間計。",
+  "Morning": "早上",
+  "Midday": "中午",
+  "Afternoon": "下午",
+  "Evening": "傍晚",
+  "Night": "夜間",
+  "Most often in the morning.": "最常在早上。",
+  "Most often around midday.": "最常在中午前後。",
+  "Most often in the afternoon.": "最常在下午。",
+  "Most often in the evening.": "最常在傍晚。",
+  "Most often at night.": "最常在夜間。",
+  "No workouts with a start time in this period.": "這段時間內沒有記下開始時間的訓練。",
 }

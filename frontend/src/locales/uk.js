@@ -6100,4 +6100,18 @@ export default {
   "Stages": "Етапи",
   "The same weight and reps felt harder three sessions in a row.": "Та сама вага й ті самі повторення давалися важче три тренування поспіль.",
   "Getting harder at the same weight: {0}": "З тією самою вагою дедалі важче: {0}",
+  // When you train (R2, Stats)
+  "When you train": "Коли ти тренуєшся",
+  "Workouts by the hour they started, in local time.": "Тренування за годиною початку, за місцевим часом.",
+  "Morning": "Ранок",
+  "Midday": "Полудень",
+  "Afternoon": "День",
+  "Evening": "Вечір",
+  "Night": "Ніч",
+  "Most often in the morning.": "Найчастіше вранці.",
+  "Most often around midday.": "Найчастіше близько полудня.",
+  "Most often in the afternoon.": "Найчастіше вдень.",
+  "Most often in the evening.": "Найчастіше ввечері.",
+  "Most often at night.": "Найчастіше вночі.",
+  "No workouts with a start time in this period.": "У цей період немає тренувань із часом початку.",
 }

@@ -6123,4 +6123,18 @@ export default {
   "Stages": "Stufen",
   "The same weight and reps felt harder three sessions in a row.": "Dasselbe Gewicht und dieselben Wiederholungen fühlten sich drei Einheiten in Folge schwerer an.",
   "Getting harder at the same weight: {0}": "Wird bei gleichem Gewicht schwerer: {0}",
+  // When you train (R2, Stats)
+  "When you train": "Wann du trainierst",
+  "Workouts by the hour they started, in local time.": "Trainings nach der Stunde, in der sie begannen, in Ortszeit.",
+  "Morning": "Morgens",
+  "Midday": "Mittags",
+  "Afternoon": "Nachmittags",
+  "Evening": "Abends",
+  "Night": "Nachts",
+  "Most often in the morning.": "Am häufigsten morgens.",
+  "Most often around midday.": "Am häufigsten um die Mittagszeit.",
+  "Most often in the afternoon.": "Am häufigsten nachmittags.",
+  "Most often in the evening.": "Am häufigsten abends.",
+  "Most often at night.": "Am häufigsten nachts.",
+  "No workouts with a start time in this period.": "Keine Trainings mit Startzeit in diesem Zeitraum.",
 }

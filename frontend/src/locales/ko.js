@@ -6103,4 +6103,18 @@ export default {
   "Stages": "단계",
   "The same weight and reps felt harder three sessions in a row.": "같은 무게와 반복 수가 세 번 연속 더 힘들게 느껴졌어요.",
   "Getting harder at the same weight: {0}": "같은 무게에서 점점 힘들어져요: {0}",
+  // When you train (R2, Stats)
+  "When you train": "언제 운동하나요",
+  "Workouts by the hour they started, in local time.": "운동을 시작한 시각별로, 현지 시간 기준.",
+  "Morning": "아침",
+  "Midday": "점심때",
+  "Afternoon": "오후",
+  "Evening": "저녁",
+  "Night": "밤",
+  "Most often in the morning.": "주로 아침에 해요.",
+  "Most often around midday.": "주로 점심때 해요.",
+  "Most often in the afternoon.": "주로 오후에 해요.",
+  "Most often in the evening.": "주로 저녁에 해요.",
+  "Most often at night.": "주로 밤에 해요.",
+  "No workouts with a start time in this period.": "이 기간에는 시작 시각이 있는 운동이 없어요.",
 }

@@ -20,6 +20,7 @@ import { MUSCLES, loadOfWorkouts } from './muscles.js'
 import { isoOf, weekKey, weekStartOf, weekOrder } from './format.js'
 import { LB_KG } from './units.js'
 import { isOn } from './modules.js'
+import { DAYPARTS, daypartOf } from './time-of-day.js'
 
 export const SEASON_FROM = [12, 1]   // Dec 1, local
 export const SEASON_TO = [1, 31]     // to the end of Jan 31: the year just gone stays up a while
@@ -135,15 +136,9 @@ const setWeight = s => Number(s?.w) || 0
 const workSets = e => (Array.isArray(e?.sets) && !isRecoveryBlockEntry(e) ? e.sets : []).filter(s => !isWarmupRow(s) && doneUnits(s) > 0)
 const entryName = e => (typeof e?.exercise?.n === 'string' ? e.exercise.n : typeof e?.ex?.n === 'string' ? e.ex.n : null)
 
-/** Morning 5–11, midday 11–14, afternoon 14–17, evening 17–21, night 21–5. */
-export const DAYPARTS = ['morning', 'midday', 'afternoon', 'evening', 'night']
-export function daypartOf(hour) {
-  if (hour >= 5 && hour < 11) return 'morning'
-  if (hour >= 11 && hour < 14) return 'midday'
-  if (hour >= 14 && hour < 17) return 'afternoon'
-  if (hour >= 17 && hour < 21) return 'evening'
-  return 'night'
-}
+// The parts of the day (morning 5–11, midday 11–14, afternoon 14–17, evening 17–21, night 21–5)
+// live in lib/time-of-day.js, which Stats' "When you train" card shares.
+export { DAYPARTS, daypartOf }
 
 const LEGS = ['quadriceps', 'hamstring', 'gluteal', 'calves', 'adductors']
 const UPPER = ['chest', 'front-delts', 'side-delts', 'rear-delts', 'biceps', 'triceps', 'trapezius', 'lats', 'upper-back', 'forearm']

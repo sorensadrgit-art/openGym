@@ -6068,4 +6068,18 @@ export default {
   "Stages": "Tahapan",
   "The same weight and reps felt harder three sessions in a row.": "Beban dan repetisi yang sama terasa makin berat tiga sesi berturut-turut.",
   "Getting harder at the same weight: {0}": "Makin berat di beban yang sama: {0}",
+  // When you train (R2, Stats)
+  "When you train": "Kapan kamu berlatih",
+  "Workouts by the hour they started, in local time.": "Sesi latihan menurut jam dimulainya, dalam waktu setempat.",
+  "Morning": "Pagi",
+  "Midday": "Siang",
+  "Afternoon": "Sore",
+  "Evening": "Malam",
+  "Night": "Larut malam",
+  "Most often in the morning.": "Paling sering pagi hari.",
+  "Most often around midday.": "Paling sering siang hari.",
+  "Most often in the afternoon.": "Paling sering sore hari.",
+  "Most often in the evening.": "Paling sering malam hari.",
+  "Most often at night.": "Paling sering larut malam.",
+  "No workouts with a start time in this period.": "Tidak ada sesi latihan dengan waktu mulai pada periode ini.",
 };

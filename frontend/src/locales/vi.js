@@ -6069,4 +6069,18 @@ export default {
   "Stages": "Giai đoạn",
   "The same weight and reps felt harder three sessions in a row.": "Cùng mức tạ và số lần lặp nhưng thấy nặng hơn ba buổi liên tiếp.",
   "Getting harder at the same weight: {0}": "Ngày càng nặng hơn ở cùng mức tạ: {0}",
+  // When you train (R2, Stats)
+  "When you train": "Bạn tập vào lúc nào",
+  "Workouts by the hour they started, in local time.": "Buổi tập theo giờ bắt đầu, tính theo giờ địa phương.",
+  "Morning": "Sáng",
+  "Midday": "Trưa",
+  "Afternoon": "Chiều",
+  "Evening": "Tối",
+  "Night": "Đêm",
+  "Most often in the morning.": "Hay tập nhất vào buổi sáng.",
+  "Most often around midday.": "Hay tập nhất vào buổi trưa.",
+  "Most often in the afternoon.": "Hay tập nhất vào buổi chiều.",
+  "Most often in the evening.": "Hay tập nhất vào buổi tối.",
+  "Most often at night.": "Hay tập nhất vào ban đêm.",
+  "No workouts with a start time in this period.": "Không có buổi tập nào có giờ bắt đầu trong khoảng thời gian này.",
 };

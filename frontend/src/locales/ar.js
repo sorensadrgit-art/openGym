@@ -6158,4 +6158,18 @@ export default {
   "Stages": "المراحل",
   "The same weight and reps felt harder three sessions in a row.": "الوزن والتكرارات نفسها صارت أصعب ثلاث جلسات متتالية.",
   "Getting harder at the same weight: {0}": "يزداد صعوبة بالوزن نفسه: {0}",
+  // When you train (R2, Stats)
+  "When you train": "متى تتمرّن",
+  "Workouts by the hour they started, in local time.": "التمارين حسب الساعة التي بدأت فيها، بالتوقيت المحلي.",
+  "Morning": "الصباح",
+  "Midday": "الظهيرة",
+  "Afternoon": "بعد الظهر",
+  "Evening": "المساء",
+  "Night": "الليل",
+  "Most often in the morning.": "غالبًا في الصباح.",
+  "Most often around midday.": "غالبًا وقت الظهيرة.",
+  "Most often in the afternoon.": "غالبًا بعد الظهر.",
+  "Most often in the evening.": "غالبًا في المساء.",
+  "Most often at night.": "غالبًا في الليل.",
+  "No workouts with a start time in this period.": "لا توجد تمارين لها وقت بدء في هذه الفترة.",
 }

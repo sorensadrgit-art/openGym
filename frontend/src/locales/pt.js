@@ -6103,4 +6103,18 @@ export default {
   "Stages": "Estágios",
   "The same weight and reps felt harder three sessions in a row.": "O mesmo peso e as mesmas repetições pareceram mais difíceis em três sessões seguidas.",
   "Getting harder at the same weight: {0}": "Cada vez mais difícil com o mesmo peso: {0}",
+  // When you train (R2, Stats)
+  "When you train": "Quando treinas",
+  "Workouts by the hour they started, in local time.": "Treinos pela hora em que começaram, na hora local.",
+  "Morning": "Manhã",
+  "Midday": "Meio-dia",
+  "Afternoon": "Tarde",
+  "Evening": "Fim de tarde",
+  "Night": "Noite",
+  "Most often in the morning.": "Mais vezes de manhã.",
+  "Most often around midday.": "Mais vezes por volta do meio-dia.",
+  "Most often in the afternoon.": "Mais vezes à tarde.",
+  "Most often in the evening.": "Mais vezes ao fim da tarde.",
+  "Most often at night.": "Mais vezes à noite.",
+  "No workouts with a start time in this period.": "Sem treinos com hora de início neste período.",
 }

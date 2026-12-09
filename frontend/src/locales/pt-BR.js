@@ -4607,5 +4607,8 @@ export const PT_BR_OVERRIDES = {
   "Stages": "Estágios",
   "The same weight and reps felt harder three sessions in a row.": "O mesmo peso e as mesmas repetições pareceram mais difíceis em três sessões seguidas.",
   "Getting harder at the same weight: {0}": "Cada vez mais difícil com o mesmo peso: {0}",
+  // When you train (R2): pt-PT's "treinas" is the European tu form.
+  "When you train": "Quando você treina",
+  "No workouts with a start time in this period.": "Nenhum treino com hora de início neste período.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

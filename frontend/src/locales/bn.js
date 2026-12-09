@@ -6182,4 +6182,18 @@ export default {
   "Stages": "ধাপ",
   "The same weight and reps felt harder three sessions in a row.": "একই ওজন ও রেপ পরপর তিন সেশনে আরও কঠিন লেগেছে।",
   "Getting harder at the same weight: {0}": "একই ওজনে আরও কঠিন হচ্ছে: {0}",
+  // When you train (R2, Stats)
+  "When you train": "কখন ব্যায়াম করেন",
+  "Workouts by the hour they started, in local time.": "ওয়ার্কআউট শুরুর ঘণ্টা অনুযায়ী, স্থানীয় সময়ে।",
+  "Morning": "সকাল",
+  "Midday": "দুপুর",
+  "Afternoon": "বিকেল",
+  "Evening": "সন্ধ্যা",
+  "Night": "রাত",
+  "Most often in the morning.": "বেশিরভাগ সময় সকালে।",
+  "Most often around midday.": "বেশিরভাগ সময় দুপুরের দিকে।",
+  "Most often in the afternoon.": "বেশিরভাগ সময় বিকেলে।",
+  "Most often in the evening.": "বেশিরভাগ সময় সন্ধ্যায়।",
+  "Most often at night.": "বেশিরভাগ সময় রাতে।",
+  "No workouts with a start time in this period.": "এই সময়ে শুরুর সময়সহ কোনো ওয়ার্কআউট নেই।",
 }

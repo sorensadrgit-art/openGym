@@ -6106,4 +6106,18 @@ export default {
   "Stages": "Szakaszok",
   "The same weight and reps felt harder three sessions in a row.": "Ugyanaz a súly és ismétlésszám három edzésen át egyre nehezebbnek tűnt.",
   "Getting harder at the same weight: {0}": "Ugyanazzal a súllyal egyre nehezebb: {0}",
+  // When you train (R2, Stats)
+  "When you train": "Mikor edzel",
+  "Workouts by the hour they started, in local time.": "Edzések aszerint, hogy hány órakor kezdődtek, helyi idő szerint.",
+  "Morning": "Reggel",
+  "Midday": "Dél",
+  "Afternoon": "Délután",
+  "Evening": "Este",
+  "Night": "Éjjel",
+  "Most often in the morning.": "Leggyakrabban reggel.",
+  "Most often around midday.": "Leggyakrabban dél körül.",
+  "Most often in the afternoon.": "Leggyakrabban délután.",
+  "Most often in the evening.": "Leggyakrabban este.",
+  "Most often at night.": "Leggyakrabban éjjel.",
+  "No workouts with a start time in this period.": "Ebben az időszakban nincs kezdési idővel rögzített edzés.",
 }

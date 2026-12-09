@@ -6150,4 +6150,18 @@ export default {
   "Stages": "Steg",
   "The same weight and reps felt harder three sessions in a row.": "Samma vikt och reps kändes tyngre tre pass i rad.",
   "Getting harder at the same weight: {0}": "Blir tyngre på samma vikt: {0}",
+  // When you train (R2, Stats)
+  "When you train": "När du tränar",
+  "Workouts by the hour they started, in local time.": "Pass efter timmen de började, i lokal tid.",
+  "Morning": "Morgon",
+  "Midday": "Mitt på dagen",
+  "Afternoon": "Eftermiddag",
+  "Evening": "Kväll",
+  "Night": "Natt",
+  "Most often in the morning.": "Oftast på morgonen.",
+  "Most often around midday.": "Oftast mitt på dagen.",
+  "Most often in the afternoon.": "Oftast på eftermiddagen.",
+  "Most often in the evening.": "Oftast på kvällen.",
+  "Most often at night.": "Oftast på natten.",
+  "No workouts with a start time in this period.": "Inga pass med starttid under den här perioden.",
 }

@@ -6103,4 +6103,18 @@ export default {
   "Stages": "चरण",
   "The same weight and reps felt harder three sessions in a row.": "वही वज़न और रेप्स लगातार तीन सेशन में ज़्यादा कठिन लगे।",
   "Getting harder at the same weight: {0}": "उसी वज़न पर ज़्यादा कठिन होता जा रहा है: {0}",
+  // When you train (R2, Stats)
+  "When you train": "आप कब ट्रेनिंग करते हैं",
+  "Workouts by the hour they started, in local time.": "वर्कआउट उस घंटे के अनुसार जब वे शुरू हुए, स्थानीय समय में।",
+  "Morning": "सुबह",
+  "Midday": "दोपहर",
+  "Afternoon": "दोपहर बाद",
+  "Evening": "शाम",
+  "Night": "रात",
+  "Most often in the morning.": "ज़्यादातर सुबह।",
+  "Most often around midday.": "ज़्यादातर दोपहर के आसपास।",
+  "Most often in the afternoon.": "ज़्यादातर दोपहर बाद।",
+  "Most often in the evening.": "ज़्यादातर शाम को।",
+  "Most often at night.": "ज़्यादातर रात को।",
+  "No workouts with a start time in this period.": "इस अवधि में शुरू होने के समय वाला कोई वर्कआउट नहीं।",
 }

@@ -6103,4 +6103,18 @@ export default {
   "Stages": "Aşamalar",
   "The same weight and reps felt harder three sessions in a row.": "Aynı ağırlık ve tekrarlar üst üste üç antrenmanda daha zor geldi.",
   "Getting harder at the same weight: {0}": "Aynı ağırlıkta giderek zorlaşıyor: {0}",
+  // When you train (R2, Stats)
+  "When you train": "Ne zaman antrenman yapıyorsun",
+  "Workouts by the hour they started, in local time.": "Antrenmanlar başladıkları saate göre, yerel saatle.",
+  "Morning": "Sabah",
+  "Midday": "Öğle",
+  "Afternoon": "Öğleden sonra",
+  "Evening": "Akşam",
+  "Night": "Gece",
+  "Most often in the morning.": "En çok sabah.",
+  "Most often around midday.": "En çok öğle saatlerinde.",
+  "Most often in the afternoon.": "En çok öğleden sonra.",
+  "Most often in the evening.": "En çok akşam.",
+  "Most often at night.": "En çok gece.",
+  "No workouts with a start time in this period.": "Bu dönemde başlangıç saati olan antrenman yok.",
 }

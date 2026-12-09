@@ -6114,4 +6114,18 @@ export default {
   "Stages": "ขั้น",
   "The same weight and reps felt harder three sessions in a row.": "น้ำหนักและจำนวนครั้งเท่าเดิมรู้สึกหนักขึ้นติดต่อกันสามครั้ง",
   "Getting harder at the same weight: {0}": "หนักขึ้นเรื่อย ๆ ที่น้ำหนักเท่าเดิม: {0}",
+  // When you train (R2, Stats)
+  "When you train": "คุณออกกำลังกายตอนไหน",
+  "Workouts by the hour they started, in local time.": "การออกกำลังกายตามชั่วโมงที่เริ่ม ตามเวลาท้องถิ่น",
+  "Morning": "เช้า",
+  "Midday": "เที่ยง",
+  "Afternoon": "บ่าย",
+  "Evening": "เย็น",
+  "Night": "กลางคืน",
+  "Most often in the morning.": "ส่วนใหญ่ตอนเช้า",
+  "Most often around midday.": "ส่วนใหญ่ช่วงเที่ยง",
+  "Most often in the afternoon.": "ส่วนใหญ่ตอนบ่าย",
+  "Most often in the evening.": "ส่วนใหญ่ตอนเย็น",
+  "Most often at night.": "ส่วนใหญ่ตอนกลางคืน",
+  "No workouts with a start time in this period.": "ไม่มีการออกกำลังกายที่มีเวลาเริ่มในช่วงนี้",
 }

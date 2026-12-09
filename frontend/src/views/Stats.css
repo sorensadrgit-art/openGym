@@ -56,4 +56,10 @@ body.resting .iv-stats{padding-bottom:calc(11rem + 88px + var(--sab))}
   .iv-stats{padding-bottom:calc(6.25rem + 128px + var(--sab))}
   body.resting .iv-stats{padding-bottom:calc(13rem + 88px + var(--sab))}
 }
+/* When you train (R2): CardioWeek's bars, one per hour of the day. */
+.tod-bars{grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;height:56px}
+.tod-bars .cardio-bar{border-radius:3px 3px 1px 1px}
+/* 0:00, 6:00, 12:00, 18:00, each at the start of its quarter, over the bar of that hour. */
+.tod-axis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:8px;font-variant-numeric:tabular-nums}
+.tod-most{margin-top:8px}
 @media (prefers-reduced-motion:reduce){.iv-stats *,.iv-stats *::before,.iv-stats *::after{transition:none!important;animation:none!important}}
