@@ -245,7 +245,7 @@ until the server's owner connects a provider.
 
 `mcp/src/`: stdio (`index.js`, reads `DATA_DIR` or the api) and Streamable HTTP (`http.js`, the
 opt-in `mcp` container behind `/mcp`, OAuth sign-in or scoped tokens). The server reports version
-`0.3.0` (`mcp/src/server.js`). It offers **23 tools**: 15 read, 8 write. A scoped token sees only
+`0.4.0` (`mcp/src/server.js`; 0.3.0 had no `draft_plan` or `list_gear`). It offers **23 tools**: 15 read, 8 write. A scoped token sees only
 the tools its scopes allow (`TOOL_NEEDS`); the api checks every read and write again
 (`api/tokens.js`). Every write goes through the api the way a device syncs; the MCP server never
 writes the data file.

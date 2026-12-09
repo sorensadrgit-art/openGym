@@ -411,8 +411,9 @@ OIDC_LABEL=Authentik              # the name on the button: "Sign in with Authen
 ```
 
 At the provider, make a client with the **authorization code** flow and register exactly one
-redirect URI: `<ORIGIN>/api/oidc/callback`, e.g. `https://gym.example.com/api/oidc/callback`
-(on a subpath install, set `OIDC_REDIRECT_URI` to the full callback address). openGym reads
+redirect URI: `<ORIGIN><BASE_PATH>/api/oidc/callback`, e.g. `https://gym.example.com/api/oidc/callback`
+(with `BASE_PATH=/gym`, `https://gym.example.com/gym/api/oidc/callback`; only a proxy that strips
+its subpath before openGym sees it needs `OIDC_REDIRECT_URI` set to the full callback address). openGym reads
 `<OIDC_ISSUER>/.well-known/openid-configuration` at the first sign-in and every hour after, so
 the issuer you set must be the one that document names.
 

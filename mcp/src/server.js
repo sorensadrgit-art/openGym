@@ -10,7 +10,7 @@ import { ROUTINE_TOOLS } from './routine-tools.js'
 import { ASSISTANT_TOOLS, ASSISTANT_WRITE_TOOLS } from './assistant-tools.js'
 import { PLAN_TOOLS } from './plan-tools.js'
 
-export const VERSION = '0.3.0'
+export const VERSION = '0.4.0'
 export const ALL_TOOLS = [...TOOLS, ...PLAN_TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS, ...ASSISTANT_TOOLS]
 
 // What each tool needs of a scoped token: [category, level] (api/tokens.js TOKEN_CATEGORIES).

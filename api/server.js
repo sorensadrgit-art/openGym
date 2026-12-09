@@ -71,9 +71,9 @@ import { inboxRoutes } from './inbox-routes.js';
 const PORT = +(process.env.PORT || 3000);
 const DATA = process.env.DATA_DIR || '/data';
 const RP_ID = process.env.RP_ID || 'localhost';
-const ORIGIN = process.env.ORIGIN || 'http://localhost:8080';
-// Old addresses of this same app during a move (origin-aliases.js): their sessions keep syncing,
-// nothing else. Sign-in, passkeys and every address the server hands out stay on ORIGIN.
+const ORIGIN = process.env.ORIGIN || 'http://localhost:8080';   // the passkey and same-origin check: never a path
+const APP_BASE = String(process.env.BASE_PATH || '').replace(/\/+$/, ''), WEB_APP = ORIGIN.replace(/\/+$/, '') + APP_BASE;   // every link handed out
+// Old addresses of this app during a move (origin-aliases.js): their sessions keep syncing, nothing else.
 const ORIGIN_ALIASES = (() => {
   const { origins, problems } = parseOriginAliases(process.env.ORIGIN_ALIASES, ORIGIN);
   for (const p of problems) console.warn(p);
@@ -132,7 +132,7 @@ const ADMIN_DATA_VIEW = /^(1|true|yes|on)$/i.test(process.env.ADMIN_DATA_VIEW ||
 const LIBRARY = libraryConfig(process.env);
 // Sign in with an identity provider (#130, docs/SELF_HOSTING.md): on once OIDC_ISSUER and
 // OIDC_CLIENT_ID are set. OIDC_ONLY makes the provider the one way in (admins keep their passkeys).
-const OIDC = oidcConfig(process.env, { origin: ORIGIN });
+const OIDC = oidcConfig(process.env, { origin: WEB_APP });   // the callback and landing, BASE_PATH included
 for (const p of OIDC.problems) console.warn('OIDC is off:', p);
 let oidcApi = null;   // the routes and helpers, made once everything they need exists (below)
 // The language the sign-in screen, and every profile that never picked one, starts in (#303) —
@@ -2343,7 +2343,7 @@ const trainerRolesOf = uid => {
   return { trainer: r.freeTrainer || r.staff.some(x => x.role === 'trainer' && org.activeGym(x.gymId)), lead: r.staff.some(x => x.role === 'lead' && org.activeGym(x.gymId)) };
 };
 const trainerApi = trainerRoutes({
-  json, readBody, readSession, requireAdmin, isAdmin, audit, origin: ORIGIN,
+  json, readBody, readSession, requireAdmin, isAdmin, audit, origin: ORIGIN, appUrl: WEB_APP,
   userById: id => db.users.find(u => u.id === id) || null,
   addressOf: req => limitAddress(req),
   org, perms, log: shareLog, budgets, codeGuard, on: () => TRAINERS, notify: trainerNotify, nutrition: NUTRITION
@@ -2376,8 +2376,8 @@ const OIDC_ONLY_SIGNUPS = new Set(['POST /api/register/options', 'POST /api/regi
 if (TRAINERS) { const offerSweep = setInterval(() => { try { org.expireOffers(); } catch (e) { console.error('org offers', e.message); } }, 3600000); offerSweep.unref?.(); }
 
 /* ---------- the MCP connector's OAuth (oauth.js) ---------- */
-const APP_BASE = String(process.env.BASE_PATH || '').replace(/\/+$/, '');
-const WEB_APP = ORIGIN.replace(/\/+$/, '') + APP_BASE;
+// APP_BASE (BASE_PATH) and WEB_APP, the app's own address, are set beside ORIGIN at the top: the
+// OAuth issuer below, the consent page and every other link the server hands out start from WEB_APP.
 const publicConnector = connectorOrigin(process.env.MCP_PUBLIC_ORIGIN);
 const OAUTH_ORIGIN = publicConnector ? publicConnector + APP_BASE : WEB_APP;
 // The address people paste into Claude or ChatGPT; a `resource` parameter has to name it.
@@ -3517,14 +3517,14 @@ const routes = {
   /* ---------- integrations ---------- */
   // integrations/routes.js, handed the same helpers. With INTEGRATIONS unset they answer an empty
   // list (GET) or 404 "off", so the routes exist on every server and the app can tell.
-  ...integrationRoutes({ json, readBody, readSession, hub: integrations, audit, origin: ORIGIN }),
+  ...integrationRoutes({ json, readBody, readSession, hub: integrations, audit, origin: WEB_APP }),
 
   /* ---------- trainers, gym leads, studios ---------- */
   // trainers/routes.js. Every decision about another profile is permissions.js; with TRAINERS
   // off the routes answer 404 'trainers-off'.
   ...trainerApi.routes,
   ...dashboardRoutes({
-    json, readBody, audit, origin: ORIGIN, userById: id => db.users.find(u => u.id === id) || null,
+    json, readBody, audit, origin: ORIGIN, appUrl: WEB_APP, userById: id => db.users.find(u => u.id === id) || null,
     org, perms, log: shareLog, budgets, notify: trainerNotify, nutrition: NUTRITION, helpers: trainerApi.helpers,
     state: { read: uid => readStateCached(uid), write: writeStateAs },
     media: MEDIA_ON ? { file: (uid, hash) => MEDIA.file(uid, hash), send: sendMediaFile } : null
