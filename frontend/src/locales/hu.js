@@ -6104,4 +6104,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Elmaradt ismétlések az utolsó szakaszban. Vissza ide: {0} × {1}, {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Elmaradt ismétlések az utolsó szakaszban. Vissza ide: {0} × {1}, {2} {3} segítséggel.",
   "Stages": "Szakaszok",
+  // When you train (R2, Stats)
+  "When you train": "Mikor edzel",
+  "Workouts by the hour they started, in local time.": "Edzések aszerint, hogy hány órakor kezdődtek, helyi idő szerint.",
+  "Morning": "Reggel",
+  "Midday": "Dél",
+  "Afternoon": "Délután",
+  "Evening": "Este",
+  "Night": "Éjjel",
+  "Most often in the morning.": "Leggyakrabban reggel.",
+  "Most often around midday.": "Leggyakrabban dél körül.",
+  "Most often in the afternoon.": "Leggyakrabban délután.",
+  "Most often in the evening.": "Leggyakrabban este.",
+  "Most often at night.": "Leggyakrabban éjjel.",
+  "No workouts with a start time in this period.": "Ebben az időszakban nincs kezdési idővel rögzített edzés.",
 }

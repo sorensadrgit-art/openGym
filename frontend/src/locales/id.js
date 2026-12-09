@@ -6066,4 +6066,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Repetisi terlewat di tahap terakhir. Kembali ke {0} × {1} dengan {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Repetisi terlewat di tahap terakhir. Kembali ke {0} × {1} dengan bantuan {2} {3}.",
   "Stages": "Tahapan",
+  // When you train (R2, Stats)
+  "When you train": "Kapan kamu berlatih",
+  "Workouts by the hour they started, in local time.": "Sesi latihan menurut jam dimulainya, dalam waktu setempat.",
+  "Morning": "Pagi",
+  "Midday": "Siang",
+  "Afternoon": "Sore",
+  "Evening": "Malam",
+  "Night": "Larut malam",
+  "Most often in the morning.": "Paling sering pagi hari.",
+  "Most often around midday.": "Paling sering siang hari.",
+  "Most often in the afternoon.": "Paling sering sore hari.",
+  "Most often in the evening.": "Paling sering malam hari.",
+  "Most often at night.": "Paling sering larut malam.",
+  "No workouts with a start time in this period.": "Tidak ada sesi latihan dengan waktu mulai pada periode ini.",
 };

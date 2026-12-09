@@ -6098,4 +6098,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Повторення не зроблено на останньому етапі. Назад до {0} × {1} з {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Повторення не зроблено на останньому етапі. Назад до {0} × {1} з допомогою {2} {3}.",
   "Stages": "Етапи",
+  // When you train (R2, Stats)
+  "When you train": "Коли ти тренуєшся",
+  "Workouts by the hour they started, in local time.": "Тренування за годиною початку, за місцевим часом.",
+  "Morning": "Ранок",
+  "Midday": "Полудень",
+  "Afternoon": "День",
+  "Evening": "Вечір",
+  "Night": "Ніч",
+  "Most often in the morning.": "Найчастіше вранці.",
+  "Most often around midday.": "Найчастіше близько полудня.",
+  "Most often in the afternoon.": "Найчастіше вдень.",
+  "Most often in the evening.": "Найчастіше ввечері.",
+  "Most often at night.": "Найчастіше вночі.",
+  "No workouts with a start time in this period.": "У цей період немає тренувань із часом початку.",
 }

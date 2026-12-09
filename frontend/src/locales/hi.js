@@ -6101,4 +6101,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "आखिरी चरण में रेप्स छूट गए। वापस {0} × {1}, {2} {3} पर।",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "आखिरी चरण में रेप्स छूट गए। वापस {0} × {1}, {2} {3} सहायता के साथ।",
   "Stages": "चरण",
+  // When you train (R2, Stats)
+  "When you train": "आप कब ट्रेनिंग करते हैं",
+  "Workouts by the hour they started, in local time.": "वर्कआउट उस घंटे के अनुसार जब वे शुरू हुए, स्थानीय समय में।",
+  "Morning": "सुबह",
+  "Midday": "दोपहर",
+  "Afternoon": "दोपहर बाद",
+  "Evening": "शाम",
+  "Night": "रात",
+  "Most often in the morning.": "ज़्यादातर सुबह।",
+  "Most often around midday.": "ज़्यादातर दोपहर के आसपास।",
+  "Most often in the afternoon.": "ज़्यादातर दोपहर बाद।",
+  "Most often in the evening.": "ज़्यादातर शाम को।",
+  "Most often at night.": "ज़्यादातर रात को।",
+  "No workouts with a start time in this period.": "इस अवधि में शुरू होने के समय वाला कोई वर्कआउट नहीं।",
 }

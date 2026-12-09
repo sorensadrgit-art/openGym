@@ -7,9 +7,10 @@ import { countedS } from '../lib/counted-log.js'
 import { dayPhotosOf, serverTakesDayPhotos } from '../lib/day-photos.js'
 import { EXIDX, matchExercise, betterWeight, isAssisted } from '../lib/exercises.js'
 import { lastBW, setLabel, modeOf, effortOf, entriesForExercise, metricEntriesForExercise, metricModeForEntry, bestWeightForEntry, completedRepsOf, workoutDay, workoutAt, lifetimeVolume } from '../lib/history.js'
-import { fmtNum, fmtDate, fmtVol, fmtDur, todayISO, isoOf, weekKey, weekStartOf, exerciseNameText } from '../lib/format.js'
+import { fmtNum, fmtDate, fmtVol, fmtDur, fmtClock, todayISO, isoOf, weekKey, weekStartOf, exerciseNameText } from '../lib/format.js'
 import { entryTimes, exerciseTimeRows } from '../lib/exercise-time.js'
 import { exerciseVolumeSeries } from '../lib/exercise-volume.js'
+import { timeOfDay, DAYPARTS, MIN_TIMED_WORKOUTS } from '../lib/time-of-day.js'
 import { speedUnitOf, speedLabel, toSpeed } from '../lib/speed.js'
 import { t, tn, exerciseNameFor, exerciseNameClass, getLang } from '../lib/i18n.js'
 import { nameIn } from '../lib/a11y-name.js'
@@ -543,6 +544,39 @@ export function ExerciseTimeCard({ S }) {
       onClick={() => exerciseHistorySheet(r.id)} />)}</div> : <div className="muted small">{t('No timed sets in this period.')}</div>}
     {rows.length > TIME_ROWS && <Button className="sbar-more" trailingIcon={all ? 'chevronUp' : 'chevronDown'} aria-expanded={all} aria-label={nameIn(t('Time per exercise'), t(all ? 'Show less' : 'Show more'))}
       onClick={() => setAll(v => !v)}>{t(all ? 'Show less' : 'Show more')}</Button>}
+  </div>
+}
+
+// When you train (R2, lib/time-of-day.js): finished workouts by the hour they started, on this
+// device's clock, and by Wrapped's parts of the day. Counts only, no verdict on a better hour.
+// Hidden until a handful of workouts have a start time; imports with only a date have none.
+const DAYPART_NAME = { morning: () => t('Morning'), midday: () => t('Midday'), afternoon: () => t('Afternoon'), evening: () => t('Evening'), night: () => t('Night') }
+const DAYPART_MOST = {
+  morning: () => t('Most often in the morning.'), midday: () => t('Most often around midday.'), afternoon: () => t('Most often in the afternoon.'),
+  evening: () => t('Most often in the evening.'), night: () => t('Most often at night.'),
+}
+const hourText = h => fmtClock(new Date(2000, 0, 1, h).getTime())
+export function TimeOfDayCard({ S }) {
+  const [win, setWin] = useState(90)
+  const enough = useMemo(() => timeOfDay(S.workouts).total >= MIN_TIMED_WORKOUTS, [S.workouts])
+  const tod = useMemo(() => timeOfDay(S.workouts, rangeStart(win)), [S.workouts, win])
+  if (!enough) return null
+  const top = Math.max(1, ...tod.hours)
+  const most = Math.max(1, ...DAYPARTS.map(p => tod.parts[p]))
+  const count = n => tn('{0} workout', '{0} workouts', n)
+  return <div className="card" data-time-of-day>
+    <h2>{t('When you train')} <span className="dim">· {t('Workouts by the hour they started, in local time.')}</span></h2>
+    <Segmented className="seg-range" of={t('When you train')} value={win} onChange={setWin} options={rangeOptions()} />
+    {tod.total ? <>
+      <div className="cardio-bars tod-bars" role="img"
+        aria-label={t('When you train') + ': ' + tod.hours.map((n, h) => (n ? hourText(h) + ' ' + count(n) : '')).filter(Boolean).join(', ')}>
+        {tod.hours.map((n, h) => <span key={h} className="cardio-bar" style={{ '--h': n / top }} aria-hidden="true" />)}
+      </div>
+      <div className="small muted cardio-axis tod-axis" aria-hidden="true">{[0, 6, 12, 18].map(h => <span key={h}>{hourText(h)}</span>)}</div>
+      <div className="sbar-list">{DAYPARTS.map(p => <BarRow key={p} tone="acc" fill={tod.parts[p] / most}
+        label={DAYPART_NAME[p]()} value={tod.parts[p]} ariaLabel={DAYPART_NAME[p]() + ': ' + count(tod.parts[p])} />)}</div>
+      {tod.top && <div className="small tod-most">{DAYPART_MOST[tod.top]()}</div>}
+    </> : <div className="muted small">{t('No workouts with a start time in this period.')}</div>}
   </div>
 }
 
@@ -1122,6 +1156,8 @@ export default function Stats() {
     {on('health') && <DailyFormCard S={S} />}
     {/* Cardio minutes a week, with a goal if you set one (D#84). */}
     {workouts.length > 0 && <CardioWeekCard S={S} />}
+    {/* Workouts by start hour and part of the day (R2), once five have a start time. */}
+    <TimeOfDayCard S={S} />
 
     <div className="card">
       <SeasonDeco spot="stats-heatmap" />

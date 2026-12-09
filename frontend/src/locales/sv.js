@@ -6148,4 +6148,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Missade reps på sista steget. Tillbaka till {0} × {1} med {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Missade reps på sista steget. Tillbaka till {0} × {1} med {2} {3} hjälp.",
   "Stages": "Steg",
+  // When you train (R2, Stats)
+  "When you train": "När du tränar",
+  "Workouts by the hour they started, in local time.": "Pass efter timmen de började, i lokal tid.",
+  "Morning": "Morgon",
+  "Midday": "Mitt på dagen",
+  "Afternoon": "Eftermiddag",
+  "Evening": "Kväll",
+  "Night": "Natt",
+  "Most often in the morning.": "Oftast på morgonen.",
+  "Most often around midday.": "Oftast mitt på dagen.",
+  "Most often in the afternoon.": "Oftast på eftermiddagen.",
+  "Most often in the evening.": "Oftast på kvällen.",
+  "Most often at night.": "Oftast på natten.",
+  "No workouts with a start time in this period.": "Inga pass med starttid under den här perioden.",
 }

@@ -4605,5 +4605,8 @@ export const PT_BR_OVERRIDES = {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Repetições perdidas no último estágio. De volta para {0} × {1} com {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Repetições perdidas no último estágio. De volta para {0} × {1} com {2} {3} de ajuda.",
   "Stages": "Estágios",
+  // When you train (R2): pt-PT's "treinas" is the European tu form.
+  "When you train": "Quando você treina",
+  "No workouts with a start time in this period.": "Nenhum treino com hora de início neste período.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

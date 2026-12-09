@@ -6156,4 +6156,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "تكرارات فائتة في المرحلة الأخيرة. العودة إلى {0} × {1} بوزن {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "تكرارات فائتة في المرحلة الأخيرة. العودة إلى {0} × {1} مع مساعدة {2} {3}.",
   "Stages": "المراحل",
+  // When you train (R2, Stats)
+  "When you train": "متى تتمرّن",
+  "Workouts by the hour they started, in local time.": "التمارين حسب الساعة التي بدأت فيها، بالتوقيت المحلي.",
+  "Morning": "الصباح",
+  "Midday": "الظهيرة",
+  "Afternoon": "بعد الظهر",
+  "Evening": "المساء",
+  "Night": "الليل",
+  "Most often in the morning.": "غالبًا في الصباح.",
+  "Most often around midday.": "غالبًا وقت الظهيرة.",
+  "Most often in the afternoon.": "غالبًا بعد الظهر.",
+  "Most often in the evening.": "غالبًا في المساء.",
+  "Most often at night.": "غالبًا في الليل.",
+  "No workouts with a start time in this period.": "لا توجد تمارين لها وقت بدء في هذه الفترة.",
 }

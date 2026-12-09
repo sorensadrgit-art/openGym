@@ -6101,4 +6101,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Répétitions manquées au dernier palier. Retour à {0} × {1} à {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Répétitions manquées au dernier palier. Retour à {0} × {1} avec {2} {3} d’aide.",
   "Stages": "Paliers",
+  // When you train (R2, Stats)
+  "When you train": "Quand tu t’entraînes",
+  "Workouts by the hour they started, in local time.": "Séances selon l’heure de leur début, en heure locale.",
+  "Morning": "Matin",
+  "Midday": "Midi",
+  "Afternoon": "Après-midi",
+  "Evening": "Soir",
+  "Night": "Nuit",
+  "Most often in the morning.": "Le plus souvent le matin.",
+  "Most often around midday.": "Le plus souvent vers midi.",
+  "Most often in the afternoon.": "Le plus souvent l’après-midi.",
+  "Most often in the evening.": "Le plus souvent le soir.",
+  "Most often at night.": "Le plus souvent la nuit.",
+  "No workouts with a start time in this period.": "Aucune séance avec une heure de début sur cette période.",
 }

@@ -6067,4 +6067,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Nedokončená opakování v poslední fázi. Zpět na {0} × {1} s {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Nedokončená opakování v poslední fázi. Zpět na {0} × {1} s {2} {3} dopomoci.",
   "Stages": "Fáze",
+  // When you train (R2, Stats)
+  "When you train": "Kdy trénuješ",
+  "Workouts by the hour they started, in local time.": "Tréninky podle hodiny, kdy začaly, v místním čase.",
+  "Morning": "Ráno",
+  "Midday": "Poledne",
+  "Afternoon": "Odpoledne",
+  "Evening": "Večer",
+  "Night": "Noc",
+  "Most often in the morning.": "Nejčastěji ráno.",
+  "Most often around midday.": "Nejčastěji kolem poledne.",
+  "Most often in the afternoon.": "Nejčastěji odpoledne.",
+  "Most often in the evening.": "Nejčastěji večer.",
+  "Most often at night.": "Nejčastěji v noci.",
+  "No workouts with a start time in this period.": "V tomto období žádné tréninky s časem začátku.",
 }

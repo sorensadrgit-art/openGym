@@ -6092,4 +6092,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Pakartojimai neatlikti paskutiniame etape. Atgal į {0} × {1} su {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Pakartojimai neatlikti paskutiniame etape. Atgal į {0} × {1} su {2} {3} pagalbos.",
   "Stages": "Etapai",
+  // When you train (R2, Stats)
+  "When you train": "Kada treniruojatės",
+  "Workouts by the hour they started, in local time.": "Treniruotės pagal valandą, kada prasidėjo, vietos laiku.",
+  "Morning": "Rytas",
+  "Midday": "Vidurdienis",
+  "Afternoon": "Popietė",
+  "Evening": "Vakaras",
+  "Night": "Naktis",
+  "Most often in the morning.": "Dažniausiai ryte.",
+  "Most often around midday.": "Dažniausiai apie vidurdienį.",
+  "Most often in the afternoon.": "Dažniausiai popiet.",
+  "Most often in the evening.": "Dažniausiai vakare.",
+  "Most often at night.": "Dažniausiai naktį.",
+  "No workouts with a start time in this period.": "Šiame laikotarpyje nėra treniruočių su pradžios laiku.",
 }

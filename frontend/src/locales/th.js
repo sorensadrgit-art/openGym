@@ -6112,4 +6112,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "ทำไม่ครบในขั้นสุดท้าย กลับไปที่ {0} × {1} ที่ {2} {3}",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "ทำไม่ครบในขั้นสุดท้าย กลับไปที่ {0} × {1} โดยมีตัวช่วย {2} {3}",
   "Stages": "ขั้น",
+  // When you train (R2, Stats)
+  "When you train": "คุณออกกำลังกายตอนไหน",
+  "Workouts by the hour they started, in local time.": "การออกกำลังกายตามชั่วโมงที่เริ่ม ตามเวลาท้องถิ่น",
+  "Morning": "เช้า",
+  "Midday": "เที่ยง",
+  "Afternoon": "บ่าย",
+  "Evening": "เย็น",
+  "Night": "กลางคืน",
+  "Most often in the morning.": "ส่วนใหญ่ตอนเช้า",
+  "Most often around midday.": "ส่วนใหญ่ช่วงเที่ยง",
+  "Most often in the afternoon.": "ส่วนใหญ่ตอนบ่าย",
+  "Most often in the evening.": "ส่วนใหญ่ตอนเย็น",
+  "Most often at night.": "ส่วนใหญ่ตอนกลางคืน",
+  "No workouts with a start time in this period.": "ไม่มีการออกกำลังกายที่มีเวลาเริ่มในช่วงนี้",
 }

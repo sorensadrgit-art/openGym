@@ -6101,4 +6101,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "마지막 단계에서 반복을 놓쳤습니다. {2} {3}로 {0} × {1}부터 다시.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "마지막 단계에서 반복을 놓쳤습니다. 보조 {2} {3}로 {0} × {1}부터 다시.",
   "Stages": "단계",
+  // When you train (R2, Stats)
+  "When you train": "언제 운동하나요",
+  "Workouts by the hour they started, in local time.": "운동을 시작한 시각별로, 현지 시간 기준.",
+  "Morning": "아침",
+  "Midday": "점심때",
+  "Afternoon": "오후",
+  "Evening": "저녁",
+  "Night": "밤",
+  "Most often in the morning.": "주로 아침에 해요.",
+  "Most often around midday.": "주로 점심때 해요.",
+  "Most often in the afternoon.": "주로 오후에 해요.",
+  "Most often in the evening.": "주로 저녁에 해요.",
+  "Most often at night.": "주로 밤에 해요.",
+  "No workouts with a start time in this period.": "이 기간에는 시작 시각이 있는 운동이 없어요.",
 }

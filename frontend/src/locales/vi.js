@@ -6067,4 +6067,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Hụt lần lặp ở giai đoạn cuối. Quay lại {0} × {1} với {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Hụt lần lặp ở giai đoạn cuối. Quay lại {0} × {1} với {2} {3} hỗ trợ.",
   "Stages": "Giai đoạn",
+  // When you train (R2, Stats)
+  "When you train": "Bạn tập vào lúc nào",
+  "Workouts by the hour they started, in local time.": "Buổi tập theo giờ bắt đầu, tính theo giờ địa phương.",
+  "Morning": "Sáng",
+  "Midday": "Trưa",
+  "Afternoon": "Chiều",
+  "Evening": "Tối",
+  "Night": "Đêm",
+  "Most often in the morning.": "Hay tập nhất vào buổi sáng.",
+  "Most often around midday.": "Hay tập nhất vào buổi trưa.",
+  "Most often in the afternoon.": "Hay tập nhất vào buổi chiều.",
+  "Most often in the evening.": "Hay tập nhất vào buổi tối.",
+  "Most often at night.": "Hay tập nhất vào ban đêm.",
+  "No workouts with a start time in this period.": "Không có buổi tập nào có giờ bắt đầu trong khoảng thời gian này.",
 };

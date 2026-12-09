@@ -6094,4 +6094,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "最後階段次數未完成。回到 {0} × {1}，重量 {2} {3}。",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "最後階段次數未完成。回到 {0} × {1}，輔助 {2} {3}。",
   "Stages": "階段",
+  // When you train (R2, Stats)
+  "When you train": "你何時訓練",
+  "Workouts by the hour they started, in local time.": "依開始的鐘點統計訓練，以當地時間計。",
+  "Morning": "早上",
+  "Midday": "中午",
+  "Afternoon": "下午",
+  "Evening": "傍晚",
+  "Night": "夜間",
+  "Most often in the morning.": "最常在早上。",
+  "Most often around midday.": "最常在中午前後。",
+  "Most often in the afternoon.": "最常在下午。",
+  "Most often in the evening.": "最常在傍晚。",
+  "Most often at night.": "最常在夜間。",
+  "No workouts with a start time in this period.": "這段時間內沒有記下開始時間的訓練。",
 }

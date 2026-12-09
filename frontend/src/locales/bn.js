@@ -6180,4 +6180,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "শেষ ধাপে রেপ মিস হয়েছে। আবার {0} × {1}, {2} {3}-এ।",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "শেষ ধাপে রেপ মিস হয়েছে। আবার {0} × {1}, {2} {3} সহায়তায়।",
   "Stages": "ধাপ",
+  // When you train (R2, Stats)
+  "When you train": "কখন ব্যায়াম করেন",
+  "Workouts by the hour they started, in local time.": "ওয়ার্কআউট শুরুর ঘণ্টা অনুযায়ী, স্থানীয় সময়ে।",
+  "Morning": "সকাল",
+  "Midday": "দুপুর",
+  "Afternoon": "বিকেল",
+  "Evening": "সন্ধ্যা",
+  "Night": "রাত",
+  "Most often in the morning.": "বেশিরভাগ সময় সকালে।",
+  "Most often around midday.": "বেশিরভাগ সময় দুপুরের দিকে।",
+  "Most often in the afternoon.": "বেশিরভাগ সময় বিকেলে।",
+  "Most often in the evening.": "বেশিরভাগ সময় সন্ধ্যায়।",
+  "Most often at night.": "বেশিরভাগ সময় রাতে।",
+  "No workouts with a start time in this period.": "এই সময়ে শুরুর সময়সহ কোনো ওয়ার্কআউট নেই।",
 }

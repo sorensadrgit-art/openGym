@@ -6101,4 +6101,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Son aşamada tekrarlar kaçtı. {2} {3} ile {0} × {1} düzenine geri dön.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Son aşamada tekrarlar kaçtı. {2} {3} destekle {0} × {1} düzenine geri dön.",
   "Stages": "Aşamalar",
+  // When you train (R2, Stats)
+  "When you train": "Ne zaman antrenman yapıyorsun",
+  "Workouts by the hour they started, in local time.": "Antrenmanlar başladıkları saate göre, yerel saatle.",
+  "Morning": "Sabah",
+  "Midday": "Öğle",
+  "Afternoon": "Öğleden sonra",
+  "Evening": "Akşam",
+  "Night": "Gece",
+  "Most often in the morning.": "En çok sabah.",
+  "Most often around midday.": "En çok öğle saatlerinde.",
+  "Most often in the afternoon.": "En çok öğleden sonra.",
+  "Most often in the evening.": "En çok akşam.",
+  "Most often at night.": "En çok gece.",
+  "No workouts with a start time in this period.": "Bu dönemde başlangıç saati olan antrenman yok.",
 }

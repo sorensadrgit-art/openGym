@@ -6067,4 +6067,18 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "تکرارها در مرحله آخر کامل نشد. برگشت به {0} × {1} با {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "تکرارها در مرحله آخر کامل نشد. برگشت به {0} × {1} با {2} {3} کمک.",
   "Stages": "مرحله‌ها",
+  // When you train (R2, Stats)
+  "When you train": "کی تمرین می‌کنید",
+  "Workouts by the hour they started, in local time.": "تمرین‌ها بر اساس ساعت شروع، به وقت محلی.",
+  "Morning": "صبح",
+  "Midday": "ظهر",
+  "Afternoon": "بعدازظهر",
+  "Evening": "عصر",
+  "Night": "شب",
+  "Most often in the morning.": "بیشتر صبح‌ها.",
+  "Most often around midday.": "بیشتر حوالی ظهر.",
+  "Most often in the afternoon.": "بیشتر بعدازظهرها.",
+  "Most often in the evening.": "بیشتر عصرها.",
+  "Most often at night.": "بیشتر شب‌ها.",
+  "No workouts with a start time in this period.": "در این بازه تمرینی با زمان شروع وجود ندارد.",
 }
