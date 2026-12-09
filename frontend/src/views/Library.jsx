@@ -26,12 +26,15 @@ import { isOn } from '../lib/modules.js'
 import { experienceOf } from '../lib/experience.js'
 import './Library.css'
 
-export default function Library() {
+export default function Library({ searchRequest }) {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   // The server's community library (views/Community.jsx), where it has one.
   const community = useStore(s => libraryOn(s.config, s.user)) && isOn(S, 'community')
-  const [q, setQ] = useState('')
+  const requestQuery = typeof searchRequest?.query === 'string' ? searchRequest.query.trim().slice(0, 160) : null
+  const requestId = typeof searchRequest?.id === 'string' ? searchRequest.id : null
+  const appliedSearch = useRef(null)
+  const [q, setQ] = useState(() => requestQuery ?? '')
   const [bp, setBp] = useState('')
   const [eq, setEq] = useState('')
   const [cat, setCat] = useState('')
@@ -48,6 +51,16 @@ export default function Library() {
     return () => { live = false }
   }, [])
   const [shown, setShown] = useState(40)
+  // A feature-directory handoff continues the text the user already typed. Keep existing picks
+  // and gym filters just as a normal edit in this field does; navigation never adds exercises.
+  useEffect(() => {
+    // History restores a copy of the same handoff when a sheet closes. Do not replay it
+    // over the user's edits. A new directory action gets a fresh id, even for the same query.
+    if (requestQuery === null || (appliedSearch.current?.id === requestId && appliedSearch.current?.query === requestQuery)) return
+    appliedSearch.current = { id: requestId, query: requestQuery }
+    setQ(requestQuery)
+    setShown(40)
+  }, [requestId, requestQuery])
   // Ids picked with Select, in the order picked. Nothing is picked until the user picks: the Add
   // bar appears with the first one, so no tap can add an exercise nobody chose. Picks survive a
   // new search or filter, so "bench", Select, "row", Select, Add takes both.

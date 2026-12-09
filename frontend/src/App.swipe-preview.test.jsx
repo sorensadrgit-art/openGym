@@ -40,7 +40,8 @@ beforeEach(async () => {
   await act(async () => { root.render(<App />) })
   // Settings is its own chunk (App.jsx lazyView); the app fetches it right after the start. On a
   // busy machine the first import of that chunk outlasts waitFor's default second.
-  await vi.waitFor(() => expect(document.querySelector('#app [data-back], #app .page-in > *')).not.toBeNull(), { timeout: 8000 })
+  // A cold route now shows a real loading placeholder; wait for Settings itself, not any child.
+  await vi.waitFor(() => expect(document.querySelector('#app .sp-root-title')).not.toBeNull(), { timeout: 8000 })
   await act(async () => {})
 })
 afterEach(() => {

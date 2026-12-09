@@ -10,6 +10,7 @@ import Elapsed from './Elapsed.jsx'
 import BrandLogo from './BrandLogo.jsx'
 import { useConnectionTrouble } from './SyncBanner.jsx'
 import { retapTab } from '../lib/scroll-top.js'
+import { navigationParent } from '../lib/app-navigation.js'
 import './TabBar.css'
 
 // Module scope, not TabBar's render body. Declared inside it, `Tab` was a new function on every
@@ -68,8 +69,7 @@ export default function TabBar({ onStart, onPick }) {
   if (!shown) return null
   const cur = loc.pathname.split('/')[1] || 'home'
   // A screen without a tab of its own lights the tab it is opened from (Muscles from both).
-  const PARENT = { history: 'stats', 'structural-balance': 'stats', tools: 'stats', 'progress-photos': 'stats', measurements: 'stats', settings: 'home', checkin: 'home', muscles: 'library', trainer: 'home' }
-  const parent = cur === 'muscles' && loc.state?.from === '/stats' ? 'stats' : PARENT[cur]
+  const parent = navigationParent(loc.pathname, loc.state)
   const on = k => cur === k || parent === k
 
   // Root tabs are peers, not another level to unwind with Android Back. The tab you are already

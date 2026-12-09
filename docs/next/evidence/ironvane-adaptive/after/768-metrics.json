@@ -1,0 +1,134 @@
+[
+  {
+    "route": "home",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "metrics": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 2480.484375,
+        "top": 0,
+        "right": 768,
+        "bottom": 2480.484375,
+        "left": 0
+      },
+      "navigation": {
+        "x": 0,
+        "y": 960.53125,
+        "width": 768,
+        "height": 63.46875,
+        "top": 960.53125,
+        "right": 768,
+        "bottom": 1024,
+        "left": 0
+      },
+      "fonts": "loaded"
+    }
+  },
+  {
+    "route": "plan",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "metrics": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 1626.890625,
+        "top": 0,
+        "right": 768,
+        "bottom": 1626.890625,
+        "left": 0
+      },
+      "navigation": {
+        "x": 0,
+        "y": 960.53125,
+        "width": 768,
+        "height": 63.46875,
+        "top": 960.53125,
+        "right": 768,
+        "bottom": 1024,
+        "left": 0
+      },
+      "fonts": "loaded"
+    }
+  },
+  {
+    "route": "library",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "metrics": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 4380.28125,
+        "top": 0,
+        "right": 768,
+        "bottom": 4380.28125,
+        "left": 0
+      },
+      "navigation": {
+        "x": 0,
+        "y": 960.53125,
+        "width": 768,
+        "height": 63.46875,
+        "top": 960.53125,
+        "right": 768,
+        "bottom": 1024,
+        "left": 0
+      },
+      "fonts": "loaded"
+    }
+  },
+  {
+    "route": "stats",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "metrics": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 1868.734375,
+        "top": 0,
+        "right": 768,
+        "bottom": 1868.734375,
+        "left": 0
+      },
+      "navigation": {
+        "x": 0,
+        "y": 960.53125,
+        "width": 768,
+        "height": 63.46875,
+        "top": 960.53125,
+        "right": 768,
+        "bottom": 1024,
+        "left": 0
+      },
+      "fonts": "loaded"
+    }
+  }
+]
