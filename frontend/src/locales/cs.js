@@ -6032,4 +6032,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "Extrémně aktivní: náročné cvičení každý den a fyzická práce",
   "Estimates from a formula, not measurements.": "Odhady podle vzorce, ne měření.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "Slouží k určení tvých úrovní síly a k tělesným odhadům. Klidně to nech prázdné.",
+  "Add distance": "Přidávání vzdálenosti",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Ujdi celou vzdálenost v každé sérii a cíl jde nahoru. Když to nevyjde, znovu stejná vzdálenost.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Celá vzdálenost v každé sérii. Cíl jde nahoru o {0}.",
+  "A set fell short of the distance last time. Same distance again.": "Minule jedna série nedošla celou vzdálenost. Znovu stejná vzdálenost.",
+  "Yards": "Yardy",
+  "If every set covers the distance: {0}": "Když každá série ujde celou vzdálenost: {0}",
 }

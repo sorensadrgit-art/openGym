@@ -6070,4 +6070,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "Очень высокий: интенсивные тренировки каждый день и физическая работа",
   "Estimates from a formula, not measurements.": "Оценки по формуле, а не измерения.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "Используется для уровней силы и расчётных показателей тела. Можно оставить пустым.",
+  "Add distance": "Добавлять дистанцию",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Пройдите всю дистанцию в каждом подходе, и цель вырастет. Если не хватило, та же дистанция ещё раз.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Вся дистанция в каждом подходе. Цель выше на {0}.",
+  "A set fell short of the distance last time. Same distance again.": "В прошлый раз в одном подходе не хватило дистанции. Та же дистанция ещё раз.",
+  "Yards": "Ярды",
+  "If every set covers the distance: {0}": "Если каждый подход пройдёт дистанцию: {0}",
 }

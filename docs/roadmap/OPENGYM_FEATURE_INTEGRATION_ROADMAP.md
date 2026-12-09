@@ -131,6 +131,12 @@ N20 built (2026-12-08, upstream backlog #199):
 |---|---|---|
 | N20 | `lib/similar-exercises.js` sameTarget; `lib/exercise-substitutes.js` substituteTypeOf; `lib/backup-suggestions.js`; `lib/plan-share.js` cleanCustom, mergePlan; `lib/routine-link.js` routineLink, readRoutineBundle | Your own exercises are suggested as substitutes and backups like a catalogue one with the same muscles and type, and get catalogue suggestions of their own. Plans and links carry the definition of every custom exercise a routine uses, backups included (never its photo or video), and an import recreates them with fresh ids. Rulings: a custom exercise's type is cardio by body part, calisthenics for body weight, else strength; the reviewed movement families stay catalogue-only; "same exercise" on import is the same name and the same body part, equipment, kit and muscles, where a part only one side states does not count; a different exercise under a taken name arrives as "Name 2"; formats stay at version 1 (an older app drops the custom backups); a link over 2000 characters first leaves out the custom exercises' descriptions, other names and video links; the public routines library stays catalogue-only. |
 
+N18 built (2026-12-08):
+
+| Item | Where | Note |
+|---|---|---|
+| N18 | `lib/progression.js` `distance` policy ("Add distance"), readSession's distance branch; `lib/distance.js` M_PER_YD, mUnitOf, toLen, fromLen, distanceStepOf; `lib/rule-preview.js`; the exercise settings (Metres or Yards, Step); Workout, FocusView and CircuitPlayer; the Coach's validator and payload rule lists | A carry or sled whose every planned set covered the target goes up a step next session (5 m, or 5 yd, unless the exercise sets its own), and is held when a set fell short. Yards are per exercise (`mUnit: 'yd'` on the routine slot, copied onto each session's target), shown and typed in yards, stored in metres to four places. Rulings: the rule is off unless the exercise picks it (a routine rule never applies to distance work); no deload after misses; no new synced field, so no sync change; charts and Stats stay in metres. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.

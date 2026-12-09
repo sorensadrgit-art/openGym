@@ -6066,4 +6066,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "Aşırı aktif: her gün yoğun egzersiz ve fiziksel bir iş",
   "Estimates from a formula, not measurements.": "Ölçüm değil, bir formülden tahminler.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "Güç seviyelerin ve vücut tahminleri için kullanılır. İstersen boş bırak.",
+  "Add distance": "Mesafeyi artır",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Her sette tüm mesafeyi tamamla, hedef artsın. Eksik kalırsa yine aynı mesafe.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Her sette tüm mesafe tamamlandı. Hedef {0} artıyor.",
+  "A set fell short of the distance last time. Same distance again.": "Geçen sefer bir set mesafeye ulaşmadı. Yine aynı mesafe.",
+  "Yards": "Yarda",
+  "If every set covers the distance: {0}": "Her set mesafeyi tamamlarsa: {0}",
 }

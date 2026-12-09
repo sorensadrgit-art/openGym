@@ -6066,4 +6066,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "매우 활발함: 매일 고강도 운동과 육체 노동",
   "Estimates from a formula, not measurements.": "측정값이 아니라 공식으로 낸 추정치예요.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "근력 수준과 신체 추정치에 써요. 비워 둬도 돼요.",
+  "Add distance": "거리 늘리기",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "모든 세트에서 전체 거리를 채우면 목표가 늘어나요. 모자라면 같은 거리로 한 번 더.",
+  "Covered the full distance in every set. Target goes up by {0}.": "모든 세트에서 전체 거리를 채웠어요. 목표가 {0} 늘어나요.",
+  "A set fell short of the distance last time. Same distance again.": "지난번엔 한 세트가 거리에 못 미쳤어요. 같은 거리로 한 번 더.",
+  "Yards": "야드",
+  "If every set covers the distance: {0}": "모든 세트가 거리를 채우면: {0}",
 }

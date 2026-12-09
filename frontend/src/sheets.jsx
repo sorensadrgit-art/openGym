@@ -91,6 +91,7 @@ import { normalizeRepRange } from './lib/rep-range.js'
 import { isBackoff, backoffWeights } from './lib/backoff.js'
 import { isPyramid, normalizePyramid, normalizePyramidRest, normalizePyramidWeight, pyramidFromFlat, flatFromPyramid, pyramidLabel, PYRAMID_MAX, MAX_PYRAMID_SETS, PYRAMID_PRESETS } from './lib/pyramid.js'
 import { speedUnitOf, toSpeed, fromSpeed } from './lib/speed.js'
+import { mUnitOf, toLen, fromLen, lenLabel, distanceStepOf, M_PER_YD } from './lib/distance.js'
 import { clampIncline, inclineFits, INCLINE_MAX, INCLINE_STEP, clampLevel, levelFits, LEVEL_MAX } from './lib/incline.js'
 import { savedEntryRecords, repRecordTable, liveRecordsOn, sessionRank, sessionRankText } from './lib/set-records.js'
 import { goalOf, withExGoal, goalProgress } from './lib/ex-goals.js'
@@ -2628,8 +2629,9 @@ export const equipmentProfileSheet = profile => ui().openSheet(close => <Equipme
 // Progression settings for one exercise (issue #17). Shown inside the config sheet because
 // "how does this lift go up" belongs next to sets and reps, not in a separate screen. Left
 // on "follow the routine" it inherits, so most people never touch it.
+// A carry's step is in metres, 5 m or 5 yd unless set (lib/distance.js distanceStepOf, N18).
 const progressionStepOf = (c, mode, ex, unit) =>
-  c.inc >= 0 ? c.inc : (mode === 'time' ? 5 : defaultIncrement(ex.id, unit))
+  c.inc >= 0 ? c.inc : (mode === 'time' ? 5 : mode === 'distance' ? distanceStepOf(c) : defaultIncrement(ex.id, unit))
 // Back-off sets step down by the same Step, so a plan using them needs one even with no rule.
 // Bodyweight reps with nothing added (#583) have no load to step: they climb in reps, then sets
 // (lib/progression.js climbsReps), so no step is asked for there.
@@ -2688,7 +2690,7 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit, perSide, bw, fall
   // from your own history and the draft as it stands, before anything is saved. The draft is in
   // the exercise's unit (exView above), the store and its history in the profile's.
   const S = useStore(st => st.S)
-  const nextUp = useMemo(() => (freestyle || active === 'off' || mode !== 'reps'
+  const nextUp = useMemo(() => (freestyle || active === 'off' || (mode !== 'reps' && mode !== 'distance')
     ? ''
     : previewLine(S, { ...c, id: ex.id, mode, prog: c.prog || undefined }, routine)), [S, c, ex.id, mode, routine, freestyle, active])
   // After every hook, so a sheet that switches to a mode with no rule to pick keeps their order.
@@ -2720,13 +2722,17 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit, perSide, bw, fall
         <div className="small dim" style={{ marginBottom: active === 'off' ? 18 : 10 }}>
           {freestyle && !c.prog ? t('Freestyle keeps the numbers you set. A rule picked here applies to this workout only.') : t(POLICY_DESC[active])}
         </div>
-        {nextUp && <div className="small dim" style={{ marginTop: -4, marginBottom: 12 }}>{t('If every rep is done: {0}', nextUp)}</div>}
+        {nextUp && <div className="small dim" style={{ marginTop: -4, marginBottom: 12 }}>{mode === 'distance' ? t('If every set covers the distance: {0}', nextUp) : t('If every rep is done: {0}', nextUp)}</div>}
       </>}
     {/* Double progression on a weighted exercise fills this row with four steppers; `cfgrow-4`
         lets it wrap into two pairs on phones, where four abreast left the inputs a few px wide. */}
     {weightless && active !== 'off' && <div className="small dim" style={{ marginBottom: 12 }}>{t('Nothing to add in weight here: it goes up in reps, then sets.')}</div>}
     {(active !== 'off' || backoff) && (!weightless || climbsRange(active) || active === 'triple') && <div className={'row cfgrow' + ((active === 'double' && epleyEligible) || active === 'triple' ? ' cfgrow-4' : '')} style={{ marginBottom: 18 }}>
-      {!weightless && <Stepper label={mode === 'time' ? t('Step (seconds)') : t('Step ({0})', unit)} value={inc}
+      {/* A carry's step (N18): typed in the unit its distance is shown in, kept in metres. */}
+      {mode === 'distance' && <Stepper label={t('Step ({0})', lenLabel(mUnitOf(c)))} value={toLen(inc, mUnitOf(c))}
+        step={5} decimal={false} invalid={invalid} className={invalid ? 'invalid' : ''}
+        onChange={v => setC(x => ({ ...x, inc: fromLen(v, mUnitOf(x)) }))} />}
+      {!weightless && mode !== 'distance' && <Stepper label={mode === 'time' ? t('Step (seconds)') : t('Step ({0})', unit)} value={inc}
         step={mode === 'time' ? 5 : 1.25} decimal={mode !== 'time'} invalid={invalid} className={invalid ? 'invalid' : ''}
         onStep={mode === 'time' ? undefined : (v, _s, dir) => nextStep(v, dir, unit)}
         onChange={v => setC(x => ({ ...x, inc: v }))} />}
@@ -2976,6 +2982,14 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
       ? { ...next, ...normalizeRepRange(next.reps, next.repsMin, isPerSide(next) ? 2 : 1) }
       : next
   })
+  // A carry switched between metres and yards (N18) lands on a whole number of the new unit, its
+  // own step too: 40 m becomes 44 yd, not 43.7.
+  const setMUnit = u => setC(x => {
+    if (u === mUnitOf(x)) return x
+    const snap = v => (Number(v) > 0 ? fromLen(Math.max(1, Math.round(toLen(Number(v), u))), u) : v)
+    const { mUnit: _was, ...rest } = x
+    return { ...rest, ...(u === 'yd' ? { mUnit: 'yd' } : {}), m: snap(x.m), ...(x.inc > 0 ? { inc: snap(x.inc) } : {}) }
+  })
   // Back in the profile's unit, a number shown and left alone kept exactly as it was stored.
   const saveAs = out => onSave(storedTarget(useStore.getState().S, ex.id, out, seedStored))
   const save = () => {
@@ -3062,7 +3076,12 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     const incline = clampIncline(c.incline)
     const level = clampLevel(c.level)
     if (cardio) saveAs({ sets, min: Math.max(1, Math.round(c.min) || 20), speed: Math.max(0, c.speed || 8), ...(incline > 0 ? { incline } : {}), ...(level > 0 ? { level } : {}), ...withNote, ...withRest, ...withNext, ...withSubs })
-    else if (mode === 'distance') saveAs({ sets, mode: 'distance', m: Math.max(1, Math.round(c.m) || 20), weight: Math.max(0, c.weight || 0), ...flags, ...withNote, ...withWarmups, ...withRest, ...withSetRests, ...withMeant, ...withFailure, ...withSubs })
+    else if (mode === 'distance') {
+      // In yards (N18) the metres are kept to four places, so 20 yd stays 18.288 m and reads 20.
+      const yd = mUnitOf(c) === 'yd'
+      const m = yd ? Math.max(M_PER_YD, Math.round((Number(c.m) || fromLen(20, 'yd')) * 10000) / 10000) : Math.max(1, Math.round(c.m) || 20)
+      saveAs({ sets, mode: 'distance', m, ...(yd ? { mUnit: 'yd' } : {}), weight: Math.max(0, c.weight || 0), ...flags, ...prog, ...withNote, ...withWarmups, ...withRest, ...withSetRests, ...withMeant, ...withFailure, ...withSubs })
+    }
     else if (mode === 'time') saveAs({ sets, mode: 'time', sec: Math.max(1, Math.round(c.sec) || 45), weight: Math.max(0, c.weight || 0), ...flags, ...(perSide ? { side: true } : {}), ...prog, ...withNote, ...withWarmups, ...withRest, ...withSetRests, ...withMeant, ...withFailure, ...withSubs })
     else {
       // A unilateral target is stored even: the split has to divide, and a typed 15 would
@@ -3135,6 +3154,11 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
       <Segmented className="seg-range" value={mode} onChange={setMode}
         options={[...(cardioEx ? [{ value: 'cardio', label: t('Cardio') }] : []), { value: 'reps', label: t('Reps') }, { value: 'time', label: t('Time') }, { value: 'distance', label: t('Distance') }]} />
     </div>
+    {/* Metres or yards for a carry or a sled (N18). The plan stays in metres either way. */}
+    {mode === 'distance' && <div style={{ marginBottom: 14 }}>
+      <Segmented className="seg-inline" value={mUnitOf(c)} onChange={setMUnit}
+        options={[{ value: 'm', label: t('Metres') }, { value: 'yd', label: t('Yards') }]} />
+    </div>}
     <div className="row cfgrow" style={{ marginBottom: mode === 'time' ? 8 : 18 }}>
       {cardio ? <>
         <Stepper label={t('Intervals')} value={c.sets} step={1} decimal={false} onChange={v => setC(x => ({ ...x, sets: v }))} />
@@ -3150,9 +3174,11 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
         {(levelFits(ex) || c.level > 0) && <Stepper label={t('Level')} value={c.level || 0} step={1} decimal={false} max={LEVEL_MAX}
           onChange={v => setC(x => ({ ...x, level: clampLevel(v) }))} />}
       </> : mode === 'distance' ? <>
-        {/* A carry or a sled (Reddit, #1011): metres per set, and the load. */}
+        {/* A carry or a sled (Reddit, #1011): metres per set, and the load. Yards (N18) are the
+            same metres typed and shown in yards. */}
         <Stepper label={t('Sets')} value={c.sets} step={1} min={1} max={PLAN_MAX_SETS} decimal={false} onChange={v => setC(x => ({ ...x, sets: v }))} />
-        <Stepper label={t('Metres')} value={c.m} step={5} decimal={false} onChange={v => setC(x => ({ ...x, m: v }))} />
+        <Stepper label={mUnitOf(c) === 'yd' ? t('Yards') : t('Metres')} value={toLen(c.m, mUnitOf(c))} step={5} decimal={false}
+          onChange={v => setC(x => ({ ...x, m: fromLen(v, mUnitOf(x)) }))} />
         {!bw && <Stepper label={t('Weight ({0})', st.unit)} value={c.weight} step={2.5} onChange={v => setC(x => ({ ...x, weight: v }))} />}
       </> : mode === 'time' ? <>
         <Stepper label={t('Sets')} value={c.sets} step={1} min={1} max={PLAN_MAX_SETS} decimal={false} onChange={v => setC(x => ({ ...x, sets: v }))} />

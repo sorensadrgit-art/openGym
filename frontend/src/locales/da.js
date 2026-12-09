@@ -6006,4 +6006,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "Ekstremt aktiv: hård motion hver dag og fysisk arbejde",
   "Estimates from a formula, not measurements.": "Estimater ud fra en formel, ikke målinger.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "Bruges til dine styrkeniveauer og kropsestimaterne. Lad det stå tomt, hvis du vil.",
+  "Add distance": "Læg distance til",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Klar hele distancen i hvert sæt, og målet stiger. Kommer du til kort, samme distance igen.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Klarede hele distancen i hvert sæt. Målet stiger med {0}.",
+  "A set fell short of the distance last time. Same distance again.": "Et sæt nåede ikke hele distancen sidst. Samme distance igen.",
+  "Yards": "Yards",
+  "If every set covers the distance: {0}": "Hvis hvert sæt klarer distancen: {0}",
 }

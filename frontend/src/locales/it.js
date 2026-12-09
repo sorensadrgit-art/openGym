@@ -6076,4 +6076,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "Estremamente attivo: esercizio intenso ogni giorno e un lavoro fisico",
   "Estimates from a formula, not measurements.": "Stime da una formula, non misurazioni.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "Serve per i tuoi livelli di forza e per le stime corporee. Puoi lasciarlo vuoto.",
+  "Add distance": "Aumenta la distanza",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Copri tutta la distanza in ogni serie e l’obiettivo sale. Se non ci arrivi, stessa distanza.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Tutta la distanza in ogni serie. L’obiettivo sale di {0}.",
+  "A set fell short of the distance last time. Same distance again.": "L’ultima volta una serie non ha coperto la distanza. Stessa distanza.",
+  "Yards": "Iarde",
+  "If every set covers the distance: {0}": "Se ogni serie copre la distanza: {0}",
 }

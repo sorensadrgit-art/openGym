@@ -6031,4 +6031,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "Ekstra aktif: olahraga berat setiap hari dan pekerjaan fisik",
   "Estimates from a formula, not measurements.": "Estimasi dari rumus, bukan hasil pengukuran.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "Digunakan untuk level kekuatanmu dan estimasi tubuh. Kamu boleh mengosongkannya jika mau.",
+  "Add distance": "Tambah jarak",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Tempuh jarak penuh di setiap set dan target naik. Jika kurang, jarak yang sama lagi.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Jarak penuh ditempuh di setiap set. Target naik sebesar {0}.",
+  "A set fell short of the distance last time. Same distance again.": "Terakhir kali ada set yang kurang dari jaraknya. Jarak yang sama lagi.",
+  "Yards": "Yard",
+  "If every set covers the distance: {0}": "Jika setiap set menempuh jaraknya: {0}",
 };

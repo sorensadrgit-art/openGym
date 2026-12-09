@@ -6059,4 +6059,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "極度活躍：每天高強度運動，且從事體力工作",
   "Estimates from a formula, not measurements.": "由公式估算，並非測量值。",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "用於評定力量等級和身體估算，不想填可以留空。",
+  "Add distance": "增加距離",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "每組都走完全程，目標就會增加。沒走完就再挑戰一次相同距離。",
+  "Covered the full distance in every set. Target goes up by {0}.": "每組都走完了全程。目標增加 {0}。",
+  "A set fell short of the distance last time. Same distance again.": "上次有一組沒走完距離。再挑戰一次相同距離。",
+  "Yards": "碼",
+  "If every set covers the distance: {0}": "如果每組都走完全程：{0}",
 }

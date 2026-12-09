@@ -6032,4 +6032,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "Rất năng động: tập nặng mỗi ngày và làm công việc chân tay",
   "Estimates from a formula, not measurements.": "Ước tính từ công thức, không phải số đo.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "Dùng cho cấp độ sức mạnh và các ước tính cơ thể. Để trống cũng được.",
+  "Add distance": "Tăng quãng đường",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Đi đủ quãng đường ở mọi hiệp thì mục tiêu tăng lên. Chưa đủ thì giữ nguyên quãng đường.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Đã đi đủ quãng đường ở mọi hiệp. Mục tiêu tăng thêm {0}.",
+  "A set fell short of the distance last time. Same distance again.": "Lần trước có hiệp chưa đủ quãng đường. Giữ nguyên quãng đường lần này.",
+  "Yards": "Yard",
+  "If every set covers the distance: {0}": "Nếu mọi hiệp đi đủ quãng đường: {0}",
 };

@@ -6066,4 +6066,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "अत्यधिक सक्रिय: रोज़ कड़ा व्यायाम और शारीरिक काम",
   "Estimates from a formula, not measurements.": "फ़ॉर्मूले से अनुमान, माप नहीं।",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "आपके ताक़त के स्तर और शरीर के अनुमानों के लिए। चाहें तो खाली छोड़ दें।",
+  "Add distance": "दूरी बढ़ाएँ",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "हर सेट में पूरी दूरी तय करें और लक्ष्य बढ़ेगा। कम रह जाए तो वही दूरी दोबारा।",
+  "Covered the full distance in every set. Target goes up by {0}.": "हर सेट में पूरी दूरी तय की। लक्ष्य {0} बढ़ा।",
+  "A set fell short of the distance last time. Same distance again.": "पिछली बार एक सेट में दूरी कम रह गई। वही दूरी दोबारा।",
+  "Yards": "गज",
+  "If every set covers the distance: {0}": "अगर हर सेट में पूरी दूरी हो: {0}",
 }

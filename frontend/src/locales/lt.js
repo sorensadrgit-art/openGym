@@ -6057,4 +6057,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "Itin aktyvus: intensyvus sportas kasdien ir fizinis darbas",
   "Estimates from a formula, not measurements.": "Įverčiai pagal formulę, ne matavimai.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "Naudojama jėgos lygiams ir kūno įverčiams. Jei norite, palikite tuščią.",
+  "Add distance": "Pridėti atstumo",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Kiekvienoje serijoje įveikite visą atstumą ir tikslas padidės. Jei pritrūks, tas pats atstumas vėl.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Kiekvienoje serijoje įveiktas visas atstumas. Tikslas padidinamas {0}.",
+  "A set fell short of the distance last time. Same distance again.": "Paskutinį kartą viena serija neįveikė atstumo. Tas pats atstumas vėl.",
+  "Yards": "Jardai",
+  "If every set covers the distance: {0}": "Jei kiekviena serija įveikia atstumą: {0}",
 }

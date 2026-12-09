@@ -6077,4 +6077,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "มากที่สุด: ออกกำลังกายหนักทุกวันและทำงานใช้แรง",
   "Estimates from a formula, not measurements.": "ค่าประมาณจากสูตร ไม่ใช่ค่าที่วัดได้",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "ใช้สำหรับระดับความแข็งแรงและค่าประมาณของร่างกาย เว้นว่างไว้ก็ได้",
+  "Add distance": "เพิ่มระยะทาง",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "ทำระยะทางครบทุกเซ็ตแล้วเป้าหมายจะเพิ่มขึ้น ถ้าไม่ครบ ใช้ระยะทางเดิมอีกครั้ง",
+  "Covered the full distance in every set. Target goes up by {0}.": "ทำระยะทางครบทุกเซ็ต เป้าหมายเพิ่มอีก {0}",
+  "A set fell short of the distance last time. Same distance again.": "ครั้งก่อนมีเซ็ตที่ไม่ถึงระยะทาง ใช้ระยะทางเดิมอีกครั้ง",
+  "Yards": "หลา",
+  "If every set covers the distance: {0}": "ถ้าทุกเซ็ตทำระยะทางครบ: {0}",
 }

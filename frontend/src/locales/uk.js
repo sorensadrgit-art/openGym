@@ -6063,4 +6063,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "Дуже високий: інтенсивні тренування щодня і фізична робота",
   "Estimates from a formula, not measurements.": "Оцінки за формулою, а не вимірювання.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "Використовується для рівнів сили та розрахункових показників тіла. Можна залишити порожнім.",
+  "Add distance": "Додавати дистанцію",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Пройдіть усю дистанцію в кожному підході, і ціль зросте. Якщо не вистачило, та сама дистанція ще раз.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Уся дистанція в кожному підході. Ціль зростає на {0}.",
+  "A set fell short of the distance last time. Same distance again.": "Минулого разу в одному підході не вистачило дистанції. Та сама дистанція ще раз.",
+  "Yards": "Ярди",
+  "If every set covers the distance: {0}": "Якщо кожен підхід пройде дистанцію: {0}",
 }

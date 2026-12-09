@@ -6145,4 +6145,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "অত্যন্ত সক্রিয়: প্রতিদিন কঠোর ব্যায়াম আর শারীরিক পরিশ্রমের কাজ",
   "Estimates from a formula, not measurements.": "সূত্র থেকে অনুমান, মাপ নয়।",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "আপনার স্ট্রেংথ লেভেল আর শরীরের অনুমানের জন্য ব্যবহার হয়। চাইলে খালি রাখতে পারেন।",
+  "Add distance": "দূরত্ব যোগ করুন",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "প্রতিটি সেটে পুরো দূরত্ব পার করুন, লক্ষ্য বাড়বে। কম হলে আবার একই দূরত্ব।",
+  "Covered the full distance in every set. Target goes up by {0}.": "প্রতিটি সেটে পুরো দূরত্ব পার করেছেন। লক্ষ্য {0} বাড়ল।",
+  "A set fell short of the distance last time. Same distance again.": "গতবার একটি সেটে দূরত্ব কম হয়েছিল। আবার একই দূরত্ব।",
+  "Yards": "গজ",
+  "If every set covers the distance: {0}": "প্রতিটি সেটে পুরো দূরত্ব হলে: {0}",
 }

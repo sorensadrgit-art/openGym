@@ -6032,4 +6032,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "فوق‌العاده فعال: ورزش سنگین هر روز و کار بدنی",
   "Estimates from a formula, not measurements.": "برآورد از روی فرمول، نه اندازه‌گیری.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "برای سطح قدرت شما و برآوردهای بدن استفاده می‌شود. اگر دوست دارید خالی بگذارید.",
+  "Add distance": "اضافه کردن مسافت",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "در هر ست مسافت کامل را بروید تا هدف بالا برود. اگر کم آوردید، همان مسافت دوباره.",
+  "Covered the full distance in every set. Target goes up by {0}.": "در همه ست‌ها مسافت کامل را رفتید. هدف {0} افزایش می‌یابد.",
+  "A set fell short of the distance last time. Same distance again.": "بار قبل یک ست به مسافت نرسید. همان مسافت دوباره.",
+  "Yards": "یارد",
+  "If every set covers the distance: {0}": "اگر همه ست‌ها مسافت را کامل کنند: {0}",
 }

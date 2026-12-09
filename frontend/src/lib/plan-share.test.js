@@ -535,4 +535,12 @@ describe('distance work in a shared plan (night QA 146)', () => {
     expect(carry[1]).toMatchObject({ id: '0025', sets: 3, mode: 'distance', m: 30, weight: 40 })
     expect(carry[1].reps).toBeUndefined()
   })
+
+  // N18: a carry planned in yards with the "Add distance" rule arrives the same.
+  it('a carry in yards keeps its unit, its rule and its step', () => {
+    const [carry] = parsePlan(JSON.stringify(buildPlanBundle({ routines: [{ id: 'r1', name: 'Carry', ex: [
+      { id: '2133', sets: 3, mode: 'distance', m: 18.288, mUnit: 'yd', weight: 24, prog: 'distance', inc: 9.144 },
+    ] }], week: {}, customEx: [] }, 'Plan'))).routines[0].ex
+    expect(carry).toMatchObject({ mode: 'distance', m: 18.288, mUnit: 'yd', prog: 'distance', inc: 9.144 })
+  })
 })

@@ -6121,4 +6121,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "نشيط للغاية: تمارين شاقة يوميًا مع عمل بدني",
   "Estimates from a formula, not measurements.": "تقديرات من معادلة، وليست قياسات.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "يُستخدم لمستويات قوتك وتقديرات الجسم. اتركه فارغًا إن أردت.",
+  "Add distance": "إضافة مسافة",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "اقطع المسافة كاملة في كل مجموعة فيرتفع الهدف. إن قصرت عنها، المسافة نفسها مجددًا.",
+  "Covered the full distance in every set. Target goes up by {0}.": "قطعت المسافة كاملة في كل مجموعة. الهدف يرتفع بمقدار {0}.",
+  "A set fell short of the distance last time. Same distance again.": "قصرت مجموعة عن المسافة في المرة السابقة. المسافة نفسها مجددًا.",
+  "Yards": "ياردات",
+  "If every set covers the distance: {0}": "إذا قطعت كل مجموعة المسافة: {0}",
 }

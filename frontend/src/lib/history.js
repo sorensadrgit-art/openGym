@@ -4,7 +4,7 @@ import { isOn } from './modules.js'
 import { todayISO, isoOf, weekKey, weekStartOf, fmtNum } from './format.js'
 import { fmtSpeed, speedUnitOf } from './speed.js'
 import { cardioStartSpeed } from './cardio-kind.js'
-import { fmtDist, fmtPace } from './distance.js'
+import { fmtDist, fmtPace, toLen, mUnitOf } from './distance.js'
 import { setBandsOf, bandText, bandsOf, usesBands, withSetBands, nextBandsUp } from './bands.js'
 import { hasIncline, inclineFrom, hasLevel, levelFrom } from './incline.js'
 import { isCardio, isHold, isDistanceEx, isOneLimb, isBodyweightEq, isAssisted, betterWeight, exerciseOf } from './exercises.js'
@@ -95,9 +95,10 @@ export const setsFromRows = (cfg, rows) => {
 }
 
 // mm:ss for a work duration — seconds alone read badly past a minute ("90 s" vs "1:30").
-/** Metres on screen: "40 m", "1.2 km" from a kilometre on. */
-export function fmtMetres(m) {
+/** Metres on screen: "40 m", "1.2 km" from a kilometre on; "20 yd" in yards (N18, mUnitOf). */
+export function fmtMetres(m, unit) {
   const v = Math.max(0, Number(m) || 0)
+  if (unit === 'yd') return `${fmtNum(Math.round(toLen(v, 'yd')))} yd`
   return v >= 1000 ? `${fmtNum(Math.round(v / 10) / 100)} km` : `${fmtNum(Math.round(v))} m`
 }
 
@@ -188,7 +189,7 @@ function setLabelText(id, s, cfg, speedUnit) {
   const fail = isFailureSet(s) ? ' ' + t('F') : ''
   if (mode === 'time') return fmtSec(s.sec) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
   // A carry or a sled (Reddit, #1011): the distance, then the load, "40 m · 32".
-  if (mode === 'distance') return fmtMetres(s.m) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
+  if (mode === 'distance') return fmtMetres(s.m, mUnitOf(c)) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
   const bw = isBw(c)
   // A dumbbell weight that says what it means (lib/dumbbells.js, issue #474) says it here too:
   // "20 each × 8" is one 20 in each hand, "40 total × 8" both together. Spaced like the "+10 × 12"
@@ -323,7 +324,7 @@ function setsRepsText(cfg) {
   const plus = cfg.lastToFailure === true ? '+' : ''
   if (mode === 'cardio') return `${n} × ${cfg.min || 20} min`
   if (mode === 'time') return `${n} × ${fmtSec(cfg.sec || 45)}${plus}`
-  if (mode === 'distance') return `${n} × ${fmtMetres(cfg.m || 20)}`
+  if (mode === 'distance') return `${n} × ${fmtMetres(cfg.m || 20, mUnitOf(cfg))}`
   if (isPyramid(cfg)) return pyramidLabel(cfg.pyramid)
   // Triple progression's set range reads as a range too: "3–5 × 8–12".
   const sets = cfg.setsMax > n ? `${n}–${cfg.setsMax}` : n

@@ -6069,4 +6069,10 @@ export default {
   "Extra active: hard daily exercise and a physical job": "Rendkívül aktív: mindennap kemény edzés és fizikai munka",
   "Estimates from a formula, not measurements.": "Képletből számolt becslések, nem mérések.",
   "Used for your strength levels and the body estimates. Leave it blank if you like.": "Az erőszintjeidhez és a testbecslésekhez használjuk. Üresen is hagyhatod.",
+  "Add distance": "Táv növelése",
+  "Cover the full distance in every set and the target goes up. Short of it, the same distance again.": "Teljesítsd a teljes távot minden sorozatban, és a cél emelkedik. Ha nem jön össze, ugyanaz a táv megint.",
+  "Covered the full distance in every set. Target goes up by {0}.": "Minden sorozatban megvolt a teljes táv. A cél {0} értékkel emelkedik.",
+  "A set fell short of the distance last time. Same distance again.": "Legutóbb egy sorozat elmaradt a távtól. Ugyanaz a táv megint.",
+  "Yards": "Yard",
+  "If every set covers the distance: {0}": "Ha minden sorozat megvan a teljes távon: {0}",
 }

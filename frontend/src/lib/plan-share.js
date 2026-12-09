@@ -108,6 +108,8 @@ function cleanEx(e, ownIds) {
     // arrived at the default 20 m, and a lift switched to distance as reps with no reps.
     o.mode = 'distance'
     if (e.m != null) o.m = e.m
+    // Shown in yards (N18): the metres are the same either way, the choice travels with them.
+    if (e.mUnit === 'yd') o.mUnit = 'yd'
     if (e.weight) o.weight = e.weight
   } else {
     if (e.reps != null) o.reps = e.reps
