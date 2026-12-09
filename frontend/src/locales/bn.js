@@ -6207,4 +6207,9 @@ export default {
   "Daily targets": "দৈনিক লক্ষ্য",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "আপনার নিজের সংখ্যা, দিনের মোটের পাশে দেখানো হয়। কোনো লক্ষ্য না চাইলে ঘরটি খালি রাখুন।",
   "Save targets": "লক্ষ্য সংরক্ষণ করুন",
+  "Month and year goals": "মাস ও বছরের লক্ষ্য",
+  "Every month": "প্রতি মাসে",
+  "Every year": "প্রতি বছরে",
+  "All training": "সব ট্রেনিং",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "এক মাস বা এক বছরের জন্য আপনার নিজের সংখ্যা: ওয়ার্কআউট, সময়, দূরত্ব বা ভলিউম। প্রতিটি নতুন মাস বা বছরে এটি আবার শুরু হয়।",
 }

@@ -6128,4 +6128,9 @@ export default {
   "Daily targets": "Objectifs quotidiens",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Vos propres chiffres, affichés à côté des totaux du jour. Laissez un champ vide pour ne pas fixer d'objectif.",
   "Save targets": "Enregistrer les objectifs",
+  "Month and year goals": "Objectifs du mois et de l’année",
+  "Every month": "Chaque mois",
+  "Every year": "Chaque année",
+  "All training": "Tout l’entraînement",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Votre propre chiffre pour un mois ou une année : séances, temps, distance ou volume. Il repart de zéro à chaque nouveau mois ou nouvelle année.",
 }

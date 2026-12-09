@@ -6094,4 +6094,9 @@ export default {
   "Daily targets": "Mục tiêu hằng ngày",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Con số của riêng bạn, hiện bên cạnh tổng của ngày. Để trống một ô nếu không muốn đặt mục tiêu.",
   "Save targets": "Lưu mục tiêu",
+  "Month and year goals": "Mục tiêu tháng và năm",
+  "Every month": "Mỗi tháng",
+  "Every year": "Mỗi năm",
+  "All training": "Mọi buổi tập",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Con số của riêng bạn cho một tháng hoặc một năm: buổi tập, thời gian, quãng đường hoặc tổng khối lượng. Bắt đầu lại với mỗi tháng hoặc năm mới.",
 };

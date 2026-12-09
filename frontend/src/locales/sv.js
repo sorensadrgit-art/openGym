@@ -6175,4 +6175,9 @@ export default {
   "Daily targets": "Dagliga mål",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Dina egna siffror, visade bredvid dagens summor. Lämna ett fält tomt för inget mål.",
   "Save targets": "Spara mål",
+  "Month and year goals": "Mål för månad och år",
+  "Every month": "Varje månad",
+  "Every year": "Varje år",
+  "All training": "All träning",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Ditt eget tal för en månad eller ett år: pass, tid, distans eller volym. Det börjar om med varje ny månad eller nytt år.",
 }

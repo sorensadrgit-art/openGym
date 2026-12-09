@@ -6132,4 +6132,9 @@ export default {
   "Daily targets": "Цели на день",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Ваши собственные числа рядом с итогами за день. Оставьте поле пустым, если цель не нужна.",
   "Save targets": "Сохранить цели",
+  "Month and year goals": "Цели на месяц и год",
+  "Every month": "Каждый месяц",
+  "Every year": "Каждый год",
+  "All training": "Все тренировки",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Ваше собственное число на месяц или год: тренировки, время, дистанция или объём. С каждым новым месяцем или годом счёт начинается заново.",
 }

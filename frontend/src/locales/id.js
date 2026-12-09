@@ -6093,4 +6093,9 @@ export default {
   "Daily targets": "Target harian",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Angka Anda sendiri, ditampilkan di samping total hari itu. Biarkan kolom kosong jika tidak ingin target.",
   "Save targets": "Simpan target",
+  "Month and year goals": "Target bulan dan tahun",
+  "Every month": "Setiap bulan",
+  "Every year": "Setiap tahun",
+  "All training": "Semua latihan",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Angka Anda sendiri untuk sebulan atau setahun: sesi latihan, waktu, jarak, atau volume. Dimulai lagi di setiap bulan atau tahun baru.",
 };

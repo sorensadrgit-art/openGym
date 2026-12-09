@@ -6094,4 +6094,9 @@ export default {
   "Daily targets": "اهداف روزانه",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "عددهای خودتان، کنار جمع‌های روز نمایش داده می‌شوند. برای نداشتن هدف، فیلد را خالی بگذارید.",
   "Save targets": "ذخیرهٔ اهداف",
+  "Month and year goals": "هدف‌های ماه و سال",
+  "Every month": "هر ماه",
+  "Every year": "هر سال",
+  "All training": "همه تمرین‌ها",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "عدد خودت برای یک ماه یا یک سال: تمرینات، زمان، مسافت یا حجم تمرین. با هر ماه یا سال تازه از نو شروع می‌شود.",
 }

@@ -6128,4 +6128,9 @@ export default {
   "Daily targets": "일일 목표",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "직접 정한 숫자로, 하루 합계 옆에 표시됩니다. 목표를 두지 않으려면 칸을 비워 두세요.",
   "Save targets": "목표 저장",
+  "Month and year goals": "월간 및 연간 목표",
+  "Every month": "매달",
+  "Every year": "매년",
+  "All training": "모든 운동",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "한 달 또는 한 해를 위한 나만의 숫자: 운동 수, 시간, 거리 또는 볼륨. 새 달이나 새해가 되면 다시 시작합니다.",
 }

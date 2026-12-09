@@ -6139,4 +6139,9 @@ export default {
   "Daily targets": "เป้าหมายรายวัน",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "ตัวเลขของคุณเอง แสดงข้างยอดรวมของวัน เว้นช่องว่างไว้หากไม่ต้องการเป้าหมาย",
   "Save targets": "บันทึกเป้าหมาย",
+  "Month and year goals": "เป้าหมายรายเดือนและรายปี",
+  "Every month": "ทุกเดือน",
+  "Every year": "ทุกปี",
+  "All training": "การฝึกทั้งหมด",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "ตัวเลขของคุณเองสำหรับหนึ่งเดือนหรือหนึ่งปี: จำนวนครั้งที่ออกกำลังกาย เวลา ระยะทาง หรือปริมาณงาน เริ่มนับใหม่ทุกเดือนหรือทุกปีใหม่",
 }

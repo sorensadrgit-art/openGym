@@ -6125,4 +6125,9 @@ export default {
   "Daily targets": "Цілі на день",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Ваші власні числа поруч із підсумками за день. Залиште поле порожнім, якщо ціль не потрібна.",
   "Save targets": "Зберегти цілі",
+  "Month and year goals": "Цілі на місяць і рік",
+  "Every month": "Щомісяця",
+  "Every year": "Щороку",
+  "All training": "Усі тренування",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Ваше власне число на місяць або рік: тренування, час, дистанція чи обсяг. З кожним новим місяцем або роком відлік починається знову.",
 }

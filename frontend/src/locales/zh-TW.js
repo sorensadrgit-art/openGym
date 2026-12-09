@@ -6121,4 +6121,9 @@ export default {
   "Daily targets": "每日目標",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "你自己的數字，顯示在當日合計旁。欄位留空即不設目標。",
   "Save targets": "儲存目標",
+  "Month and year goals": "每月與每年目標",
+  "Every month": "每月",
+  "Every year": "每年",
+  "All training": "所有訓練",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "為一個月或一年設定你自己的數字：訓練次數、時間、距離或總訓練量。每到新的一個月或一年就重新開始計算。",
 }

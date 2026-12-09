@@ -4621,5 +4621,10 @@ export const PT_BR_OVERRIDES = {
   // Food targets: pt-PT says os teus/Deixa/Guardar (European); Brazilian wording is overridden here.
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Seus próprios números, mostrados ao lado dos totais do dia. Deixe um campo vazio para não ter meta.",
   "Save targets": "Salvar metas",
+  "Month and year goals": "Metas do mês e do ano",
+  "Every month": "Todo mês",
+  "Every year": "Todo ano",
+  "All training": "Todo o treino",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Seu próprio número para um mês ou um ano: treinos, tempo, distância ou volume. Recomeça a cada novo mês ou ano.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

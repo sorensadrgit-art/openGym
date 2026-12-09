@@ -6128,4 +6128,9 @@ export default {
   "Daily targets": "दैनिक लक्ष्य",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "आपकी अपनी संख्याएँ, दिन के कुल के पास दिखाई जाती हैं। कोई लक्ष्य न चाहें तो फ़ील्ड खाली छोड़ दें।",
   "Save targets": "लक्ष्य सहेजें",
+  "Month and year goals": "महीने और साल के लक्ष्य",
+  "Every month": "हर महीने",
+  "Every year": "हर साल",
+  "All training": "सारी ट्रेनिंग",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "एक महीने या एक साल के लिए आपकी अपनी संख्या: वर्कआउट, समय, दूरी या वॉल्यूम। हर नए महीने या साल के साथ यह फिर से शुरू होती है।",
 }

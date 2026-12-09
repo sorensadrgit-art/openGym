@@ -6128,4 +6128,9 @@ export default {
   "Daily targets": "Günlük hedefler",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Kendi sayıların, günün toplamlarının yanında gösterilir. Hedef istemiyorsan alanı boş bırak.",
   "Save targets": "Hedefleri kaydet",
+  "Month and year goals": "Ay ve yıl hedefleri",
+  "Every month": "Her ay",
+  "Every year": "Her yıl",
+  "All training": "Tüm antrenmanlar",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Bir ay ya da bir yıl için kendi sayın: antrenman, süre, mesafe ya da hacim. Her yeni ay ya da yılla yeniden başlar.",
 }

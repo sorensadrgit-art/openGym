@@ -6183,4 +6183,9 @@ export default {
   "Daily targets": "الأهداف اليومية",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "أرقامك الخاصة، تظهر بجانب إجماليات اليوم. اترك الحقل فارغاً إن لم ترد هدفاً.",
   "Save targets": "حفظ الأهداف",
+  "Month and year goals": "أهداف الشهر والسنة",
+  "Every month": "كل شهر",
+  "Every year": "كل سنة",
+  "All training": "كل التدريب",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "رقمك الخاص لشهر أو لسنة: التمارين أو الوقت أو المسافة أو حجم التدريب. يبدأ من جديد مع كل شهر أو سنة جديدة.",
 }

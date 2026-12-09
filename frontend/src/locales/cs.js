@@ -6094,4 +6094,9 @@ export default {
   "Daily targets": "Denní cíle",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Vaše vlastní čísla, zobrazená vedle denních součtů. Pokud cíl nechcete, nechte pole prázdné.",
   "Save targets": "Uložit cíle",
+  "Month and year goals": "Cíle na měsíc a rok",
+  "Every month": "Každý měsíc",
+  "Every year": "Každý rok",
+  "All training": "Veškerý trénink",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Vlastní číslo na měsíc nebo rok: tréninky, čas, vzdálenost nebo objem. S každým novým měsícem nebo rokem začíná znovu.",
 }

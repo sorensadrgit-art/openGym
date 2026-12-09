@@ -6131,4 +6131,9 @@ export default {
   "Daily targets": "Napi célok",
   "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "A saját számaid, a napi összegek mellett látszanak. Hagyd üresen a mezőt, ha nem kérsz célt.",
   "Save targets": "Célok mentése",
+  "Month and year goals": "Havi és éves célok",
+  "Every month": "Minden hónapban",
+  "Every year": "Minden évben",
+  "All training": "Minden edzés",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "A saját számod egy hónapra vagy egy évre: edzések, idő, táv vagy volumen. Minden új hónappal vagy évvel újraindul.",
 }
