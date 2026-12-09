@@ -144,7 +144,8 @@ profileEquipment's accessory migration and `api/coach/core/library.js` gymAccess
 `lib/coach-accessories-parity.test.js`), `lib/equipment.js` accessoriesOf and `scripts/routines/lib.mjs`
 kitOf's accessories (the routines submit service ships that file alone; parity test in
 `scripts/routines/routines.test.mjs`), `lib/workout-model.js` isMissedAttempt and
-`api/coach/core/payload.js` isMissedSet (parity test `api/test/payload-parity.test.js`), `lib/progression.js` POLICIES and sumTargetOf and their copies in
+`api/coach/core/payload.js` isMissedSet (parity test `api/test/payload-parity.test.js`), `lib/workout-model.js` blockOf and
+`isRecoveryBlockEntry` and their copies in `api/coach/core/payload.js` (parity test `api/test/routine-blocks.test.js`), `lib/progression.js` POLICIES and sumTargetOf and their copies in
 `api/coach/core/validate.js` and `payload.js` (parity test `lib/policies-parity.test.js`). The other way round, the
 app imports parts of `api/coach/core/` directly (the streak walk, the starter plans, the plan
 validator).

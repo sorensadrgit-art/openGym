@@ -53,7 +53,8 @@ record, heaviest weight, record baseline, month-story record or Coach working we
 progression reads a session at the load lifted (at the load tried only when every set was missed).
 The 1RM and rep records already left it out. Ruling: a row with no reps entered is not a miss, so
 older and imported records read as before.
-N20 is built (below, after phase 11).
+N14 and N16 to N22 were built the same day at the owner's request (all eight at once; tables below,
+after phase 11). D10 is answered for N16.
 
 Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 
@@ -149,16 +150,6 @@ N14 as built:
 |---|---|---|
 | N14 | `lib/progression.js` `stages` policy, STAGE_SCHEMES, stagesOf, stageSettingsOf; `lib/session-start.js` (rows and `target.stage`); the rule picker's Stages row; `lib/plan-share.js`; the Coach's validator and payload rule lists | GZCLP style: every rep done adds weight at the same stage; a miss keeps the weight and moves to the next set scheme (T1 5 × 3, 6 × 2, 10 × 1; T2 3 × 10, 3 × 8, 3 × 6); a miss on the last stage goes back to the first at the usual 90 % deload. Rulings: the stage is derived, stamped on each session's target like undulating's day, so nothing new is stored or synced; the scheme sets the sets and reps whatever the slot says, and picking the rule writes the first scheme's sets and reps (T2 on a slot of 6 reps or more); a plan edit or a borrowed session restarts at stage 1; a miss is not a stall (no DELOAD_AFTER, so no plateau flag); the RPE cap holds a raise but never the move to the next stage; bodyweight work with no load climbs reps as under every rule. The Coach knows the id but its prompt does not describe the rule, and its validator does not keep a slot's own schemes. |
 
-## Next step
-
-Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
-
-Round 2: phases 7 to 10 are built (in draft PR 237, since this fork's agent branch is the one
-branch it may push to). N15, N17 and N20 are built. N23 (phase 11): the Step 1 audit of the
-Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
-steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
-Gadgetbridge database to confirm the readers (D17).
-
 N16 built (2026-12-08, after D10 was answered):
 
 | Item | Where | Note |
@@ -179,3 +170,13 @@ N22 built (one named cable stack for several exercises, upstream #671):
 | Item | Where | Note |
 |---|---|---|
 | N22 | `lib/dumbbells.js` stackEntryOf, stackOf, namedStacksOf, withNamedStack, withoutNamedStack, withStackRef, stackRefOf; `lib/gym-inventory.js` INV_KEYS; `sheets.jsx` StackEditor and the Shared stacks sheets; Settings, Equipment, Shared stacks | A gym names a stack once (`S.stacks[id] = { name, unit, weights, _ts }`, kept per gym like `stackWeights`) and an exercise links to it with `stackId` in its own `stackWeights` entry. stackOf is the one resolver, so rounding, steps, progression (ownedUp, ownedDeload, ownedAround), warm-ups, drops and the steppers all follow the link. `stacks` is a stamped map on both sync sides. Rulings: while linked, the named stack wins and the exercise's own list waits underneath (unlinking, or deleting or emptying the stack, brings it back); editing the own list ends the link; a removed stack is a stamped tombstone; copying one exercise's stack from another gym copies the weights it uses there as its own list, and the shared stacks themselves are not copied between gyms. |
+
+## Next step
+
+Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
+
+Round 2: phases 7 to 10 are built (in draft PR 237, since this fork's agent branch is the one
+branch it may push to). N14 to N22 are built (PR 238). N23 (phase 11): the Step 1 audit of the
+Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
+steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
+Gadgetbridge database to confirm the readers (D17).
