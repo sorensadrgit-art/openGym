@@ -5977,6 +5977,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "Từ tệp của đồng hồ và ứng dụng sức khỏe, chỉ lưu trên thiết bị này.",
   "From your watch and health app files.": "Từ tệp của đồng hồ và ứng dụng sức khỏe.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "Đã nhập {0} mục mới.",
   "Imported {0} new entries.": "Đã nhập {0} mục mới.",
   "Keep vitals on this device only": "Chỉ giữ chỉ số sức khỏe trên thiết bị này",
   "Not in this file": "Không có trong tệp này",

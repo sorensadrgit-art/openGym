@@ -6011,6 +6011,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "来自手表和健康 App 的文件，只保存在这台设备上。",
   "From your watch and health app files.": "来自手表和健康 App 的文件。",
   "HRV": "HRV",
+  "Imported {0} new entry.": "已导入 {0} 条新记录。",
   "Imported {0} new entries.": "已导入 {0} 条新记录。",
   "Keep vitals on this device only": "生理数据只保存在这台设备上",
   "Not in this file": "此文件中没有",

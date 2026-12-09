@@ -5976,6 +5976,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "Dari file jam tangan dan aplikasi kesehatan Anda, hanya disimpan di perangkat ini.",
   "From your watch and health app files.": "Dari file jam tangan dan aplikasi kesehatan Anda.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "{0} entri baru diimpor.",
   "Imported {0} new entries.": "{0} entri baru diimpor.",
   "Keep vitals on this device only": "Simpan data vital hanya di perangkat ini",
   "Not in this file": "Tidak ada di file ini",

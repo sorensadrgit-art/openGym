@@ -6090,6 +6090,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "আপনার ঘড়ি ও স্বাস্থ্য অ্যাপের ফাইল থেকে, শুধু এই ডিভাইসে রাখা।",
   "From your watch and health app files.": "আপনার ঘড়ি ও স্বাস্থ্য অ্যাপের ফাইল থেকে।",
   "HRV": "HRV",
+  "Imported {0} new entry.": "{0}টি নতুন এন্ট্রি আমদানি হয়েছে।",
   "Imported {0} new entries.": "{0}টি নতুন এন্ট্রি আমদানি হয়েছে।",
   "Keep vitals on this device only": "ভাইটাল শুধু এই ডিভাইসে রাখুন",
   "Not in this file": "এই ফাইলে নেই",

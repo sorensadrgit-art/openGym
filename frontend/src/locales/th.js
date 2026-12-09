@@ -6022,6 +6022,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "จากไฟล์ของนาฬิกาและแอปสุขภาพ เก็บไว้เฉพาะในอุปกรณ์นี้",
   "From your watch and health app files.": "จากไฟล์ของนาฬิกาและแอปสุขภาพ",
   "HRV": "HRV",
+  "Imported {0} new entry.": "นำเข้ารายการใหม่ {0} รายการ",
   "Imported {0} new entries.": "นำเข้ารายการใหม่ {0} รายการ",
   "Keep vitals on this device only": "เก็บข้อมูลชีพจรและการนอนไว้ในอุปกรณ์นี้เท่านั้น",
   "Not in this file": "ไม่มีในไฟล์นี้",

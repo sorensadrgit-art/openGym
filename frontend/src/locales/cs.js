@@ -5977,6 +5977,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "Ze souborů hodinek a zdravotní aplikace, uloženo jen v tomto zařízení.",
   "From your watch and health app files.": "Ze souborů hodinek a zdravotní aplikace.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "Importována nová položka: {0}.",
   "Imported {0} new entries.": "Importováno nových položek: {0}.",
   "Keep vitals on this device only": "Ponechat životní funkce jen v tomto zařízení",
   "Not in this file": "V tomto souboru není",

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { t } from '../lib/i18n.js'
+import { t, tn } from '../lib/i18n.js'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { fmtNum } from '../lib/format.js'
@@ -76,7 +76,7 @@ function HealthImport({ close }) {
     useStore.getState().update(s => { res = importRecords(s, read.records, { local: s.vitalsLocal === true ? loadLocalVitals() : null }) })
     if (res?.local && !saveLocalVitals(res.local)) { toast(t('Could not save')); close(); return }
     const n = res ? res.activities + res.workouts + res.weights + res.measurements + res.vitals : 0
-    toast(n ? t('Imported {0} new entries.', n) : t('Nothing new to import.'))
+    toast(n ? tn('Imported {0} new entry.', 'Imported {0} new entries.', n) : t('Nothing new to import.'))
     close()
   }
   const setLocal = on => {

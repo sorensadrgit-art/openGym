@@ -6002,6 +6002,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "Iš jūsų laikrodžio ir sveikatos programėlės failų, laikoma tik šiame įrenginyje.",
   "From your watch and health app files.": "Iš jūsų laikrodžio ir sveikatos programėlės failų.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "Importuotas naujas įrašas: {0}.",
   "Imported {0} new entries.": "Importuota naujų įrašų: {0}.",
   "Keep vitals on this device only": "Gyvybinius rodiklius laikyti tik šiame įrenginyje",
   "Not in this file": "Šiame faile nėra",

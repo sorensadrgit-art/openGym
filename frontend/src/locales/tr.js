@@ -6011,6 +6011,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "Saatinin ve sağlık uygulamanın dosyalarından, yalnızca bu cihazda tutulur.",
   "From your watch and health app files.": "Saatinin ve sağlık uygulamanın dosyalarından.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "{0} yeni kayıt içe aktarıldı.",
   "Imported {0} new entries.": "{0} yeni kayıt içe aktarıldı.",
   "Keep vitals on this device only": "Sağlık değerlerini yalnızca bu cihazda tut",
   "Not in this file": "Bu dosyada yok",

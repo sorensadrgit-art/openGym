@@ -6058,6 +6058,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "Från din klockas och hälsoapps filer, sparas bara på den här enheten.",
   "From your watch and health app files.": "Från din klockas och hälsoapps filer.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "{0} ny post importerad.",
   "Imported {0} new entries.": "{0} nya poster importerade.",
   "Keep vitals on this device only": "Spara vitala värden bara på den här enheten",
   "Not in this file": "Finns inte i filen",

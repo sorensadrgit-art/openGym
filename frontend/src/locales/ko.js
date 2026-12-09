@@ -6011,6 +6011,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "시계와 건강 앱 파일에서 가져옴, 이 기기에만 보관됩니다.",
   "From your watch and health app files.": "시계와 건강 앱 파일에서 가져옴.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "새 항목 {0}개를 가져왔습니다.",
   "Imported {0} new entries.": "새 항목 {0}개를 가져왔습니다.",
   "Keep vitals on this device only": "생체 지표를 이 기기에만 보관",
   "Not in this file": "이 파일에 없음",

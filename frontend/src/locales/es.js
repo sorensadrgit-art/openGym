@@ -6011,6 +6011,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "De los archivos de tu reloj y tu app de salud, guardado solo en este dispositivo.",
   "From your watch and health app files.": "De los archivos de tu reloj y tu app de salud.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "Se importó {0} entrada nueva.",
   "Imported {0} new entries.": "Se importaron {0} entradas nuevas.",
   "Keep vitals on this device only": "Guardar los signos vitales solo en este dispositivo",
   "Not in this file": "No está en este archivo",

@@ -96,7 +96,7 @@ function RunningCard({ S, nav }) {
         <div className="lbl2">{t('Running now')}</div>
         <div className="ttl prog-name">{p.name || t('Programme')}</div>
       </div>
-      <span className="tag acc">{programmeChip(S)}</span>
+      <span className="tag acc nocap">{programmeChip(S)}</span>
     </div>
     {!st.done && <div className="prog-bar" aria-hidden="true"><span style={{ width: `${(through / st.weeks) * 100}%` }} /></div>}
     {st.sessions && <div className="small" style={{ marginTop: 6 }}>{t('Sessions done: {0} of {1}', st.sessions.done, st.sessions.of)}</div>}

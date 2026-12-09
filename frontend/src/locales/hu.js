@@ -6014,6 +6014,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "Az órád és az egészségügyi appod fájljaiból, csak ezen az eszközön tárolva.",
   "From your watch and health app files.": "Az órád és az egészségügyi appod fájljaiból.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "{0} új bejegyzés importálva.",
   "Imported {0} new entries.": "{0} új bejegyzés importálva.",
   "Keep vitals on this device only": "Életjelek tárolása csak ezen az eszközön",
   "Not in this file": "Nincs ebben a fájlban",

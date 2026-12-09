@@ -5977,6 +5977,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "از فایل‌های ساعت و برنامه سلامت شما، فقط روی همین دستگاه نگه داشته می‌شود.",
   "From your watch and health app files.": "از فایل‌های ساعت و برنامه سلامت شما.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "{0} مورد تازه وارد شد.",
   "Imported {0} new entries.": "{0} مورد تازه وارد شد.",
   "Keep vitals on this device only": "علائم حیاتی فقط روی همین دستگاه بماند",
   "Not in this file": "در این فایل نیست",

@@ -6015,6 +6015,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "Из файлов ваших часов и приложения здоровья, хранится только на этом устройстве.",
   "From your watch and health app files.": "Из файлов ваших часов и приложения здоровья.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "Импортирована новая запись: {0}.",
   "Imported {0} new entries.": "Импортировано новых записей: {0}.",
   "Keep vitals on this device only": "Хранить показатели только на этом устройстве",
   "Not in this file": "Нет в этом файле",

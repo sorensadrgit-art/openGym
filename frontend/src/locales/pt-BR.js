@@ -4515,6 +4515,7 @@ export const PT_BR_OVERRIDES = {
   "From your watch and health app files, kept on this device only.": "Dos arquivos do seu relógio e app de saúde, guardado só neste dispositivo.",
   "From your watch and health app files.": "Dos arquivos do seu relógio e app de saúde.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "{0} nova entrada importada.",
   "Imported {0} new entries.": "{0} novas entradas importadas.",
   "Keep vitals on this device only": "Manter os sinais vitais só neste dispositivo",
   "Not in this file": "Não está neste arquivo",

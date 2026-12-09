@@ -213,7 +213,7 @@ export default function Plan() {
       options={[{ value: 'schedule', label: t('Schedule') }, { value: 'routines', label: t('Routines') }]} />
     <ScreenGlossary ids={['split', 'rest-day', 'deload']} />
     {progChip && <button type="button" className="prog-strip" onClick={() => nav('/plan/programmes')}>
-      <Icon name="calendar" /><span className="grow">{S.programmes?.[S.programme?.id]?.name || t('Programme')}</span><span className="tag acc">{progChip}</span>
+      <Icon name="calendar" /><span className="grow">{S.programmes?.[S.programme?.id]?.name || t('Programme')}</span><span className="tag acc nocap">{progChip}</span>
     </button>}
     {view === 'routines'
       ? <Routines S={S} update={update} nav={nav} />

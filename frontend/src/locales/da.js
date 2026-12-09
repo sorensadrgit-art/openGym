@@ -5951,6 +5951,7 @@ export default {
   "From your watch and health app files, kept on this device only.": "Fra dit urs og din sundhedsapps filer, kun gemt på denne enhed.",
   "From your watch and health app files.": "Fra dit urs og din sundhedsapps filer.",
   "HRV": "HRV",
+  "Imported {0} new entry.": "{0} ny post importeret.",
   "Imported {0} new entries.": "{0} nye poster importeret.",
   "Keep vitals on this device only": "Gem vitale data kun på denne enhed",
   "Not in this file": "Ikke i denne fil",
