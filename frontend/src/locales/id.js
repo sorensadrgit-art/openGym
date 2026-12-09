@@ -6123,4 +6123,22 @@ export default {
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "Putaran",
   "Laps": "Putaran",
+  // Shoes and kit (R13, lib/gear.js).
+  "Shoes and gear": "Sepatu dan perlengkapan",
+  "Running shoes, a bike: how far and how long they have gone.": "Sepatu lari, sepeda: seberapa jauh dan seberapa lama sudah dipakai.",
+  "Link a run, a ride or a workout to them and the distance and time add up here.": "Tautkan lari, bersepeda, atau latihan ke perlengkapan itu, dan jarak serta waktunya dijumlahkan di sini.",
+  "Add gear": "Tambah perlengkapan",
+  "Shoes": "Sepatu",
+  "Bike": "Sepeda",
+  "Other gear": "Perlengkapan lain",
+  "Distance already on it": "Jarak yang sudah ditempuh",
+  "Expected life (optional)": "Perkiraan masa pakai (opsional)",
+  "In use since": "Dipakai sejak",
+  "Default for new activities": "Bawaan untuk aktivitas baru",
+  "New activities of this sport get it, from the day it is in use.": "Aktivitas baru dari olahraga ini memakainya, mulai hari perlengkapan itu dipakai.",
+  "Retired": "Pensiun",
+  "Kept in your totals, no longer offered for new activities.": "Tetap ada di total Anda, tidak lagi ditawarkan untuk aktivitas baru.",
+  "Remove gear": "Hapus perlengkapan",
+  "Gear": "Perlengkapan",
+  "No gear": "Tanpa perlengkapan",
 };

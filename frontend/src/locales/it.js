@@ -6168,4 +6168,22 @@ export default {
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "Giro",
   "Laps": "Giri",
+  // Shoes and kit (R13, lib/gear.js).
+  "Shoes and gear": "Scarpe e attrezzatura",
+  "Running shoes, a bike: how far and how long they have gone.": "Scarpe da corsa, una bici: quanta strada e quanto tempo hanno fatto.",
+  "Link a run, a ride or a workout to them and the distance and time add up here.": "Collega una corsa, un giro in bici o un allenamento e distanza e tempo si sommano qui.",
+  "Add gear": "Aggiungi attrezzatura",
+  "Shoes": "Scarpe",
+  "Bike": "Bici",
+  "Other gear": "Altra attrezzatura",
+  "Distance already on it": "Distanza già percorsa",
+  "Expected life (optional)": "Durata prevista (facoltativa)",
+  "In use since": "In uso dal",
+  "Default for new activities": "Predefinita per le nuove attività",
+  "New activities of this sport get it, from the day it is in use.": "Le nuove attività di questo sport la ricevono, dal giorno in cui è in uso.",
+  "Retired": "In pensione",
+  "Kept in your totals, no longer offered for new activities.": "Resta nei tuoi totali, non viene più proposta per le nuove attività.",
+  "Remove gear": "Rimuovi attrezzatura",
+  "Gear": "Attrezzatura",
+  "No gear": "Nessuna attrezzatura",
 }

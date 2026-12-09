@@ -27,6 +27,9 @@ import { readingsOf, dailyModeOf } from '../../frontend/src/lib/weigh-ins.js'
 import { setVideosOf, setVideoCount } from '../../frontend/src/lib/set-videos.js'
 // An exercise left out of statistics and records (R10): the app's own rule, read the same way.
 import { statsS, statsPrs, isStatsExcluded } from '../../frontend/src/lib/stats-exclude.js'
+// Shoes and kit (R13): the app's own sums.
+import { gearSummary } from '../../frontend/src/lib/gear-totals.js'
+import { distUnitOf } from '../../frontend/src/lib/distance.js'
 
 /* ---------- helpers ---------- */
 
@@ -815,8 +818,31 @@ export const searchExercises = {
   }
 }
 
+/** list_gear: shoes and kit with how far and how long each has gone (R13). */
+export const listGear = {
+  name: 'list_gear',
+  description: 'List the user\'s shoes and kit (running shoes, a bike, other gear) with how far and how long each has gone: the distance it already had when added (`starting_km`) plus every activity and workout linked to it, in km whatever the profile shows (`profile_distance_unit` says km or mi), the time of those sessions in minutes, and the expected life the user set themselves (`expected_life_km`, null when none). There is no verdict about wear: report the two numbers and leave the judgement to the user. `default_for` is the sport whose new activities get this gear; retired gear keeps its totals and is listed unless include_retired is false. In-use gear comes first, newest first.',
+  schema: {
+    include_retired: z.boolean().optional().describe('List retired gear too (default true).')
+  },
+  handler: ({ include_retired = true }) => {
+    const S = getState()
+    if (!S) return noState()
+    const rows = gearSummary(S).filter(g => include_retired || !g.retired)
+    return {
+      distance_unit: 'km',
+      profile_distance_unit: distUnitOf(S),
+      gear: rows.map(g => ({
+        id: g.id, name: g.name, kind: g.kind,
+        distance_km: g.km, time_min: g.min, sessions: g.n, starting_km: g.startKm || 0,
+        expected_life_km: g.lifeKm || null, in_use_since: g.from || null, default_for: g.sport || null, retired: !!g.retired
+      }))
+    }
+  }
+}
+
 export const TOOLS = [
-  listRoutines, getRoutine, previewSession, getWeekPlan, listWorkouts, getWorkout, getBodyweight, estimate1rm, muscleBalance, getProgramme, searchExercises
+  listRoutines, getRoutine, previewSession, getWeekPlan, listWorkouts, getWorkout, getBodyweight, estimate1rm, muscleBalance, getProgramme, searchExercises, listGear
 ]
 
 function noState() {

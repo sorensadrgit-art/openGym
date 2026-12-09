@@ -6124,4 +6124,22 @@ export default {
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "دور",
   "Laps": "دورها",
+  // Shoes and kit (R13, lib/gear.js).
+  "Shoes and gear": "کفش و تجهیزات",
+  "Running shoes, a bike: how far and how long they have gone.": "کفش دویدن، دوچرخه: چقدر راه رفته‌اند و چقدر استفاده شده‌اند.",
+  "Link a run, a ride or a workout to them and the distance and time add up here.": "یک دویدن، دوچرخه‌سواری یا تمرین را به آن‌ها وصل کن تا مسافت و زمان اینجا جمع شود.",
+  "Add gear": "افزودن تجهیزات",
+  "Shoes": "کفش",
+  "Bike": "دوچرخه",
+  "Other gear": "تجهیزات دیگر",
+  "Distance already on it": "مسافتی که از قبل داشته",
+  "Expected life (optional)": "عمر مورد انتظار (اختیاری)",
+  "In use since": "در استفاده از",
+  "Default for new activities": "پیش‌فرض برای فعالیت‌های جدید",
+  "New activities of this sport get it, from the day it is in use.": "فعالیت‌های جدید این ورزش از روزی که استفاده‌اش شروع شده آن را می‌گیرند.",
+  "Retired": "کنار گذاشته شده",
+  "Kept in your totals, no longer offered for new activities.": "در جمع‌هایت می‌ماند، ولی دیگر برای فعالیت‌های جدید پیشنهاد نمی‌شود.",
+  "Remove gear": "حذف تجهیزات",
+  "Gear": "تجهیزات",
+  "No gear": "بدون تجهیزات",
 }

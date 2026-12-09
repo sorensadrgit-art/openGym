@@ -6124,4 +6124,22 @@ export default {
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "Kolo",
   "Laps": "Kola",
+  // Shoes and kit (R13, lib/gear.js).
+  "Shoes and gear": "Boty a vybavení",
+  "Running shoes, a bike: how far and how long they have gone.": "Běžecké boty, kolo: jakou vzdálenost a jak dlouho už mají za sebou.",
+  "Link a run, a ride or a workout to them and the distance and time add up here.": "Propojte s nimi běh, jízdu na kole nebo trénink a vzdálenost a čas se tu sečtou.",
+  "Add gear": "Přidat vybavení",
+  "Shoes": "Boty",
+  "Bike": "Kolo",
+  "Other gear": "Jiné vybavení",
+  "Distance already on it": "Dosavadní vzdálenost",
+  "Expected life (optional)": "Očekávaná životnost (nepovinné)",
+  "In use since": "V používání od",
+  "Default for new activities": "Výchozí pro nové aktivity",
+  "New activities of this sport get it, from the day it is in use.": "Nové aktivity tohoto sportu ho dostanou, ode dne, kdy se začalo používat.",
+  "Retired": "Vyřazeno",
+  "Kept in your totals, no longer offered for new activities.": "Zůstává ve vašich součtech, u nových aktivit se už nenabízí.",
+  "Remove gear": "Odebrat vybavení",
+  "Gear": "Vybavení",
+  "No gear": "Bez vybavení",
 }

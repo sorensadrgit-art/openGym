@@ -6169,4 +6169,22 @@ export default {
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "รอบ",
   "Laps": "รอบ",
+  // Shoes and kit (R13, lib/gear.js).
+  "Shoes and gear": "รองเท้าและอุปกรณ์",
+  "Running shoes, a bike: how far and how long they have gone.": "รองเท้าวิ่ง จักรยาน: ใช้ไปไกลแค่ไหนและนานเท่าไร",
+  "Link a run, a ride or a workout to them and the distance and time add up here.": "เชื่อมการวิ่ง การปั่นจักรยาน หรือการออกกำลังกายเข้ากับอุปกรณ์ แล้วระยะทางและเวลาจะรวมไว้ที่นี่",
+  "Add gear": "เพิ่มอุปกรณ์",
+  "Shoes": "รองเท้า",
+  "Bike": "จักรยาน",
+  "Other gear": "อุปกรณ์อื่น",
+  "Distance already on it": "ระยะทางที่มีอยู่แล้ว",
+  "Expected life (optional)": "อายุการใช้งานที่คาดไว้ (ไม่บังคับ)",
+  "In use since": "เริ่มใช้ตั้งแต่",
+  "Default for new activities": "ค่าเริ่มต้นสำหรับกิจกรรมใหม่",
+  "New activities of this sport get it, from the day it is in use.": "กิจกรรมใหม่ของกีฬานี้จะได้อุปกรณ์นี้ ตั้งแต่วันที่เริ่มใช้",
+  "Retired": "ปลดระวางแล้ว",
+  "Kept in your totals, no longer offered for new activities.": "ยังนับอยู่ในยอดรวมของคุณ แต่จะไม่เสนอให้กิจกรรมใหม่อีก",
+  "Remove gear": "ลบอุปกรณ์",
+  "Gear": "อุปกรณ์",
+  "No gear": "ไม่มีอุปกรณ์",
 }

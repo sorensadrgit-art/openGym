@@ -15,7 +15,7 @@ The [detailed API contract](../api/FRONTEND-INTEGRATION-CONTRACT.md), [endpoint 
 | Minimum | Tools |
 |---|---|
 | `plans:view` | `list_routines`, `get_routine`, `preview_session`, `get_week_plan`, `get_programme` |
-| `workouts:view` | `list_workouts`, `get_workout`, `estimate_1rm`, `muscle_balance`, `get_recovery`, `get_training_summary` |
+| `workouts:view` | `list_workouts`, `get_workout`, `estimate_1rm`, `muscle_balance`, `get_recovery`, `get_training_summary`, `list_gear` |
 | `bodyweight:view` | `get_bodyweight` |
 | `plans:view` or `workouts:view` | `search_exercises` |
 | `workouts:apply` | `log_workout` |

@@ -6158,4 +6158,22 @@ export default {
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "랩",
   "Laps": "랩",
+  // Shoes and kit (R13, lib/gear.js).
+  "Shoes and gear": "신발과 장비",
+  "Running shoes, a bike: how far and how long they have gone.": "러닝화, 자전거: 얼마나 멀리, 얼마나 오래 썼는지.",
+  "Link a run, a ride or a workout to them and the distance and time add up here.": "달리기, 라이딩, 운동을 연결하면 거리와 시간이 여기에 합산됩니다.",
+  "Add gear": "장비 추가",
+  "Shoes": "신발",
+  "Bike": "자전거",
+  "Other gear": "기타 장비",
+  "Distance already on it": "이미 사용한 거리",
+  "Expected life (optional)": "예상 수명 (선택)",
+  "In use since": "사용 시작일",
+  "Default for new activities": "새 활동의 기본값",
+  "New activities of this sport get it, from the day it is in use.": "이 종목의 새 활동에 사용 시작일부터 자동으로 연결됩니다.",
+  "Retired": "사용 종료",
+  "Kept in your totals, no longer offered for new activities.": "합계에는 남고, 새 활동에는 더 이상 제안되지 않습니다.",
+  "Remove gear": "장비 삭제",
+  "Gear": "장비",
+  "No gear": "장비 없음",
 }

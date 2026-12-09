@@ -110,6 +110,17 @@ test('scopedState: a category reads its keys, settings ride along, the never lis
   assert.deepEqual(readCategories({ workouts: 'view', plans: 'apply', notes: 'off' }), ['workouts', 'plans']);
 });
 
+test('scopedState: shoes and kit (gear, R13) go with the workout history, never with a plans-only token', () => {
+  const S = { ...doc(), gear: { g1: { name: 'Pegasus', kind: 'shoes', _ts: 1 } } };
+  assert.equal('gear' in scopedState(S, { plans: 'apply', bodyweight: 'view' }), false);
+  assert.deepEqual(scopedState(S, { workouts: 'view' }).gear, S.gear);
+  assert.throws(() => mergeScoped(S, { gear: {} }, { plans: 'apply' }), e => e.code === 'scope');
+  assert.throws(() => mergeScoped(S, { gear: {} }, { workouts: 'view' }), e => e.code === 'scope');
+  const { next, touched } = mergeScoped(S, { gear: { ...S.gear, g2: { name: 'Bike', kind: 'bike', _ts: 2 } } }, { workouts: 'apply' });
+  assert.equal(next.gear.g2.name, 'Bike');
+  assert.deepEqual(touched, ['workouts']);
+});
+
 test('scopedState: the activity level (N16) is a body fact like height', () => {
   const S = { ...doc(), activityLevel: 'moderate' };
   assert.equal('activityLevel' in scopedState(S, { plans: 'view' }), false);

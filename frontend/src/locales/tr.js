@@ -6158,4 +6158,22 @@ export default {
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "Tur",
   "Laps": "Turlar",
+  // Shoes and kit (R13, lib/gear.js).
+  "Shoes and gear": "Ayakkabılar ve ekipman",
+  "Running shoes, a bike: how far and how long they have gone.": "Koşu ayakkabıları, bir bisiklet: ne kadar yol ve ne kadar süre kullanıldıkları.",
+  "Link a run, a ride or a workout to them and the distance and time add up here.": "Bir koşuyu, bisiklet sürüşünü ya da antrenmanı onlara bağla, mesafe ve süre burada toplanır.",
+  "Add gear": "Ekipman ekle",
+  "Shoes": "Ayakkabı",
+  "Bike": "Bisiklet",
+  "Other gear": "Diğer ekipman",
+  "Distance already on it": "Önceden yapılan mesafe",
+  "Expected life (optional)": "Beklenen ömür (isteğe bağlı)",
+  "In use since": "Kullanım başlangıcı",
+  "Default for new activities": "Yeni aktiviteler için varsayılan",
+  "New activities of this sport get it, from the day it is in use.": "Bu sporun yeni aktiviteleri, kullanılmaya başlandığı günden itibaren bunu alır.",
+  "Retired": "Emekli",
+  "Kept in your totals, no longer offered for new activities.": "Toplamlarında kalır, yeni aktiviteler için artık sunulmaz.",
+  "Remove gear": "Ekipmanı kaldır",
+  "Gear": "Ekipman",
+  "No gear": "Ekipman yok",
 }

@@ -21,6 +21,8 @@ export const TOOL_NEEDS = {
   draft_plan: ['plans', 'view'],
   list_workouts: ['workouts', 'view'], get_workout: ['workouts', 'view'], estimate_1rm: ['workouts', 'view'],
   muscle_balance: ['workouts', 'view'], get_bodyweight: ['bodyweight', 'view'],
+  // Shoes and kit (R13) go with the workout history (api/tokens.js KEY_CATEGORY.gear).
+  list_gear: ['workouts', 'view'],
   // The library is not the user's data: any token that may see workouts or plans gets it.
   search_exercises: [['workouts', 'view'], ['plans', 'view']],
   log_workout: ['workouts', 'apply'],

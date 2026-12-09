@@ -129,6 +129,8 @@ import LogFromText from './components/LogFromText.jsx'
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout-date.js'
 import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing } from './lib/session-edit.js'
 import { stampWorkout } from './lib/sync-merge.js'
+import { workoutGear } from './lib/gear-totals.js'
+import { GearChips } from './components/Gear.jsx'
 import { hrLabel } from './lib/heart-rate.js'
 import { weeklyWeights } from './lib/bodyweight.js'
 import { unusualReadings } from './lib/weigh-insights.js'
@@ -4207,6 +4209,13 @@ function WorkoutDetail({ w, close }) {
       stampWorkout(rec)
     })
   }, [])
+  // Linking gear is an edit of the saved workout too, stamped the same way, and only when it changed.
+  const setGear = id => update(s => {
+    const rec = s.workouts.find(x => sameWorkout(x, w))
+    if (!rec || (workoutGear(rec) || null) === (id || null)) return
+    if (id) rec.gear = id; else delete rec.gear
+    stampWorkout(rec)
+  })
   const nameOf = e => (EXIDX[e.id] ? exerciseNameFor(EXIDX[e.id]) : (e.n || e.id))
   // How long each exercise took, from its ticks (lib/exercise-time.js); none for imported history.
   const times = entryTimes(w)
@@ -4385,6 +4394,8 @@ function WorkoutDetail({ w, close }) {
     <textarea ref={noteRef} className="input" rows={2} maxLength={NOTE_MAX} value={note} data-tour="wd-note"
       placeholder={t('How the session went as a whole.')}
       onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} onBlur={saveNote} />
+    {/* The shoes or kit it was done in (R13, lib/gear.js): a treadmill run in the running shoes. */}
+    <GearChips value={workoutGear(st.workouts?.find(x => sameWorkout(x, w)))} onChange={setGear} />
     <div style={{ height: 14 }} />
     {st.active && <p className="small muted">{t('Finish the current workout first.')}</p>}
     {/* The editor starts from the record as it is, so a note typed here goes in first — the same

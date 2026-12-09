@@ -6149,4 +6149,22 @@ export default {
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "Ratas",
   "Laps": "Ratai",
+  // Shoes and kit (R13, lib/gear.js).
+  "Shoes and gear": "Batai ir įranga",
+  "Running shoes, a bike: how far and how long they have gone.": "Bėgimo batai, dviratis: kiek ir kaip ilgai jie jau naudoti.",
+  "Link a run, a ride or a workout to them and the distance and time add up here.": "Susiekite su jais bėgimą, važiavimą dviračiu ar treniruotę, ir atstumas bei laikas susumuojami čia.",
+  "Add gear": "Pridėti įrangą",
+  "Shoes": "Batai",
+  "Bike": "Dviratis",
+  "Other gear": "Kita įranga",
+  "Distance already on it": "Jau nueitas atstumas",
+  "Expected life (optional)": "Numatoma tarnavimo trukmė (nebūtina)",
+  "In use since": "Naudojama nuo",
+  "Default for new activities": "Numatytoji naujoms veikloms",
+  "New activities of this sport get it, from the day it is in use.": "Naujos šios sporto šakos veiklos ją gauna nuo dienos, kai ji pradėta naudoti.",
+  "Retired": "Nebenaudojama",
+  "Kept in your totals, no longer offered for new activities.": "Lieka jūsų sumose, bet nebesiūloma naujoms veikloms.",
+  "Remove gear": "Pašalinti įrangą",
+  "Gear": "Įranga",
+  "No gear": "Be įrangos",
 }

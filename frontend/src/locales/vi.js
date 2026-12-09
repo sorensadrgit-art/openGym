@@ -6124,4 +6124,22 @@ export default {
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "Vòng",
   "Laps": "Các vòng",
+  // Shoes and kit (R13, lib/gear.js).
+  "Shoes and gear": "Giày và dụng cụ",
+  "Running shoes, a bike: how far and how long they have gone.": "Giày chạy, xe đạp: đã đi bao xa và dùng bao lâu.",
+  "Link a run, a ride or a workout to them and the distance and time add up here.": "Liên kết một buổi chạy, đạp xe hay buổi tập với chúng, quãng đường và thời gian sẽ được cộng dồn ở đây.",
+  "Add gear": "Thêm dụng cụ",
+  "Shoes": "Giày",
+  "Bike": "Xe đạp",
+  "Other gear": "Dụng cụ khác",
+  "Distance already on it": "Quãng đường đã có sẵn",
+  "Expected life (optional)": "Tuổi thọ dự kiến (không bắt buộc)",
+  "In use since": "Dùng từ",
+  "Default for new activities": "Mặc định cho hoạt động mới",
+  "New activities of this sport get it, from the day it is in use.": "Các hoạt động mới của môn này sẽ dùng nó, kể từ ngày bắt đầu sử dụng.",
+  "Retired": "Đã ngừng dùng",
+  "Kept in your totals, no longer offered for new activities.": "Vẫn được tính trong tổng của bạn, không còn được gợi ý cho hoạt động mới.",
+  "Remove gear": "Xóa dụng cụ",
+  "Gear": "Dụng cụ",
+  "No gear": "Không có dụng cụ",
 };

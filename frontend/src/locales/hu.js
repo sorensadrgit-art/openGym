@@ -6161,4 +6161,22 @@ export default {
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "Kör",
   "Laps": "Körök",
+  // Shoes and kit (R13, lib/gear.js).
+  "Shoes and gear": "Cipők és felszerelés",
+  "Running shoes, a bike: how far and how long they have gone.": "Futócipő, bicikli: mennyit és mennyi ideig használtad már.",
+  "Link a run, a ride or a workout to them and the distance and time add up here.": "Kapcsolj hozzájuk egy futást, egy biciklizést vagy egy edzést, és a táv és az idő itt összeadódik.",
+  "Add gear": "Felszerelés hozzáadása",
+  "Shoes": "Cipő",
+  "Bike": "Kerékpár",
+  "Other gear": "Egyéb felszerelés",
+  "Distance already on it": "Eddigi táv",
+  "Expected life (optional)": "Várható élettartam (nem kötelező)",
+  "In use since": "Használatban ekkortól",
+  "Default for new activities": "Alapértelmezett az új tevékenységekhez",
+  "New activities of this sport get it, from the day it is in use.": "Ennek a sportnak az új tevékenységei ezt kapják, attól a naptól, hogy használatban van.",
+  "Retired": "Kivonva",
+  "Kept in your totals, no longer offered for new activities.": "Megmarad az összesítéseidben, de új tevékenységekhez már nem ajánljuk fel.",
+  "Remove gear": "Felszerelés eltávolítása",
+  "Gear": "Felszerelés",
+  "No gear": "Nincs felszerelés",
 }

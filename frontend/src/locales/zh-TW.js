@@ -6151,4 +6151,22 @@ export default {
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "圈",
   "Laps": "分圈",
+  // Shoes and kit (R13, lib/gear.js).
+  "Shoes and gear": "鞋子與裝備",
+  "Running shoes, a bike: how far and how long they have gone.": "跑鞋、自行車：已經跑了多遠、用了多久。",
+  "Link a run, a ride or a workout to them and the distance and time add up here.": "把跑步、騎乘或訓練連結到它們，距離和時間會在這裡累計。",
+  "Add gear": "新增裝備",
+  "Shoes": "鞋子",
+  "Bike": "自行車",
+  "Other gear": "其他裝備",
+  "Distance already on it": "已有里程",
+  "Expected life (optional)": "預期壽命（選填）",
+  "In use since": "啟用日期",
+  "Default for new activities": "新活動的預設裝備",
+  "New activities of this sport get it, from the day it is in use.": "這項運動的新活動會自動連結它，從啟用那天起。",
+  "Retired": "已退役",
+  "Kept in your totals, no longer offered for new activities.": "仍計入你的總計，但不再提供給新活動。",
+  "Remove gear": "移除裝備",
+  "Gear": "裝備",
+  "No gear": "無裝備",
 }

@@ -3,7 +3,7 @@
    its own changes (an older app, an API planner) must hold in this side's merge. */
 import { describe, expect, it } from 'vitest'
 import * as S from '../../../api/sync-stamps.js'
-import { highestStamp, mergeDeletions, mergeEdits, mergeOptionalEntries, mergeStates, stampChange, stampEntry, stampEdits, stampRestore, stampOptionalCollections, visibleOptionalEntries } from './sync-merge.js'
+import { highestStamp, mergeDeletions, mergeEdits, mergeOptionalEntries, mergeStates, stampChange, stampEntry, stampEdits, stampRestore, stampOptionalCollections, visibleOptionalEntries, STAMPED_MAPS } from './sync-merge.js'
 import { normalizeEntry } from './nutrition/entry.js'
 
 const clone = v => JSON.parse(JSON.stringify(v))
@@ -185,6 +185,31 @@ describe('an exercise left out of statistics (exStatsOff, R10)', () => {
     const on = { _ts: T, unit: 'kg', workouts: [], exStatsOff: { '0032': { off: true, _ts: T } } }
     const off = { _ts: T + 5, unit: 'kg', workouts: [], exStatsOff: { '0032': { off: false, _ts: T + 5 } } }
     for (const m of [mergeStates(on, off), mergeStates(off, on)]) expect(m.exStatsOff['0032']).toEqual({ off: false, _ts: T + 5 })
+  })
+})
+
+describe('shoes and kit (gear, R13)', () => {
+  it('are a stamped map per piece on both sides, never one setting stamped whole', () => {
+    expect(S.STAMPED_MAPS).toContain('gear')
+    expect(S.STAMPED_MAPS).toEqual(STAMPED_MAPS)
+    expect(S.highestStamp({ gear: { g: { name: 'Pegasus', kind: 'shoes', _ts: 77 } } })).toBe(highestStamp({ gear: { g: { name: 'Pegasus', kind: 'shoes', _ts: 77 } } }))
+    const prev = { _ts: 1, gear: { g: { name: 'Pegasus', kind: 'shoes', _ts: 1 } } }
+    const next = clone(prev); next.gear.g.retired = true
+    expect(stampEdits(prev, next, 5).edited?.gear).toBeUndefined()
+  })
+  it('an older app that does not know them keeps them through its push, and through the merge', () => {
+    const T = 1_800_000_000_000
+    const cur = { _ts: T, unit: 'kg', workouts: [], restSec: 90, gear: { g: { name: 'Pegasus', kind: 'shoes', lifeKm: 700, _ts: T } } }
+    const old = clone(cur); delete old.gear; old.restSec = 120; old._ts = T + 9000
+    S.stampPut(cur, old, { overRead: true, now: T + 9000 })
+    expect(old.gear).toEqual(cur.gear)
+    for (const m of [mergeStates(cur, old), mergeStates(old, cur)]) expect(m.gear).toEqual(cur.gear)
+  })
+  it('a removal made later wins on both sides', () => {
+    const T = 1_800_000_000_000
+    const kept = { _ts: T, unit: 'kg', workouts: [], gear: { g: { name: 'Pegasus', kind: 'shoes', _ts: T } } }
+    const gone = { _ts: T + 5, unit: 'kg', workouts: [], gear: { g: { _ts: T + 5 } } }
+    for (const m of [mergeStates(kept, gone), mergeStates(gone, kept)]) expect(m.gear.g).toEqual({ _ts: T + 5 })
   })
 })
 
