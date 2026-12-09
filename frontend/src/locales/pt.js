@@ -6150,6 +6150,10 @@ export default {
   "Used as the workout’s name.": "Usado como nome do treino.",
   "Left out.": "Fica de fora.",
   "Not understood. Left out.": "Não percebido. Fica de fora.",
+  "A date. The workout is logged on the day you picked.": "Uma data. O treino é registado no dia que escolheste.",
+  "Another workout starts here. Log it on its own.": "Aqui começa outro treino. Regista-o à parte.",
+  "Not understood. Try 30 min, or 5 km 25:00.": "Não percebi. Experimenta 30 min ou 5 km 25:00.",
+  "Not understood. Try 40 m, or 40 m · 32.": "Não percebi. Experimenta 40 m ou 40 m · 32.",
   "Nothing understood yet.": "Ainda nada percebido.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "Deixar fora das estatísticas",

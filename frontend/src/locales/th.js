@@ -6161,6 +6161,10 @@ export default {
   "Used as the workout’s name.": "ใช้เป็นชื่อการฝึก",
   "Left out.": "ข้ามไป",
   "Not understood. Left out.": "ไม่เข้าใจ ข้ามไป",
+  "A date. The workout is logged on the day you picked.": "วันที่ การฝึกจะบันทึกในวันที่คุณเลือก",
+  "Another workout starts here. Log it on its own.": "การฝึกอีกครั้งเริ่มตรงนี้ บันทึกแยกต่างหาก",
+  "Not understood. Try 30 min, or 5 km 25:00.": "ไม่เข้าใจ ลอง 30 min หรือ 5 km 25:00",
+  "Not understood. Try 40 m, or 40 m · 32.": "ไม่เข้าใจ ลอง 40 m หรือ 40 m · 32",
   "Nothing understood yet.": "ยังไม่เข้าใจบรรทัดใดเลย",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "ไม่นับในสถิติ",

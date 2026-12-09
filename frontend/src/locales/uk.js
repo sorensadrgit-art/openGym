@@ -6147,6 +6147,10 @@ export default {
   "Used as the workout’s name.": "Використовується як назва тренування.",
   "Left out.": "Пропущено.",
   "Not understood. Left out.": "Не зрозуміло. Пропущено.",
+  "A date. The workout is logged on the day you picked.": "Дата. Тренування буде записано на день, який ти вибрав.",
+  "Another workout starts here. Log it on its own.": "Тут починається інше тренування. Запиши його окремо.",
+  "Not understood. Try 30 min, or 5 km 25:00.": "Не зрозуміло. Спробуй 30 min або 5 km 25:00.",
+  "Not understood. Try 40 m, or 40 m · 32.": "Не зрозуміло. Спробуй 40 m або 40 m · 32.",
   "Nothing understood yet.": "Поки нічого не зрозуміло.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "Не враховувати в статистиці",

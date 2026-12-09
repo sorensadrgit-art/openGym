@@ -5,6 +5,8 @@ import { convertExact, EXACT_STORE } from './units.js'
 import { EXIDX } from './exercises.js'
 import { _setLangState, exerciseNameFor } from './i18n-core.js'
 import { setsDone } from './history.js'
+import { setKnownBands } from './bands.js'
+import { fmtDate } from './format.js'
 import de from '../exercise-names/de.js'
 
 const profile = (over = {}) => ({ unit: 'kg', workouts: [], routines: [], customEx: [], exWeights: {}, exAliases: {}, ...over })
@@ -55,6 +57,83 @@ describe('one exercise per line', () => {
   it('reads timed holds as minutes and seconds', () => {
     const [plank] = exercises(read('Plank 0:45, 1:00 · 10'))
     expect(plank).toMatchObject({ id: '0463', mode: 'time', sets: [{ sec: 45, w: 0 }, { sec: 60, w: 10 }] })
+  })
+
+  it('reads sets x reps @ a weight with its unit, and @ alone as an effort', () => {
+    const r = read('Squat 3x8 @ 60kg\nBench 3x8 @60 kg\nDeadlift 3 x 5 @ 135 lb\nBarbell row 2x10 @ 50 LBS\nOverhead press 60x5 @8')
+    const [squat, bench, dl, row, ohp] = exercises(r)
+    expect(squat).toMatchObject({ id: '0043', sets: reps(60, 8, 3) })
+    expect(bench.sets).toEqual(reps(60, 8, 3))
+    expect(dl.sets).toEqual(reps(lb(135), 5, 3))
+    expect(row.sets).toEqual(reps(lb(50), 10, 2))
+    expect(ohp.sets).toEqual([{ w: 60, r: 5, rpe: 8 }])
+    // in a pound profile the weight stays as typed, and an effort can follow the weight
+    expect(exercises(read('Squat 3x8 @ 135 lb @8', profile({ unit: 'lb' })))[0].sets).toEqual(Array(3).fill({ w: 135, r: 8, rpe: 8 }))
+    // with no unit "@ 60" is an effort, and 60 is not one
+    expect(read('Squat 3x8 @ 60').items[0].kind).not.toBe('exercise')
+  })
+})
+
+describe('cardio, carries, rest-pause, sides and bands', () => {
+  it('reads a run by its distance and time, by minutes, and by speed', () => {
+    const r = read('Run 5 km 25:00\nWalking 30 min\nRun 20 min @ 9 km/h\nRun 3.1 mi 1:02:00')
+    const [run, walk, steady, long] = exercises(r)
+    expect(run).toMatchObject({ id: '0685', mode: 'cardio', sets: [{ min: 25, km: 5, speed: 12 }] })
+    expect(walk).toMatchObject({ id: '2258', mode: 'cardio', sets: [{ min: 30, speed: 0 }] })
+    expect(steady.sets).toEqual([{ min: 20, speed: 9 }])
+    expect(long.sets[0]).toMatchObject({ min: 62, km: 4.989 })
+  })
+
+  it('says when a cardio line has no time, rather than guessing one', () => {
+    const r = read('Run 5 km\nRun 100x5')
+    expect(r.items.map(i => i.kind)).toEqual(['badsets', 'badsets'])
+    expect(r.items[0]).toMatchObject({ id: '0685', cardio: true })
+  })
+
+  it('reads a carry as its distance and its load', () => {
+    const [carry, sled] = exercises(read("Farmer's walk 40 m · 32, 40 m · 32\nPower sled push 20 m"))
+    expect(carry).toMatchObject({ id: '2133', mode: 'distance', sets: [{ m: 40, w: 32 }, { m: 40, w: 32 }] })
+    expect(sled).toMatchObject({ mode: 'distance', sets: [{ m: 20, w: 0 }] })
+  })
+
+  it('reads rest-pause bursts, the reps adding up to the set', () => {
+    const [bench, pull] = exercises(read('Bench 60x10+4+2, 60x8\nPull-up 8+3+2'))
+    expect(bench.sets).toEqual([
+      { w: 60, r: 16, type: 'restpause', clusters: [{ r: 4, restSec: 15 }, { r: 2, restSec: 15 }] },
+      { w: 60, r: 8 },
+    ])
+    expect(pull.sets).toEqual([{ w: 0, r: 13, type: 'restpause', clusters: [{ r: 3, restSec: 15 }, { r: 2, restSec: 15 }] }])
+  })
+
+  it('reads sets per side, and each side on its own', () => {
+    const r = read('Lunge 20x10x3 per side\nLunge 20x8 each side\nDumbbell one arm bent-over row L 20×10 · R 20×8', profile(), { picks: { 2: '0292' } })
+    const [lunge, again, row] = exercises(r)
+    expect(lunge).toMatchObject({ id: '0054', side: true, sets: reps(20, 10, 3) })
+    expect(again).toMatchObject({ side: true, sets: [{ w: 20, r: 8 }] })
+    expect(row.sets).toEqual([{ w: 20, r: 18, sides: { L: { w: 20, r: 10, done: true }, R: { w: 20, r: 8, done: true } } }])
+    const entries = logTextEntries(profile(), r.items)
+    // "per side" makes the exercise one logged per side, the reps on each side
+    expect(entries[1].target.side).toBe(true)
+    expect(entries[1].sets[0].sides).toMatchObject({ L: { w: 20, r: 8, done: true }, R: { w: 20, r: 8, done: true } })
+    expect(entries[2].sets[0]).toMatchObject({ r: 18, done: true, sides: { L: { r: 10, done: true }, R: { r: 8, done: true } } })
+  })
+
+  it('reads bands by the names you gave them', () => {
+    const S = profile({ bands: [{ id: 'b-red', name: 'Red', color: '#eb5757' }, { id: 'b-yel', name: 'Yellow', color: '#f2c94c' }] })
+    const r = read('Band pull-apart 15 × Red + Yellow, 12 × red\nSquat 60×10 + Red\nBand pull-apart 15 × Purple', S)
+    const [apart, squat, unknown] = r.items
+    expect(apart).toMatchObject({ kind: 'exercise', id: '1503', sets: [{ w: 0, r: 15, bands: ['b-red', 'b-yel'] }, { w: 0, r: 12, bands: ['b-red'] }] })
+    expect(squat).toMatchObject({ kind: 'exercise', sets: [{ w: 60, r: 10, bands: ['b-red'] }] })
+    // a band you do not have is not made up: the line is not understood
+    expect(unknown.kind).toBe('unknown')
+    const entries = logTextEntries(S, [apart, squat])
+    expect(entries[0].sets.map(s => s.bands)).toEqual([['b-red', 'b-yel'], ['b-red']])
+    expect(entries[1].sets[0]).toMatchObject({ w: 60, r: 10, bands: ['b-red'], done: true })
+  })
+
+  it('a note that ends in a distance or a time stays a note', () => {
+    const r = read('Squat 100x5\nfelt easy for 30 min')
+    expect(exercises(r)[0].note).toBe('felt easy for 30 min')
   })
 })
 
@@ -187,6 +266,73 @@ describe('Copy as text reads back', () => {
     expect(curl.sg).toBeTruthy()
     expect(pull.sg).toBe(curl.sg)
     expect(plank).toMatchObject({ id: '0463', mode: 'time', sets: [{ sec: 45, w: 0 }] })
+  })
+
+  it('a workout with no name reads its date as the date, not as the name', () => {
+    const text = workoutText({ ...w, name: '' }, { unit: 'kg', nameOf, state: S })
+    expect(text.split('\n')[0]).toBe(fmtDate('2026-09-03', true, true))
+    const r = read(text, S)
+    expect(r.name).toBeNull()
+    expect(r.date).toBe('2026-09-03')
+    expect(r.items[0]).toMatchObject({ kind: 'date', date: '2026-09-03', at: 0 })
+    expect(exercises(r).map(e => e.id)).toEqual(['0025', '0294', '0652', '0463'])
+    // with a name, the name is the name and the date is still read
+    const named = roundTrip()
+    expect(named).toMatchObject({ name: 'Push', date: '2026-09-03' })
+  })
+
+  it('reads a date in the language it was copied in, and an ISO date', () => {
+    _setLangState('de', {}, null, de, false)
+    const text = workoutText({ ...w, name: '' }, { unit: 'kg', nameOf, state: S })
+    expect(read(text, S)).toMatchObject({ name: null, date: '2026-09-03' })
+    _setLangState('en', {}, null, null)
+    expect(read('2026-09-03\n\nSquat 100x5')).toMatchObject({ name: null, date: '2026-09-03' })
+    // a name that only has a year in it is still a name
+    expect(read('Block 2026\n\nSquat 100x5')).toMatchObject({ name: 'Block 2026', date: null })
+  })
+
+  it('a second workout in the text is not merged into the first, and says so', () => {
+    const one = workoutText(w, { unit: 'kg', nameOf, state: S })
+    const two = workoutText({ ...w, name: '', d: '2026-09-05' }, { unit: 'kg', nameOf, state: S })
+    const r = read(one + '\n\n' + two, S)
+    expect(exercises(r)).toHaveLength(4)
+    const later = r.items.filter(i => i.kind === 'later')
+    expect(later).toHaveLength(1)
+    expect(later[0].text.split('\n')[0]).toBe(fmtDate('2026-09-05', true, true))
+    expect(later[0].text).toContain('Superset')
+    expect(r.note).toBe('Felt strong.')
+    // a second Traindown date too
+    const td = read('@ 2026-12-01\nSquat: 100 5r\n\n@ 2026-12-03\nBench press: 80 8r')
+    expect(td.items.map(i => i.kind)).toEqual(['skipped', 'exercise', 'later'])
+  })
+
+  it('gives back cardio, carries, rest-pause, sides and bands', () => {
+    const bands = [{ id: 'b-red', name: 'Red', color: '#eb5757' }]
+    const S2 = profile({ bands })
+    setKnownBands(bands)
+    const more = {
+      ...w, entries: [
+        { id: '0685', target: { id: '0685', mode: 'cardio' }, sets: [{ min: 25, speed: 12, km: 5, done: true }, { min: 10, speed: 8.5, done: true }] },
+        { id: '2133', target: { id: '2133', mode: 'distance' }, sets: [{ m: 40, w: 32, done: true }] },
+        { id: '0025', target: { id: '0025', mode: 'reps' }, sets: [{ w: 60, r: 16, done: true, type: 'restpause', clusters: [{ r: 4, restSec: 15 }, { r: 2, restSec: 15 }] }] },
+        { id: '0292', target: { id: '0292', mode: 'reps', side: true }, sets: [{ w: 20, r: 18, done: true, sides: { L: { w: 20, r: 10, done: true }, R: { w: 20, r: 8, done: true } } }] },
+        { id: '1503', target: { id: '1503', mode: 'reps' }, sets: [{ w: 0, r: 15, done: true, bands: ['b-red'] }] },
+      ],
+    }
+    try {
+      const r = read(workoutText(more, { unit: 'kg', nameOf, state: S2 }), S2, { picks: {} })
+      const left = r.items.filter(i => !['exercise', 'name', 'skipped', 'note'].includes(i.kind))
+      // the one-arm row's name is the catalogue's twice over: picked by hand, the rest reads back
+      expect(left.map(i => [i.kind, i.name])).toEqual([['several', 'Dumbbell One Arm Bent-Over Row']])
+      const [run, carry, bench, apart] = exercises(r)
+      expect(run).toMatchObject({ mode: 'cardio', sets: [{ min: 25, km: 5, speed: 12 }, { min: 10, speed: 8.5 }] })
+      expect(carry).toMatchObject({ mode: 'distance', sets: [{ m: 40, w: 32 }] })
+      expect(bench.sets).toEqual(more.entries[2].sets.map(({ done, ...s }) => s))
+      expect(apart.sets).toEqual([{ w: 0, r: 15, bands: ['b-red'] }])
+      const at = left[0].at
+      const [, , , row] = exercises(read(workoutText(more, { unit: 'kg', nameOf, state: S2 }), S2, { picks: { [at]: '0292' } }))
+      expect(row.sets).toEqual([{ w: 20, r: 18, sides: { L: { w: 20, r: 10, done: true }, R: { w: 20, r: 8, done: true } } }])
+    } finally { setKnownBands([]) }
   })
 
   it('reads back in the language it was copied in', () => {

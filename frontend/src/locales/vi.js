@@ -6116,6 +6116,10 @@ export default {
   "Used as the workout’s name.": "Dùng làm tên buổi tập.",
   "Left out.": "Bỏ qua.",
   "Not understood. Left out.": "Không hiểu. Bỏ qua.",
+  "A date. The workout is logged on the day you picked.": "Một ngày. Buổi tập được ghi vào ngày bạn đã chọn.",
+  "Another workout starts here. Log it on its own.": "Một buổi tập khác bắt đầu ở đây. Hãy ghi riêng.",
+  "Not understood. Try 30 min, or 5 km 25:00.": "Không hiểu. Thử 30 min hoặc 5 km 25:00.",
+  "Not understood. Try 40 m, or 40 m · 32.": "Không hiểu. Thử 40 m hoặc 40 m · 32.",
   "Nothing understood yet.": "Chưa hiểu được dòng nào.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "Không tính vào thống kê",

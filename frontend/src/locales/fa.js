@@ -6116,6 +6116,10 @@ export default {
   "Used as the workout’s name.": "به‌عنوان نام جلسهٔ تمرین استفاده می‌شود.",
   "Left out.": "کنار گذاشته شد.",
   "Not understood. Left out.": "فهمیده نشد. کنار گذاشته شد.",
+  "A date. The workout is logged on the day you picked.": "یک تاریخ. تمرین در روزی که انتخاب کردید ثبت می‌شود.",
+  "Another workout starts here. Log it on its own.": "یک تمرین دیگر از اینجا شروع می‌شود. آن را جداگانه ثبت کنید.",
+  "Not understood. Try 30 min, or 5 km 25:00.": "متوجه نشدیم. 30 min یا 5 km 25:00 را امتحان کنید.",
+  "Not understood. Try 40 m, or 40 m · 32.": "متوجه نشدیم. 40 m یا 40 m · 32 را امتحان کنید.",
   "Nothing understood yet.": "هنوز چیزی فهمیده نشده.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "کنار گذاشتن از آمار",

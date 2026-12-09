@@ -6150,6 +6150,10 @@ export default {
   "Used as the workout’s name.": "운동 이름으로 사용됩니다.",
   "Left out.": "빠집니다.",
   "Not understood. Left out.": "이해하지 못했습니다. 빠집니다.",
+  "A date. The workout is logged on the day you picked.": "날짜예요. 운동은 선택한 날짜에 기록돼요.",
+  "Another workout starts here. Log it on its own.": "여기서 다른 운동이 시작돼요. 따로 기록하세요.",
+  "Not understood. Try 30 min, or 5 km 25:00.": "이해하지 못했어요. 30 min 또는 5 km 25:00을 입력해 보세요.",
+  "Not understood. Try 40 m, or 40 m · 32.": "이해하지 못했어요. 40 m 또는 40 m · 32를 입력해 보세요.",
   "Nothing understood yet.": "아직 이해한 내용이 없습니다.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "통계에서 제외",

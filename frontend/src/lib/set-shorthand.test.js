@@ -27,6 +27,20 @@ describe('parseShorthand (O3)', () => {
     expect(parseShorthand('100kg x 5', { unit: 'lb', to: 'lb' })).toEqual([{ w: 220.4623, r: 5 }])
     expect(parseShorthand('100kgx5', kg)).toEqual([{ w: 100, r: 5 }])
   })
+  it('reads sets x reps @ a weight with its unit', () => {
+    expect(parseShorthand('3x8 @ 60kg', kg)).toEqual([{ w: 60, r: 8 }, { w: 60, r: 8 }, { w: 60, r: 8 }])
+    expect(parseShorthand('3x8 @60 kg', kg)).toEqual([{ w: 60, r: 8 }, { w: 60, r: 8 }, { w: 60, r: 8 }])
+    expect(parseShorthand('3 x 8 @ 135 lb', kg)).toEqual(Array(3).fill({ w: 61.235, r: 8 }))
+    expect(parseShorthand('2x5 @ 135 LBS', { unit: 'lb', to: 'lb' })).toEqual([{ w: 135, r: 5 }, { w: 135, r: 5 }])
+    expect(parseShorthand('3x8@60,5kg', kg)).toHaveLength(3)
+    // added load on a bodyweight exercise, said with its unit
+    expect(parseShorthand('3x8 @ 10kg', { ...kg, bodyweight: true })).toEqual(Array(3).fill({ w: 10, r: 8 }))
+  })
+  it('an @ number without a unit is not a weight (it is an effort)', () => {
+    expect(parseShorthand('3x8 @ 60', kg)).toBeNull()
+    expect(parseShorthand('3x8 @ 8', kg)).toBeNull()
+    expect(parseShorthand('3x8 @ 60kg x 2', kg)).toBeNull()
+  })
   it('reads an exercise shown in its own unit, and stores it in the profile unit', () => {
     // A dumbbell pinned to lb on a kg profile: 45 typed is 45 lb.
     expect(parseShorthand('45x10', { unit: 'lb', to: 'kg' })).toEqual([{ w: 20.4117, r: 10 }])

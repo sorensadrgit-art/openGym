@@ -4638,6 +4638,10 @@ export const PT_BR_OVERRIDES = {
   "Used as the workout’s name.": "Usado como nome do treino.",
   "Left out.": "Fica de fora.",
   "Not understood. Left out.": "Não entendido. Fica de fora.",
+  "A date. The workout is logged on the day you picked.": "Uma data. O treino é registrado no dia que você escolheu.",
+  "Another workout starts here. Log it on its own.": "Aqui começa outro treino. Registre-o separadamente.",
+  "Not understood. Try 30 min, or 5 km 25:00.": "Não entendi. Tente 30 min ou 5 km 25:00.",
+  "Not understood. Try 40 m, or 40 m · 32.": "Não entendi. Tente 40 m ou 40 m · 32.",
   "Nothing understood yet.": "Nada entendido ainda.",
   // Leave out of statistics (R10): pt-PT uses "continuam a fazer avançar" and "ignoram-nas" (European).
   "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "As séries ficam no histórico e ainda fazem seus pesos avançarem, mas gráficos, totais e recordes as ignoram.",
