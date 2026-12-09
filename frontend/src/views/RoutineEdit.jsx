@@ -1,6 +1,6 @@
 import { isFavRoutine, toggleFavRoutine } from '../lib/routine-favs.js'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { exOr } from '../lib/exercises.js'
@@ -396,7 +396,9 @@ export default function RoutineEdit() {
   const [shown, setShown] = useState(BASE_VARIANT)
   const variants = variantsOf(stored)
   const vid = variants.some(v => v.id === shown) ? shown : BASE_VARIANT
-  const r = routineAs(stored, vid)
+  // One object per stored routine and variant: B's view is built anew otherwise, and the reorder
+  // hook below reads a new routine as a reason to drop the gesture it is in (lifting a row renders).
+  const r = useMemo(() => routineAs(stored, vid), [stored, vid])
   const exOf = routine => exListOf(routine, vid)
   const edit = fn => update(s => { const ex = exOf(s.routines.find(x => x.id === id)); if (ex) fn(ex) })
   const reorder = useRoutineReorder(r, r?.ex || [], (sourceIndex, targetSlot) => {

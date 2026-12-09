@@ -40,14 +40,15 @@ export function exerciseHistory(S, exId, { limit = HISTORY_SESSIONS } = {}) {
     // snapshot, but read every completed occurrence that shares the session's latest mode.
     const entries = metricEntriesForExercise(w, exId)
     if (!entries.length) return
-    const mode = entries.at(-1).mode
-    const sameMode = entries.filter(item => item.mode === mode)
     // A mobility or cool-down block (N19) is no best, no point on the curve and no volume, as a
-    // warm-up is none of them. Beside main work in the same session only the main work is read;
-    // done only in a block, the session is listed as it was, with none of those numbers.
-    const main = sameMode.filter(item => !isRecoveryBlockEntry(item.entry))
-    const prep = !main.length
-    const read = prep ? sameMode : main
+    // warm-up is none of them. Beside main work in the same session only the main work is read,
+    // its mode too (a timed cool-down after rep work leaves the session a rep session); done only
+    // in a block, the session is listed as it was, with none of those numbers.
+    const mainAll = entries.filter(item => !isRecoveryBlockEntry(item.entry))
+    const prep = !mainAll.length
+    const pool = prep ? entries : mainAll
+    const mode = pool.at(-1).mode
+    const read = pool.filter(item => item.mode === mode)
     const rows = read.flatMap(item => item.rows)
     const en = { ...read.at(-1).entry, sets: rows }
     // Its done warm-ups, only ever added to the session's volume and only when the profile

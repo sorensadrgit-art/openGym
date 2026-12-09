@@ -17,6 +17,18 @@ const work = (w, r, done = true) => ({ w, r, done })
 const warm = (w, r) => ({ w, r, done: true, phase: 'warmup' })
 
 describe('exerciseHistory', () => {
+  it('keeps the main work mode when a later cool-down block logs the exercise in another mode', () => {
+    const S = { workouts: [{ id: 'w0', d: iso(0), start: T0, entries: [
+      { id: 'bench', target: { mode: 'reps' }, sets: [work(80, 8)] },
+      { id: 'bench', block: 'cooldown', target: { mode: 'time', block: 'cooldown' }, sets: [{ sec: 30, done: true }] },
+    ] }] }
+    const h = exerciseHistory(S, 'bench')
+    expect(h.mode).toBe('reps')
+    expect(h.best).toBe(80)
+    expect(h.points.map(p => p.y)).toEqual([80])
+    expect(h.sessions[0].volume).toBe(640)
+  })
+
   it('reads only the main work when a session has the exercise in main work and a recovery block too', () => {
     // N19: the same lift done heavy as main work and light in a cool-down. The cool-down sets are
     // no best, no point on the curve and no volume, even sharing the session with main work.

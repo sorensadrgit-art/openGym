@@ -493,6 +493,10 @@ function useInRotation(s, ids, name) {
 
 /* ============================ applying a change-set ============================ */
 
+// The stage schemes the Coach validator kept (api/coach/core/validate.js stageFields): copied as
+// plain sets and reps, the shape progression.js stagesOf reads.
+const coachStages = list => list.map(s => ({ sets: s.sets, reps: s.reps }))
+
 // One implementation per allowed type. The object is the closed list on this side of the
 // wire: a type with no entry here cannot be applied, whatever the server let through.
 const CHANGE_APPLY = {
@@ -511,6 +515,7 @@ const CHANGE_APPLY = {
     if (Number.isInteger(a.setsMax)) e.setsMax = a.setsMax   // triple progression's set ceiling
     if (Number.isInteger(a.sumReps)) e.sumReps = a.sumReps   // sum of reps' total
     if (a.tm > 0) e.tm = a.tm   // the wave's training max
+    if (Array.isArray(a.stages)) e.stages = coachStages(a.stages)   // GZCLP stage schemes (N14)
     // Only when the Coach disagreed with the catalogue: an absent flag has always meant
     // "whatever the exercise says", and writing one out would freeze today's dataset into
     // the plan.
@@ -596,6 +601,7 @@ const CHANGE_APPLY = {
         ...(Number.isInteger(e.setsMax) ? { setsMax: e.setsMax } : {}),
         ...(Number.isInteger(e.sumReps) ? { sumReps: e.sumReps } : {}),
         ...(e.tm > 0 ? { tm: e.tm } : {}),
+        ...(Array.isArray(e.stages) ? { stages: coachStages(e.stages) } : {}),
         ...(e.bodyweight != null ? { bodyweight: !!e.bodyweight } : {}),
         ...(e.side ? { side: true } : {})
       }))

@@ -146,6 +146,27 @@ describe('routine drag handle', () => {
     expect(rows()[1].classList.contains('is-dragging')).toBe(true)
   })
 
+  it('drops a row of variant B where it is let go, as it does on A (N21)', () => {
+    const S = clone(DEF)
+    S.routines = [{ id: 'r1', name: 'Drag routine', emoji: 'dumbbell', prog: 'linear', ex: [configured('a'), configured('b')],
+      variants: [{ id: 'vb', name: 'B', ex: [configured('c'), configured('d'), configured('e')] }] }]
+    useStore.setState({ S, user: null })
+    host = document.createElement('div')
+    document.body.appendChild(host)
+    root = createRoot(host)
+    act(() => root.render(<MemoryRouter initialEntries={['/plan/r/r1']}><Routes><Route path="/plan/r/:id" element={<RoutineEdit />} /></Routes></MemoryRouter>))
+    const b = [...host.querySelectorAll('.re-variants button')].find(x => x.textContent.trim() === 'B')
+    act(() => { b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })) })
+    const layout = geometry()
+    pointer(grip(0), 'pointerdown', { kind: 'mouse', y: layout.centers[0] })
+    expect(rows()[0].classList.contains('is-dragging')).toBe(true)
+    pointer(grip(0), 'pointermove', { kind: 'mouse', y: layout.centers[2] + 1 })
+    pointer(grip(0), 'pointerup', { kind: 'mouse', y: layout.centers[2] + 1 })
+    const r = useStore.getState().S.routines[0]
+    expect(r.variants[0].ex.map(e => e.id)).toEqual(['d', 'e', 'c'])
+    expect(r.ex.map(e => e.id)).toEqual(['a', 'b'])
+  })
+
   it('ignores a right-click on the grip', () => {
     const layout = mount([configured('a'), configured('b')])
     pointer(grip(0), 'pointerdown', { kind: 'mouse', button: 2, y: layout.centers[0] })
