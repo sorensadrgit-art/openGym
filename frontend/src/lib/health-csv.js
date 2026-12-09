@@ -27,7 +27,7 @@ const base = h => String(h || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
   .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
 // The unit a header names, in brackets or as its last word: "Weight (lb)", "Distance mi".
 const unitWord = h => {
-  const s = String(h || '').toLowerCase()
+  const s = String(h || '').toLowerCase().replace(/_/g, ' ')
   const m = /[([]\s*([^)\]]+?)\s*[)\]]/.exec(s)
   return m ? m[1] : (/\b(kg|lbs?|pounds|km|mi|miles|meters|m|hours|hrs|h|minutes|mins|min|sec|secs|seconds|s|rmssd|sdnn)\s*$/.exec(s) || [])[1] || ''
 }
@@ -84,9 +84,12 @@ export function guessMapping(header, rows = []) {
   const columns = {}
   const used = new Set()
   const names = (header || []).map(base)
+  // The same names with a unit as their last word taken off: "distance_km", "Duration min".
+  const bare = (header || []).map(h => (unitWord(h) && !/[([]/.test(h) ? base(h).replace(/\s*\S+$/, '') : ''))
   for (const [field, list] of NAMES) {
     for (const want of list) {
-      const i = names.findIndex((n, j) => n === want && !used.has(j))
+      let i = names.findIndex((n, j) => n === want && !used.has(j))
+      if (i < 0) i = bare.findIndex((n, j) => n && n === want && !used.has(j))
       if (i >= 0) { columns[field] = i; used.add(i); break }
     }
   }

@@ -7,6 +7,7 @@ import {
   headerKey, mappingFor, rememberMapping,
 } from './health-csv.js'
 import { importRecords } from './health-records.js'
+import { activitiesCSV, ACTIVITY_COLUMNS } from './export-csv.js'
 
 const TZ = process.env.TZ
 beforeEach(() => { process.env.TZ = 'UTC' })
@@ -21,6 +22,28 @@ const strava = [
 const sessions = r => r.records.filter(x => x.kind === 'session')
 
 describe('guessing the columns', () => {
+  it('headers with the unit after an underscore or a space, as our own activities CSV writes them', () => {
+    const m = guessMapping(ACTIVITY_COLUMNS, [])
+    expect(m.columns).toMatchObject({ date: 0, time: 1, sport: 2, name: 3, duration: 4, distance: 5, hrAvg: 6, hrMax: 7, kcal: 8 })
+    expect(m.units.duration).toBe('min')
+    expect(m.units.distance).toBe('km')
+    const mi = guessMapping(['Date', 'Distance mi', 'Duration (s)'], [])
+    expect(mi.columns).toMatchObject({ distance: 1, duration: 2 })
+    expect(mi.units).toMatchObject({ distance: 'mi', duration: 's' })
+  })
+
+  it('the activities CSV this app exports reads back as the same sessions', () => {
+    const S = { unit: 'kg', activities: {
+      a1: { id: 'a1', d: '2026-11-10', at: Date.UTC(2026, 10, 10, 7), sport: 'run', title: 'Morning run', min: 31, km: 5.21, hr: { avg: 150, max: 171 }, kcal: 320 },
+      a2: { id: 'a2', d: '2026-11-11', at: Date.UTC(2026, 10, 11, 18, 15), sport: 'ride', min: 62, km: 24.6 },
+    } }
+    const t = csvTable(activitiesCSV(S))
+    const r = csvRecords(t, guessMapping(t.header, t.rows))
+    const got = sessions(r)
+    expect(got).toHaveLength(2)
+    expect(got.map(x => [x.min, x.km])).toEqual([[31, 5.21], [62, 24.6]])
+  })
+
   it('a Strava export: date, sport, duration in seconds, distance, heart rate and calories', () => {
     const t = csvTable(strava)
     const m = guessMapping(t.header, t.rows)
