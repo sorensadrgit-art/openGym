@@ -6,6 +6,7 @@
 import { favIds } from './favourites.js'
 import { e1rmSeries, formulaOf } from './onerm.js'
 import { goalProgress } from './ex-goals.js'
+import { isStatsExcluded } from './stats-exclude.js'
 
 /** At most this many lifts on the card. */
 export const FAV_LIFTS_MAX = 5
@@ -24,6 +25,8 @@ export function favLiftRows(S, { now = Date.now(), max = FAV_LIFTS_MAX, weeks = 
   const since = now - weeks * WEEK_MS
   for (const id of favIds(S)) {
     if (out.length >= max) break
+    // A lift left out of statistics and records (R10, lib/stats-exclude.js) shows no best here.
+    if (isStatsExcluded(S, id)) continue
     const pts = e1rmSeries(S, id, formula)
     if (!pts.length) continue
     let best = 0, before = 0

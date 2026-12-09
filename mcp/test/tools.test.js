@@ -1442,6 +1442,17 @@ describe('get_programme', () => {
     expect(bench.reps_source).toBe('routine_plan')
   })
 
+  test('how each moves on, and by sessions where this week\'s count stands (R7)', () => {
+    const rid = S.routines[0].id
+    S.programmes = { P: { ...block(), advance: 'sessions' }, Q: { ...block(), id: 'Q', at: 0 } }
+    S.week = { 1: [rid] }
+    S.programme = { id: 'P', startedOn: FAKE_TODAY_ISO, cycle: 1, bump: 0, saved: { week: {} }, from: { week: 1, n: 0, d: FAKE_TODAY_ISO } }
+    _seedStateForTests(S)
+    const r = call('get_programme')
+    expect(r.programmes.map(p => [p.id, p.advance])).toEqual([['P', 'sessions'], ['Q', 'calendar']])
+    expect(r.running).toMatchObject({ id: 'P', advance: 'sessions', week: 1, sessions_done: 0, sessions_per_week: 1 })
+  })
+
   test('a profile without programmes answers empty', () => {
     const r = call('get_programme')
     expect(r).toMatchObject({ running: null, programmes: [] })

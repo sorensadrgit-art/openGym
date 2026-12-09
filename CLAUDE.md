@@ -147,7 +147,10 @@ kitOf's accessories (the routines submit service ships that file alone; parity t
 `api/coach/core/payload.js` isMissedSet (parity test `api/test/payload-parity.test.js`), `lib/workout-model.js` blockOf and
 `isRecoveryBlockEntry` and their copies in `api/coach/core/payload.js` (parity test `api/test/routine-blocks.test.js`), `lib/progression.js` POLICIES and sumTargetOf and their copies in
 `api/coach/core/validate.js` and `payload.js` (parity test `lib/policies-parity.test.js`), `lib/progression.js`
-STAGE_SCHEMES and its copy in `api/coach/core/validate.js` (parity test in `api/test/validate.test.js`). The other way round, the
+STAGE_SCHEMES and its copy in `api/coach/core/validate.js` (parity test in `api/test/validate.test.js`), `lib/programmes.js`
+programmeStatus (the running week, by the calendar or by sessions) and `api/coach/core/programme-week.js` programmeWeek
+(parity test `lib/programme-week-parity.test.js`), `lib/stats-exclude.js` isStatsExcluded and its copy in
+`api/coach/core/context.js` (parity test `api/test/stats-exclude.test.js`). The other way round, the
 app imports parts of `api/coach/core/` directly (the streak walk, the starter plans, the plan
 validator).
 

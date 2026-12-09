@@ -95,6 +95,7 @@ import { mUnitOf, toLen, fromLen, lenLabel, distanceStepOf, M_PER_YD } from './l
 import { clampIncline, inclineFits, INCLINE_MAX, INCLINE_STEP, clampLevel, levelFits, LEVEL_MAX } from './lib/incline.js'
 import { savedEntryRecords, repRecordTable, liveRecordsOn, sessionRank, sessionRankText } from './lib/set-records.js'
 import { goalOf, withExGoal, goalProgress } from './lib/ex-goals.js'
+import { isStatsExcluded, withStatsOff, statsPrs } from './lib/stats-exclude.js'
 import { goalLineText } from './components/ExGoalLine.jsx'
 import { RecordBadge, recordKindLabel } from './components/SetRecord.jsx'
 import { motionRecordList, motionRecordValue } from './lib/motion-records.js'
@@ -123,6 +124,8 @@ import { buildCombinedEntries, deriveSessionName } from './lib/session-merge.js'
 import { BASE_VARIANT, hasVariants, nextVariant, routineAs, variantOf, variantsOf } from './lib/routine-variants.js'
 import { leadEntries } from './lib/leftovers.js'
 import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, sessionHistory } from './lib/backfill.js'
+import { logTextEntries } from './lib/log-text.js'
+import LogFromText from './components/LogFromText.jsx'
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout-date.js'
 import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing } from './lib/session-edit.js'
 import { stampWorkout } from './lib/sync-merge.js'
@@ -1076,6 +1079,20 @@ function GymSplitRow({ ex }) {
   </>
 }
 
+/* ============================ left out of statistics (R10) ============================ */
+// A test lift, a rehab movement or a one-off class that would skew the charts (lib/stats-exclude.js).
+// Per exercise, not per plan, so it writes straight to S.exStatsOff like the weight unit below.
+function StatsOffRow({ ex }) {
+  const st = useStore(s => s.S)
+  const on = isStatsExcluded(st, ex.id)
+  return <div className="sect-b" style={{ margin: '8px 0 18px' }}>
+    <Row icon="chart" iconTint="var(--orange)" title={t('Leave out of statistics')}
+      subtitle={t('Its sets stay in History and still move your weights, but charts, totals and records skip them.')}>
+      <Switch checked={on} aria-label={t('Leave out of statistics')} onChange={v => update(s => { s.exStatsOff = withStatsOff(s.exStatsOff, ex.id, v) })} />
+    </Row>
+  </div>
+}
+
 /* ============================ weight unit ============================ */
 // An exercise's own weight unit (#657, lib/ex-unit.js): lb dumbbells next to kg plates. Per
 // exercise, not per plan, so it writes straight to S.exUnit like the plate loading below it.
@@ -1893,6 +1910,8 @@ function ExerciseDetail({ ex, close }) {
           <DbLoadPicker ex={ex} value={dbLoadFor(st, ex.id)}
             onChange={v => update(s => { s.dbLoad = withDbLoad(s.dbLoad, ex.id, v) })} />
         </>}
+        {/* Left out of statistics and records (R10): every kind of exercise, a class or a run too. */}
+        {!ex.missing && <StatsOffRow ex={ex} />}
         <ExerciseAliasesEditor key={ex.id} ex={ex} />
         {/* Your own photo or video on a built-in exercise (#259, #534): shown instead of the
             animation or beside it, private to your account (components/OwnExerciseMedia.jsx). */}
@@ -1997,6 +2016,8 @@ function ExerciseHistory({ exId }) {
   return <>
     <h3 className={exerciseNameClass(ex)} style={{ marginBottom: 2 }}>{exerciseNameFor(ex)}</h3>
     <div className="muted small" style={{ marginBottom: 10 }}>{t('Exercise history')} · {tn('{0} session', '{0} sessions', h.total)}</div>
+    {/* Its own history shows every set; it only says the statistics leave them out (R10). */}
+    {isStatsExcluded(raw, exId) && <div className="noprog stats-off"><Icon name="chart" /><span>{t('Left out of statistics')}</span></div>}
     {/* Only reps work with a load produces an estimate, so the toggle is absent for the rest. */}
     {places.length > 1 && <div className="chips" style={{ marginBottom: 8 }}>
       <button type="button" className={'chip nocap' + (!placeOn ? ' on' : '')} aria-pressed={!placeOn} onClick={() => setPlace('')}>{t('All gyms')}</button>
@@ -4224,9 +4245,13 @@ function WorkoutDetail({ w, close }) {
     // (.tap-main), and the picture is its own button above it for the exercise's details.
     return <div key={i} className="row wd-ex tap-host" style={{ alignItems: 'flex-start' }}>
       {ex && <button type="button" className="wd-thumb" aria-label={nameIn(exerciseNameText(ex), t('Details'))} aria-haspopup="dialog" onClick={() => exerciseDetailSheet(ex)}><Thumb ex={ex} /></button>}
-      <button type="button" className="grow item-open tap-main" aria-haspopup="dialog" onClick={() => exerciseHistorySheet(e.id)}><span className={`tt ${exerciseNameClass(ex)}`} style={{ fontWeight: 600 }}>{nameOf(e)} {w.prs && w.prs.includes(e.id) && <span className="pr"><Icon name="trophy" />PR</span>}</span>
+      <button type="button" className="grow item-open tap-main" aria-haspopup="dialog" onClick={() => exerciseHistorySheet(e.id)}><span className={`tt ${exerciseNameClass(ex)}`} style={{ fontWeight: 600 }}>{nameOf(e)} {statsPrs(st, w).includes(e.id) && <span className="pr"><Icon name="trophy" />PR</span>}</span>
         {/* An exercise in a unit of its own (#657) reads in it, and says which. */}
         <span className="ss">{detailSets(e)}{exUnitTag(st, e.id)}</span>
+        {/* The sets stay in the log; the statistics leave this exercise out (R10, lib/stats-exclude.js). */}
+        {isStatsExcluded(st, e.id) && <span className="small dim" style={{ marginTop: 3 }}>
+          <Icon name="chart" style={{ fontSize: 'var(--fs-caption)', marginInlineEnd: 4, verticalAlign: '-1px' }} />{t('Left out of statistics')}
+        </span>}
         {rankText && <span className="small wd-rank" style={{ marginTop: 3, color: 'var(--gold-ink)' }}>
           <Icon name="trophy" style={{ fontSize: 'var(--fs-caption)', marginInlineEnd: 4, verticalAlign: '-1px' }} />{rankText}
         </span>}
@@ -4524,7 +4549,7 @@ export function WorkoutRow({ w, onClick, tour }) {
     <div className="grow"><div className="tt">{w.name}</div>
       <div className="ss">{[fmtDate(w.d, true), ...durPart(w.end - w.start), tn('{0} set', '{0} sets', setsDone(w)), fmtVol(sessionVolume(w, st), st.unit)].join(' · ')}</div></div>
     {mediaN > 0 && <span className="wrow-media" title={tn('{0} photo or video', '{0} photos or videos', mediaN)} aria-label={tn('{0} photo or video', '{0} photos or videos', mediaN)}><Icon name="image" />{mediaN}</span>}
-    {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
+    {statsPrs(st, w).length > 0 && <span className="pr"><Icon name="trophy" />{statsPrs(st, w).length} PR</span>}
     <Icon name="chevronRight" className="chev" />
   </div>
 }
@@ -4715,20 +4740,32 @@ function LogPastWorkout({ initial, close }) {
     ...st.routines.map(r => ({ value: r.id, label: r.name })),
   ]
 
-  const go = replaceId => {
+  // `fromText`: what Log from text read (lib/log-text.js); its exercises replace the routine's.
+  const go = (replaceId, fromText) => {
     close()
-    const routineIds = routineId === PLANNED_DAY ? planned.map(r => r.id) : routineId ? [routineId] : []
-    beginBackfill({ iso: date, time, durationMin: Math.max(1, dur), routineIds, replaceId })
+    const routineIds = fromText ? [] : routineId === PLANNED_DAY ? planned.map(r => r.id) : routineId ? [routineId] : []
+    beginBackfill({ iso: date, time, durationMin: Math.max(1, dur), routineIds, replaceId, fromText })
   }
-  const submit = () => {
-    if (!date || date > today) { toast(t('Pick a day up to today')); return }
-    if (!(dur >= 1)) { toast(t('Enter how long it took (at least 1 minute).')); return }
-    if (dur > MAX_DURATION_MIN) { toast(t('That’s more than a day. Keep it to 24 hours or less.')); return }
-    if (endsInFuture(date, time, dur)) { toast(t('That’s still in the future. Try an earlier start.')); return }
-    const existing = workoutsOn(st, date)
-    if (!existing.length) { go(null); return }
+  const valid = () => {
+    if (!date || date > today) { toast(t('Pick a day up to today')); return false }
+    if (!(dur >= 1)) { toast(t('Enter how long it took (at least 1 minute).')); return false }
+    if (dur > MAX_DURATION_MIN) { toast(t('That’s more than a day. Keep it to 24 hours or less.')); return false }
+    if (endsInFuture(date, time, dur)) { toast(t('That’s still in the future. Try an earlier start.')); return false }
+    return true
+  }
+  const submit = fromText => {
+    if (!valid()) return
+    const existing = workoutsOn(S(), date)
+    if (!existing.length) { go(null, fromText); return }
     ui().openSheet(c => <SameDayChoice iso={date} existing={existing} close={c}
-      onReplace={id => { c(); go(id) }} onAdd={() => { c(); go(null) }} />, { kind: 'center' })
+      onReplace={id => { c(); go(id, fromText) }} onAdd={() => { c(); go(null, fromText) }} />, { kind: 'center' })
+  }
+  // R5: the day, start and length as above, the exercises from text. The text sheet opens over
+  // this one, so backing out of it comes back here with the date as it was.
+  const fromText = () => {
+    if (!valid()) return
+    ui().openSheet(c => <LogFromText onContinue={read => { c(); submit(read) }}
+      onPick={cb => { const picker = exercisePicker(ex => { picker.close(); cb(ex) }, { title: t('Choose exercise'), actionIcon: 'check' }) }} />)
   }
 
   return <>
@@ -4744,7 +4781,9 @@ function LogPastWorkout({ initial, close }) {
     <div style={{ height: 8 }} />
     <SelectRow icon="dumbbell" title={t('Routine')} value={routineId} options={options} onChange={setRoutineId} />
     <div style={{ height: 18 }} />
-    <Button variant="primary" onClick={submit}>{t('Continue')}</Button>
+    <Button variant="primary" onClick={() => submit(null)}>{t('Continue')}</Button>
+    <div style={{ height: 8 }} />
+    <Button variant="ghost" icon="note" onClick={fromText}>{t('Log from text')}</Button>
   </>
 }
 // Three ways out when the day already has a workout. Replacing with several on that day means
@@ -4778,18 +4817,25 @@ export function logPastWorkoutSheet(initial) {
 // top-level routineId. One routine from the picker, or every routine of a missed combined day.
 // Only from the history before that day (historyAsOf): a session logged later must not hand its
 // progression back to the day it skipped.
-function beginBackfill({ iso, time, durationMin, routineIds, replaceId }) {
+// `fromText` (Log from text, R5): the exercises read from the text, each built as a freestyle
+// add and every set ticked (lib/log-text.js logTextEntries), with the text's heading as the name
+// and its closing lines as the note. Nothing is saved until Finish, as for any session.
+function beginBackfill({ iso, time, durationMin, routineIds, replaceId, fromText }) {
   const st = S()
   const start = backfillStart(iso, time)
   const past = historyAsOf(st, { d: iso, start, replaceId })
   // A routine with variants trains the one up next as of that day (lib/routine-variants.js).
-  const { entries, routineIds: rids, routines, variants } = buildCombinedEntries(past, routineIds || [], { day: iso })
+  const { entries, routineIds: rids, routines, variants } = fromText
+    ? { entries: logTextEntries(past, fromText.items), routineIds: [], routines: [], variants: {} }
+    : buildCombinedEntries(past, routineIds || [], { day: iso })
   update(s => {
     s.active = {
       id: uid(), d: iso, start,
       routineIds: rids,
       ...(Object.keys(variants).length ? { variants } : {}),
-      name: routines.length ? deriveSessionName(routines.map(r => r.name)) : t('Freestyle'),
+      name: fromText?.name || (routines.length ? deriveSessionName(routines.map(r => r.name)) : t('Freestyle')),
+      ...(fromText?.name ? { customName: true } : {}),
+      ...(fromText?.note ? { note: fromText.note } : {}),
       bw: null, cur: 0, entries,
       backfill: { durationMin, replaceId: replaceId || null },
       // Same layout snapshot as a live session (see beginWorkout).

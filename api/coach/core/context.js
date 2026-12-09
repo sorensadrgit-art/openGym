@@ -19,6 +19,10 @@ const DAY = 86400000;
 const iso = ms => new Date(ms).toISOString().slice(0, 10);
 const list = v => (Array.isArray(v) ? v : []);
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v);
+/** An exercise the lifter left out of statistics and records (R10): frontend/src/lib/stats-exclude.js
+ *  isStatsExcluded, copied because the API image cannot import the frontend. Change both together
+ *  (parity test api/test/stats-exclude.test.js). No map, or no entry, leaves everything counted. */
+export const isStatsExcluded = (S, exId) => { const m = S?.exStatsOff; return exId != null && isMap(m) && isMap(m[exId]) && m[exId].off === true; };
 const fin = v => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v));
 // Mirror of the frontend's isWarmupRow, as payload.js isWarmupSet.
 const isWarm = s => {
@@ -135,6 +139,8 @@ export function recordsOf(S, now) {
     if (!d) continue;
     for (const en of list(w.entries)) {
       if (!en || typeof en.id !== 'string') continue;
+      // Left out of statistics and records (R10): not a record the Coach reads either.
+      if (isStatsExcluded(S, en.id)) continue;
       let top = 0;
       for (const s of list(en.sets)) if (doneWork(s)) top = Math.max(top, e1rm(fin(s.w), fin(s.r ?? s.reps)));
       if (!(top > 0)) continue;

@@ -212,7 +212,9 @@ export function setProgression(S, routineId, input) {
 /**
  * A programme over the plan the profile trains by now (S mutated): 1 to 16 weeks, each with an
  * optional deload mark, a week-wide RPE, and targets per exercise (a %1RM, an RPE, or both).
- * `input`: { name, weeks: number | [{ deload?, rpe?, targets?: [{ exercise_id, routine_id?, pct_1rm?, rpe? }] }], start?, start_date? }.
+ * `input`: { name, weeks: number | [{ deload?, rpe?, targets?: [{ exercise_id, routine_id?, pct_1rm?, rpe? }] }], advance?, start?, start_date? }.
+ * `advance`: 'sessions' for weeks that move on once their sessions are done, 'calendar' (the
+ * default) for calendar weeks (lib/programmes.js).
  * A target has to name an exercise that is in a routine the plan schedules; with `routine_id` it
  * holds for that routine only. `start: true` starts it, ending one that is running: on `start_date`
  * when given, else on `today`. That date is the person's today: never an earlier day, and with
@@ -262,6 +264,7 @@ export function createProgramme(S, input, { today, exact = true, now = Date.now(
     weeks.push(week)
   }
   if (targets > PROGRAMME_LIMITS.maxTargets) problems.push({ field: 'weeks', problem: `at most ${PROGRAMME_LIMITS.maxTargets} targets in all` })
+  if (input?.advance != null && !['calendar', 'sessions'].includes(input.advance)) problems.push({ field: 'advance', problem: 'calendar or sessions' })
   if (input?.start != null && typeof input.start !== 'boolean') problems.push({ field: 'start', problem: 'true or false' })
   const startOn = input?.start_date == null ? today : input.start_date
   if (input?.start_date != null && input?.start !== true) problems.push({ field: 'start_date', problem: 'only with start: true' })
@@ -277,7 +280,7 @@ export function createProgramme(S, input, { today, exact = true, now = Date.now(
     else if (first && startOn < first) problems.push({ field: 'start_date', problem: 'is in the past: a programme starts today (the app can move its start later)' })
   }
   if (problems.length) return { problems }
-  const programme = saveProgramme(S, list ? { ...draft, weeks } : draft)
+  const programme = saveProgramme(S, { ...draft, ...(list ? { weeks } : {}), ...(input?.advance === 'sessions' ? { advance: 'sessions' } : {}) })
   if (!programme) return { problems: [{ field: 'programme', problem: 'could not be stored' }] }
   const started = input?.start === true ? startProgramme(S, programme.id, startOn, now) : false
   return { programme, started, startedOn: started ? startOn : null, schedule: currentSchedule(S) }
