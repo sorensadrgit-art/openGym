@@ -17,6 +17,7 @@ import { nameIn } from '../lib/a11y-name.js'
 import { lifetimeTotals, likenessOf } from '../lib/lifetime.js'
 import { LB_KG } from '../lib/units.js'
 import CardioWeekCard from '../components/CardioWeek.jsx'
+import PeriodGoalsCard from '../components/PeriodGoals.jsx'
 import { bwSheet, goalSheet, calendarSheet, dayOverrideSheet, workoutDetailSheet, exerciseHistorySheet, WorkoutRow, bwDeltaColor, weighInsSheet } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import WeightRate from '../components/WeightRate.jsx'
@@ -1156,6 +1157,8 @@ export default function Stats() {
     {on('health') && <DailyFormCard S={S} />}
     {/* Cardio minutes a week, with a goal if you set one (D#84). */}
     {workouts.length > 0 && <CardioWeekCard S={S} />}
+    {/* Your own goals for a month or a year (R3, lib/period-goals.js). */}
+    {workouts.length > 0 && <PeriodGoalsCard S={S} />}
     {/* Workouts by start hour and part of the day (R2), once five have a start time. */}
     <TimeOfDayCard S={S} />
 

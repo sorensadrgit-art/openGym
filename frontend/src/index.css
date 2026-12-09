@@ -4160,6 +4160,9 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .cardio-goal-row .cg-num{color:var(--label-2);font-variant-numeric:tabular-nums}
 .cardio-week .cardio-goal-row .pbar{grid-column:1/-1;height:5px;margin:0}
 .cardio-goal-row.met .cg-num{color:var(--win-ink)}
+/* Month and year goals (components/PeriodGoals.jsx, R3): the cardio goal rows, grouped by period. */
+.period-goals .cardio-goal-row .pbar{grid-column:1/-1;height:5px;margin:0}
+.period-goals-h{margin:12px 0 -4px}
 
 /* Plan: routines in folders (1.4.5, Q11). The folder is a quiet header that folds its routines
    away; the chevron turns with it. */

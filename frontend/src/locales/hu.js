@@ -6124,4 +6124,9 @@ export default {
   "Longest distance": "Leghosszabb táv",
   "Longest duration": "Leghosszabb időtartam",
   "Best pace": "Legjobb tempó",
+  "Month and year goals": "Havi és éves célok",
+  "Every month": "Minden hónapban",
+  "Every year": "Minden évben",
+  "All training": "Minden edzés",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "A saját számod egy hónapra vagy egy évre: edzések, idő, táv vagy volumen. Minden új hónappal vagy évvel újraindul.",
 }

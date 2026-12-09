@@ -6168,4 +6168,9 @@ export default {
   "Longest distance": "Längsta distans",
   "Longest duration": "Längsta tid",
   "Best pace": "Bästa tempo",
+  "Month and year goals": "Mål för månad och år",
+  "Every month": "Varje månad",
+  "Every year": "Varje år",
+  "All training": "All träning",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Ditt eget tal för en månad eller ett år: pass, tid, distans eller volym. Det börjar om med varje ny månad eller nytt år.",
 }

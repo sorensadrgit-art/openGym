@@ -6087,4 +6087,9 @@ export default {
   "Longest distance": "Quãng đường dài nhất",
   "Longest duration": "Thời lượng dài nhất",
   "Best pace": "Tốc độ tốt nhất",
+  "Month and year goals": "Mục tiêu tháng và năm",
+  "Every month": "Mỗi tháng",
+  "Every year": "Mỗi năm",
+  "All training": "Mọi buổi tập",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Con số của riêng bạn cho một tháng hoặc một năm: buổi tập, thời gian, quãng đường hoặc tổng khối lượng. Bắt đầu lại với mỗi tháng hoặc năm mới.",
 };

@@ -6200,4 +6200,9 @@ export default {
   "Longest distance": "সবচেয়ে বেশি দূরত্ব",
   "Longest duration": "সবচেয়ে লম্বা সময়",
   "Best pace": "সেরা পেস",
+  "Month and year goals": "মাস ও বছরের লক্ষ্য",
+  "Every month": "প্রতি মাসে",
+  "Every year": "প্রতি বছরে",
+  "All training": "সব ট্রেনিং",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "এক মাস বা এক বছরের জন্য আপনার নিজের সংখ্যা: ওয়ার্কআউট, সময়, দূরত্ব বা ভলিউম। প্রতিটি নতুন মাস বা বছরে এটি আবার শুরু হয়।",
 }

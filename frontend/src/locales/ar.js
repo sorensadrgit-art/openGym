@@ -6176,4 +6176,9 @@ export default {
   "Longest distance": "أطول مسافة",
   "Longest duration": "أطول مدة",
   "Best pace": "أفضل وتيرة",
+  "Month and year goals": "أهداف الشهر والسنة",
+  "Every month": "كل شهر",
+  "Every year": "كل سنة",
+  "All training": "كل التدريب",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "رقمك الخاص لشهر أو لسنة: التمارين أو الوقت أو المسافة أو حجم التدريب. يبدأ من جديد مع كل شهر أو سنة جديدة.",
 }

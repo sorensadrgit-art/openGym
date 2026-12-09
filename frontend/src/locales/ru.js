@@ -6125,4 +6125,9 @@ export default {
   "Longest distance": "Самая длинная дистанция",
   "Longest duration": "Самое долгое время",
   "Best pace": "Лучший темп",
+  "Month and year goals": "Цели на месяц и год",
+  "Every month": "Каждый месяц",
+  "Every year": "Каждый год",
+  "All training": "Все тренировки",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Ваше собственное число на месяц или год: тренировки, время, дистанция или объём. С каждым новым месяцем или годом счёт начинается заново.",
 }

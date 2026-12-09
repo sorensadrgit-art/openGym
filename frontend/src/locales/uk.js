@@ -6118,4 +6118,9 @@ export default {
   "Longest distance": "Найдовша дистанція",
   "Longest duration": "Найдовший час",
   "Best pace": "Найкращий темп",
+  "Month and year goals": "Цілі на місяць і рік",
+  "Every month": "Щомісяця",
+  "Every year": "Щороку",
+  "All training": "Усі тренування",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Ваше власне число на місяць або рік: тренування, час, дистанція чи обсяг. З кожним новим місяцем або роком відлік починається знову.",
 }

@@ -6086,4 +6086,9 @@ export default {
   "Longest distance": "Jarak terjauh",
   "Longest duration": "Durasi terlama",
   "Best pace": "Laju terbaik",
+  "Month and year goals": "Target bulan dan tahun",
+  "Every month": "Setiap bulan",
+  "Every year": "Setiap tahun",
+  "All training": "Semua latihan",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Angka Anda sendiri untuk sebulan atau setahun: sesi latihan, waktu, jarak, atau volume. Dimulai lagi di setiap bulan atau tahun baru.",
 };

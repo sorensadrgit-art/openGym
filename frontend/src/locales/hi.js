@@ -6121,4 +6121,9 @@ export default {
   "Longest distance": "सबसे लंबी दूरी",
   "Longest duration": "सबसे लंबी अवधि",
   "Best pace": "सबसे अच्छी पेस",
+  "Month and year goals": "महीने और साल के लक्ष्य",
+  "Every month": "हर महीने",
+  "Every year": "हर साल",
+  "All training": "सारी ट्रेनिंग",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "एक महीने या एक साल के लिए आपकी अपनी संख्या: वर्कआउट, समय, दूरी या वॉल्यूम। हर नए महीने या साल के साथ यह फिर से शुरू होती है।",
 }

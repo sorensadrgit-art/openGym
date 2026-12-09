@@ -6087,4 +6087,9 @@ export default {
   "Longest distance": "طولانی‌ترین مسافت",
   "Longest duration": "طولانی‌ترین مدت",
   "Best pace": "بهترین پیس",
+  "Month and year goals": "هدف‌های ماه و سال",
+  "Every month": "هر ماه",
+  "Every year": "هر سال",
+  "All training": "همه تمرین‌ها",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "عدد خودت برای یک ماه یا یک سال: تمرینات، زمان، مسافت یا حجم تمرین. با هر ماه یا سال تازه از نو شروع می‌شود.",
 }

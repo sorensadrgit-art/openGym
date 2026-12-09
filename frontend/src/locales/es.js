@@ -6121,4 +6121,9 @@ export default {
   "Longest distance": "Mayor distancia",
   "Longest duration": "Mayor duración",
   "Best pace": "Mejor ritmo",
+  "Month and year goals": "Objetivos del mes y del año",
+  "Every month": "Cada mes",
+  "Every year": "Cada año",
+  "All training": "Todo el entrenamiento",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Tu propio número para un mes o un año: entrenos, tiempo, distancia o volumen. Vuelve a empezar con cada mes o año nuevo.",
 }

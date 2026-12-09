@@ -6112,4 +6112,9 @@ export default {
   "Longest distance": "Ilgiausias atstumas",
   "Longest duration": "Ilgiausia trukmė",
   "Best pace": "Geriausias tempas",
+  "Month and year goals": "Mėnesio ir metų tikslai",
+  "Every month": "Kas mėnesį",
+  "Every year": "Kasmet",
+  "All training": "Visos treniruotės",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Jūsų pačių skaičius mėnesiui ar metams: treniruotės, laikas, atstumas ar tūris. Su kiekvienu nauju mėnesiu ar metais skaičiuojama iš naujo.",
 }

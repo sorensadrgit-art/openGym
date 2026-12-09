@@ -4614,5 +4614,10 @@ export const PT_BR_OVERRIDES = {
   "Longest distance": "Maior distância",
   "Longest duration": "Maior duração",
   "Best pace": "Melhor ritmo",
+  "Month and year goals": "Metas do mês e do ano",
+  "Every month": "Todo mês",
+  "Every year": "Todo ano",
+  "All training": "Todo o treino",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Seu próprio número para um mês ou um ano: treinos, tempo, distância ou volume. Recomeça a cada novo mês ou ano.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

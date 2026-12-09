@@ -6121,4 +6121,9 @@ export default {
   "Longest distance": "최장 거리",
   "Longest duration": "최장 시간",
   "Best pace": "최고 페이스",
+  "Month and year goals": "월간 및 연간 목표",
+  "Every month": "매달",
+  "Every year": "매년",
+  "All training": "모든 운동",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "한 달 또는 한 해를 위한 나만의 숫자: 운동 수, 시간, 거리 또는 볼륨. 새 달이나 새해가 되면 다시 시작합니다.",
 }

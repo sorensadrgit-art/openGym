@@ -6132,4 +6132,9 @@ export default {
   "Longest distance": "ระยะทางไกลที่สุด",
   "Longest duration": "ระยะเวลานานที่สุด",
   "Best pace": "เพซดีที่สุด",
+  "Month and year goals": "เป้าหมายรายเดือนและรายปี",
+  "Every month": "ทุกเดือน",
+  "Every year": "ทุกปี",
+  "All training": "การฝึกทั้งหมด",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "ตัวเลขของคุณเองสำหรับหนึ่งเดือนหรือหนึ่งปี: จำนวนครั้งที่ออกกำลังกาย เวลา ระยะทาง หรือปริมาณงาน เริ่มนับใหม่ทุกเดือนหรือทุกปีใหม่",
 }

@@ -6087,4 +6087,9 @@ export default {
   "Longest distance": "Nejdelší vzdálenost",
   "Longest duration": "Nejdelší čas",
   "Best pace": "Nejlepší tempo",
+  "Month and year goals": "Cíle na měsíc a rok",
+  "Every month": "Každý měsíc",
+  "Every year": "Každý rok",
+  "All training": "Veškerý trénink",
+  "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Vlastní číslo na měsíc nebo rok: tréninky, čas, vzdálenost nebo objem. S každým novým měsícem nebo rokem začíná znovu.",
 }
