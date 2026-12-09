@@ -201,4 +201,48 @@ describe('log a past workout', () => {
       expect(useStore.getState().S.active.d).toBe('2026-08-20')
     }
   })
+
+  // R5: the text read back (components/LogFromText.jsx, lib/log-text.js) opens as the usual
+  // backfilled session, every set ticked; only Finish saves it, as any logged past workout.
+  describe('from text', () => {
+    const typeText = (el, value) => act(() => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(el, value)
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const fromText = (iso, text) => {
+      logPastWorkoutSheet()
+      const host = mountTopSheet()
+      pickDate(host.querySelector('[data-datefield]'), iso)
+      act(() => { button(host, 'Log from text').click() })
+      const sheet = mountTopSheet()
+      expect(sheet.querySelector('h3').textContent).toBe('Log from text')
+      typeText(sheet.querySelector('textarea'), text)
+      act(() => { button(sheet, 'Continue').click() })
+      return sheet
+    }
+
+    it('opens what was read on the workout screen, dated as picked, and saves nothing until Finish', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {} } }))
+      fromText('2020-01-02', 'Leg day\n\nSquat 140x5x3\nfelt heavy\nBench 80x8, 80x7\nnonsense here 3x\n\nGood one.')
+      expect(useUI.getState().sheets).toHaveLength(0)
+      const A = useStore.getState().S.active
+      expect(A).toMatchObject({ d: '2020-01-02', name: 'Leg day', note: 'Good one.', routineIds: [], backfill: { durationMin: 60, replaceId: null } })
+      expect(A.entries.map(e => e.id)).toEqual(['0043', '0025'])
+      expect(A.entries[0]).toMatchObject({ note: 'felt heavy', sets: [{ w: 140, r: 5, done: true }, { w: 140, r: 5, done: true }, { w: 140, r: 5, done: true }] })
+      expect(useStore.getState().S.workouts.map(w => w.id)).toEqual(['old'])
+      act(() => finishWorkoutNow())
+      const saved = useStore.getState().S.workouts.find(w => w.d === '2020-01-02')
+      expect(saved).toMatchObject({ name: 'Leg day', note: 'Good one.' })
+      expect(saved.entries.map(e => [e.id, e.sets.length])).toEqual([['0043', 3], ['0025', 2]])
+      expect(useStore.getState().S.active).toBeNull()
+    })
+
+    it('asks about a day that already has a workout first, as Continue does', () => {
+      fromText(todayISO(), 'Squat 100x5')
+      const prompt = mountTopSheet()
+      expect(prompt.textContent).toContain('There is already a workout on that day.')
+      act(() => { button(prompt, 'Add as second workout').click() })
+      expect(useStore.getState().S.active.entries.map(e => e.id)).toEqual(['0043'])
+    })
+  })
 })

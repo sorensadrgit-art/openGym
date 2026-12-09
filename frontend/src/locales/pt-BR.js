@@ -4626,5 +4626,15 @@ export const PT_BR_OVERRIDES = {
   "Every year": "Todo ano",
   "All training": "Todo o treino",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Seu próprio número para um mês ou um ano: treinos, tempo, distância ou volume. Recomeça a cada novo mês ou ano.",
+  "Log from text": "Registrar a partir de texto",
+  "One exercise per line, like “Squat 140x5x3” or “Bench 80x8, 80x7”. A workout copied as text reads back too.": "Um exercício por linha, como “Squat 140x5x3” ou “Bench 80x8, 80x7”. Um treino copiado como texto também pode ser lido.",
+  "No exercise matched “{0}”. Choose one or it’s left out.": "Nenhum exercício corresponde a “{0}”. Escolha um ou a linha fica de fora.",
+  "More than one exercise matches “{0}”. Choose one or it’s left out.": "Mais de um exercício corresponde a “{0}”. Escolha um ou a linha fica de fora.",
+  "Choose exercise": "Escolher exercício",
+  "No sets found. Left out.": "Nenhuma série encontrada. Fica de fora.",
+  "Used as the workout’s name.": "Usado como nome do treino.",
+  "Left out.": "Fica de fora.",
+  "Not understood. Left out.": "Não entendido. Fica de fora.",
+  "Nothing understood yet.": "Nada entendido ainda.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

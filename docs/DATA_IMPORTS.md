@@ -1,7 +1,7 @@
 # Importing and exporting data
 
 Everything here lives in the app under **Settings → Data & backup**, except plan sharing, which is on the
-**Plan** screen.
+**Plan** screen, and a workout written down as text, which is logged from **History**.
 
 | You want to | Use |
 |---|---|
@@ -9,6 +9,7 @@ Everything here lives in the app under **Settings → Data & backup**, except pl
 | Bring plans over from Liftosaur or Liftoff | **Import from another app** with the JSON export |
 | Pull workouts, routines and weigh-ins from Hevy Pro | **Import from Hevy** (API key) |
 | Bring body weight over from an iPhone | **Import from another app** with the Apple Health export |
+| Log one workout you wrote down (a notes app, a chat, openGym's own "Copy as text") | **History → Log a past workout → Log from text** |
 | Give someone your routines | **Plan → share button (top right) → Export plan file** |
 | Back up or move everything | **Export backup** / **Import backup** |
 
@@ -178,6 +179,40 @@ safely, and wger has no export of its workout log (its API names exercises by nu
 (with your numbers changed) in a [GitHub issue](https://github.com/DuarteSantos8/openGym/issues)
 is the fastest way to get it added. A CSV with a date, an exercise and a weight or reps column
 usually works already, see [your own CSV](#your-own-csv).
+
+## A workout written down as text
+
+For one session logged after the fact, or moved over from a notes app: **History → Log a past
+workout**, pick the day, start and length, then **Log from text** and paste or type it, one exercise
+per line:
+
+```
+Squat 140x5x3
+Bench 80x8, 80x7, 75x8
+Pull-up 10, 8, 7
+Dips +10x8x3
+Plank 0:45, 0:40
+```
+
+Under the text, every line shows what it was read as: the exercise and its sets, or why it was left
+out. A name that matches no exercise, or more than one, can be given one from the exercise picker;
+otherwise that line is left out. Nothing is saved yet: **Continue** opens the session on the usual
+workout screen with every set ticked, and **Finish** saves it like any past workout.
+
+- **Names** match your own exercises, the other names you gave an exercise, every exercise's name as
+  the app shows it (in your language too), then the same match the importers use ("Squat" is the
+  barbell back squat, "Bench" the bench press).
+- **Weights** are in your profile's kg or lb unless the line says otherwise (`140kg x 5`,
+  `225x5 lb`). On a bodyweight exercise a plain number is the reps and `+10x8` adds weight.
+- **Also read:** a set to failure (`100x5 F`), effort (`(RIR 2)`, `RPE 8`, `@8`), a drop-set
+  (`100×8 ↘ 80×6`), a dumbbell weight that says `each` or `total`, a "Superset" line, a note line
+  under an exercise, and the name and note of a workout copied with **Copy as text**, which reads
+  back whole.
+- **Traindown** (traindown.com) works for the simple part: `Squat:` then `225 5r 3s`, `bw` and
+  `bw+25`, failures (`1f`), `# unit: kg` or `lbs`, `* note` lines and a `+` superset.
+- **Not read:** cardio and distance, rest-pause bursts, sets logged per side, bands, Traindown's
+  date line (the day is the one you picked), its other metadata, and more than one session in one
+  text. Such a line says it was left out, so nothing is dropped without a word.
 
 ## Hevy, directly
 
