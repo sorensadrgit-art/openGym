@@ -6176,4 +6176,8 @@ export default {
   "Longest distance": "أطول مسافة",
   "Longest duration": "أطول مدة",
   "Best pace": "أفضل وتيرة",
+  "Your targets": "أهدافك",
+  "Steps a day": "خطوات في اليوم",
+  "Sleep a night": "نوم في الليلة",
+  "Your own numbers. Leave a field empty to clear it.": "أرقامك أنت. اترك الحقل فارغًا لمسحه.",
 }

@@ -6118,4 +6118,8 @@ export default {
   "Longest distance": "Найдовша дистанція",
   "Longest duration": "Найдовший час",
   "Best pace": "Найкращий темп",
+  "Your targets": "Твої цілі",
+  "Steps a day": "Кроків на день",
+  "Sleep a night": "Сну за ніч",
+  "Your own numbers. Leave a field empty to clear it.": "Твої власні числа. Залиш поле порожнім, щоб очистити його.",
 }

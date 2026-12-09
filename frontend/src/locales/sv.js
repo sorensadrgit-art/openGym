@@ -6168,4 +6168,8 @@ export default {
   "Longest distance": "Längsta distans",
   "Longest duration": "Längsta tid",
   "Best pace": "Bästa tempo",
+  "Your targets": "Dina mål",
+  "Steps a day": "Steg per dag",
+  "Sleep a night": "Sömn per natt",
+  "Your own numbers. Leave a field empty to clear it.": "Dina egna siffror. Lämna ett fält tomt för att rensa det.",
 }

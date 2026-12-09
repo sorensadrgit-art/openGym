@@ -6121,4 +6121,8 @@ export default {
   "Longest distance": "En uzun mesafe",
   "Longest duration": "En uzun süre",
   "Best pace": "En iyi tempo",
+  "Your targets": "Hedeflerin",
+  "Steps a day": "Günlük adım",
+  "Sleep a night": "Gecelik uyku",
+  "Your own numbers. Leave a field empty to clear it.": "Kendi sayıların. Silmek için alanı boş bırak.",
 }

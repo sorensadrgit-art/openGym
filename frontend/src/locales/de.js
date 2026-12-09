@@ -6141,4 +6141,8 @@ export default {
   "Longest distance": "Längste Strecke",
   "Longest duration": "Längste Dauer",
   "Best pace": "Beste Pace",
+  "Your targets": "Deine Ziele",
+  "Steps a day": "Schritte pro Tag",
+  "Sleep a night": "Schlaf pro Nacht",
+  "Your own numbers. Leave a field empty to clear it.": "Deine eigenen Zahlen. Lass ein Feld leer, um es zu löschen.",
 }
