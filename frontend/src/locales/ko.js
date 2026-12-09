@@ -6101,4 +6101,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "마지막 단계에서 반복을 놓쳤습니다. {2} {3}로 {0} × {1}부터 다시.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "마지막 단계에서 반복을 놓쳤습니다. 보조 {2} {3}로 {0} × {1}부터 다시.",
   "Stages": "단계",
+  "Longest hold": "최장 버티기",
+  "Longest distance": "최장 거리",
+  "Longest duration": "최장 시간",
+  "Best pace": "최고 페이스",
 }

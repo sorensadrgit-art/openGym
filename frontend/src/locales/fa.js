@@ -6067,4 +6067,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "تکرارها در مرحله آخر کامل نشد. برگشت به {0} × {1} با {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "تکرارها در مرحله آخر کامل نشد. برگشت به {0} × {1} با {2} {3} کمک.",
   "Stages": "مرحله‌ها",
+  "Longest hold": "طولانی‌ترین مکث",
+  "Longest distance": "طولانی‌ترین مسافت",
+  "Longest duration": "طولانی‌ترین مدت",
+  "Best pace": "بهترین پیس",
 }

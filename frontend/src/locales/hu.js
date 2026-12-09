@@ -6104,4 +6104,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Elmaradt ismétlések az utolsó szakaszban. Vissza ide: {0} × {1}, {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Elmaradt ismétlések az utolsó szakaszban. Vissza ide: {0} × {1}, {2} {3} segítséggel.",
   "Stages": "Szakaszok",
+  "Longest hold": "Leghosszabb tartás",
+  "Longest distance": "Leghosszabb táv",
+  "Longest duration": "Leghosszabb időtartam",
+  "Best pace": "Legjobb tempó",
 }

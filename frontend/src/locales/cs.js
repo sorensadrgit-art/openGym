@@ -6067,4 +6067,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Nedokončená opakování v poslední fázi. Zpět na {0} × {1} s {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Nedokončená opakování v poslední fázi. Zpět na {0} × {1} s {2} {3} dopomoci.",
   "Stages": "Fáze",
+  "Longest hold": "Nejdelší výdrž",
+  "Longest distance": "Nejdelší vzdálenost",
+  "Longest duration": "Nejdelší čas",
+  "Best pace": "Nejlepší tempo",
 }

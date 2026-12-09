@@ -6111,4 +6111,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Ripetizioni mancate nell’ultima fase. Si torna a {0} × {1} con {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Ripetizioni mancate nell’ultima fase. Si torna a {0} × {1} con {2} {3} di assistenza.",
   "Stages": "Fasi",
+  "Longest hold": "Tenuta più lunga",
+  "Longest distance": "Distanza più lunga",
+  "Longest duration": "Durata più lunga",
+  "Best pace": "Passo migliore",
 }

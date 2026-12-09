@@ -6180,4 +6180,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "শেষ ধাপে রেপ মিস হয়েছে। আবার {0} × {1}, {2} {3}-এ।",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "শেষ ধাপে রেপ মিস হয়েছে। আবার {0} × {1}, {2} {3} সহায়তায়।",
   "Stages": "ধাপ",
+  "Longest hold": "সবচেয়ে লম্বা হোল্ড",
+  "Longest distance": "সবচেয়ে বেশি দূরত্ব",
+  "Longest duration": "সবচেয়ে লম্বা সময়",
+  "Best pace": "সেরা পেস",
 }

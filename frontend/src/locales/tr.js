@@ -6101,4 +6101,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Son aşamada tekrarlar kaçtı. {2} {3} ile {0} × {1} düzenine geri dön.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Son aşamada tekrarlar kaçtı. {2} {3} destekle {0} × {1} düzenine geri dön.",
   "Stages": "Aşamalar",
+  "Longest hold": "En uzun tutuş",
+  "Longest distance": "En uzun mesafe",
+  "Longest duration": "En uzun süre",
+  "Best pace": "En iyi tempo",
 }

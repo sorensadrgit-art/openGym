@@ -6112,4 +6112,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "ทำไม่ครบในขั้นสุดท้าย กลับไปที่ {0} × {1} ที่ {2} {3}",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "ทำไม่ครบในขั้นสุดท้าย กลับไปที่ {0} × {1} โดยมีตัวช่วย {2} {3}",
   "Stages": "ขั้น",
+  "Longest hold": "ค้างนานที่สุด",
+  "Longest distance": "ระยะทางไกลที่สุด",
+  "Longest duration": "ระยะเวลานานที่สุด",
+  "Best pace": "เพซดีที่สุด",
 }

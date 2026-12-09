@@ -6067,4 +6067,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Hụt lần lặp ở giai đoạn cuối. Quay lại {0} × {1} với {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Hụt lần lặp ở giai đoạn cuối. Quay lại {0} × {1} với {2} {3} hỗ trợ.",
   "Stages": "Giai đoạn",
+  "Longest hold": "Giữ lâu nhất",
+  "Longest distance": "Quãng đường dài nhất",
+  "Longest duration": "Thời lượng dài nhất",
+  "Best pace": "Tốc độ tốt nhất",
 };

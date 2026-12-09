@@ -11,6 +11,11 @@ export function recordKindLabel(kind, assisted = false) {
   if (kind === 'reps') return assisted ? t('Most reps with this help') : t('Most reps at this weight')
   if (kind === 'e1rm') return t('Best e1RM')
   if (kind === 'volume') return t('Biggest set')
+  // Holds, carries and cardio (R4, lib/motion-records.js).
+  if (kind === 'hold') return t('Longest hold')
+  if (kind === 'distance') return t('Longest distance')
+  if (kind === 'duration') return t('Longest duration')
+  if (kind === 'pace') return t('Best pace')
   return ''
 }
 export const recordKindsText = (kinds, assisted) => (kinds || []).map(k => recordKindLabel(k, assisted)).filter(Boolean).join(' · ')

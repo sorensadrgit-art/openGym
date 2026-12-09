@@ -6066,4 +6066,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Repetisi terlewat di tahap terakhir. Kembali ke {0} × {1} dengan {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Repetisi terlewat di tahap terakhir. Kembali ke {0} × {1} dengan bantuan {2} {3}.",
   "Stages": "Tahapan",
+  "Longest hold": "Tahan terlama",
+  "Longest distance": "Jarak terjauh",
+  "Longest duration": "Durasi terlama",
+  "Best pace": "Laju terbaik",
 };

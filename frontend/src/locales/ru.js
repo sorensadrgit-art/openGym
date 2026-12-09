@@ -6105,4 +6105,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Повторения не сделаны на последнем этапе. Назад к {0} × {1} с {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Повторения не сделаны на последнем этапе. Назад к {0} × {1} с помощью {2} {3}.",
   "Stages": "Этапы",
+  "Longest hold": "Самое долгое удержание",
+  "Longest distance": "Самая длинная дистанция",
+  "Longest duration": "Самое долгое время",
+  "Best pace": "Лучший темп",
 }

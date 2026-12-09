@@ -6148,4 +6148,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Missade reps på sista steget. Tillbaka till {0} × {1} med {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Missade reps på sista steget. Tillbaka till {0} × {1} med {2} {3} hjälp.",
   "Stages": "Steg",
+  "Longest hold": "Längsta hållning",
+  "Longest distance": "Längsta distans",
+  "Longest duration": "Längsta tid",
+  "Best pace": "Bästa tempo",
 }

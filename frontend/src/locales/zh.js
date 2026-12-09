@@ -6101,4 +6101,8 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "最后阶段次数未完成。回到 {0} × {1}，重量 {2} {3}。",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "最后阶段次数未完成。回到 {0} × {1}，辅助 {2} {3}。",
   "Stages": "阶段",
+  "Longest hold": "最长保持时间",
+  "Longest distance": "最长距离",
+  "Longest duration": "最长时长",
+  "Best pace": "最佳配速",
 }
