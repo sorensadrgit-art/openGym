@@ -6087,4 +6087,8 @@ export default {
   "Longest distance": "Quãng đường dài nhất",
   "Longest duration": "Thời lượng dài nhất",
   "Best pace": "Tốc độ tốt nhất",
+  "Your targets": "Mục tiêu của bạn",
+  "Steps a day": "Số bước mỗi ngày",
+  "Sleep a night": "Giấc ngủ mỗi đêm",
+  "Your own numbers. Leave a field empty to clear it.": "Con số của riêng bạn. Để trống một ô để xóa.",
 };

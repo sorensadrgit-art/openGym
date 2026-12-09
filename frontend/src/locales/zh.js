@@ -6121,4 +6121,8 @@ export default {
   "Longest distance": "最长距离",
   "Longest duration": "最长时长",
   "Best pace": "最佳配速",
+  "Your targets": "你的目标",
+  "Steps a day": "每日步数",
+  "Sleep a night": "每晚睡眠",
+  "Your own numbers. Leave a field empty to clear it.": "你自己定的数字。留空字段即可清除。",
 }

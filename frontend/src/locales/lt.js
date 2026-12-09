@@ -6112,4 +6112,8 @@ export default {
   "Longest distance": "Ilgiausias atstumas",
   "Longest duration": "Ilgiausia trukmė",
   "Best pace": "Geriausias tempas",
+  "Your targets": "Jūsų tikslai",
+  "Steps a day": "Žingsnių per dieną",
+  "Sleep a night": "Miego per naktį",
+  "Your own numbers. Leave a field empty to clear it.": "Jūsų pačių skaičiai. Norėdami ištrinti, palikite laukelį tuščią.",
 }

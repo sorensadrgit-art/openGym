@@ -6121,4 +6121,8 @@ export default {
   "Longest distance": "최장 거리",
   "Longest duration": "최장 시간",
   "Best pace": "최고 페이스",
+  "Your targets": "내 목표",
+  "Steps a day": "하루 걸음 수",
+  "Sleep a night": "하룻밤 수면",
+  "Your own numbers. Leave a field empty to clear it.": "직접 정한 숫자입니다. 지우려면 칸을 비워 두세요.",
 }

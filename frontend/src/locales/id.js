@@ -6086,4 +6086,8 @@ export default {
   "Longest distance": "Jarak terjauh",
   "Longest duration": "Durasi terlama",
   "Best pace": "Laju terbaik",
+  "Your targets": "Targetmu",
+  "Steps a day": "Langkah per hari",
+  "Sleep a night": "Tidur per malam",
+  "Your own numbers. Leave a field empty to clear it.": "Angkamu sendiri. Kosongkan kolom untuk menghapusnya.",
 };

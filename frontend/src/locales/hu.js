@@ -6124,4 +6124,8 @@ export default {
   "Longest distance": "Leghosszabb táv",
   "Longest duration": "Leghosszabb időtartam",
   "Best pace": "Legjobb tempó",
+  "Your targets": "Céljaid",
+  "Steps a day": "Lépés naponta",
+  "Sleep a night": "Alvás éjszakánként",
+  "Your own numbers. Leave a field empty to clear it.": "A saját számaid. Hagyj üresen egy mezőt a törléséhez.",
 }

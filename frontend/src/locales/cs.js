@@ -6087,4 +6087,8 @@ export default {
   "Longest distance": "Nejdelší vzdálenost",
   "Longest duration": "Nejdelší čas",
   "Best pace": "Nejlepší tempo",
+  "Your targets": "Tvoje cíle",
+  "Steps a day": "Kroků za den",
+  "Sleep a night": "Spánku za noc",
+  "Your own numbers. Leave a field empty to clear it.": "Tvoje vlastní čísla. Když pole necháš prázdné, cíl se smaže.",
 }

@@ -6121,4 +6121,8 @@ export default {
   "Longest distance": "सबसे लंबी दूरी",
   "Longest duration": "सबसे लंबी अवधि",
   "Best pace": "सबसे अच्छी पेस",
+  "Your targets": "आपके लक्ष्य",
+  "Steps a day": "प्रतिदिन कदम",
+  "Sleep a night": "प्रति रात नींद",
+  "Your own numbers. Leave a field empty to clear it.": "आपकी अपनी संख्याएँ। किसी फ़ील्ड को हटाने के लिए उसे खाली छोड़ दें।",
 }

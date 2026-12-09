@@ -6125,4 +6125,8 @@ export default {
   "Longest distance": "Самая длинная дистанция",
   "Longest duration": "Самое долгое время",
   "Best pace": "Лучший темп",
+  "Your targets": "Ваши цели",
+  "Steps a day": "Шагов в день",
+  "Sleep a night": "Сна за ночь",
+  "Your own numbers. Leave a field empty to clear it.": "Ваши собственные числа. Оставьте поле пустым, чтобы очистить его.",
 }

@@ -6200,4 +6200,8 @@ export default {
   "Longest distance": "সবচেয়ে বেশি দূরত্ব",
   "Longest duration": "সবচেয়ে লম্বা সময়",
   "Best pace": "সেরা পেস",
+  "Your targets": "আপনার লক্ষ্য",
+  "Steps a day": "দিনে পদক্ষেপ",
+  "Sleep a night": "রাতে ঘুম",
+  "Your own numbers. Leave a field empty to clear it.": "আপনার নিজের সংখ্যা। কোনো ঘর মুছতে সেটি ফাঁকা রাখুন।",
 }

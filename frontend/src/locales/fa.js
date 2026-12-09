@@ -6087,4 +6087,8 @@ export default {
   "Longest distance": "طولانی‌ترین مسافت",
   "Longest duration": "طولانی‌ترین مدت",
   "Best pace": "بهترین پیس",
+  "Your targets": "اهداف شما",
+  "Steps a day": "گام در روز",
+  "Sleep a night": "خواب در شب",
+  "Your own numbers. Leave a field empty to clear it.": "اعداد خودتان. برای پاک کردن، فیلد را خالی بگذارید.",
 }

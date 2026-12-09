@@ -6132,4 +6132,8 @@ export default {
   "Longest distance": "ระยะทางไกลที่สุด",
   "Longest duration": "ระยะเวลานานที่สุด",
   "Best pace": "เพซดีที่สุด",
+  "Your targets": "เป้าหมายของคุณ",
+  "Steps a day": "ก้าวต่อวัน",
+  "Sleep a night": "การนอนต่อคืน",
+  "Your own numbers. Leave a field empty to clear it.": "ตัวเลขของคุณเอง เว้นช่องว่างไว้เพื่อลบ",
 }

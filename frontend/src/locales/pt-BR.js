@@ -4614,5 +4614,9 @@ export const PT_BR_OVERRIDES = {
   "Longest distance": "Maior distância",
   "Longest duration": "Maior duração",
   "Best pace": "Melhor ritmo",
+  "Your targets": "Suas metas",
+  "Steps a day": "Passos por dia",
+  "Sleep a night": "Sono por noite",
+  "Your own numbers. Leave a field empty to clear it.": "Seus próprios números. Deixe um campo vazio para limpá-lo.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }
