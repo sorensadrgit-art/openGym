@@ -61,7 +61,10 @@ export function exerciseHistory(S, exId, { limit = HISTORY_SESSIONS } = {}) {
   const empty = { mode: modeOf({ id: exId }), metric: 'weight', best: 0, prId: null, total: 0, sessions: [], points: [], e1rmPoints: [] }
   if (!logged.length) return empty
 
-  const mode = logged[logged.length - 1].mode
+  // The mode and the metric are main work's: a session that had the exercise only in a block
+  // (N19) is listed, but a timed cool-down after rep work does not turn the history into seconds.
+  const main = logged.filter(l => !l.prep)
+  const mode = (main.length ? main : logged).at(-1).mode
   const repsOnly = mode === 'reps' && !logged.some(l => l.mode === 'reps' && bestWeightForEntry(l.en) > 0)
   const metric = mode === 'cardio' ? 'min' : mode === 'time' ? 'sec' : mode === 'distance' ? 'm' : repsOnly ? 'reps' : 'weight'
   const valueOf = ({ en, rows }) => {

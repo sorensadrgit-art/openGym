@@ -38,6 +38,19 @@ function state() {
 }
 
 describe('merging an exercise into another (#656)', () => {
+  test('a routine variant (N21) is redirected like the routine itself, backups and all', () => {
+    const S = state()
+    registerCustom(S.customEx)
+    S.routines.push({ id: 'r9', name: 'Push', ex: [{ id: SQUAT, sets: 3 }],
+      variants: [{ id: 'vb', name: 'B', ex: [{ id: CUSTOM, sets: 4, subs: [SQUAT] }, { id: SQUAT, sets: 2, subs: [CUSTOM], subCfg: { [CUSTOM]: { sets: 5 } } }] }] })
+    expect(mergePreview(S, CUSTOM, BENCH).routines).toBe(2)
+    mergeExercise(S, CUSTOM, BENCH, { now: 1000 })
+    const b = S.routines.find(r => r.id === 'r9').variants[0]
+    expect(b.ex[0]).toMatchObject({ id: BENCH, sets: 4, subs: [SQUAT] })
+    expect(b.ex[1]).toMatchObject({ id: SQUAT, subs: [BENCH], subCfg: { [BENCH]: { sets: 5 } } })
+    expect(JSON.stringify(S.routines)).not.toContain(CUSTOM)
+  })
+
   test('the preview counts what moves', () => {
     expect(mergePreview(state(), CUSTOM, BENCH)).toMatchObject({ workouts: 2, sets: 3, routines: 1, programmes: 1, note: true, custom: true })
   })

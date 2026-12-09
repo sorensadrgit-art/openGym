@@ -174,9 +174,11 @@ function planEntry(stored, cfg, routine, { noProg: keptOut = false, day } = {}) 
   const built = applyPrescription(buildSets(st, warmCarry || block || recovery ? { ...rowCfg, warmupSets: 0 } : rowCfg, buildOpts), plan, ramp, floor, isAssisted(cfg))
   const rows = backoffStep ? applyBackoff(built, backoffStep, floor, snap) : built
   // A wave's sets are its own (progression.js wavePrescription): a rest-pause or drop-set plan
-  // would reshape them, and its closing set decides the next training max. "Last set to failure"
-  // only marks a row, so it still applies.
-  const shaped = plan.waveAt && !slot ? applyFailurePlan(rows, cfg) : applyIntensifierPlan(rows, cfg, grid)
+  // would reshape them, and its closing set decides the next training max. So are a stage's
+  // (N14): reshaped, doing every row would still read as a miss. "Last set to failure" only
+  // marks a row, so it still applies.
+  const ownSets = (plan.waveAt || Number.isInteger(plan.stage)) && !slot
+  const shaped = ownSets ? applyFailurePlan(rows, cfg) : applyIntensifierPlan(rows, cfg, grid)
   const sets = warmCarry ? withCarriedWarmups(shaped, warmCarry, modeOf(cfg), cfg, ramp, barFloor(st, cfg.id))
     : block ? withWarmupBlock(st, cfg, shaped, { grid: dropGrid(st, cfg), floor: barFloor(st, cfg.id), unit: st.unit })
       : shaped

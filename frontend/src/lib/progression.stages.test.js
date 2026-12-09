@@ -161,3 +161,16 @@ describe('the stages of one lift', () => {
     expect(out.map(s => `${s.weight}:${s.aims.join(',')}`)).toEqual(['100:3,3,3,3,3', '102.5:3,3,3,3,3', '105:3,3,3,3,3'])
   })
 })
+
+describe('stages and an intensifier', () => {
+  it('a rest-pause or drop-set plan leaves the stage\'s sets as they are, so doing them all is a hit', () => {
+    const rp = { ...cfg, intensifier: { type: 'restpause', totalReps: 8, restSec: 15 } }
+    const r = { id: 'r', name: 'A', ex: [rp] }
+    let st = fresh(r)
+    const first = next(st, r)
+    expect(work(first.sets).map(s => s.r)).toEqual([3, 3, 3, 3, 3])
+    st = train(st, [], r).st
+    // Every row done: the weight goes up at the same stage.
+    expect(shape(next(st, r))).toEqual({ weight: 102.5, reps: [3, 3, 3, 3, 3] })
+  })
+})
