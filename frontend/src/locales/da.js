@@ -6152,4 +6152,5 @@ export default {
   "FitoTrack or another app sends each finished run here by itself.": "FitoTrack eller en anden app sender selv hver færdig tur hertil.",
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "GPX-, TCX- og FIT-filer, gemt på din server, til en af dine enheder henter dem.",
   "The address can only add files, it cannot read anything.": "Adressen kan kun tilføje filer, den kan ikke læse noget.",
+  "Distance (optional)": "Distance (valgfri)",
 }

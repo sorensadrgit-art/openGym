@@ -86,7 +86,8 @@ uploads at once; files already waiting stay on disk until the 30-day sweep remov
 
 - **Account deletion** removes `DATA_DIR/inbox/<id>/` with the rest of the account.
 - **Reset everything** deletes the waiting files (`POST /api/inbox/clear`) so they cannot bring
-  back runs the person just wiped; the address itself stays.
+  back runs the person just wiped; the address itself stays. A check already running when the
+  profile is reset (its `resetAt` moves) stops and saves nothing it fetched.
 - **Export**: waiting files are not part of a profile's JSON export; they are not profile data
   until a device has imported them, which is minutes on an open app. The server's `data/` backup
   holds them (`data/inbox/`), and `api/scripts/data-manifest.mjs` counts them with the rest

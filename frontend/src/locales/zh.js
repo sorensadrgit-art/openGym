@@ -6212,4 +6212,5 @@ export default {
   "FitoTrack or another app sends each finished run here by itself.": "FitoTrack 或其他应用会自动把每次完成的训练发送到这里。",
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "GPX、TCX 和 FIT 文件，保存在你的服务器上，直到你的某台设备把它们取走。",
   "The address can only add files, it cannot read anything.": "这个地址只能添加文件，不能读取任何内容。",
+  "Distance (optional)": "距离（可选）",
 }

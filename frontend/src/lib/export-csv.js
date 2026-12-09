@@ -22,11 +22,14 @@ import { workoutDay } from './history.js'
 import { setNoteOf } from './set-notes.js'
 import { setTagCell } from './set-tags.js'
 import { hasLevel } from './incline.js'
+import { gearOf, gearIdOf } from './gear.js'
 
 export const WORKOUT_COLUMNS = [
   'date', 'start_time', 'end_time', 'workout', 'workout_note', 'exercise', 'exercise_id', 'body_part',
   'superset_id', 'set', 'set_type', 'side', 'weight', 'unit', 'reps', 'rpe', 'rir', 'distance_km',
   'seconds', 'incline', 'resistance_level', 'note', 'set_note', 'tempo', 'bands', 'set_color',
+  // New columns go on the end: another app's importer that reads by position keeps working.
+  'gear',
 ]
 
 /** One CSV field, RFC 4180: quoted when it holds a comma, a quote or a line break. */
@@ -92,8 +95,12 @@ function exerciseFor(S, id) {
 export function workoutRows(S, { from = null, to = null } = {}) {
   const unit = S.unit === 'lb' ? 'lb' : 'kg'
   const rows = []
+  // The shoes or kit a workout was linked to (R13, lib/gear.js), by name on each of its rows, as
+  // the workout's name is; a link to gear removed since names nothing. Our importer leaves it.
+  const gearName = new Map(gearOf(S).map(g => [g.id, g.name]))
   for (const w of workoutsIn(S, from, to)) {
     const day = workoutDay(w)
+    const gear = gearName.get(gearIdOf(w.gear)) || ''
     // Superset tags are random ids; in a spreadsheet 1, 2, 3 per workout reads better and says the same.
     const groups = new Map()
     const head = [day, stamp(w.start), w.end > w.start ? stamp(w.end) : '', w.name || '', w.note || '']
@@ -108,7 +115,7 @@ export function workoutRows(S, { from = null, to = null } = {}) {
       // The bands a set was done with (lib/bands.js), by name: "Red + Yellow"; blank without any.
       // The set's colour tag (lib/set-tags.js) on every row of that set, drops and sides too.
       let tagNow = ''
-      const push = (cells, setNote = '', tempo = '', bands = '') => { rows.push([...head, ...exCells, ...cells, noteLeft, setNote, tempo, bands, tagNow]); noteLeft = '' }
+      const push = (cells, setNote = '', tempo = '', bands = '') => { rows.push([...head, ...exCells, ...cells, noteLeft, setNote, tempo, bands, tagNow, gear]); noteLeft = '' }
       const cardio = s => !(s.r > 0) && (s.min > 0 || s.speed > 0)
       // A mobility or cool-down block's sets (N19) go out as warm-ups: the one set type every
       // importer (ours, Strong, Hevy) keeps out of volume and records, which is what they are here.

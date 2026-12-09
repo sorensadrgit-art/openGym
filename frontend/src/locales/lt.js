@@ -6203,4 +6203,5 @@ export default {
   "FitoTrack or another app sends each finished run here by itself.": "FitoTrack ar kita programėlė pati siunčia čia kiekvieną baigtą treniruotę.",
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "GPX, TCX ir FIT failai, laikomi Jūsų serveryje, kol juos paima vienas iš Jūsų įrenginių.",
   "The address can only add files, it cannot read anything.": "Adresas gali tik pridėti failus, nieko perskaityti negali.",
+  "Distance (optional)": "Atstumas (nebūtina)",
 }

@@ -35,6 +35,12 @@ const told = new Set()     // unreadable ids already mentioned in a toast
 let running = null
 
 const userId = () => useStore.getState().user?.id ?? null
+// Reset everything (store resetEverything) gives the profile a new `resetAt`, here or, through
+// sync, from another device. A check that began before it must not save what it fetched into the
+// fresh profile: it would put back runs the person just wiped (and the server's waiting files are
+// cleared by the same reset, Settings.jsx clearMediaAfterReset). So a check is bound to the reset
+// stamp it began under, and to the account; when either moves on, the check stops.
+const resetMark = () => Number(useStore.getState().S?.resetAt) || 0
 
 function saveRecords(records) {
   let res = null
@@ -42,7 +48,7 @@ function saveRecords(records) {
   if (!res) return { ok: false, n: 0 }
   if (res.local && !saveLocalVitals(res.local)) return { ok: false, n: 0 }
   const n = (res.activities || 0) + (res.workouts || 0) + (res.weights || 0) + (res.measurements || 0) + (res.vitals || 0)
-  return { ok: true, n }
+  return { ok: true, n, usable: res.usable }
 }
 
 // Whether what this device holds has reached the server: only then may the files go.
@@ -68,16 +74,22 @@ export function checkInbox({ force = false, now = Date.now() } = {}) {
     emit({ account, files: null, unreadable: [], error: null, last: 0 })
   }
   if (!needsCheck(status.last, now, { force })) return Promise.resolve(null)
+  const mark = resetMark()
+  // The account this check belongs to while it is still current, else none.
+  const current = () => (resetMark() === mark ? userId() : null)
+  // Abandoned by a reset: what it knew of the waiting files is gone, the next look starts afresh.
+  const dropped = () => { emit({ files: null, unreadable: [], last: 0 }); return null }
   running = (async () => {
     emit({ busy: true, error: null })
     try {
       const view = await getInbox()
       if (userId() !== account) return null
+      if (current() !== account) return dropped()
       const files = Array.isArray(view?.files) ? view.files : []
       const unit = useStore.getState().S?.unit === 'lb' ? 'lb' : 'kg'
       const res = await collectInbox(files, {
         account,
-        currentAccount: userId,
+        currentAccount: current,
         fetchFile: f => apiBlob('/api/inbox/files/' + f.id, { expectSize: f.size, headers: forAccount(account) }),
         readFile: (blob, f) => readHealthFile(inboxFile(blob, f.kind), { unit }),
         save: saveRecords,
@@ -86,6 +98,7 @@ export function checkInbox({ force = false, now = Date.now() } = {}) {
         skip,
       })
       if (userId() !== account) return null
+      if (current() !== account) return dropped()
       const gone = new Set(res.collected)
       emit({ files: files.filter(f => !gone.has(f.id)), unreadable: res.unreadable, last: Date.now() })
       const toast = useUI.getState().toast

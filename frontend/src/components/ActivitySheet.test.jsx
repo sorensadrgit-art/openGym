@@ -24,7 +24,8 @@ vi.mock('../store/useUI.js', () => {
   useUI.getState = snap
   return { useUI }
 })
-import { activitySheet } from './ActivitySheet.jsx'
+import { activitySheet, ActivityRow } from './ActivitySheet.jsx'
+import { gearTotals } from '../lib/gear-totals.js'
 
 const LAPS = [{ o: 0, s: 300, m: 1000, hr: 150 }, { o: 300, s: 290, m: 1000, hr: 156 }, { o: 590, s: 120, m: 400 }]
 const imported = (extra = {}) => ({ d: '2026-11-10', sport: 'run', min: 12, km: 2.4, at: Date.parse('2026-11-10T07:00:00Z'), title: 'Morning run', via: 'fit', src: 'import', _ts: 5, ...extra })
@@ -75,5 +76,78 @@ describe('the laps of an imported run (R12)', () => {
     })
     await act(async () => [...host.querySelectorAll('button')].find(b => b.textContent.includes('Save')).click())
     expect(mocks.S.activities.i1).toMatchObject({ note: 'windy', laps: LAPS })
+  })
+})
+
+describe('one rule for every activity distance', () => {
+  it('a profile in pounds that chose km/h sees km in the History row, as in the laps table', async () => {
+    mocks.S = { ...mocks.S, unit: 'lb', speedUnit: 'kmh' }
+    await act(async () => root.render(<ActivityRow a={{ id: 'i1', ...imported({ km: 10 }) }} />))
+    expect(host.querySelector('.act-row .ss').textContent).toContain('10 km')
+    await open('i1')
+    expect(cells(host.querySelectorAll('table.act-laps tr')[1])).toContain('1 km')
+  })
+  it('miles in both with mph', async () => {
+    mocks.S = { ...mocks.S, unit: 'kg', speedUnit: 'mph' }
+    await act(async () => root.render(<ActivityRow a={{ id: 'i1', ...imported({ km: 10 }) }} />))
+    expect(host.querySelector('.act-row .ss').textContent).toContain('6.2 mi')
+  })
+})
+
+describe('a distance typed by hand (R13 gap)', () => {
+  const distField = () => [...host.querySelectorAll('.stp-w')].find(w => w.querySelector('.stp-l').textContent === 'Distance (optional)')?.querySelector('input') || null
+  const setValue = (input, v) => act(() => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, v); input.dispatchEvent(new Event('input', { bubbles: true })) })
+  const tap = async text => act(async () => [...host.querySelectorAll('button')].find(b => b.textContent.trim() === text).click())
+  const saved = () => Object.entries(mocks.S.activities).find(([id]) => id.startsWith('m'))?.[1]
+
+  it('a run logged by hand keeps its distance in km, and its gear counts it', async () => {
+    mocks.S.gear = { g1: { name: 'Pegasus', kind: 'shoes', sport: 'run', _ts: 1 } }
+    await open(null)
+    expect(distField()).toBeTruthy()
+    await setValue(distField(), '5')
+    await tap('Save')
+    expect(saved()).toMatchObject({ sport: 'run', km: 5, gear: 'g1', src: 'manual' })
+    expect(gearTotals(mocks.S).g1.km).toBe(5)
+  })
+
+  it('in the profile\'s distance unit: miles typed, km stored', async () => {
+    mocks.S.speedUnit = 'mph'
+    await open(null)
+    expect(distField().closest('.stp').textContent).toContain('mi')
+    await setValue(distField(), '3.1')
+    await tap('Save')
+    expect(saved().km).toBeCloseTo(4.99, 2)
+  })
+
+  it('no distance field for a sport that does not cover ground, and none saved', async () => {
+    await open(null)
+    await setValue(distField(), '5')
+    await tap('Yoga & pilates')
+    expect(distField()).toBe(null)
+    await tap('Save')
+    expect(saved()).toMatchObject({ sport: 'yoga' })
+    expect('km' in saved()).toBe(false)
+  })
+
+  it('left empty, a run has no distance', async () => {
+    await open(null)
+    await tap('Save')
+    expect('km' in saved()).toBe(false)
+  })
+
+  it('editing an imported run keeps its own distance and laps to the metre, in miles too', async () => {
+    mocks.S.unit = 'lb'
+    mocks.S.activities.i1 = imported({ laps: LAPS, km: 2.437 })
+    await open('i1')
+    expect(distField().value).toBe('1.52')
+    await tap('Save')
+    expect(mocks.S.activities.i1).toMatchObject({ km: 2.44, laps: LAPS })
+  })
+
+  it('an imported run\'s distance can still be corrected', async () => {
+    await open('i1')
+    await setValue(distField(), '2.6')
+    await tap('Save')
+    expect(mocks.S.activities.i1).toMatchObject({ km: 2.6, laps: LAPS })
   })
 })

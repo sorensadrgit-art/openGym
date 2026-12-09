@@ -6212,4 +6212,5 @@ export default {
   "FitoTrack or another app sends each finished run here by itself.": "FitoTrack이나 다른 앱이 끝난 운동을 하나씩 알아서 여기로 보냅니다.",
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "GPX, TCX, FIT 파일을 기기 중 하나가 가져갈 때까지 서버에 보관합니다.",
   "The address can only add files, it cannot read anything.": "이 주소는 파일을 추가만 할 수 있고, 아무것도 읽을 수 없습니다.",
+  "Distance (optional)": "거리 (선택)",
 }

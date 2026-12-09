@@ -165,13 +165,16 @@ export function previewRecords(S, records, { local = null } = {}) {
 
 /**
  * The records written into S (mutated). Returns how many of each came in:
- * { activities, workouts, weights, measurements, vitals, local } — `local` the device-only vitals
- * map, with this import's days in it, when S.vitalsLocal is on (else the map passed in).
+ * { activities, workouts, weights, measurements, vitals, local, usable } — `local` the device-only
+ * vitals map, with this import's days in it, when S.vitalsLocal is on (else the map passed in);
+ * `usable` how many records it could read at all, new or already here. 0 means nothing in it
+ * could be kept (a 20-second track is no session), which is not the same as all of it being here
+ * already: the upload address (lib/activity-inbox.js) keeps such a file for the person to see.
  */
 export function importRecords(S, records, { now = Date.now(), local = null } = {}) {
   const clean = (Array.isArray(records) ? records : []).map(cleanRecord).filter(Boolean)
   const of = kind => clean.filter(r => r.kind === kind)
-  const res = { activities: 0, workouts: 0, weights: 0, measurements: 0, vitals: 0, local }
+  const res = { activities: 0, workouts: 0, weights: 0, measurements: 0, vitals: 0, local, usable: clean.length }
   const seen = sessionTimes(S)
 
   const body = mergeImport(S, {

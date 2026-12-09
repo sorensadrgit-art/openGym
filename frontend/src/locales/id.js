@@ -6177,4 +6177,5 @@ export default {
   "FitoTrack or another app sends each finished run here by itself.": "FitoTrack atau aplikasi lain mengirim setiap latihan yang selesai ke sini dengan sendirinya.",
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "File GPX, TCX, dan FIT, disimpan di servermu sampai salah satu perangkatmu mengambilnya.",
   "The address can only add files, it cannot read anything.": "Alamat ini hanya bisa menambah file, tidak bisa membaca apa pun.",
+  "Distance (optional)": "Jarak (opsional)",
 };

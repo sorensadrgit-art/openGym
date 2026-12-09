@@ -181,3 +181,13 @@ describe('report and workout printouts', () => {
     expect(lineChartSVG([])).toBe('')
   })
 })
+
+describe('the report\'s runs, rides and matches', () => {
+  const withRun = extra => ({ ...state(), activities: { a1: { d: '2026-10-07', sport: 'run', min: 50, km: 10, src: 'manual' } }, ...extra })
+  it('shows their distance in the profile\'s distance unit, not by the weight unit alone', () => {
+    expect(reportPrintHTML(withRun({ unit: 'lb', speedUnit: 'kmh' }), { range: '4w', today: TODAY })).toContain('10 km')
+    const mi = reportPrintHTML(withRun({ unit: 'kg', speedUnit: 'mph' }), { range: '4w', today: TODAY })
+    expect(mi).toContain('6.2 mi')
+    expect(mi).not.toContain('10 km')
+  })
+})
