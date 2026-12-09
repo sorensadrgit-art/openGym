@@ -41,8 +41,8 @@ export default function LogFromText({ onPick, onContinue }) {
         <div className="small ltx-sets">{setsText(it, unit)}</div>
         {it.note && <div className="small dim">{t('Note')}: {it.note}</div>}
       </>
-      case 'nomatch': return <><div className="small ltx-out">{t('No exercise matched “{0}”. Choose one or it’s left out.', it.name)}</div>{chooseButton(it, t('Choose exercise'))}</>
-      case 'several': return <><div className="small ltx-out">{t('More than one exercise matches “{0}”. Choose one or it’s left out.', it.name)}</div>{chooseButton(it, t('Choose exercise'))}</>
+      case 'nomatch': return <><div className="small ltx-out">{t('No exercise matched “{0}”. Choose one or it’s left out.', it.name)}</div>{chooseButton(it, t('Choose exercise'))}{it.note && <div className="small dim">{t('Note')}: {it.note}</div>}</>
+      case 'several': return <><div className="small ltx-out">{t('More than one exercise matches “{0}”. Choose one or it’s left out.', it.name)}</div>{chooseButton(it, t('Choose exercise'))}{it.note && <div className="small dim">{t('Note')}: {it.note}</div>}</>
       case 'badsets': return <>
         <div className="ltx-ex"><b>{exName(it.id)}</b>{chooseButton(it, t('Change'))}</div>
         <div className="small ltx-out">{it.bodyweight ? t('Not understood. Try 12, or +10x8x3 with added weight.') : t('Not understood. Try 100x5 or 100x5x3.')}</div>

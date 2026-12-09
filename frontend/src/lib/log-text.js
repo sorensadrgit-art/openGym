@@ -409,7 +409,7 @@ function resolveItem(S, raw, { picks, to }) {
   const p = picks && Object.hasOwn(picks, raw.at) ? picks[raw.at] : null
   const pick = typeof p === 'string' ? p : p && p.name === raw.name ? p.id : null
   const hit = knownId(S, pick) ? { id: pick, picked: true } : matchExerciseName(S, raw.name)
-  if (!hit.id) return { ...base, kind: hit.several ? 'several' : 'nomatch', candidates: hit.candidates || [] }
+  if (!hit.id) return { ...base, kind: hit.several ? 'several' : 'nomatch', candidates: hit.candidates || [], ...(note ? { note } : {}) }
   const id = hit.id
   const bodyweight = bodyweightOf(S, id)
   const known = { ...base, id, bodyweight, ...(hit.picked ? { picked: true } : {}), ...(note ? { note } : {}) }

@@ -8,7 +8,12 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
 ([OPENGYM_FEATURE_INTEGRATION_ROADMAP.md](../roadmap/OPENGYM_FEATURE_INTEGRATION_ROADMAP.md)) is built:
 round 1 (O1 to O14) and round 2 (N1 to N23). What is left there is acceptance with real files and owner
 decisions, listed below. Round 3 ([ROUND3_OPPORTUNITY_RANKING.md](../research/ROUND3_OPPORTUNITY_RANKING.md)): phases 12
-and 13 are built (#241, merged); phase 14 is built (#242, merged); phase 15 (R12, R13, R14) is built and waits for review; R11 waits for D19.
+and 13 are built (#241, merged); phase 14 is built (#242, merged); phase 15 (R12, R13, R14) and the wrap-up fixes are built and wait for review (#244); R11 waits for D19.
+
+**The full map of what the app does and what is left is [CAPABILITIES.md](../CAPABILITIES.md)** (2026-12-09). Its
+section 4 is the current to-do list: open agent gaps, owner decisions, acceptance with real files and devices,
+release and people tasks. The round 3 browser check is
+[evidence/2026-12-09-round3-browser-acceptance.md](evidence/2026-12-09-round3-browser-acceptance.md).
 
 **Merged from 2026-12-06 to 2026-12-09** (one line per group; the roadmap's tables say where each item lives)
 - #204, #207, #208: the research behind the roadmap (feature inventory; repository, dataset, licence and
@@ -50,7 +55,8 @@ and 13 are built (#241, merged); phase 14 is built (#242, merged); phase 15 (R12
 - No deployment is recorded after 2026-12-06 (`docs/deployment/ROLLBACK.md`): the hosted API runs #201, the MCP
   service #203 and the web app #206. Nothing from #207 on is live.
 
-**Remaining, agent-executable:** none on the roadmap. Round 3's R11 (common mistakes) waits for D19.
+**Remaining, agent-executable:** none on the roadmap; the small gaps left after the wrap-up are in
+[CAPABILITIES.md](../CAPABILITIES.md) section 4a. Round 3's R11 (common mistakes) waits for D19.
 
 **Remaining, owner-gated**
 - Real files to accept the importers: a Flex `graphs.csv` and a Garmin strength `.fit` (D5, for O8 and O9); a

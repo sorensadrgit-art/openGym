@@ -7,9 +7,9 @@ which was written before rounds 1 to 3 of the feature roadmap were built.
 | | |
 |---|---|
 | Written | 2026-12-09 |
-| Commit | `6f9895d3c` (round 3 phases 12 to 15 merged on the working branch) |
+| Commit | `6f9895d3c` for the capability map; section 4 and the appendix updated after the wrap-up fixes on the same branch (PR #244) |
 | Method | Every capability below was looked up in the code at that commit; the file named is where it lives. Counts come from commands run on that tree (listed in the appendix). Where a doc claims something the code does not show, section 6 says so. |
-| Not looked at | The running app, the hosted deployment, real phones, the exercise media themselves (they are never opened or fed to an AI tool). |
+| Not looked at | The hosted deployment, real phones, browsers other than Chromium, the exercise media themselves (they are never opened or fed to an AI tool). A headless Chromium check of the round 3 screens against a local API is in [next/evidence/2026-12-09-round3-browser-acceptance.md](next/evidence/2026-12-09-round3-browser-acceptance.md). |
 
 Paths that start with `lib/`, `components/`, `views/`, `store/` or `content/` are under
 `frontend/src/`. Paths that start with `api/`, `mcp/`, `catalogue/`, `scripts/` or `docs/` are
@@ -289,7 +289,7 @@ the connector sign-in). See `mcp/README.md` and [MCP_REMOTE.md](MCP_REMOTE.md).
 
 | What | Where it lives | Status |
 |---|---|---|
-| 26 languages: English plus 25 locale packs (ar, bn, cs, da, de, es, fa, fr, hi, hu, id, it, ko, lt, pl, pt, pt-BR, ru, sv, th, tr, uk, vi, zh, zh-TW), 6,134 keys each, in sync | `locales/`, `lib/i18n.js`, `lib/i18n-core.js`, `frontend/scripts/check-locales.mjs` | Built |
+| 26 languages: English plus 25 locale packs (ar, bn, cs, da, de, es, fa, fr, hi, hu, id, it, ko, lt, pl, pt, pt-BR, ru, sv, th, tr, uk, vi, zh, zh-TW), 6,136 keys each, in sync | `locales/`, `lib/i18n.js`, `lib/i18n-core.js`, `frontend/scripts/check-locales.mjs` | Built |
 | pt-BR inherits from pt, with a fingerprint check | `frontend/scripts/pt-br-inheritance-fingerprint.mjs` | Built |
 | Right-to-left (Arabic, Persian) | `lib/bidi.js` | Built |
 | Native-speaker review of machine-translated strings | `docs/next/NEXT-STEPS.md` section 3, task 7 | Owner-gated (people task) |
@@ -345,10 +345,10 @@ the connector sign-in). See `mcp/README.md` and [MCP_REMOTE.md](MCP_REMOTE.md).
 
 | Gate | Where | Result at `6f9895d3c` |
 |---|---|---|
-| Frontend unit and component tests (Vitest) | `cd frontend && npx vitest run --maxWorkers=2` | 969 files, 10,953 tests passed, 0 failed (636 s) |
-| API tests (`node --test`) | `cd api && npm test` | 1,544 tests: 1,541 passed, 0 failed, 3 skipped |
+| Frontend unit and component tests (Vitest) | `cd frontend && npx vitest run` | 970 files, 11,000 tests passed, 0 failed |
+| API tests (`node --test`) | `cd api && npm test` | 1,555 tests: 1,552 passed, 0 failed, 3 skipped |
 | MCP tests | `cd mcp && npm test` | 13 files, 202 tests: 201 passed, 1 skipped |
-| Locale packs in sync | `node scripts/check-locales.mjs` | 25 packs, 6,134 keys each |
+| Locale packs in sync | `node scripts/check-locales.mjs` | 25 packs, 6,136 keys each |
 | Route table equals the OpenAPI spec | `api/test/openapi-routes.test.js` | 171 operations on 158 paths (103 POST, 59 GET, 5 DELETE, 3 PUT, 1 PATCH) |
 | Safari 15.5 bundle syntax guard | `frontend/scripts/check-bundle-syntax.test.mjs` | in the unit suite |
 | CI (`.github/workflows/test.yml`) | jobs `frontend`, `ui-layout`, `e2e` (4 shards, Chromium, Pixel and iPhone WebKit, two Cloud projects), `api`, `mcp`, `catalogue` (validation, generated files, 180 px media, `replacedBy`, levels, text source), `routines`, `images` (builds and boots every image), `nodered`, `report`, gate `tests-ok` | not run for this document |
@@ -461,27 +461,41 @@ coding agent can do it alone and open a draft PR; "owner" means only the owner c
 
 ### 4a. Agent-executable work
 
-#### Being fixed in the wrap-up (verify before relying on this)
+#### Fixed in the wrap-up (2026-12-09)
 
-Other agents are fixing these on the branch while this document is written. Check the branch
-before you start any of them.
+Each was confirmed in the code first, then fixed with a test that failed before the change. The
+browser check is [next/evidence/2026-12-09-round3-browser-acceptance.md](next/evidence/2026-12-09-round3-browser-acceptance.md).
 
-| What | Why it matters | Where | Who, size |
-|---|---|---|---|
-| Records of left-out exercises still show on the share card, the trainer views and the admin views | R10 promises an excluded exercise is not a record; PR ids stored on older workouts are read back as they were | `lib/stats-exclude.js`, `components/ShareCard.jsx`, `views/Trainer.jsx`, `views/Admin.jsx` | agent, S |
-| The facts line in "Log from text" | The preview's summary line must match what will be saved | `components/LogFromText.jsx`, `lib/log-text.js` | agent, S |
-| A date-only CSV import gets a made-up 18:00 start and is counted in "When you train" | The time-of-day chart shows hours nobody trained | `lib/import-csv.js`, `lib/time-of-day.js` | agent, S |
-| Activity distance unit mismatch | A distance shown or stored in the wrong unit misleads totals and gear life | `lib/activities.js`, `components/ActivitySheet.jsx`, `lib/distance.js` | agent, S |
-| A hand-entered activity has no distance | Gear life and distance goals cannot count it | `components/ActivitySheet.jsx`, `lib/activities.js` | agent, S |
-| No gear column in the CSV export | The export is meant to read back everything a person logged | `lib/export-csv.js` | agent, S |
-| A race when the upload address is reset | A file could be collected for an address that no longer exists, or a new address's files lost | `api/inbox.js`, `api/inbox-routes.js`, `lib/activity-inbox-run.js` | agent, S |
-| Target forms reset by a sync while typing | Food targets (and the same pattern in steps and sleep) lose what is being typed | `components/nutrition/FoodTargets.jsx`, `components/DailyFormCard.jsx` | agent, S |
-| The Coach's "today" is the server's UTC date | Programme weeks by sessions and Coach context can be a day off near midnight | `api/coach/core/programme-week.js`, `api/coach/core/context.js` | agent, S |
+| What was wrong | What changed | Where |
+|---|---|---|
+| Records of left-out exercises still showed on the share and workout cards, the printed workout, Coach insights and debrief, the trainer and admin views, webhooks and the finish summary of a backfilled workout | Every reader of stored `w.prs` skips an exercise left out of statistics; the live Workout card shows "Left out of statistics" | `lib/workout-card.js`, `lib/share-card.js`, `lib/report-print.js`, `lib/coach-insights.js`, `lib/coach-demo.js`, `sheets.jsx`, `views/Admin.jsx`, `views/Workout.jsx`, `api/trainers/projections.js`, `api/integrations/events.js` |
+| "Log from text" read Copy as text's facts line back as "Left out." | The facts line under the heading is recognised and dropped, in any language | `lib/log-text.js` |
+| A note under an exercise name that matched nothing vanished from the preview | The note is kept on the item, shown, and saved once an exercise is picked | `lib/log-text.js`, `components/LogFromText.jsx` |
+| A date-only CSV import got a made-up 18:00 start counted in "When you train" and Wrapped | Such workouts carry `noClock: true`; time-of-day views skip them; a real start clears it | `lib/import-csv.js`, `lib/time-of-day.js`, `lib/wrapped.js`, `lib/workout-date.js` |
+| Activity distances followed the weight unit, so km and miles could share a screen | History, the PDF report and the month story use the distance unit rule | `lib/activities.js` (`fmtActivityDist`), `components/ActivitySheet.jsx`, `lib/report.js`, `lib/month-story.js` |
+| A hand-entered run, ride, swim, hike, row or ski had no distance | Optional distance field, stored in km; gear totals count it | `components/ActivitySheet.jsx`, `lib/cardio-goals.js` |
+| The workout CSV export had no gear | A trailing `gear` column; the importer ignores it | `lib/export-csv.js` |
+| An inbox check could save files after the upload address was reset or the account switched | The check stops when the reset stamp or the account changes, also right after a file is read | `lib/activity-inbox.js`, `lib/activity-inbox-run.js` |
+| A file whose records were all rejected (a 20 s GPX) was deleted without a word | `importRecords` reports `usable`; such a file stays for the "needs attention" flow | `lib/health-records.js`, `lib/activity-inbox-run.js` |
+| Under `BASE_PATH` the upload address and the calendar feed address left out the prefix | Both are built from `ORIGIN` plus `BASE_PATH`, the path nginx forwards | `api/server.js` (`WEB_APP`, `calUrl`) |
+| A sync reset the food, step and sleep target fields while they were typed in | Per-field drafts keep what is being typed; month/year goals and gear were already safe (tests added) | `lib/use-draft-fields.js`, `components/nutrition/FoodTargets.jsx`, `components/DailyFormCard.jsx` |
+| The Coach dated everything by the server's UTC day | Each Coach request sends the device's date; the server takes it when it is a real date within two days of its own | `lib/coach-api.js`, `api/coach/core/payload.js` (`deviceDate`), `api/coach/routes.js`, `api/openapi.yaml` |
+| "Imported 1 new entries." | A plural-aware toast with ru, uk and pl forms | `components/HealthImportSheet.jsx`, locales |
+| React warned about two children with key "1" when snow, sleigh and sparkle overlapped in December | Distinct keys | `seasonal/christmas.jsx` |
+| The programme chip read "Week 2 Of 4" | The existing `nocap` class on Programmes, Home and Plan | `views/Programmes.jsx`, `views/Home.jsx`, `views/Plan.jsx` |
 
 #### Other open gaps found
 
 | What | Why it matters | Where | Who, size |
 |---|---|---|---|
+| "Squat 3x8 @ 60kg" is not read in "Log from text"; only weight-first forms such as `60x8x3` are | A common way of writing sets is dropped. The `@` already means RPE, so this needs a rule for a unit after it | `lib/set-shorthand.js`, `lib/log-text.js` | agent, S |
+| A workout copied as text with no name reads back with its date as the name | Small surprise on read-back | `lib/log-text.js` | agent, S |
+| CSV export then import turns a made-up 18:00 into a real start (the JSON backup keeps the mark) | The time-of-day fix does not survive a CSV round trip | `lib/export-csv.js`, `lib/import-csv.js` | agent, S |
+| Stats "Recent workouts" and History count a workout with a left-out exercise differently (10 sets, 0 kg against 15 sets, 2,125 kg) | Two screens disagree; may be intended, owner to say | `views/Stats.jsx` | owner call, then agent S |
+| The "Leave out of statistics" switch sits in the folded "Setup for this exercise" section | Hard to find | `sheets.jsx` (ExerciseDetail) | agent, S |
+| The trainer's key-lift numbers and weekly volume still include left-out exercises | A statistic, not stored records; same promise as R10 | `api/trainers/projections.js` | agent, S |
+| There is no CSV export of activities, so gear on runs is in no CSV | The JSON backup holds it | `lib/export-csv.js` | agent, S |
+| Other addresses built from `ORIGIN` alone (OIDC, library, trainer, integrations, dashboards) were not checked against `BASE_PATH` | The same bug may hide in links those features hand out | `api/server.js` | agent, S |
 | The Coach's prompt does not describe the stages rule (N14), though it knows the id | The Coach can pick a rule it cannot explain | `api/coach/prompts/`, `api/coach/core/system-prompt.js` | agent, S |
 | Laps are not read from Apple Health or Health Connect (R12) | Only FIT and TCX laps show | `lib/apple-health.js`, `lib/health-connect.js` | agent, M (and needs real files) |
 | Gear life is distance only (R13) | Shoes are fine; kit measured in hours is not | `lib/gear.js`, `lib/gear-totals.js` | agent, S (needs an owner yes on the design) |
@@ -517,6 +531,16 @@ From the roadmap's decisions table and the N23 audit. Answered and not listed: D
 | D16 | Replace sports-lib and fit-file-parser with own readers | Done at default (both are dev dependencies only now) | nothing |
 | D17 | Real sample files (running FIT, GPX/TCX with HR, Apple Health, Health Connect, Gadgetbridge) | Synthetic fixtures; acceptance waits | acceptance (4c) |
 | D19 | Who reviews new "common mistakes" text | Not built beyond the 56 draft guides | R11 |
+
+Raised by the browser check (2026-12-09), each with the current behaviour as the default:
+
+| Question | Today |
+|---|---|
+| A programme week counted by sessions ends after any N sessions (5×5 A twice plus B ends the week though C was never done). Should each planned session be needed? | Any N sessions count; the on-screen text reads as if each is needed |
+| Should a left-out exercise still show its rep records and PR badge in its own history? | It does |
+| Should a monthly "Workouts" goal count imported runs? | It does not |
+| Should a run collected from the upload address take its title from the GPX name? | It has no title |
+| Should Stats "Recent workouts" count a left-out exercise's sets, as History does? | Stats leaves them out, History keeps them |
 
 Other owner calls recorded in NEXT-STEPS: whether `scripts/media/make-pack-manifests.mjs` still has a
 use; the media route for any paid build (ADR 0009); a Supabase project, a Stripe account, the price
@@ -585,19 +609,17 @@ users ask; EP15 (rehab) only with a named licensed reviewer.
 
 ## 6. Doc claims the code does not bear out
 
-Found while writing this map. None is a bug in the app; each is a document that has drifted.
+Found while writing this map. None is a bug in the app; each is a document that has drifted. The
+Coach payload path in `docs/AI_COACH.md` and the guide count in NEXT-STEPS were corrected in the wrap-up.
 
 - `CLAUDE.md` says the frontend is "React + Router + Zustand"; `frontend/package.json` has ten runtime
   dependencies (also `three`, `echarts`, `motion`, `@mediapipe/tasks-vision`, `jsqr`, `lean-qr`).
   `sports-lib` and `fit-file-parser` are now dev dependencies only.
 - `CLAUDE.md` puts the pt-BR fingerprint at `scripts/pt-br-inheritance-fingerprint.mjs`; it is at
   `frontend/scripts/pt-br-inheritance-fingerprint.mjs`.
-- `docs/AI_COACH.md` names `api/coach/payload.js`; the file is `api/coach/core/payload.js`. Its
-  "Asking before it goes" paragraph still describes a Coach called "straight from the phone with your
+- `docs/AI_COACH.md`'s "Asking before it goes" paragraph still describes a Coach called "straight from the phone with your
   key"; its own "On the phone" section and ADR 0016 say that path is gone, and the frontend makes no
   provider call.
-- `docs/next/NEXT-STEPS.md` (section 0b and the task list) speaks of 55 draft guides;
-  `content/exercise-guides.js` holds 56, all `draft` (the roadmap's D19 says 56).
 - `ROADMAP.md` (upstream's) still lists as future: merge exercises (#656), per-stack cable weights
   (#671), account recovery (#584), wave progression, AMRAP, mobility and cool-down phases (#57),
   weekly set coefficients (#771), routine variants, distance progression, exercise goals and
@@ -611,17 +633,18 @@ Found while writing this map. None is a bug in the app; each is a document that 
 
 ## 7. Appendix: how the numbers were counted
 
-Run on `6f9895d3c` in a Linux container, Node 22.23.5, with the repository's installed
-`node_modules` (no install).
+Run in a Linux container, Node 22.23.5, with the repository's installed `node_modules` (no install).
+Test counts are from the branch after the wrap-up fixes; the other counts from `6f9895d3c`, which the
+wrap-up did not change except the locale keys.
 
 | Number | Command or source |
 |---|---|
-| Frontend tests | `cd frontend && npx vitest run --maxWorkers=2`: 969 files, 10,953 tests passed, 0 failed |
-| API tests | `cd api && npm test`: 1,544 tests, 1,541 passed, 0 failed, 3 skipped |
+| Frontend tests | `cd frontend && npx vitest run`: 970 files, 11,000 tests passed, 0 failed (one plural test that failed in the full run was fixed and its files rerun) |
+| API tests | `cd api && npm test`: 1,555 tests, 1,552 passed, 0 failed, 3 skipped |
 | MCP tests | `cd mcp && npm test`: 13 files, 202 tests, 201 passed, 1 skipped |
 | API routes | `'METHOD /path':` keys in the nine route files that `api/test/openapi-routes.test.js` reads: 171 unique; `api/openapi.yaml`: 171 operations on 158 paths |
 | MCP tools | `name:` entries in `mcp/src/tools.js` (12), `plan-tools.js` (1), `write-tools.js` (1), `routine-tools.js` (3), `assistant-tools.js` (6) |
-| Locales | `ls frontend/src/locales` (25) and `node scripts/check-locales.mjs` (6,134 keys) |
+| Locales | `ls frontend/src/locales` (25) and `node scripts/check-locales.mjs` (6,136 keys) |
 | Catalogue | `ls catalogue/exercises \| wc -l` (6,554), records with `variantOf` (922), `catalogue/i18n` (22), media folders (6,554 each, counted by name only) |
 | Guides | `EXERCISE_GUIDES` in `content/exercise-guides.js`: 56, all `review: 'draft'` |
 | Progression rules | `POLICIES` in `lib/progression.js`: 14 including `off` |

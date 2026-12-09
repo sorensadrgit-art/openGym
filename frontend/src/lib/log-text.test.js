@@ -71,6 +71,13 @@ describe('what was not understood is said, and nothing is guessed', () => {
     expect(moved.items.map(i => [i.kind, i.id])).toEqual([['exercise', '0043'], ['nomatch', undefined]])
   })
 
+  it('keeps the note under a name that matched nothing, shown until an exercise is picked (browser check)', () => {
+    const r = read('Flibbertigibbet 50x5\n* rest was short\nSquat 100x5')
+    expect(r.items[0]).toMatchObject({ kind: 'nomatch', name: 'Flibbertigibbet', note: 'rest was short' })
+    const picked = read('Flibbertigibbet 50x5\n* rest was short\nSquat 100x5', profile(), { picks: { 0: '0025' } })
+    expect(picked.items[0]).toMatchObject({ kind: 'exercise', id: '0025', note: 'rest was short' })
+  })
+
   it('says when several exercises share the name', () => {
     const S = profile({ customEx: [{ id: 'c1', n: 'Cable thing', custom: true, bp: 'back' }, { id: 'c2', n: 'Cable thing', custom: true, bp: 'chest' }] })
     const [item] = read('Cable thing 20x10', S).items

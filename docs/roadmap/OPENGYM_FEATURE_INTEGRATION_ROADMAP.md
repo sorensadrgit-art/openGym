@@ -232,4 +232,6 @@ steps are built with the decisions at their defaults. Open: a real Health Connec
 Gadgetbridge database to confirm the readers (D17).
 
 Round 3: phases 12 (R1, R2, R4, R6), 13 (R3, R8, R9), 14 (R5, R7, R10) and 15 (R12, R13, R14) are
-built. R11 waits for D19.
+built. R11 waits for D19. The wrap-up of 2026-12-09 closed the known gaps listed for R2, R5, R10 and R13 and the
+reset race and `BASE_PATH` address in R14, and ran a browser check of the round's screens; what is left
+is in [CAPABILITIES.md](../CAPABILITIES.md) section 4.

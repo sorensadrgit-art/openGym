@@ -1306,7 +1306,7 @@ function tokenAuth(req, res) {
 // show the address again. A new address ends the old one; "Turn off" ends it.
 const CAL_KEY = (() => { try { return deriveKey(SECRET); } catch { return null; } })();
 const calRow = uid => (db.apiTokens || []).find(r => r && r.userId === uid && r.kind === 'calendar' && !(r.exp && r.exp <= Date.now())) || null;
-const calUrl = token => ORIGIN.replace(/\/$/, '') + '/api/calendar/' + token + '.ics';
+const calUrl = token => WEB_APP + '/api/calendar/' + token + '.ics'; // with BASE_PATH, as nginx forwards it
 /* ---------- the upload address for activity files (inbox.js, inbox-routes.js, ADR 0017) ---------- */
 // ACTIVITY_UPLOADS=on, off by default, and only with API_TOKENS on: the address is a token. The
 // store exists either way, so deleting a profile removes files that arrived while it was on.
