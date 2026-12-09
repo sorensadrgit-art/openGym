@@ -8,6 +8,7 @@ import {
 } from './health-csv.js'
 import { importRecords } from './health-records.js'
 import { activitiesCSV, ACTIVITY_COLUMNS } from './export-csv.js'
+import { SPORTS } from './activities.js'
 
 const TZ = process.env.TZ
 beforeEach(() => { process.env.TZ = 'UTC' })
@@ -42,6 +43,14 @@ describe('guessing the columns', () => {
     const got = sessions(r)
     expect(got).toHaveLength(2)
     expect(got.map(x => [x.min, x.km])).toEqual([[31, 5.21], [62, 24.6]])
+  })
+
+  it('every sport the activities CSV writes reads back as the same sport', () => {
+    const activities = {}
+    SPORTS.forEach((sport, i) => { activities['s' + i] = { id: 's' + i, d: '2026-11-10', at: new Date(2026, 10, 10, 6, i).getTime(), sport, min: 30 } })
+    const t = csvTable(activitiesCSV({ unit: 'kg', activities }))
+    const got = sessions(csvRecords(t, guessMapping(t.header, t.rows))).map(x => x.sport)
+    expect(got).toEqual(SPORTS)
   })
 
   it('an exported start time (a whole date and time in start_time) comes back as the start, not a date-only row', () => {

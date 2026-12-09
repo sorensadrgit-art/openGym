@@ -14,7 +14,7 @@
 // km), so the same row in another export of the same history is the same session.
 import { parseCSV, parseWhen } from './import-csv.js'
 import { sportOf } from './addon-activity.js'
-import { sportOfName } from './activities.js'
+import { sportOfName, SPORT_LABEL } from './activities.js'
 import { hashId } from './weigh-ins.js'
 import { cleanVital } from './health-records.js'
 
@@ -172,6 +172,8 @@ function whenOf(row, c) {
   }
   return { d: w.d, t }
 }
+// The sport names our own activities CSV writes ("Racket sports", "Ball games"), read back first.
+const OWN_SPORT = new Map(Object.entries(SPORT_LABEL).map(([k, v]) => [v.toLowerCase(), k]))
 const p2 = n => String(n).padStart(2, '0')
 
 /**
@@ -195,7 +197,7 @@ export function csvRecords(table, mapping, { unit = 'kg' } = {}) {
     const min = minutesOf(cell(row, 'duration'), u.duration)
     if (min > 0) {
       const raw = String(cell(row, 'sport') ?? '').trim()
-      const known = raw ? sportOf(raw) : 'other'
+      const known = raw ? (OWN_SPORT.get(raw.toLowerCase()) || sportOf(raw)) : 'other'
       const sport = known !== 'other' ? known : (raw && sportOfName(raw)) || 'other'
       const km = numOf(cell(row, 'distance')) * (KM[u.distance] ?? 1)
       // The wall-clock time on that day (a day the clocks change is not 24 h long).
