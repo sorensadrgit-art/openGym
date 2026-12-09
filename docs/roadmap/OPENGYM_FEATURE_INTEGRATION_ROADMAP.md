@@ -65,6 +65,21 @@ Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 | N4 | `lib/set-records.js` sessionRank, sessionRankText; workout detail | Per lift in a saved workout, with the trophies. Ruling: "#N ever" needs the top 5 and the top half. |
 | N6 | `lib/anniversaries.js`; `components/Anniversary.jsx` on the streak card | The first workout and saved weight records, a year or more ago in the last 7 days. |
 
+### Round 3 (proposed 2026-12-09, not approved)
+
+Rounds 1 and 2 are built. Round 3 read seven more projects and what is left of the upstream backlog:
+[ROUND3_SOURCES_AUDIT.md](../research/ROUND3_SOURCES_AUDIT.md),
+[ROUND3_OPPORTUNITY_RANKING.md](../research/ROUND3_OPPORTUNITY_RANKING.md). Candidates are R1 to R14,
+all reimplementations of ideas with no dependency, migration, third-party data or media. Nothing is
+built until the owner approves a phase.
+
+| Phase | Items | Score | Gate | Size |
+|---|---|---|---|---|
+| 12. Read what is logged | R1 rising effort at the same load in the plateau view, R2 workouts by time of day, R4 hold and cardio records, R6 best set on a folded exercise card | 79, 76, 73, 73 | Owner approval. No new stored state | 4 × S |
+| 13. Goals and targets | R3 goals for a month or a year, R8 food targets, R9 step and sleep targets | 75, 70, 70 | Owner approval; D20 for R8 and R9; R3 is one new synced list | M, S, S |
+| 14. Logging and programmes | R5 log a past workout from text, R7 programme weeks by sessions done, R10 leave an exercise out of statistics | 73, 70, 68 | Owner approval. R7 keeps the calendar as the default | M, M, S |
+| 15. Waits for the owner | R11 common mistakes, R12 laps of imported runs, R13 gear, R14 upload address | 63, 63, 62, 60 | D19 for R11, D18 for R14; R12 and R13 on request only | L (review), S, M, M |
+
 ## Decisions for the owner
 
 | # | Decision | Blocks | Default if unanswered |
@@ -81,6 +96,9 @@ Phase 7 as built (plans in `docs/superpowers/plans/2026-12-08-*.md`):
 | D10 | Show BMR, daily energy and waist ratios (N16), which reads as health guidance | N16 | **Answered 2026-12-08: the owner asked to build it**, labelled as estimates with no advice, ranges or verdicts (N16 built, below) |
 | D11 | Sign-in from a trusted reverse proxy's user header (#522) | Out of round 2 | Out; OIDC covers proxies with a login of their own |
 | D12 | The masters (40+) age factors in `lib/strength-level.js` (60: 1.30, 75: 1.79) match neither the revised McCulloch table (60: 1.340, 75: 1.835) nor USA Powerlifting's 2023 masters table (60: 1.194, 75: 1.562): keep, or re-source from one of them | none (an existing feature) | Keep as is; N13 only added the Foster factors below 23 |
+| D18 | An upload address for activity files (R14): a token-scoped POST that holds a raw GPX under `DATA_DIR` until a signed-in device reads and deletes it | R14 | Not built; files are imported on the device as now |
+| D19 | Who reviews new "common mistakes" text (R11); ADR 0012 shows a guide as reviewed only with a named reviewer, and all 56 guides are drafts | R11 | Not built beyond the 56 |
+| D20 | Food, step and sleep targets (R8, R9) are the person's own numbers: empty until set, no suggested values, no colours or verdicts | R8, R9 | As proposed |
 
 ## Out of scope
 
@@ -179,3 +197,6 @@ Round 2: phases 7 to 10 are built and merged (#237). N14 to N22 are built and me
 Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).
+
+Round 3: proposed, not approved (phases 12 to 15 above, decisions D18 to D20). Phase 12 is the
+recommended start: four small read-only helpers over data openGym already holds.
