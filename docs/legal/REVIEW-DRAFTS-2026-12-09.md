@@ -467,6 +467,32 @@ The page head also loads analytics (lines 10 and 32-33): a preconnect to
 9. Hosted instances: the README names a host that runs private instances.
    Should the privacy page mention that hosted instances exist and that their
    operator's terms apply?
+10. Invite codes: the proposal says invite and password reset codes are shown
+   once and stored as hashes. Password reset codes are hashed
+   (`api/password.js`, `hashResetCode`, kept as `u.pwReset.h` in
+   `api/server.js`). An invite code is not: it is stored as it was issued
+   (`POST /api/admin/invites/new`), an admin can read it again from the
+   invite list (`GET /api/admin/invites`), the profile that used it keeps it
+   (`invitedBy`), and the activity log records it as the message of the
+   invite, of its revocation and of the sign-up it allowed
+   (`admin.invite.create`, `admin.invite.revoke`, `auth.register.ok`).
+   Should the page say that invite codes stay readable, and where they are
+   kept?
+11. Camera: the proposal says the camera is used only to scan a membership
+   code or to take a photo or video of an exercise you add yourself. The web
+   app also takes progress photos with it (`PhotoCamera.jsx`, opened from
+   `frontend/src/views/ProgressPhotos.jsx`), and the Movement lab reads it
+   for the squat counter (`frontend/src/lib/pose-session.js`,
+   `frontend/src/components/MovementLab.jsx`), whose frames stay on the
+   device. Should the page name those two uses as well?
+12. NutriTrace: the page lists a food lookup that sends a barcode to Open
+   Food Facts, but not the NutriTrace connection. Where the server admin has
+   enabled it (`INTEGRATIONS=...,nutritrace`, `docs/INTEGRATIONS.md`) and a
+   profile has connected its own instance, the food search that is typed
+   goes from your server to that instance (`nutritrace.js`, `GET
+   /api/v1/foods?q=...`), so the words you search for reach it even though
+   nothing is written there. Should the page name NutriTrace and say what
+   the search sends?
 
 ## 2. The Contributor License Agreement paragraph in README.md
 
