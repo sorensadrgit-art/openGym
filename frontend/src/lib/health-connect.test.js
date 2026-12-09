@@ -11,6 +11,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { openSqlite } from './sqlite-read.js'
 import { isHealthConnectDb, healthConnectRecords } from './health-connect.js'
 import { healthActivityId } from './activities.js'
+import { importRecords } from './health-records.js'
 
 const dir = mkdtempSync(join(tmpdir(), 'og-hc-'))
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
@@ -22,6 +23,7 @@ const INSTANT = 'time INTEGER, zone_offset INTEGER, local_date INTEGER'
 const SCHEMA = `
   CREATE TABLE application_info_table (row_id INTEGER PRIMARY KEY AUTOINCREMENT, package_name TEXT NOT NULL UNIQUE, app_name TEXT, app_icon BLOB, color_hash INTEGER);
   CREATE TABLE exercise_session_record_table (${BASE}, ${INTERVAL}, notes TEXT, exercise_type INTEGER NOT NULL, title TEXT, has_route INTEGER, planned_exercise_session_id BLOB);
+  CREATE TABLE exercise_laps_table (parent_key INTEGER NOT NULL, lap_start_time INTEGER NOT NULL, lap_end_time INTEGER NOT NULL, lap_length REAL, FOREIGN KEY (parent_key) REFERENCES exercise_session_record_table(row_id) ON DELETE CASCADE);
   CREATE TABLE heart_rate_record_table (${BASE}, ${INTERVAL});
   CREATE TABLE heart_rate_record_series_table (parent_key INTEGER NOT NULL, beats_per_minute INTEGER NOT NULL, epoch_millis INTEGER NOT NULL, FOREIGN KEY (parent_key) REFERENCES heart_rate_record_table(row_id) ON DELETE CASCADE);
   CREATE TABLE steps_record_table (${BASE}, ${INTERVAL}, count INTEGER NOT NULL);
@@ -104,6 +106,38 @@ describe('healthConnectRecords', () => {
       kind: 'session', source: 'healthconnect', id: healthActivityId({ id: uuidText(uuid) }, 'hc'),
       start: T('2026-11-10T06:00:00Z'), d: '2026-11-10', min: 42, sport: 'run', km: 8.251, kcal: 512, hr: { avg: 154, max: 172 }, title: 'Morning run',
     })
+  })
+
+  // R12: an ExerciseSessionRecord's laps (ExerciseLap: start, end, an optional length in metres),
+  // stored beside the session like sleep stages beside a night.
+  it('reads a session\'s laps: start after the session\'s, length in seconds, distance in metres where given', () => {
+    const db = hcDb((add, series) => {
+      const s = T('2026-11-12T06:00:00Z'), m = min => s + min * 60000
+      const run = add('exercise_session_record_table', { app: 'com.watch', start_time: s, end_time: m(30), start_zone_offset: 0, end_zone_offset: 0, exercise_type: 33 })
+      const ride = add('exercise_session_record_table', { app: 'com.watch', start_time: m(120), end_time: m(180), start_zone_offset: 0, end_zone_offset: 0, exercise_type: 4 })
+      series('exercise_laps_table', ['parent_key', 'lap_start_time', 'lap_end_time', 'lap_length'], [
+        [run.id, m(10), m(20), 2000.4], // out of order: read by start
+        [run.id, m(0), m(10), 1999.6],
+        [run.id, m(20), m(29.5), null], // no length given
+        [run.id, m(25), m(35), 500], // runs past the session's end: left out
+        [run.id, m(-5), m(1), 300], // starts before it: left out
+        [ride.id, m(120), m(150), 15000], // the ride's one lap: no laps for it
+      ])
+    })
+    const [run, ride] = byKind(healthConnectRecords(db).records, 'session')
+    expect(run.laps).toEqual([{ o: 0, s: 600, m: 2000 }, { o: 600, s: 600, m: 2000 }, { o: 1200, s: 570 }])
+    expect(Object.keys(ride)).not.toContain('laps')
+  })
+
+  it('the laps reach the activity, where the laps table reads them', () => {
+    const db = hcDb((add, series) => {
+      const s = T('2026-11-12T06:00:00Z')
+      const run = add('exercise_session_record_table', { app: 'com.watch', start_time: s, end_time: s + 20 * 60000, start_zone_offset: 0, end_zone_offset: 0, exercise_type: 33 })
+      series('exercise_laps_table', ['parent_key', 'lap_start_time', 'lap_end_time', 'lap_length'], [[run.id, s, s + 600e3, 2000], [run.id, s + 600e3, s + 1200e3, 2100]])
+    })
+    const S = { unit: 'kg' }
+    importRecords(S, healthConnectRecords(db).records, { now: 1 })
+    expect(Object.values(S.activities).map(a => a.laps)).toEqual([[{ o: 0, s: 600, m: 2000 }, { o: 600, s: 600, m: 2100 }]])
   })
 
   it('leaves out strength, gym machines, walks, short sessions and openGym\'s own, and counts them', () => {

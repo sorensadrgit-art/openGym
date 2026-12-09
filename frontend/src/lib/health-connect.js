@@ -7,6 +7,12 @@
 //                        client_record_id; an interval adds start_time, end_time (epoch ms) and
 //                        start_zone_offset, end_zone_offset (seconds); an instant time, zone_offset
 //   exercise_session_record_table  exercise_type (ExerciseSessionType), title
+//   exercise_laps_table            parent_key → the session's row_id, lap_start_time, lap_end_time
+//                                  (epoch ms), lap_length (metres, optional): ExerciseLap (R12).
+//                                  The table and column names follow AOSP's pattern for a
+//                                  session's child rows (sleep_stages_table, stage_start_time…)
+//                                  and are not yet checked against a real export (D17): a
+//                                  database without this table reads as before, with no laps.
 //   heart_rate_record_series_table beats_per_minute, epoch_millis (samples, under a parent record)
 //   distance_record_table          distance in metres
 //   active_ / total_calories_burned_record_table  energy in small calories (1000 to a kcal)
@@ -22,7 +28,7 @@
 // is one entry. Kept out, as that sync kept them out: openGym's own records, strength, gym
 // machines, walks, anything under five minutes. A day is the date where the record was made (its
 // zone offset), not this device's.
-import { NOT_ACTIVITY, healthActivityId, isOwnRecord } from './activities.js'
+import { NOT_ACTIVITY, healthActivityId, isOwnRecord, LAPS_MAX } from './activities.js'
 import { sleepByDay } from './vitals.js'
 import { cleanVital } from './health-records.js'
 
@@ -82,7 +88,8 @@ export function healthConnectRecords(db) {
 
   // Sessions.
   const sessions = []
-  for (const r of rows('exercise_session_record_table', ['uuid', 'app_info_id', 'client_record_id', 'start_time', 'start_zone_offset', 'end_time', 'exercise_type', 'title'])) {
+  const rowOf = new Map()
+  for (const r of rows('exercise_session_record_table', ['row_id', 'uuid', 'app_info_id', 'client_record_id', 'start_time', 'start_zone_offset', 'end_time', 'exercise_type', 'title'])) {
     const start = num(r.start_time), end = num(r.end_time)
     const sp = HC_SPORT[r.exercise_type] || 'other'
     const min = Math.round((end - start) / 60000)
@@ -93,6 +100,22 @@ export function healthConnectRecords(db) {
     if (r.start_zone_offset != null) s.d = wall(start, r.start_zone_offset).d
     if (typeof r.title === 'string' && r.title.trim()) s.title = r.title.trim()
     sessions.push(s)
+    rowOf.set(r.row_id, s)
+  }
+  // Laps (R12, lib/activities.js `laps`): those inside their session, by start, two or more and at
+  // most LAPS_MAX; a lap's distance only where Health Connect has its length.
+  const lapsBy = new Map()
+  for (const r of rows('exercise_laps_table', ['parent_key', 'lap_start_time', 'lap_end_time', 'lap_length'])) {
+    const s = rowOf.get(r.parent_key), a = num(r.lap_start_time), b = num(r.lap_end_time)
+    if (!s || !(a >= s.start) || !(b <= s.end) || !(b - a >= 1000)) continue
+    if (!lapsBy.has(s)) lapsBy.set(s, [])
+    lapsBy.get(s).push({ a, b, m: num(r.lap_length) })
+  }
+  for (const [s, list] of lapsBy) {
+    if (list.length < 2 || list.length > LAPS_MAX) continue
+    s.laps = list.sort((x, y) => x.a - y.a).map(l => ({
+      o: Math.round((l.a - s.start) / 1000), s: Math.round((l.b - l.a) / 1000), ...(l.m >= 1 ? { m: Math.round(l.m) } : {}),
+    }))
   }
   if (sessions.length) {
     // Distance and calories: the records inside the session, added up per app; the app with the

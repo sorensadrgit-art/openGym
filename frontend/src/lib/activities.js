@@ -20,7 +20,8 @@
 //                              hr?: { avg, max }, kcal?, via?: 'fit' | 'gpx' | …, laps?: [{ o, s, m?, … }],
 //                              gear?: '<id>', src: 'hc' | 'ah' | 'import' | 'manual' | 'or', _ts }, … }
 //
-// (`laps`, R12: a FIT or TCX file's laps, below at lapsOf.)
+// (`laps`, R12: the laps of a FIT or TCX file, an Apple Health or a Health Connect export, below
+// at lapsOf.)
 // `gear` links the session to shoes or kit (lib/gear.js, R13): optional, so an entry without it is
 // what it always was. A new one from an import gets its sport's default gear (withDefaultGear).
 //
@@ -123,7 +124,8 @@ function heartRateOf(v) {
 }
 
 // R12: the laps of an imported run or ride, as a FIT or TCX file recorded them (lib/fit-health.js,
-// lib/track-files.js), in canonical units like the rest of the entry:
+// lib/track-files.js) or an Apple Health or Health Connect export did (lib/apple-health.js, time
+// only; lib/health-connect.js), in canonical units like the rest of the entry:
 //
 //   laps: [{ o, s, m?, hr?, up?, kcal? }, …]
 //
