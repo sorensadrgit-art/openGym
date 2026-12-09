@@ -1,0 +1,229 @@
+{
+  "node": "24.22.3",
+  "browser": "Chromium 158.0.8127.0",
+  "runtime": "temporary @sparticuz/chromium 158.0.1; application dependency files unchanged",
+  "fixture": "Synthetic buildDemoState profile generated once and reused; no real user data",
+  "theme": "dark",
+  "accent": "ironvane",
+  "locale": "en",
+  "viewports": [
+    [
+      320,
+      740
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1920,
+      1080
+    ],
+    [
+      2560,
+      1440
+    ]
+  ],
+  "screens": [
+    "home",
+    "plan",
+    "library",
+    "stats"
+  ],
+  "checks": {
+    "captureTestsPassed": 7,
+    "screenshots": 30,
+    "horizontalOverflow": 0,
+    "externalRequests": 0,
+    "uncaughtPageErrors": 0,
+    "licensedMediaResponses": 0
+  },
+  "media": "All exercise-media, exercise-photos and exercise-demos requests intercepted with the repository media-safe fixture; CSP media-src none; service workers, tracing and video off",
+  "limits": [
+    "Chromium only; browser and viewport emulation, not physical phones or foldable hinges",
+    "Layout capture is separate from full E2E/a11y acceptance",
+    "Browser binary supplied by temporary QA runtime because normal browser CDN download returned 403"
+  ],
+  "fixtureFile": "../fixture.json",
+  "fixtureSha256": "25195bf75ea0be088244078e127f46311543b3978a5161e3a2616a6cf49b31d5",
+  "buildIndexSha256": "97839d38422598cae61205b37646c7eb1e77da4969ce088c5ca61340c726b918",
+  "sourceBaseCommit": "6750dde06abb44872ad07de51be8197a43890738",
+  "sourceState": "Final implementation production build: adaptive workspace, feature search and query handoff, measured back preview with contained margins, and CardHead label whitespace correction",
+  "playwright": "1.65.1",
+  "captureStartedAt": "2026-12-09T04:04:46.990Z",
+  "captureDurationMs": 59822.776000000005,
+  "additionalScreens": [
+    {
+      "screen": "navigator",
+      "width": 390
+    },
+    {
+      "screen": "navigator",
+      "width": 1440
+    }
+  ],
+  "files": [
+    {
+      "name": "1024-home.png",
+      "bytes": 97742,
+      "sha256": "31584fe97efdf98707181cf726618a4d41e1cd83092e44bc570c045930a70804"
+    },
+    {
+      "name": "1024-library.png",
+      "bytes": 93532,
+      "sha256": "b7cca5a2a170769cd019a619cedb9d89741d68a2a9a4f7fc1014eaea40e4bd93"
+    },
+    {
+      "name": "1024-plan.png",
+      "bytes": 60008,
+      "sha256": "17ff91df17f6e5e923e2bc04045c2e352f06f602a5719628e52e5b4ffcbe1a3a"
+    },
+    {
+      "name": "1024-stats.png",
+      "bytes": 57305,
+      "sha256": "026bcf9a0ecbab2370d06db5521e30cfc1a168b5170ee2dbd2b06cb9ce317340"
+    },
+    {
+      "name": "1440-home.png",
+      "bytes": 141341,
+      "sha256": "71b895e63e1e16bf326c7bcf6829934dafb45158fc11db7e65025d4308aabd85"
+    },
+    {
+      "name": "1440-library.png",
+      "bytes": 125427,
+      "sha256": "30c54181b1caf202381a99dc5245e877139aa31efdff7a3f35a9f26f94cbf159"
+    },
+    {
+      "name": "1440-navigator.png",
+      "bytes": 138587,
+      "sha256": "c2476db1d904a53c73f95ebea1eac8d8be7b1e47c80f0875d75924c4781f925f"
+    },
+    {
+      "name": "1440-plan.png",
+      "bytes": 105780,
+      "sha256": "6531bde8ee7f67ac784bf2280a35a2956b000865583bde2409e7cee74bb9b4f5"
+    },
+    {
+      "name": "1440-stats.png",
+      "bytes": 77516,
+      "sha256": "80f03773cd9bdd8580b9f23dfce8544139829bf6c98dee48cf33d86fdec49723"
+    },
+    {
+      "name": "1920-home.png",
+      "bytes": 157651,
+      "sha256": "1a39d1a12e187cc3d7ccd630ab2bf9eff6113f014586d84c2d4ed4ea1845869c"
+    },
+    {
+      "name": "1920-library.png",
+      "bytes": 156009,
+      "sha256": "c7240ef2716b0afb51fa675357dacb35e6fc7e643209b74b0893c18397d8fd6d"
+    },
+    {
+      "name": "1920-plan.png",
+      "bytes": 126914,
+      "sha256": "6c547b009657839d42b69dfae458c00f19930b3804d555c512089500a9062998"
+    },
+    {
+      "name": "1920-stats.png",
+      "bytes": 93639,
+      "sha256": "22947592c8e1400e2a3e844c35dd189858158437803abd46d58c6fc41fa5df7e"
+    },
+    {
+      "name": "2560-home.png",
+      "bytes": 237683,
+      "sha256": "302fc2f0f805af6ccb91460de2aef753625a6acbc0913b18dcafa685272b96b5"
+    },
+    {
+      "name": "2560-library.png",
+      "bytes": 221953,
+      "sha256": "24e76380e567515f9db5de28ffcec437f0b1af5591fd7023852b2698a771d180"
+    },
+    {
+      "name": "2560-plan.png",
+      "bytes": 134475,
+      "sha256": "9d39e387ebbe8ab874ca39210a78214309f09ece2d5fe55bb00d8710c8d3075f"
+    },
+    {
+      "name": "2560-stats.png",
+      "bytes": 134878,
+      "sha256": "5338f12f4fd45ae7362e28e908bef7835a20f36a3965efe494baa998ada83f6a"
+    },
+    {
+      "name": "320-home.png",
+      "bytes": 68322,
+      "sha256": "128781a3cbc254da3d90824d0f50d958d6c91026265ff8822601525ef68afe3a"
+    },
+    {
+      "name": "320-library.png",
+      "bytes": 53379,
+      "sha256": "5b94298f3691dc9d004c8fae573ccea66496a987cc6d92378024a7d2eb00b03c"
+    },
+    {
+      "name": "320-plan.png",
+      "bytes": 49244,
+      "sha256": "4a46ef8209d5bb9dc93f4ff07a05a623ff089b00c819f4b2b84ffbcc117bac99"
+    },
+    {
+      "name": "320-stats.png",
+      "bytes": 46241,
+      "sha256": "109df199762b124c6f1a558ac0cacf3b77a3c7cee14673626228f0277bae8724"
+    },
+    {
+      "name": "390-home.png",
+      "bytes": 83159,
+      "sha256": "0915724be60267d4637bcc869d00b479c496470ba92c321c1f011131eb88c27d"
+    },
+    {
+      "name": "390-library.png",
+      "bytes": 63040,
+      "sha256": "5da55241fb37fe2d2deca254ac69472522788241f11b629a2ec3d7a0abcc7f12"
+    },
+    {
+      "name": "390-navigator.png",
+      "bytes": 44813,
+      "sha256": "81246dfcfd558256843df223d942b21193cf2ede756b432a288d8efd606b9ba6"
+    },
+    {
+      "name": "390-plan.png",
+      "bytes": 57294,
+      "sha256": "8e64222cd0d8d8b54d2469b7ad110576a46588db716a8f77e90ae50d4a6cd073"
+    },
+    {
+      "name": "390-stats.png",
+      "bytes": 54767,
+      "sha256": "1ce2c4d814a1ace5aeb057d1f26c7a6ea756125f8639fe9df6f631b164981a36"
+    },
+    {
+      "name": "768-home.png",
+      "bytes": 110767,
+      "sha256": "48806a2360679d411b2dd06d16732a703fc7e50b272e233840cbe2469a6da481"
+    },
+    {
+      "name": "768-library.png",
+      "bytes": 93335,
+      "sha256": "0b6cd75ed480abfeaef26356ee0c77b57117ff4849d75499d446f308aa28240b"
+    },
+    {
+      "name": "768-plan.png",
+      "bytes": 70819,
+      "sha256": "f6016c23a2dc6a0edf9bac2ba511ca58222cec251a55c159be6eb55b34d40d7b"
+    },
+    {
+      "name": "768-stats.png",
+      "bytes": 73980,
+      "sha256": "602c3b3a89ec15b876deacef0c4009efe317814df98b7c9d82fc1ed399cdcf80"
+    }
+  ]
+}

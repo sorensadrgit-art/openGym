@@ -4,10 +4,27 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
 
 ## 0. State as of 2026-12-09 (read this first)
 
-`main` is at the merge of PR #238. The feature integration roadmap
+`main` is at the merge of PR #241 (`6750dde`). The feature integration roadmap
 ([OPENGYM_FEATURE_INTEGRATION_ROADMAP.md](../roadmap/OPENGYM_FEATURE_INTEGRATION_ROADMAP.md)) is built:
 round 1 (O1 to O14) and round 2 (N1 to N23). What is left there is acceptance with real files and owner
 decisions, listed below. Round 3 ([ROUND3_OPPORTUNITY_RANKING.md](../research/ROUND3_OPPORTUNITY_RANKING.md)): phases 12
+and 13 are merged in #241; phases 14 and 15 are proposed only.
+
+**Owner-requested adaptive UX implementation complete as a draft-PR candidate:** `next/ironvane-universal-adaptive-ux`,
+based on `6750dde`. The change adds existing-feature search, complete navigation context,
+central adaptive layout tokens, a DOM-order dashboard, loading feedback and accessible card names.
+The source audit, implementation decisions, review corrections and acceptance record are in
+[IRONVANE-ADAPTIVE-UX.md](IRONVANE-ADAPTIVE-UX.md); [paired screenshots](evidence/ironvane-adaptive/README.md)
+cover the seven requested widths. Final frontend: 956 files / 10,822 tests passed; MCP: 192 tests
+passed. Build, unchanged bundle budgets and all 13 supplementary gates passed. The 389-case
+browser membership ran with 383 initial passes, three initial failures and three existing skips;
+normal media staging resolved two failures, while tour replay passed in isolation but remains
+an instability to review. All 81 directory/responsive checks passed. The complete local
+`web-acceptance` gate remains blocked by two existing recovery-CLI Unix-socket tests in this
+execution environment; the origin-log timing failure passed on targeted rerun. Local runtime
+was Node 24, not CI's Node 26. Owner device/assistive-technology checks and release approval
+remain outstanding. No deployment is implied.
+and 13 are built (#241, merged); phase 14 is built and waits for review; phase 15 is proposed only.
 and 13 are built (#241, merged); phase 14 is built (#242, merged); phase 15 (R12, R13, R14) and the wrap-up fixes are built and wait for review (#244); R11 waits for D19.
 
 **The full map of what the app does and what is left is [CAPABILITIES.md](../CAPABILITIES.md)** (2026-12-09). Its
