@@ -175,8 +175,7 @@ N22 built (one named cable stack for several exercises, upstream #671):
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.
 
-Round 2: phases 7 to 10 are built (in draft PR 237, since this fork's agent branch is the one
-branch it may push to). N14 to N22 are built (PR 238). N23 (phase 11): the Step 1 audit of the
+Round 2: phases 7 to 10 are built and merged (#237). N14 to N22 are built and merged (#238). N23 (phase 11): the Step 1 audit of the
 Garmin-specific code is done ([N23_HEALTH_WATCH_AUDIT.md](../research/N23_HEALTH_WATCH_AUDIT.md), decisions D13 to D17) and all seven
 steps are built with the decisions at their defaults. Open: a real Health Connect export and a real
 Gadgetbridge database to confirm the readers (D17).

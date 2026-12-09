@@ -1,8 +1,67 @@
-# openGym Next: next development steps (as of 2026-12-06)
+# openGym Next: next development steps (as of 2026-12-09)
 
 Read this first when you resume. Before it: `AGENTS.md` (first-session checklist), `START-HERE.md` (setup and the per-task loop) and `adr/`.
 
-## 0. State as of 2026-12-06 (read this first)
+## 0. State as of 2026-12-09 (read this first)
+
+`main` is at the merge of PR #238. The feature integration roadmap
+([OPENGYM_FEATURE_INTEGRATION_ROADMAP.md](../roadmap/OPENGYM_FEATURE_INTEGRATION_ROADMAP.md)) is built:
+round 1 (O1 to O14) and round 2 (N1 to N23). What is left there is acceptance with real files and owner
+decisions, listed below. Round 3 is a proposal only: [ROUND3_OPPORTUNITY_RANKING.md](../research/ROUND3_OPPORTUNITY_RANKING.md).
+
+**Merged from 2026-12-06 to 2026-12-09** (one line per group; the roadmap's tables say where each item lives)
+- #204, #207, #208: the research behind the roadmap (feature inventory; repository, dataset, licence and
+  component audits; matrix, ranking and roadmap).
+- #210, #211, #215, #217: phases 1 to 3. Lighter after a break, RPE ceiling and hard-set weekly targets (off by
+  default, D3); swap similarity, typed set shorthand, stalled lifts; the wave policy (O12); Compose for me (O14).
+- #219 to #221: phase 4, the catalogue: `replacedBy` (O11), level and pattern (O6), a text source per exercise (O10).
+- #222 to #226: phase 5, the rule-based plan generator (O7): design, Find my plan, the MCP `draft_plan` tool, the
+  Coach starting from its draft.
+- #227 to #235: equipment fixes: bar and suspension moves, the `dip bars` accessory (`ACC_V` 4), the Coach and the
+  routines site reading accessories with the app's rule.
+- #236, #237: phase 6, Garmin `.fit` strength sets (O9, `fit-file-parser` listed directly, D7) and Flex
+  `graphs.csv` (O8); round 2 phases 7 to 10 (N1 to N13) and phase 11, the health-watch connection (N23: FIT,
+  GPX/TCX, Apple Health, Health Connect, Gadgetbridge and CSV adapters into `S.vitals`).
+- #238: N14 to N22: GZCLP-style stages, missed attempts kept out of records, body estimates (BMR, daily energy,
+  waist ratios, D10), weigh-in insights, distance steps and yards, mobility and cool-down blocks, custom
+  exercises as substitutes and in shared plans, routine variants, named cable stacks.
+- Also: #206 (Start rows are buttons), #212 (sign-in skips deleted entries), #213 (EP12 anatomy lifecycle and
+  2D fallback), #214 (guest weigh-ins join an account reading by reading), #216 (a warm-up added to a saved
+  workout uses that workout's gym), #218 (hip thrusts need a bench).
+
+**Verified on `main` at the merge of #238** (Linux, Node 22, 2026-12-09)
+- frontend 944 files, 10,616 tests passed; api 1,509 passed, 0 failed, 3 skipped; mcp 191 passed, 1 skipped.
+- Both locale checks: 25 packs, 6,030 keys each, in sync.
+- On the PR head (abefdddf5) the Tests workflow passed `api`, `mcp`, `images` and `ui-layout`. Build, the Safari 15.5
+  syntax check, the bundle budget, source strings and coach assets were checked locally on that head.
+- Not run: `npm run web-acceptance` with WebKit on a local machine, the containers themselves, hosted QA.
+
+**Things the next agent should know**
+- New code that exists twice (keep both sides together, each has a parity test; `CLAUDE.md` lists them all):
+  `STAGE_SCHEMES` (`lib/progression.js`, `api/coach/core/validate.js`), `blockOf` and `isRecoveryBlockEntry`
+  (`lib/workout-model.js`, `api/coach/core/payload.js`), `isMissedAttempt` and `isMissedSet`, the `sum` policy's
+  `sumTargetOf`.
+- New synced fields with stamps on both sync sides: `exGoals` (N3) and `vitals` (N23).
+- A mobility or cool-down block (N19) is no main work: volume, records, stats, the exercise history's mode and
+  the month and year stories skip it. Routine variants (N21) are `routine.variants [{id, name, ex}]`; anything that
+  rewrites a routine's slots (unit switch, exercise merge) must rewrite each variant's `ex` too.
+- The Coach's validator copies fields one by one: a new slot field must be added there or the Coach drops it.
+- No deployment is recorded after 2026-12-06 (`docs/deployment/ROLLBACK.md`): the hosted API runs #201, the MCP
+  service #203 and the web app #206. Nothing from #207 on is live.
+
+**Remaining, agent-executable:** none on the roadmap. Round 3 candidates wait for the owner's approval.
+
+**Remaining, owner-gated**
+- Real files to accept the importers: a Flex `graphs.csv` and a Garmin strength `.fit` (D5, for O8 and O9); a
+  Health Connect export and a Gadgetbridge database (D17, for N23).
+- D12: the masters (40+) age factors match neither published table. Keep, or re-source.
+- Round 3: approve, cut or reorder its phases, and answer any new decisions it lists.
+- The release verdict and the items in section 0a below (hosted QA, the old SSH key, production differing from
+  the repo, legal text that mentions the store and watch apps, the baseline tag), plus section 3's people tasks
+  (real phones, native-speaker review, the draft exercise guides, manual a11y, clips for EP10-T04).
+- Any production deployment.
+
+## 0a. State as of 2026-12-06 (superseded by section 0)
 
 `main` is at the merge of PR #196. Everything an agent could do from the 2026-12-06 list is done and merged.
 
@@ -105,7 +164,7 @@ Read this first when you resume. Before it: `AGENTS.md` (first-session checklist
 upstream, run `npm run web-acceptance` (Chromium and WebKit) before asking for review, and never raise
 timeouts or add skips to get a green run.
 
-## 0a. Earlier state (2026-12-05, superseded by section 0)
+## 0b. Earlier state (2026-12-05, superseded by section 0)
 
 PR #180 merged the web phase integration on `main` (`dea7c8c4a`). The combined PR head passed
 the full [GitHub Tests workflow](https://github.com/sorensadrgit-art/openGym/actions/runs/46633272396).
