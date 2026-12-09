@@ -1010,6 +1010,10 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
       id: importId('iw', JSON.stringify([source, d, start, day.name || '', entries.map(e => [e.id, e.sets])])), d, start, end: end > start ? end : start,
       routineId: null, name: day.name || 'Imported', entries, prs: [],
       ...(day.note ? { note: day.note } : {}),
+      // The file had a day and a length but no time: the 18:00 above is only somewhere to put the
+      // length, so the workout says its clock is made up and "When you train" (lib/time-of-day.js)
+      // and Wrapped's time of day leave it out. Without a length (end = start) nothing reads the clock.
+      ...(day.start == null && end > start ? { noClock: true } : {}),
     }
     // Work sets only, like `workoutVolume` for a workout finished in the app: warm-ups are
     // promised to stay out of the volume, and this number is stored with the workout for good.

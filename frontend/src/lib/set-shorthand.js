@@ -18,10 +18,14 @@ const WS = '[ \\t]*'
 // [+]W[unit] x R [x S], the separators already folded to "x"; spaces are allowed around
 // operators and units only, never inside a number or across lines.
 const LOADED = new RegExp(`^(\\+)?${WS}${NUM}${WS}${UNIT}${WS}x${WS}${INT}(?:${WS}x${WS}${INT})?$`)
+// S x R @ W unit: "3x8 @ 60kg", the sets first. The unit is what makes the number after "@" a
+// weight; "@ 8" alone is an effort (lib/log-text.js reads that), never a load.
+const AT_WEIGHT = new RegExp(`^${INT}${WS}x${WS}${INT}${WS}@${WS}${NUM}${WS}(kg|lbs?)$`)
 const BARE = /^(\d+)$/
 
 /**
- * The sets in `text`, each `{ w, r }` with `w` stored in `to` (the profile's unit), or null.
+ * The sets in `text`, each `{ w, r }`; "100x5x3" or "3x5 @ 100kg" (a weight after "@" needs its
+ * unit) with `w` stored in `to` (the profile's unit), or null.
  * `unit` is the unit the exercise is shown and typed in (lib/ex-unit.js exUnitOf); a `kg` or `lb`
  * after the weight overrides it. A point or a comma is the decimal sign, as in the weight field.
  * `bodyweight`: a bare number is one set of that many reps, and added load needs a "+" or a
@@ -35,7 +39,8 @@ export function parseShorthand(text, { unit = 'kg', to = unit, bodyweight = fals
     const r = Number(s)
     return r >= 1 && r <= MAX_R ? [{ w: 0, r }] : null
   }
-  const m = LOADED.exec(s)
+  const at = AT_WEIGHT.exec(s)
+  const m = at ? [null, null, at[3], at[4], at[2], at[1]] : LOADED.exec(s)
   if (!m) return null
   const [, plus, num, typedUnit, reps, sets] = m
   if (bodyweight ? !plus && !typedUnit : plus) return null

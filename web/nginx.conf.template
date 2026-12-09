@@ -164,6 +164,24 @@ server {
         proxy_set_header CF-Connecting-IP "${CF_CONNECTING_IP}";
     }
 
+    # The upload address for activity files (ACTIVITY_UPLOADS, docs/INTEGRATIONS.md): FitoTrack
+    # 16.3 and older can only send its token in the address, so the address is not written to the
+    # access log. Everything else is the /api block above: the same upstream, headers and 5m body
+    # limit (the API keeps at most 5 MiB per file). A reverse proxy in front logs on its own.
+    location ^~ ${BASE_PATH}/api/inbox/upload {
+        access_log off;
+        client_max_body_size 5m;
+        resolver ${RESOLVER} valid=10s ipv6=off;
+        set $api_upstream http://${BACKEND}:${PORT};
+        proxy_pass $api_upstream$api_request_uri;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header CF-Connecting-IP "${CF_CONNECTING_IP}";
+    }
+
     # The app routes behind the hash (/#/plan, /#/history …), so a path is never a screen, and the
     # shell's asset URLs are relative (vite base './' — the Pages demo lives under /demo/). Serving
     # index.html AT a deep path (/plan/r/x: a typo, a stale link) gave a page whose scripts resolved

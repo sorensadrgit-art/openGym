@@ -148,7 +148,7 @@ describe('what nginx forwards to the API', () => {
   it('both /api blocks send the mapped target, photo and video uploads included', () => {
     for (const base of ['', '/gym']) {
       const conf = render(base)
-      for (const prefix of ['/api/', '/api/media/']) {
+      for (const prefix of ['/api/', '/api/media/', '/api/inbox/upload']) {
         const block = conf.match(new RegExp('location \\^~ ' + base + prefix + ' \\{([^}]*)\\}'))
         expect(block).toBeTruthy()
         expect(block[1]).toMatch(new RegExp('\\bproxy_pass\\s+\\$api_upstream\\$' + conf.match(MAP)[1] + ';'))
@@ -159,7 +159,7 @@ describe('what nginx forwards to the API', () => {
   it('no block hands the API the target as it came in', () => {
     const passes = [...render('/gym').matchAll(/\bproxy_pass\s+([^;]+);/g)].map(m => m[1])
       .filter(to => to.startsWith('$api_upstream'))
-    expect(passes.length).toBe(3)   // /api/, /api/media/ and the OAuth discovery documents
+    expect(passes.length).toBe(4)   // /api/, /api/media/, /api/inbox/upload and the OAuth discovery documents
     for (const to of passes) expect(to).toBe('$api_upstream$api_request_uri')
   })
 

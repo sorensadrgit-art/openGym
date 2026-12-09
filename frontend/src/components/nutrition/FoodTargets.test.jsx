@@ -69,3 +69,31 @@ test('an invalid field saves nothing, throws nothing and asks that field to expl
     expect(saved(), v).toEqual({ energyKcal: 2200, proteinG: null, carbohydrateG: null, fatG: null })
   }
 })
+
+// A sync from another device can land while a target is being typed. The field being typed keeps
+// what the person typed, the untouched ones show the new stored numbers, and Save writes what they see.
+const sync = async patch => act(async () => useStore.setState(s => ({ S: { ...s.S, ...patch } })))
+
+test('a sync mid-edit keeps the typed field, updates the others, and Save writes the typed number', async () => {
+  useStore.setState(s => ({ S: { ...s.S, foodTargetKcal: 2200 } }))
+  await render()
+  await input('energyKcal', '2500')
+  await sync({ foodTargetKcal: 2000, foodTargetProteinG: 150 })
+  expect(field('energyKcal').value).toBe('2500')
+  expect(field('proteinG').value).toBe('150')
+  await click('Save targets')
+  expect(saved()).toEqual({ energyKcal: 2500, proteinG: 150, carbohydrateG: null, fatG: null })
+})
+
+test('an emptied field stays empty through a sync, and after a save the fields follow the store again', async () => {
+  useStore.setState(s => ({ S: { ...s.S, foodTargetKcal: 2200, foodTargetFatG: 70 } }))
+  await render()
+  await input('fatG', '')
+  await sync({ foodTargetFatG: 80 })
+  expect(field('fatG').value).toBe('')
+  await click('Save targets')
+  expect(saved().fatG).toBe(null)
+  await sync({ foodTargetKcal: 1900, foodTargetFatG: 60 })
+  expect(field('energyKcal').value).toBe('1900')
+  expect(field('fatG').value).toBe('60')
+})

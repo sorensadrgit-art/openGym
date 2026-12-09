@@ -8,6 +8,8 @@ const SCREENS = ['/home', '/plan', '/stats', '/library', '/addons']
 // Violations already in upstream openGym's own screens (code this fork has not changed), recorded
 // 2026-11-15 so the test still fails on anything new. They belong upstream (docs/next/a11y.md);
 // remove an entry once it is fixed there. Never add an entry for a screen this fork changed.
+// Empty: the last one, label-content-name-mismatch on /home (a card's text named by its title
+// alone, components/CardHead.jsx), is fixed.
 const UPSTREAM_BASELINE = {}
 
 for (const route of SCREENS) {

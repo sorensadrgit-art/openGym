@@ -12,7 +12,7 @@ Pick the part that matches what you're doing. If you just have a question, try t
 | [On a phone](MOBILE.md) | You want openGym on an Android phone, iPhone or iPad, or wonder what the former phone apps did that the web does differently |
 | [Importing data](DATA_IMPORTS.md) | You're coming from FitNotes, Strong, Hevy or Apple Health, or sharing a plan with someone |
 | [AI coach](AI_COACH.md) | Your instance has the coach switched on and you want to know what it sees and can change |
-| [Integrations](INTEGRATIONS.md) | You want Strava, a calendar feed, or a webhook to Home Assistant, n8n or ntfy |
+| [Integrations](INTEGRATIONS.md) | You want Strava, a calendar feed, an upload address for FitoTrack, or a webhook to Home Assistant, n8n or ntfy |
 | [Backup to WebDAV](WEBDAV_BACKUP.md) | You want a daily copy in your own Nextcloud or WebDAV folder, and to restore it on a new device |
 | [Calendar feed](CALENDAR.md) | Your planned sessions (and finished workouts) should show up in Apple, Google or Outlook calendar |
 
@@ -44,6 +44,7 @@ All settings live in `.env`; [`.env.example`](../.env.example) explains each one
 
 | Guide | Read it when |
 |---|---|
+| [Capabilities](CAPABILITIES.md) | You want everything openGym can do, where each part lives in the code, and what is still open |
 | [Contributing](../CONTRIBUTING.md) | Before your first pull request: setup, guidelines, what CI checks |
 | [Architecture](ARCHITECTURE.md) | You want the map: how the app and the server fit together, with diagrams |
 | [scripts/](../scripts/README.md) | You want to know which build script does what |

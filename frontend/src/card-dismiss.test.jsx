@@ -62,6 +62,7 @@ describe('the recap card on Home', () => {
     useStore.setState(s => ({ S: { ...s.S, weekStart: 1, workouts: [bench('2026-10-20'), bench('2026-10-22')] } }))
   })
   it('is not a button: its text names the action in reading order, and the × is a sibling', () => {
+  it('is not a button: its text is, named by the words on it, and the × is a sibling', () => {
     const host = render(<RecapHomeCard S={useStore.getState().S} />)
     const card = host.querySelector('.recap-card')
     expect(card.getAttribute('role')).toBeNull()
@@ -72,6 +73,12 @@ describe('the recap card on Home', () => {
     expect(nameOf(main)).toBe(visible)
     expect(nameOf(main)).toContain('Your week')
     expect(main.getAttribute('aria-describedby')).toBeNull()
+    // Every word shown is in the name, in order (WCAG 2.5.3): the dates, the title, the totals.
+    const shown = [...main.querySelectorAll('.card-head-t > span')].map(s => s.textContent.trim())
+    expect(shown).toHaveLength(3)
+    expect(shown[1]).toBe('Your week')
+    expect(nameOf(main)).toBe(shown.join(' '))
+    expect(main.hasAttribute('aria-describedby')).toBe(false)
     const x = card.querySelector('[aria-label="Put it away"]')
     expect(main.contains(x)).toBe(false)
     expect(nestedInteractive(host)).toEqual([])

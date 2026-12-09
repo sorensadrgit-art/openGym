@@ -96,6 +96,24 @@ test('a sum-of-reps lift is graded by its total, as the engine grades it', () =>
   assert.equal(ex.lastOk, true);
 });
 
+test('a stages slot carries its own schemes, so the Coach can read and explain them (N14)', () => {
+  const S = sampleState();
+  const t2 = [{ sets: 3, reps: 10 }, { sets: 3, reps: 8 }, { sets: 3, reps: 6 }];
+  S.routines = [{ id: 'r1', name: 'A', ex: [
+    { id: '0001', sets: 3, reps: 10, weight: 40, prog: 'stages', stages: t2 },
+    { id: '0002', sets: 5, reps: 3, weight: 60, prog: 'stages' },
+    // A list that does not read cleanly is the app's T1 too: nothing to show.
+    { id: '0003', sets: 5, reps: 3, weight: 60, prog: 'stages', stages: [{ sets: 99, reps: 1 }] },
+    // Not the stages rule: a leftover list stays out of sight.
+    { id: '0004', sets: 3, reps: 10, weight: 20, prog: 'linear', stages: t2 },
+  ] }];
+  const ex = payload.build(S, { handle: handleFor('u1'), kind: 'review' }).plan.routines[0].ex;
+  assert.deepEqual(ex[0].stages, t2);
+  assert.equal('stages' in ex[1], false);
+  assert.equal('stages' in ex[2], false);
+  assert.equal('stages' in ex[3], false);
+});
+
 test('a set that was never ticked off is a miss, not a gap', () => {
   const S = sampleState();
   S.workouts = [{

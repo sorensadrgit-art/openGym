@@ -19,7 +19,7 @@ import { weekKey, weekStartOf, fmtDur, fmtNum, MONTHS_LONG } from './format.js'
 import { shownWeight, exUnitOf } from './ex-unit.js'
 import { LB_KG } from './units.js'
 import { t, tn, tnf, dateLocale } from './i18n-core.js'
-import { activityTotals } from './activities.js'
+import { activityTotals, fmtActivityDist } from './activities.js'
 import { nutritionSummary } from './sister-nutrition.js'
 import { statsS } from './stats-exclude.js'
 
@@ -253,7 +253,7 @@ export function monthCards(st, S, extras = null) {
   const sport = extras?.sport
   if (sport) {
     const h = sport.min / 60
-    const km = sport.km > 0 ? (st.unit === 'lb' ? t('{0} mi', nf(sport.km / 1.609344, 1)) : t('{0} km', nf(sport.km, 1))) : null
+    const km = sport.km > 0 ? fmtActivityDist(sport.km, S, t) : null
     cards.push({ id: 'sport', kicker: t('Beyond the gym'), big: nf(sport.n), num: sport.n, bigKind: 'number',
       title: t('Runs, rides and matches'),
       lines: [[t('{0} hours of it', nf(h, h < 10 ? 1 : 0)), km].filter(Boolean).join(' · '), t('Your legs remember every one.')] })

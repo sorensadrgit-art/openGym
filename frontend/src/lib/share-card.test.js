@@ -44,6 +44,14 @@ describe('shareCardModel', () => {
     expect(m.stats.at(-1)).toMatchObject({ id: 'hr', value: '128 bpm', icon: 'heart' })
   })
 
+  it('shows no record for an exercise left out of statistics (R10)', () => {
+    const state = { unit: 'kg', exStatsOff: { a: { off: true, _ts: 1 } } }
+    const m = shareCardModel(workout(), { unit: 'kg', nameOf, state })
+    expect(m.lifts.find(l => l.id === 'a').pr).toBe(false)
+    expect(m.stats.find(s => s.id === 'prs').value).toBe('–')
+    expect(m.records).toEqual([])
+  })
+
   it('counts a lift done twice in one session once', () => {
     const w = workout()
     w.entries.push({ id: 'a', target: { mode: 'reps' }, sets: [S(80, 10)] })

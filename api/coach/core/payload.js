@@ -17,6 +17,7 @@ import { shareOf } from './categories.js';
 import { asksForBodyweight, asksForBodyweightOnly, cleanHits } from './routine-library.js';
 import { draftForCoach } from './coach-draft.js';
 import { programmeWeek } from './programme-week.js';
+import { STAGE_SCHEMES } from './validate.js';
 
 export const CONTRACT = 1;
 // Bounds from FR-22. A review reads a training block, not a training career: more history
@@ -246,6 +247,14 @@ export function stallCount(sessions) {
 }
 
 /* ---------- plan cleaning (mirrors plan-share.js cleanEx) ---------- */
+// A slot's own stage schemes (frontend lib/progression.js stageSettingsOf): 2 to 5 of { sets
+// 1-10, reps 1-30 }, left out when they are the T1 default every stages slot runs without a list.
+const okStage = s => !!s && Number.isInteger(s.sets) && s.sets >= 1 && s.sets <= 10 && Number.isInteger(s.reps) && s.reps >= 1 && s.reps <= 30;
+function ownStages(list) {
+  if (!Array.isArray(list) || list.length < 2 || list.length > 5 || !list.every(okStage)) return null;
+  const out = list.map(s => ({ sets: s.sets, reps: s.reps }));
+  return JSON.stringify(out) === JSON.stringify(STAGE_SCHEMES.t1) ? null : out;
+}
 function cleanEx(e) {
   const o = { id: ident(e.id), name: LIB_BY_ID.get(e.id)?.n || null, sets: num(e.sets) };
   const mode = modeOf(e, LIB_BY_ID.get(e.id));
@@ -266,6 +275,9 @@ function cleanEx(e) {
   put('sumReps', e.sumReps);
   // The wave's training max.
   put('tm', e.tm);
+  // The stages rule's own schemes (N14), as plan-share.js writes them: a clean list that is not
+  // T1, the app's default. Without it the Coach saw a 3 × 10 slot and could not say what follows.
+  if (mode === 'reps' && e.prog === 'stages') { const own = ownStages(e.stages); if (own) o.stages = own; }
   // Written out only when they disagree with the catalogue, matching plan-share.js — an
   // absent flag has always meant "whatever the exercise says", and still does.
   if (e.bodyweight != null) o.bodyweight = !!e.bodyweight;
@@ -332,7 +344,8 @@ export function programmesOut(S, now) {
   const all = S?.programmes && typeof S.programmes === 'object' && !Array.isArray(S.programmes) ? Object.values(S.programmes) : [];
   const run = S?.programme && typeof S.programme === 'object' ? S.programme : null;
   // Where the running one stands, the week the app shows (core/programme-week.js, a copy of the
-  // app's programmeStatus): on the payload's own date, the one meta.today carries.
+  // app's programmeStatus): on the payload's own date, the one meta.today carries (the device's
+  // local date when the request sent one, see deviceDate).
   const st = run ? programmeWeek(S, iso(new Date(Number.isFinite(now) ? now : Date.now()))) : null;
   return all.filter(p => p && typeof p === 'object' && typeof p.id === 'string' && p.id)
     .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))
@@ -404,7 +417,8 @@ export function canonicalPlan(S) {
   };
 }
 
-// `now` dates a running programme's week (the job's clock, so a payload is the same whenever it is built).
+// `now` dates a running programme's week (the payload's clock: the device's day when the request
+// carried one, so the Coach is told the week the app shows).
 export function cleanPlan(S, now) {
   // Names are typed by the person, so they are cut like the profile's text. The icon is held to
   // what the validator lets a plan carry (an icon key or a legacy emoji, core/glyphs.js): it is
@@ -434,6 +448,22 @@ const effortOf = S => {
 /* ---------- window + aggregates ---------- */
 const iso = d => d.toISOString().slice(0, 10);
 
+/* The person's own day. The app counts a programme's weeks, this month's challenges and the food
+ * diary's days by the device's local date (frontend lib/programmes.js programmeStatus), so each
+ * Coach request carries that date (`date`, YYYY-MM-DD) and the payload is dated by it. It is the
+ * client's word, so it is used only when it is a real calendar date within DEVICE_DATE_DAYS of
+ * the server's own UTC date: every timezone is within a day of UTC, and a day more allows for a
+ * clock a little off near midnight. Anything else, or nothing (an older app, a scheduled review
+ * with no app behind it), is null and the server's date stands. */
+export const DEVICE_DATE_DAYS = 2;
+export function deviceDate(v, clock = Date.now()) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  const t = Date.parse(v + 'T12:00:00Z');
+  if (!Number.isFinite(t) || iso(new Date(t)) !== v) return null;
+  const server = Date.parse(iso(new Date(clock)) + 'T12:00:00Z');
+  return Math.abs(t - server) <= DEVICE_DATE_DAYS * 86400000 ? v : null;
+}
+
 // `since` is the last review's time: epoch ms (how lib/coach.js stores it) or an ISO string.
 export function sinceDay(at) {
   if (at == null || at === '') return null;
@@ -441,9 +471,9 @@ export function sinceDay(at) {
   return Number.isFinite(t) ? iso(new Date(t)) : null;
 }
 
-export function reviewWindow(S, since) {
+export function reviewWindow(S, since, now = Date.now()) {
   const all = (S.workouts || []).filter(w => w && w.d);
-  const cutoffDate = new Date(); cutoffDate.setDate(cutoffDate.getDate() - MAX_WEEKS * 7);
+  const cutoffDate = new Date(now); cutoffDate.setDate(cutoffDate.getDate() - MAX_WEEKS * 7);
   const cutoff = iso(cutoffDate);
   const recent = all.filter(w => w.d >= cutoff);
   const day = sinceDay(since);
@@ -683,8 +713,13 @@ export function build(S, opts = {}) {
   if (typeof opts.handle !== 'string' || !opts.handle) throw new Error('payload.build: opts.handle is required');
   const coach = S.coach || {};
   const profile = opts.intake || coach.profile || null;
-  // The one clock the payload reads, so a test can pin it.
-  const now = Number.isFinite(opts.now) ? opts.now : Date.now();
+  // The one clock the payload reads, so a test can pin it. Its day is the person's own when the
+  // request carried a believable one (deviceDate): the programme week, this month and the diary's
+  // days then match what the app shows. Every reader of `now` below counts whole days, so noon
+  // UTC of that day stands for it.
+  const clock = Number.isFinite(opts.now) ? opts.now : Date.now();
+  const date = deviceDate(opts.date, clock);
+  const now = date ? Date.parse(date + 'T12:00:00Z') : clock;
   const p = {
     coach_contract: CONTRACT,
     task: TASKS.includes(opts.kind) ? opts.kind : 'create',
@@ -837,7 +872,7 @@ export function build(S, opts = {}) {
       keep: (today?.entries || []).map(en => en.id), max: 36
     });
   } else if (opts.kind === 'review') {
-    const workouts = reviewWindow(S, coach.lastReview?.at);
+    const workouts = reviewWindow(S, coach.lastReview?.at, now);
     const detailFrom = Math.max(0, workouts.length - FULL_DETAIL_SESSIONS);
     p.window = {
       from: day(workouts[0]?.d),

@@ -68,7 +68,7 @@ the server's stderr.
 
 ## Tools
 
-Fourteen read-only tools, and eight that write:
+Fifteen read-only tools, and eight that write:
 
 | Tool | What it answers |
 |---|---|
@@ -90,6 +90,7 @@ Fourteen read-only tools, and eight that write:
 | `delete_routine` | *Writes.* Only with `confirm: true` and the `expected_revision` from `get_routine`. |
 | `get_recovery` | Which muscles are ready, recovering or fatigued right now, and about when each is ready again: the app's recovery map as numbers. |
 | `get_training_summary` | Week by week: sessions, sets done, time trained, the days trained, and the weekly streak. |
+| `list_gear` | My shoes and kit: how far (km) and how long each has gone, from the runs, rides and workouts linked to it plus what it came with, against the expected life I set. Retired gear keeps its totals. |
 | `log_bodyweight` | *Writes.* "81.4 this morning" → a weigh-in in your log. Said twice it is stored once; a different weight without a time is a second reading of the day. |
 | `set_weight_goal` | *Writes.* The weight you are working toward, or none. |
 | `set_progression` | *Writes.* The progression rule a routine follows, or one exercise in it (by `position` when it is in the routine twice); `default` hands it back to the level above. |

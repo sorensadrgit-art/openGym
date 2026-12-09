@@ -12,6 +12,7 @@ import { entryTimes, exerciseTimeRows } from '../lib/exercise-time.js'
 import { exerciseVolumeSeries } from '../lib/exercise-volume.js'
 import { timeOfDay, DAYPARTS, MIN_TIMED_WORKOUTS } from '../lib/time-of-day.js'
 import { speedUnitOf, speedLabel, toSpeed } from '../lib/speed.js'
+import { mUnitOf, toLen, lenLabel } from '../lib/distance.js'
 import { t, tn, exerciseNameFor, exerciseNameClass, getLang } from '../lib/i18n.js'
 import { nameIn } from '../lib/a11y-name.js'
 import { lifetimeTotals, likenessOf } from '../lib/lifetime.js'
@@ -760,6 +761,16 @@ export default function Stats() {
   }
   // Cardio is charted and ranked in the profile's speed unit; the sets keep km/h (lib/speed.js).
   const speedUnit = speedUnitOf(S)
+  // A carry or a sled (N18) reads in the unit its exercise is shown in, metres or yards, the way
+  // the workout, its history and its records show it (lib/distance.js mUnitOf): the one on its
+  // latest session's target, which the exercise's setting is copied onto. The sets keep metres.
+  const lenUnitOf = id => {
+    for (let i = workouts.length - 1; i >= 0; i--) {
+      const withTarget = entriesForExercise(workouts[i], id).filter(e => e?.target)
+      if (withTarget.length) return mUnitOf(withTarget[withTarget.length - 1].target)
+    }
+    return 'm'
+  }
   const currentOf = id => {
     for (let i = workouts.length - 1; i >= 0; i--) {
       const data = metricDataOf(workouts[i], id)
@@ -769,7 +780,8 @@ export default function Stats() {
       const mx = mode === 'reps'
         ? data.best
         : Math.max(0, ...rows.map(s => mode === 'cardio' ? toSpeed(s.speed || 0, speedUnit) : mode === 'time' ? (s.sec || 0) : mode === 'distance' ? (s.m || 0) : (s.w || 0)))
-      if (mx > 0) return mode === 'cardio' || mode === 'time' || mode === 'distance' ? { mx, unit: mode === 'cardio' ? speedLabel(speedUnit) : mode === 'distance' ? 'm' : 's' }
+      if (mx > 0 && mode === 'distance') { const u = lenUnitOf(id); return { mx, shown: toLen(mx, u), unit: lenLabel(u) } }
+      if (mx > 0) return mode === 'cardio' || mode === 'time' ? { mx, unit: mode === 'cardio' ? speedLabel(speedUnit) : 's' }
         // Sorted by the stored weight, labelled in the exercise's own unit (#657).
         : { mx, shown: shownWeight(S, id, mx), unit: exUnitOf(S, id) }
       // Unloaded reps work still has a current figure — its rep count. Without this the whole
@@ -805,6 +817,8 @@ export default function Stats() {
   })() : 'reps'
   const curCardio = curMode === 'cardio'
   const curTimed = curMode === 'time'
+  const curDistance = curMode === 'distance'
+  const curLen = curDistance ? lenUnitOf(curEx) : 'm'
   // A pull-up or a push-up carries no weight, so its "best weight" is 0 — and dropping every
   // zero point left the card reading "No data yet" for exercises with a full history behind
   // them (issue #5). When nothing in an exercise's history was ever loaded, the progress IS
@@ -812,8 +826,8 @@ export default function Stats() {
   // its own, which is also the honest reading: that is when load became the thing improving.
   const repsOnly = curEx && curMode === 'reps' && !xw.some(w =>
     entriesForExercise(w, curEx).some(en => bestWeightForEntry(en) > 0))
-  const metric = s => curCardio ? toSpeed(s.speed || 0, speedUnit) : curTimed ? (s.sec || 0) : (s.w || 0)
-  const exUnit = curCardio ? speedLabel(speedUnit) : curTimed ? 's' : repsOnly ? t('reps') : XS.unit
+  const metric = s => curCardio ? toSpeed(s.speed || 0, speedUnit) : curTimed ? (s.sec || 0) : curDistance ? toLen(s.m || 0, curLen) : (s.w || 0)
+  const exUnit = curCardio ? speedLabel(speedUnit) : curTimed ? 's' : curDistance ? lenLabel(curLen) : repsOnly ? t('reps') : XS.unit
   let exPts = [], exList = [], exBest = 0
   if (curEx) {
     xw.forEach(w => {
@@ -1075,7 +1089,7 @@ export default function Stats() {
         </> : <>
         {exLegend && <ChartLegend className="ex-legend" items={perSetChart.ns.map(n => ({ key: n, mark: 'dot', color: SET_COLORS[n - 1], label: t('Set {0}', n) }))} />}
         <div className="small ex-cap">
-          <span className="dim">{onSets ? (perSet.metric === 'reps' ? t('Reps in each working set, one line per set number') : t('Estimated 1RM of each working set, one line per set number')) : onRel ? (relUsed === 'top' ? t('Heaviest set as a share of body weight, per workout') : t('Estimated 1RM as a share of body weight, per workout')) : onMax ? t('Most reps in a Max set per workout') : onEff ? t('Average effort per workout') : onE1 ? t('Estimated 1RM per workout') : curCardio ? t('Top speed per workout') : curTimed ? t('Longest hold per workout') : repsOnly ? t('Most reps in a set per workout') : t('Best set weight per workout')}</span>
+          <span className="dim">{onSets ? (perSet.metric === 'reps' ? t('Reps in each working set, one line per set number') : t('Estimated 1RM of each working set, one line per set number')) : onRel ? (relUsed === 'top' ? t('Heaviest set as a share of body weight, per workout') : t('Estimated 1RM as a share of body weight, per workout')) : onMax ? t('Most reps in a Max set per workout') : onEff ? t('Average effort per workout') : onE1 ? t('Estimated 1RM per workout') : curCardio ? t('Top speed per workout') : curTimed ? t('Longest hold per workout') : curDistance ? t('Longest distance per workout') : repsOnly ? t('Most reps in a set per workout') : t('Best set weight per workout')}</span>
           {onRel ? <> · {t('Best:')}{' '}<b>{fmtNum(Math.max(0, ...relPts.map(p => p.y * 100)))} % BW</b></>
             : onMax ? <> · {t('Best:')}{' '}<b>{maxBest} {t('reps')}</b></>
             : onEff || onSets ? '' : <> · {t('Best:')}{' '}<b>{fmtNum(onE1 ? e1Best.est : exBest)} {onE1 ? XS.unit : exUnit}</b></>}
@@ -1103,7 +1117,7 @@ export default function Stats() {
           const rir = top && effortOn ? rirOf(top) : null
           return <div key={i} className="ex-day" {...tappable(() => exerciseHistorySheet(curEx))}>
             <span className="ex-day-d">{fmtDate(p.d, true)}</span>
-            <span className="ex-day-s">{top ? setLabel(curEx, strip(top), p.target, speedUnit) : ''}</span>
+            <span className="ex-day-s">{top ? setLabel(curEx, strip(top), curDistance ? { ...(p.target || {}), mUnit: curLen } : p.target, speedUnit) : ''}</span>
             <span className="ex-day-e">{rir != null && <span className="ex-eff" style={{ '--m': 1 - Math.min(4, Math.max(0, rir)) / 4 }}>{hd} {fmtNum(toScale(kind, rir))}</span>}</span>
           </div>
         })}</div>

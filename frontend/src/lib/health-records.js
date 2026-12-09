@@ -3,7 +3,7 @@
 // Gadgetbridge) reads its file into plain records; this module previews them and writes them into
 // the stores the app already keeps. No parallel store for anything that has one:
 //
-//   { kind: 'session', id, source, start (ms), d?, timeless?, min | durS, sport, km?, hr?: { avg, max }, kcal?, title? }
+//   { kind: 'session', id, source, start (ms), d?, timeless?, min | durS, sport, km?, hr?: { avg, max }, kcal?, laps?, title? }
 //       → S.activities (lib/activities.js), its id the adapter's, so a file read twice is one entry
 //   { kind: 'workout', source, workout, customEx? }   strength sets (a FIT `set` list, O9)
 //       → S.workouts, the way an import from another app goes (lib/import-csv.js mergeImport)
@@ -68,7 +68,7 @@ function cleanRecord(r) {
     const a = readActivity({
       // The day the source recorded it on when it says (a watch abroad), else this device's day.
       d: ISO.test(String(r.d || '')) ? r.d : localDay(start), sport: SPORTS.includes(r.sport) ? r.sport : 'other', min: Math.round(min), ...(r.timeless ? {} : { at: start }),
-      km: r.km, hr: r.hr, kcal: r.kcal, title: r.title, via: source, src: 'import',
+      km: r.km, hr: r.hr, kcal: r.kcal, laps: r.laps, title: r.title, via: source, src: 'import',
     })
     return a ? { kind: 'session', id: r.id, d: a.d, activity: a } : null
   }
@@ -165,13 +165,16 @@ export function previewRecords(S, records, { local = null } = {}) {
 
 /**
  * The records written into S (mutated). Returns how many of each came in:
- * { activities, workouts, weights, measurements, vitals, local } — `local` the device-only vitals
- * map, with this import's days in it, when S.vitalsLocal is on (else the map passed in).
+ * { activities, workouts, weights, measurements, vitals, local, usable } — `local` the device-only
+ * vitals map, with this import's days in it, when S.vitalsLocal is on (else the map passed in);
+ * `usable` how many records it could read at all, new or already here. 0 means nothing in it
+ * could be kept (a 20-second track is no session), which is not the same as all of it being here
+ * already: the upload address (lib/activity-inbox.js) keeps such a file for the person to see.
  */
 export function importRecords(S, records, { now = Date.now(), local = null } = {}) {
   const clean = (Array.isArray(records) ? records : []).map(cleanRecord).filter(Boolean)
   const of = kind => clean.filter(r => r.kind === kind)
-  const res = { activities: 0, workouts: 0, weights: 0, measurements: 0, vitals: 0, local }
+  const res = { activities: 0, workouts: 0, weights: 0, measurements: 0, vitals: 0, local, usable: clean.length }
   const seen = sessionTimes(S)
 
   const body = mergeImport(S, {

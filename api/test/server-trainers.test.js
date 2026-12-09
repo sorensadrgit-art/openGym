@@ -175,6 +175,15 @@ test('a trainer deleting their account leaves the members their log, without the
   assert.equal((await call('u_tim', 'GET', '/api/sharing')).body.connections.length, 0);
 });
 
+test('under BASE_PATH the invite link opens the app below the prefix', async t => {
+  const { call } = await start(t, { BASE_PATH: '/gym/' });
+  await call('u_admin', 'POST', '/api/admin/user/trainer', { id: 'u_marco', free: true });
+  const made = (await call('u_marco', 'POST', '/api/trainer/codes', {})).body;
+  assert.equal(made.link, `http://localhost:8080/gym/#/settings/trainer?code=${encodeURIComponent(made.code)}`);
+  // The export still names the server by its origin, as every copy's `origin.server` does.
+  assert.equal((await call('u_marco', 'GET', '/api/sharing/export')).body.server, 'http://localhost:8080');
+});
+
 test('TRAINERS off: every new route is a 404 the app can read, config says nothing', async t => {
   const { call } = await start(t, { TRAINERS: '' });
   assert.equal((await call('u_lea', 'GET', '/api/config')).body.trainers, undefined);

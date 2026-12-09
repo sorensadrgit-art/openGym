@@ -39,6 +39,7 @@ import { STYLE_COPY, cueStyleOf } from '../lib/voice-styles.js'
 import AppHelp from './AppHelp.jsx'
 import VoiceSettings from '../components/VoiceSettings.jsx'
 import { bandsSheet } from '../components/Bands.jsx'
+import { gearSheet, gearRowSubtitle } from '../components/Gear.jsx'
 import { bandsOf } from '../lib/bands.js'
 import { sampleCue } from '../lib/spoken-cues.js'
 import { muscleTargetsSheet } from '../components/WeeklySets.jsx'
@@ -1770,6 +1771,10 @@ function EquipmentCard({ S, update }) {
     <Row icon="plus" iconTint="var(--acc)" title={t('Add equipment profile')} accessory="chevron" onClick={() => equipmentProfileSheet(null)} />
   </Section>
   {!profiles.length && <p className="sect-f">{t('Train in more than one place? Add a profile for each gym and each keeps its own plates, dumbbells and bars.')}</p>}
+  {/* Shoes and kit (R13, components/Gear.jsx): not per gym, so a section of its own. */}
+  <Section>
+    <Row icon="figureRun" iconTint="var(--blue)" title={t('Shoes and gear')} subtitle={gearRowSubtitle(S)} accessory="chevron" onClick={() => gearSheet()} />
+  </Section>
   </>
 }
 
@@ -1782,9 +1787,14 @@ function EquipmentCard({ S, update }) {
    first and, once the server holds it, the server is asked to drop every file that state no
    longer refers to (POST /api/media/sweep) — asked before the push landed, it would still see the
    old state and keep everything, which is the safe side. Then this device keeps only the files a
-   stash refers to: another account's changes kept here are not this reset's to delete. */
+   stash refers to: another account's changes kept here are not this reset's to delete.
+   The files waiting at the upload address (R14) go as well, at once: brought in after the reset,
+   they would put back runs the person just wiped. The address itself stays. If this request
+   fails (offline), every later check deletes files older than the reset instead
+   (lib/activity-inbox-run.js). */
 async function clearMediaAfterReset(signedIn) {
   const st = useStore.getState()
+  if (signedIn && st.config?.activity_uploads) await api('/api/inbox/clear', { method: 'POST', body: '{}' }).catch(() => {})
   if (signedIn && typeof st.pushState === 'function') {
     await st.pushState()
     const now = useStore.getState()

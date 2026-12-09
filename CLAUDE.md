@@ -109,7 +109,7 @@ Pull requests are gated by `.github/workflows/test.yml`. A release is the Docker
 - **`components/`**: shared UI (charts, modals, timers, media).
 - **`locales/`**: one i18n pack per language, keyed by the English string (`lib/i18n.js`,
   `i18n-core.js`). A new `t()` string goes into every pack; pt-BR inherits from pt and has a
-  fingerprint test (`scripts/pt-br-inheritance-fingerprint.mjs`).
+  fingerprint test (`frontend/scripts/pt-br-inheritance-fingerprint.mjs`).
 
 ### API (`api/server.js`)
 
@@ -123,7 +123,8 @@ password, and a signed session cookie (HMAC with `DATA_DIR/secret`); a session t
 earlier pairing is still accepted as a bearer token, but no route gives out a new one. Optional pieces are gated by env vars: `ADMIN_UIDS`, `INVITE_ONLY`,
 `ALLOW_GUEST`, `PASSWORD_LOGIN`, `AUDIT_*`, `API_TOKENS` (scoped `ogt_` tokens, `tokens.js`,
 docs/API_TOKENS.md: never a session, only `/api/token/*`), `INTEGRATIONS` (`api/integrations/`: providers, sealed
-connections in `DATA_DIR/integrations/`, the outbound webhook; docs/INTEGRATIONS.md). Web Push (`web-push`, VAPID keys in `data/vapid.json`)
+connections in `DATA_DIR/integrations/`, the outbound webhook; docs/INTEGRATIONS.md), `ACTIVITY_UPLOADS` (the
+upload address for activity files, an upload-only `inbox` token, files in `DATA_DIR/inbox/`; ADR 0017). Web Push (`web-push`, VAPID keys in `data/vapid.json`)
 drives rest-timer and reminder notifications.
 
 ### Sync
@@ -187,7 +188,8 @@ tool.
 
 ## Guidelines from CONTRIBUTING.md worth knowing before changing code
 
-- **Dependency-light is a hard constraint.** Frontend: React + Router + Zustand. `api/`: three
+- **Dependency-light is a hard constraint.** Frontend: React + Router + Zustand at the core, plus
+  `three`, `echarts`, `motion`, `@mediapipe/tasks-vision`, `jsqr` and `lean-qr` for specific screens. `api/`: three
   dependencies. New dependencies are a hard sell either side.
 - Don't commit `data/`. Don't add or replace anything in `catalogue/media/`.
 - Training-logic changes (progression, 1RM, session read-back) need a unit test in `src/lib`

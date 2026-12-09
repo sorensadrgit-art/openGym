@@ -32,3 +32,18 @@ test('log_workout preserves unknown fields through GET, 409 rebuild and PUT', as
   expect(puts[1].state.futureSetting).toEqual({ answer: 43 })
   for (const p of puts) expect(p.state.routines[0].futureField).toBe(42)
 })
+test('the version /mcp/health reports names the tool set: 0.4.0 has draft_plan and list_gear', async () => {
+  const { VERSION, ALL_TOOLS } = await import('../src/server.js')
+  const { createMcpHandler } = await import('../src/http.js')
+  expect(VERSION).toBe('0.4.0')
+  expect(ALL_TOOLS.map(t => t.name)).toEqual(expect.arrayContaining(['draft_plan', 'list_gear']))
+  // package.json says the same, so the image and its health answer agree.
+  const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  expect(pkg.version).toBe(VERSION)
+  const handle = createMcpHandler({ apiUrl: 'http://127.0.0.1:9', allowedOrigins: [] })
+  const body = await new Promise(resolve => {
+    const res = { writeHead() {}, end: b => resolve(JSON.parse(b)) }
+    handle({ method: 'GET', url: '/mcp/health', headers: {}, socket: {} }, res)
+  })
+  expect(body).toEqual({ ok: true, version: '0.4.0' })
+})

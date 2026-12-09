@@ -91,4 +91,28 @@ describe('CsvExportSheet', () => {
     expect(name).toBe('opengym-body-' + todayISO() + '.csv')
     expect(text).toContain('weight_kg')
   })
+
+  it('offers no activities file to a profile without any', () => {
+    expect(button('Activities (CSV)')).toBeUndefined()
+    expect(host.querySelector('[data-csv-count="activities"]')).toBe(null)
+  })
+
+  it('downloads the activities as a file of their own, counted for the range', async () => {
+    mocks.S = { ...mocks.S, activities: {
+      a1: { d: iso(1), sport: 'run', min: 40, km: 8, src: 'manual', _ts: 1 },
+      a2: { d: iso(250), sport: 'ride', min: 60, src: 'manual', _ts: 1 },
+    } }
+    act(() => root.render(<CsvExportSheet close={close} />))
+    expect(count('activities')).toBe('2 activities')
+    act(() => button('4 weeks').click())
+    expect(count('activities')).toBe('1 activity')
+    act(() => button('Activities (CSV)').click())
+    await flush()
+    const { blob, name } = saved[0]
+    const text = await blob.text()
+    expect(name).toBe('opengym-activities-' + todayISO() + '.csv')
+    expect(text.trim().split('\r\n')).toHaveLength(2)
+    expect(text).toContain('distance_km')
+    expect(mocks.toast).toHaveBeenCalledWith('CSV exported')
+  })
 })

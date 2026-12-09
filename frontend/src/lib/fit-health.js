@@ -5,6 +5,10 @@
 //                           total_elapsed_time 7 (ms), total_timer_time 8, total_distance 9 (cm),
 //                           total_calories 11, avg/max heart rate 16/17. No session: the records
 //                           (20: heart rate 3, distance 5) make one.
+//   lap (19)                a session's laps, two or more kept on the activity (R12): start_time 2,
+//                           total_elapsed_time 7, total_timer_time 8 (ms), total_distance 9 (cm),
+//                           total_calories 11, avg_heart_rate 15, total_ascent 21 (m); a lap is
+//                           the session's when it starts inside it
 //   set (225)               strength sets (O9): a 'workout' record, read the way lib/import-fit.js
 //                           always read them (its fitParserShape feeds its parseFit), and no session
 //   monitoring (55)         steps: cycles 3 of the walking (6) and running (1) activity types
@@ -27,8 +31,9 @@ import { parseFit, fitParserShape } from './import-fit.js'
 import { fingerprint } from './addon-activity.js'
 import { hashId } from './weigh-ins.js'
 import { sleepByDay } from './vitals.js'
+import { LAPS_MAX } from './activities.js'
 
-const MSG = { session: 18, record: 20, set: 225, monitoring: 55, monitoringInfo: 103, restingHr: 211, hrvStatus: 370, sleep: 275, weight: 30 }
+const MSG = { session: 18, lap: 19, record: 20, set: 225, monitoring: 55, monitoringInfo: 103, restingHr: 211, hrvStatus: 370, sleep: 275, weight: 30 }
 const unix = fitSeconds => (fitSeconds + FIT_EPOCH_OFFSET) * 1000
 const p2 = n => String(n).padStart(2, '0')
 const num = v => (Array.isArray(v) ? v[0] : v)
@@ -66,8 +71,27 @@ function heartRate(records, from, to) {
   return n ? { avg: Math.round(sum / n), max } : null
 }
 
+// The laps of the session that started at `start` (FIT seconds) and ran `spanS`, pauses included:
+// those starting inside it, as lib/activities.js keeps them (R12), or null for fewer than two or
+// more than LAPS_MAX. A lap's length is its moving time, like the session's.
+function lapsIn(laps, start, spanS) {
+  const own = laps.filter(f => f[2] >= start && f[2] < start + Math.max(1, spanS))
+  if (own.length < 2 || own.length > LAPS_MAX) return null
+  return own.map(f => {
+    const ms = f[8] ?? f[7]
+    return {
+      o: f[2] - start, s: ms > 0 ? Math.round(ms / 1000) : 0,
+      ...(f[9] > 0 ? { m: Math.round(f[9] / 100) } : {}),
+      ...(f[15] > 0 ? { hr: f[15] } : {}),
+      ...(f[21] > 0 ? { up: f[21] } : {}),
+      ...(f[11] > 0 ? { kcal: f[11] } : {}),
+    }
+  })
+}
+
 function sessions(msgs, key, title) {
   const records = msgs.filter(m => m.global === MSG.record)
+  const laps = msgs.filter(m => m.global === MSG.lap && m.fields[2] > 0).map(m => m.fields)
   let list = msgs.filter(m => m.global === MSG.session).map(m => m.fields)
   if (!list.length && records.length) {
     // No session message (a file cut short): the records say when, how far.
@@ -88,12 +112,14 @@ function sessions(msgs, key, title) {
     const durS = Math.round(ms / 1000)
     const spanS = Math.round((f[7] > ms ? f[7] : ms) / 1000)
     const hr = f[16] > 0 ? { avg: f[16], ...(f[17] > 0 ? { max: f[17] } : {}) } : heartRate(records, start, start + spanS)
+    const own = lapsIn(laps, start, spanS)
     out.push({
       kind: 'session', source: 'fit', id: 'i' + hashId(i ? `f|${key}|${i}` : `f|${key}`),
       start: unix(start), durS, sport: fitSport(f[5], f[6]),
       ...(f[9] > 0 ? { km: Math.round(f[9] / 1000) / 100 } : {}),
       ...(hr ? { hr } : {}),
       ...(f[11] > 0 ? { kcal: f[11] } : {}),
+      ...(own ? { laps: own } : {}),
       ...(title ? { title } : {}),
     })
   })

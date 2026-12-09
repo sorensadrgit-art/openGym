@@ -36,6 +36,21 @@ describe('the directory', () => {
     expect(cardState('mcp', user)).toEqual({ status: null, action: 'open' })
   })
 
+  it('the upload address shows only where the server offers it (ACTIVITY_UPLOADS), to a signed-in profile', () => {
+    const user = { ...web, user: { id: 'u1' }, tokens: true }
+    expect(cardState('inbox', user)).toBeNull()
+    expect(cardState('inbox', { ...user, uploads: true, tokens: false })).toBeNull()
+    expect(cardState('inbox', { ...web, uploads: true })).toBeNull()
+    expect(cardState('inbox', { ...user, demo: true, uploads: true })).toBeNull()
+    const on = { ...user, uploads: true }
+    expect(cardState('inbox', on)).toEqual({ status: 'off', action: 'connect' })
+    expect(cardState('inbox', { ...on, inbox: { on: true } })).toEqual({ status: 'connected', action: 'manage' })
+    // a file this device could not read waits for the person to discard it
+    expect(cardState('inbox', { ...on, inbox: { on: true }, inboxUnreadable: 1 })).toEqual({ status: 'attention', action: 'manage' })
+    expect(cardState('inbox', { ...on, inboxUnreadable: 2 })).toEqual({ status: 'attention', action: 'manage' })
+    expect(directory({ ...on, mod: m => m !== 'integrations' }).flatMap(c => c.cards).some(c => c.id === 'inbox')).toBe(false)
+  })
+
   it('the demo has no Hevy key to spend and no server', () => {
     const demo = { ...web, demo: true }
     expect(cardState('hevy', demo)).toBeNull()

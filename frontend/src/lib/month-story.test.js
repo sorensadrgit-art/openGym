@@ -96,3 +96,13 @@ describe('a mobility or cool-down block (N19)', () => {
     expect(st.records.find(r => r.id === CURL)).toMatchObject({ w: 14 })
   })
 })
+
+describe('the sport card\'s distance', () => {
+  const sport = { n: 2, min: 90, km: 10 }
+  const line = S2 => monthCards(monthStats(S2, '2026-10'), S2, { sport }).find(c => c.id === 'sport').lines[0]
+  it('is in the profile\'s distance unit: km for pounds with km/h, miles with mph', () => {
+    expect(line({ ...S(), unit: 'lb', speedUnit: 'kmh' })).toContain('10 km')
+    expect(line({ ...S(), unit: 'kg', speedUnit: 'mph' })).toContain('6.2 mi')
+    expect(line({ ...S(), unit: 'lb' })).toContain('6.2 mi')
+  })
+})

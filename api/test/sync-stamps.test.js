@@ -412,6 +412,19 @@ test('PUT /api/data: an older app\'s two changes of one setting in a row both la
   assert.equal(onDisk._prior?.restSec?.length, 2);   // 100, then 120
 });
 
+// R12: an imported activity can carry its laps (frontend lib/activities.js). The server neither
+// stamps nor checks an entry of a stamped map: whatever writer sends it, the laps are stored whole.
+test('an activity\'s laps are stored whole, from the app and from a writer that does not stamp', () => {
+  const laps = [{ o: 0, s: 300, m: 1000, hr: 150, up: 12, kcal: 70 }, { o: 300, s: 290, m: 1000, hr: 156 }];
+  const act = { d: '2026-11-10', sport: 'run', min: 10, at: NOW - 9e5, via: 'fit', src: 'import', laps, _ts: NOW - 100 };
+  for (const stamped of [true, false]) {
+    const cur = { ...stored(), activities: { i1: { ...act, laps: [laps[0], laps[0]], _ts: NOW - 200 } } };
+    const next = clone({ ...stored(), activities: { i1: act } });
+    stampPut(cur, next, { overRead: true, stamped, now: NOW });
+    assert.deepEqual(next.activities.i1.laps, laps);
+  }
+});
+
 // #779: an older app keeps `coach` as one value read earlier, so its push dropped every Coach line,
 // log entry and Undo snapshot another device had added since. They are joined with the stored ones.
 test('an unstamped push keeps the Coach lines another device added, and an Undo stays used', () => {

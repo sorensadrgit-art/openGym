@@ -237,6 +237,16 @@ describe('log a past workout', () => {
       expect(useStore.getState().S.active).toBeNull()
     })
 
+    it('names no new record for an exercise left out of statistics (R10) in the summary', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {}, workouts: [], exStatsOff: { '0043': { off: true, _ts: 1 } } } }))
+      fromText('2020-01-02', 'Squat 140x5x3\nBench 80x8')
+      act(() => finishWorkoutNow())
+      const summary = mountTopSheet()
+      const prs = [...summary.querySelectorAll('.accent')].map(el => el.textContent).filter(x => x.includes('New PR'))
+      expect(prs).toHaveLength(1)
+      expect(prs[0].toLowerCase()).toContain('bench')
+    })
+
     it('asks about a day that already has a workout first, as Continue does', () => {
       fromText(todayISO(), 'Squat 100x5')
       const prompt = mountTopSheet()

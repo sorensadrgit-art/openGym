@@ -93,6 +93,30 @@ describe('Admin without ADMIN_DATA_VIEW', () => {
   })
 })
 
+describe('Admin with ADMIN_DATA_VIEW', () => {
+  it('counts no record of an exercise the member leaves out of statistics (R10)', async () => {
+    const set = { w: 100, r: 5, done: true }
+    mocks.answers['/api/admin/user'] = {
+      ...mocks.answers['/api/admin/user'], data_view: true, routines: [], bodyweight: [],
+      exStatsOff: { '0043': { off: true, _ts: 1 } },
+      workouts: [
+        { id: 'w2', d: '2026-11-04', start: 1, end: 3600001, name: 'Legs', prs: ['0043'], entries: [{ id: '0043', sets: [set] }] },
+        { id: 'w1', d: '2026-11-03', start: 1, end: 3600001, name: 'Push', prs: ['0043', '0025'], entries: [{ id: '0043', sets: [set] }, { id: '0025', sets: [set] }] },
+      ],
+    }
+    const page = render(<Admin />)
+    await settle()
+    act(() => [...page.querySelectorAll('.item')].find(el => el.textContent.includes('Lea')).click())
+    const sheet = render(mocks.sheets[0](() => {}))
+    await settle()
+    const rows = [...sheet.querySelectorAll('.list .row')].map(el => el.textContent)
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toContain('Legs')
+    expect(rows[0]).not.toContain('PR')
+    expect(rows[1]).toContain('1 PR')
+  })
+})
+
 describe('Gyms card', () => {
   it('lists gyms with staff and counts, and adds a trainer', async () => {
     const page = render(<Admin />)

@@ -562,6 +562,20 @@ test('logout: the provider logout address only with OIDC_LOGOUT, and admin statu
   assert.equal((await plain.post('/api/logout', {}, { cookie: p.session })).body.provider_logout, undefined);
 });
 
+test('under BASE_PATH the callback, the landing and the logout return carry the prefix, without OIDC_REDIRECT_URI', async t => {
+  const h = await setup(t, { env: { BASE_PATH: '/gym/', OIDC_LOGOUT: '1' } });
+  const r = await roundTrip(h);
+  // The provider sends the browser back to the one path nginx forwards to the api.
+  const auth = new URL(r.start.headers.get('location'));
+  assert.equal(auth.searchParams.get('redirect_uri'), ORIGIN + '/gym/api/oidc/callback');
+  assert.equal(r.status, 302);
+  assert.ok(r.location.startsWith(ORIGIN + '/gym/?oidc=signed-in'), r.location);
+  // The passkey origin has no path: config still names ORIGIN alone.
+  assert.equal((await (await h.get('/api/config')).json()).oidc.webOrigin, ORIGIN);
+  const out = await h.post('/api/logout', {}, { cookie: r.session });
+  assert.equal(new URL(out.body.provider_logout).searchParams.get('post_logout_redirect_uri'), ORIGIN + '/gym/');
+});
+
 test('the callback is rate-limited per address', async t => {
   const h = await setup(t);
   let last;

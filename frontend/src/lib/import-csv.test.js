@@ -240,6 +240,27 @@ describe('Strong semicolon export', () => {
   })
 })
 
+describe('a date with no time', () => {
+  // A date-only file with the workout's length: the start is a stand-in 18:00 so the length has
+  // somewhere to go, and the workout says so (noClock), so "When you train" leaves it out (R2).
+  it('marks the made-up start, and only that one', () => {
+    const dateOnly = STRONG_NEW.split('\n').map((l, i) => (i ? l.replace(/"(\d{4}-\d\d-\d\d) \d\d:\d\d:\d\d"/, '"$1"') : l)).join('\n')
+    const [push, legs] = parseWorkoutCSV(dateOnly, { unit: 'kg' }).workouts
+    expect(new Date(push.start).getHours()).toBe(18)
+    expect((push.end - push.start) / 60000).toBe(62)
+    expect(push.noClock).toBe(true)
+    expect(legs.noClock).toBe(true)
+    // with its time, the same file's 18:00 is real
+    const timed = parseWorkoutCSV(STRONG_NEW, { unit: 'kg' }).workouts
+    expect(new Date(timed[0].start).getHours()).toBe(18)
+    expect(timed.some(w => 'noClock' in w)).toBe(false)
+    // no time and no length: nothing to mark, the workout has no length to place
+    const bare = parseWorkoutCSV(['Date,Exercise,Weight,Reps', '2026-09-01,Bench Press,60,10'].join('\n'), { unit: 'kg' }).workouts
+    expect(bare[0].end).toBe(bare[0].start)
+    expect('noClock' in bare[0]).toBe(false)
+  })
+})
+
 describe('cardio effort imports', () => {
   it('keeps RPE on a run row so fatigue can account for duration and effort', () => {
     const csv = [

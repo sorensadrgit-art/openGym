@@ -3,8 +3,9 @@
 //
 // THE START is the workout's own `start` (ms, stamped when the session began, finish-workout.js).
 // A workout without one is left out, never given a time. An import that had only a date gets a
-// stand-in clock and no length (lib/import-csv.js), so, as in Wrapped's time of day, a workout
-// counts only with a start and an end at least a minute after it.
+// stand-in clock (lib/import-csv.js): with no length, so, as in Wrapped's time of day, a workout
+// counts only with a start and an end at least a minute after it; and with a length from the file,
+// marked `noClock: true`, which leaves it out too. Imports from before that mark still count.
 //
 // THE CLOCK is this device's: the hour the phone shows for that moment, as every other part of
 // Stats and Wrapped reads it. The profile keeps no time zone of its own for training (the
@@ -38,6 +39,7 @@ const stamp = v => {
 
 /** The local hour (0 to 23) a workout started, or null when it has no real start. */
 export function startHourOf(w) {
+  if (w?.noClock === true) return null
   const start = stamp(w?.start), end = stamp(w?.end)
   if (start === null || end === null || end - start < MIN_SESSION_MS) return null
   const h = new Date(start).getHours()

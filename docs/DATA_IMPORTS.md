@@ -159,9 +159,26 @@ run read twice, or read from two sources (a Garmin file and Health Connect's cop
 once: two activities starting within two minutes of each other and about as long are one. A day of
 vitals you removed is never brought back.
 
+Your server can also take the files for you: with an **upload address** (Settings → Integrations,
+where the server's owner turned it on), FitoTrack or another app sends each finished run there and
+your device brings it in the next time you open openGym, through this same reader and dedupe
+([INTEGRATIONS.md](INTEGRATIONS.md#upload-address)).
+
 Those daily values sync to your server like the rest of your data (one number per day, never the
 raw samples). **Keep vitals on this device only**, on the same screen, keeps them in this browser
 instead and clears the synced copy.
+
+A run or a ride from a `.fit` or `.tcx` file with two laps or more (a manual lap button, or
+auto-lap every kilometre or mile) keeps its laps: open the activity in History to see each lap's
+time, distance, pace (speed for a ride) and average heart rate, in kilometres or miles as your
+profile shows distances. Up to 50 laps are kept per activity; a file with more keeps none, so a
+table never stops partway, and the activity's own totals are the same either way. The laps sync
+as part of their activity and go when it is removed. A GPX file has no laps. An Apple Health
+export marks laps with a start and a length only, so its laps show their time and no distance or
+pace; where a workout has no laps marked, its segments count as laps, unless they overlap (the
+watch's kilometre and mile splits side by side), then it has none. A Health Connect export keeps
+each lap's time and, where the app that wrote it gave one, its distance. An activity imported
+before laps were kept stays as it is, and so does one imported again from the same file.
 
 Opening a zip needs a browser that can decompress one (Safari 16.4 or later, any current Chrome,
 Edge or Firefox). On an older one, unzip the export first and choose the file inside it.
@@ -207,7 +224,8 @@ workout screen with every set ticked, and **Finish** saves it like any past work
 - **Also read:** a set to failure (`100x5 F`), effort (`(RIR 2)`, `RPE 8`, `@8`), a drop-set
   (`100×8 ↘ 80×6`), a dumbbell weight that says `each` or `total`, a "Superset" line, a note line
   under an exercise, and the name and note of a workout copied with **Copy as text**, which reads
-  back whole.
+  back whole. Its line with the length and volume is read and dropped without a word, in any
+  language.
 - **Traindown** (traindown.com) works for the simple part: `Squat:` then `225 5r 3s`, `bw` and
   `bw+25`, failures (`1f`), `# unit: kg` or `lbs`, `* note` lines and a `+` superset.
 - **Not read:** cardio and distance, rest-pause bursts, sets logged per side, bands, Traindown's
@@ -296,6 +314,10 @@ Leg Day,Leg Press,2026-08-21,200,1
 ```
 
 One row per set. Column names are matched ignoring case and punctuation; the first match wins.
+
+A date with no start time puts the workout at 18:00 on that day. When the file gives its length,
+the workout keeps it, and Stats ("When you train") and Wrapped's time of day leave that made-up
+18:00 out. Setting another start time on the workout makes it count.
 
 | Field | Accepted headers |
 |---|---|
