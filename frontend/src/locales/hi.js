@@ -6095,4 +6095,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "{0} से। वहाँ किया बदलाव इसे इस्तेमाल करने वाली हर एक्सरसाइज़ पर लागू होता है।",
   "Share this list with other exercises": "यह सूची दूसरी एक्सरसाइज़ के साथ साझा करें",
   "No weights yet, so the exercises on it step by their increment as usual.": "अभी कोई वज़न नहीं, इसलिए इसे इस्तेमाल करने वाली एक्सरसाइज़ हमेशा की तरह अपनी बढ़त से बढ़ती हैं।",
+  "Stages (GZCLP)": "चरण (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "हर रेप पूरा करें तो वज़न बढ़ता है। चूक हुई तो उसी वज़न के साथ अगला चरण: ज़्यादा सेट, कम रेप्स। आखिरी चरण में चूक होने पर पहला चरण फिर से शुरू होता है, थोड़ा हल्का।",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "रेप्स छूट गए। वही वज़न, अगला चरण: {0} × {1}।",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "आखिरी चरण में रेप्स छूट गए। वापस {0} × {1}, {2} {3} पर।",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "आखिरी चरण में रेप्स छूट गए। वापस {0} × {1}, {2} {3} सहायता के साथ।",
+  "Stages": "चरण",
 }

@@ -6098,4 +6098,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "Innen: {0}. Az ottani módosítás minden ezt használó gyakorlatra érvényes.",
   "Share this list with other exercises": "A lista megosztása más gyakorlatokkal",
   "No weights yet, so the exercises on it step by their increment as usual.": "Még nincsenek súlyok, ezért az ezt használó gyakorlatok a szokásos lépésükkel nőnek.",
+  "Stages (GZCLP)": "Szakaszok (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Ha minden ismétlés megvan, nő a súly. Ha elmarad, ugyanazzal a súllyal jön a következő szakasz: több sorozat kevesebb ismétléssel. Az utolsó szakaszban elmaradt ismétlés után újra az első jön, kicsit könnyebben.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Elmaradt ismétlések. Ugyanaz a súly, következő szakasz: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Elmaradt ismétlések az utolsó szakaszban. Vissza ide: {0} × {1}, {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Elmaradt ismétlések az utolsó szakaszban. Vissza ide: {0} × {1}, {2} {3} segítséggel.",
+  "Stages": "Szakaszok",
 }

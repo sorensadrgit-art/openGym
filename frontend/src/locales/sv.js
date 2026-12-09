@@ -6142,4 +6142,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "Från {0}. En ändring där gäller varje övning på den.",
   "Share this list with other exercises": "Dela den här listan med andra övningar",
   "No weights yet, so the exercises on it step by their increment as usual.": "Inga vikter än, så övningarna på den ökar med sitt vanliga steg.",
+  "Stages (GZCLP)": "Steg (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Klara alla reps så går vikten upp. Missar du går samma vikt vidare till nästa steg: fler set med färre reps. En miss på sista steget börjar om från det första, lite lättare.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Missade reps. Samma vikt, nästa steg: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Missade reps på sista steget. Tillbaka till {0} × {1} med {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Missade reps på sista steget. Tillbaka till {0} × {1} med {2} {3} hjälp.",
+  "Stages": "Steg",
 }

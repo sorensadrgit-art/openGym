@@ -4599,5 +4599,11 @@ export const PT_BR_OVERRIDES = {
   "From {0}. A change there applies to every exercise on it.": "De {0}. Uma mudança lá vale para todos os exercícios que a usam.",
   "Share this list with other exercises": "Compartilhar esta lista com outros exercícios",
   "No weights yet, so the exercises on it step by their increment as usual.": "Ainda sem pesos, então os exercícios que a usam sobem pelo incremento de sempre.",
+  "Stages (GZCLP)": "Estágios (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Complete todas as repetições e o peso sobe. Se errar, o mesmo peso passa para o próximo estágio: mais séries com menos repetições. Um erro no último estágio recomeça pelo primeiro, um pouco mais leve.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Repetições perdidas. Mesmo peso, próximo estágio: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Repetições perdidas no último estágio. De volta para {0} × {1} com {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Repetições perdidas no último estágio. De volta para {0} × {1} com {2} {3} de ajuda.",
+  "Stages": "Estágios",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

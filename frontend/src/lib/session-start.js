@@ -143,7 +143,10 @@ function planEntry(stored, cfg, routine, { noProg: keptOut = false, day } = {}) 
   }
   // What the rows are built from: the routine's own, with a deload week's fewer sets.
   // A wave's week has sets of its own (progression.js wavePrescription): the rows are that many.
-  const rowCfg = cycle || (!slot && plan.waveAt && plan.sets > 0) ? { ...cfg, sets: plan.sets } : cfg
+  // So does a stage of its own (progression.js, stages on a miss): its sets, and its reps.
+  const rowCfg = cycle || (!slot && plan.waveAt && plan.sets > 0) ? { ...cfg, sets: plan.sets }
+    : !slot && Number.isInteger(plan.stage) && plan.sets > 0 ? { ...cfg, sets: plan.sets, ...(plan.reps > 0 ? { reps: plan.reps } : {}) }
+      : cfg
   const policyKind = plan.kind
   if (slot) plan = programmePlan(st, cfg, plan, slot, step)
   const planReps = !startsFromLast(st) || plan.kind === 'programme'
@@ -208,6 +211,9 @@ function planEntry(stored, cfg, routine, { noProg: keptOut = false, day } = {}) 
   // Undulating's day (progression.js DUP_DAYS): the next session reads it to pick the day after.
   if (Number.isInteger(plan.dup)) target.dup = plan.dup
   else delete target.dup
+  // The stage (progression.js, stages on a miss), read back the same way.
+  if (Number.isInteger(plan.stage)) target.stage = plan.stage
+  else delete target.stage
   // The wave's week and training max (progression.js wavePrescription), read back the same way.
   // Its own key: `target.wave` is the routine's wave settings, copied with the rest of the plan.
   // The closing set's load as built (after a layoff cap), so the wave grades it by what it asked.

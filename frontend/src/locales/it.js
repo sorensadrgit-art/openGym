@@ -6105,4 +6105,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "Da {0}. Una modifica lì vale per ogni esercizio che lo usa.",
   "Share this list with other exercises": "Condividi questa lista con altri esercizi",
   "No weights yet, so the exercises on it step by their increment as usual.": "Ancora nessun peso, quindi gli esercizi che lo usano salgono del loro incremento come al solito.",
+  "Stages (GZCLP)": "Fasi (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Completa ogni ripetizione e il peso sale. Se manchi, con lo stesso peso passi alla fase successiva: più serie con meno ripetizioni. Un errore nell’ultima fase riparte dalla prima, un po’ più leggero.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Ripetizioni mancate. Stesso peso, fase successiva: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Ripetizioni mancate nell’ultima fase. Si torna a {0} × {1} con {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Ripetizioni mancate nell’ultima fase. Si torna a {0} × {1} con {2} {3} di assistenza.",
+  "Stages": "Fasi",
 }

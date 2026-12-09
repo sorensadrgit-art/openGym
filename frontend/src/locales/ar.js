@@ -6150,4 +6150,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "من {0}. أي تغيير هناك ينطبق على كل تمرين يستخدمها.",
   "Share this list with other exercises": "شارك هذه القائمة مع تمارين أخرى",
   "No weights yet, so the exercises on it step by their increment as usual.": "لا أوزان بعد، لذا تزيد التمارين التي تستخدمها بمقدار زيادتها المعتاد.",
+  "Stages (GZCLP)": "مراحل (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "أكمل كل التكرارات ويرتفع الوزن. إن أخفقت، ينتقل الوزن نفسه إلى المرحلة التالية: مجموعات أكثر بتكرارات أقل. الإخفاق في المرحلة الأخيرة يعيدك إلى المرحلة الأولى بوزن أخف قليلًا.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "تكرارات فائتة. الوزن نفسه، المرحلة التالية: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "تكرارات فائتة في المرحلة الأخيرة. العودة إلى {0} × {1} بوزن {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "تكرارات فائتة في المرحلة الأخيرة. العودة إلى {0} × {1} مع مساعدة {2} {3}.",
+  "Stages": "المراحل",
 }

@@ -30,11 +30,11 @@ import { layoffGapOf, layoffFactor, daysBetween, localToday } from './layoff.js'
 import { rirOf } from './effort.js'
 import { distanceStepOf, mUnitOf } from './distance.js'
 
-export const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum', 'time', 'distance']
+export const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum', 'stages', 'time', 'distance']
 
 // Which policies can sensibly drive which logging mode.
 export const POLICIES_FOR = {
-  reps: ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum'],
+  reps: ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum', 'stages'],
   time: ['off', 'time'],
   // A carry or a sled (N18): the distance goes up a step once every set covered it.
   distance: ['off', 'distance'],
@@ -53,6 +53,7 @@ export const POLICY_NAME = {
   density: 'Shorter rests',
   ladder: 'Skill ladder',
   sum: 'Sum of reps',
+  stages: 'Stages (GZCLP)',
   time: 'Add time',
   distance: 'Add distance'
 }
@@ -68,6 +69,7 @@ export const POLICY_DESC = {
   density: 'Same weight, a bit less rest each time every set is clean. At your shortest rest the weight goes up and the rest starts over.',
   ladder: 'For bodyweight skills. One more rep each clean session up to the top of the range, then the next, harder variation of the ladder, back at the bottom.',
   sum: 'Every rep of every set counts toward one total. Reach the total and the weight goes up, however the reps fall across the sets. Repeated misses trigger a deload.',
+  stages: 'Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.',
   time: 'Hold every set for the full duration and the target goes up.',
   distance: 'Cover the full distance in every set and the target goes up. Short of it, the same distance again.'
 }
@@ -482,6 +484,42 @@ export function sumTargetOf(cfg) {
   return Math.max(1, Math.max(1, Math.round(cfg?.sets) || 1) * Math.max(0, Math.round(cfg?.reps) || 0))
 }
 const sumOf = session => (session?.reps || []).reduce((a, r) => a + (Number(r) || 0), 0)
+
+// Stages on a miss (N14, the GZCLP idea): the lift runs a list of set schemes. While every rep is
+// done the weight goes up and the scheme stays; a missed session keeps the weight and moves to the
+// next scheme; a miss on the last one starts the first scheme again at a lighter weight. Which
+// scheme a session ran is stamped on its target (`target.stage`, an index), like undulating's day,
+// so the next session reads it back and no counter is kept anywhere. The schemes are the slot's
+// own (`cfg.stages`, a list of { sets, reps }) when they read cleanly, else the T1 defaults.
+// Reps are per side on unilateral work, doubled into the stored total when prescribed.
+export const STAGE_SCHEMES = {
+  t1: [{ sets: 5, reps: 3 }, { sets: 6, reps: 2 }, { sets: 10, reps: 1 }],
+  t2: [{ sets: 3, reps: 10 }, { sets: 3, reps: 8 }, { sets: 3, reps: 6 }],
+}
+const STAGE_MAX = 5
+const okStage = s => !!s && Number.isInteger(s.sets) && s.sets >= 1 && s.sets <= MAX_TRIPLE_SETS
+  && Number.isInteger(s.reps) && s.reps >= 1 && s.reps <= 30
+const ownStages = cfg => {
+  const own = cfg?.stages
+  return Array.isArray(own) && own.length >= 2 && own.length <= STAGE_MAX && own.every(okStage) ? own : null
+}
+const copyStages = list => list.map(s => ({ sets: s.sets, reps: s.reps }))
+/** The set schemes a slot runs through under stages: its own when they read cleanly, else T1. */
+export function stagesOf(cfg) {
+  return copyStages(ownStages(cfg) || STAGE_SCHEMES.t1)
+}
+/** The schemes worth keeping on a plan (a save, a shared plan): its own, never the default. */
+export function stageSettingsOf(cfg) {
+  const own = ownStages(cfg)
+  return own && JSON.stringify(copyStages(own)) !== JSON.stringify(STAGE_SCHEMES.t1) ? copyStages(own) : null
+}
+// The stage a session ran, kept inside today's list. A session from before the switch to this
+// rule has none: it is read as the first.
+const stageIndexOf = (session, count) => {
+  const k = session?.target?.stage
+  return Number.isInteger(k) && k >= 0 ? Math.min(k, count - 1) : 0
+}
+
 const sameRows = (a, b) => JSON.stringify(a?.target?.rowReps || null) === JSON.stringify(b?.target?.rowReps || null)
 
 // Checks how many sessions in a row ended in a miss, counting back from the most recent. 
@@ -689,6 +727,8 @@ const lastRestOf = (last, S, cfg) => (last.target?.restSec > 0 ? last.target.res
 function withRpeCap(S, cfg, routine, out) {
   const cap = maxRpeOf(cfg)
   if (cap == null || !out || ['off', 'first', 'deload'].includes(out.kind) || out.policy === 'undulating' || out.policy === 'wave') return out
+  // Moving to the next stage after a miss is fewer reps a set, not more work: only a raise waits.
+  if (out.policy === 'stages' && out.kind !== 'up') return out
   S = gymSplitView(S, cfg?.id)
   const mode = modeOf(cfg)
   const last = sessionsFor(S, cfg.id, cfg, routine?.id).filter(s => s.mode === mode).at(-1)
@@ -712,6 +752,8 @@ function withRpeCap(S, cfg, routine, out) {
     ...(rows ? { reps: rows[0], rowReps: rows } : last.goal > 0 ? { reps: last.goal } : {}),
     ...(out.sets != null ? { sets: rows ? rows.length : (last.target?.sets || cfg.sets) } : {}),
     ...(out.rest != null ? { rest: lastRestOf(last, S, cfg) } : {}),
+    // A raise held under stages stays at the stage it was earned at.
+    ...(Number.isInteger(out.stage) ? { stage: out.stage } : {}),
     rpeCap,
     why
   }
@@ -828,6 +870,10 @@ function policyPrescription(S, cfg, routine) {
   // Steady double progression starts a range at its bottom, every set together.
   const steady = policy === 'steady' && mode === 'reps'
   const rangeS = steady ? normalizeRepRange(cfg.reps || last?.goal || 10, cfg.repsMin, repStep(cfg)) : null
+  // Stages on a miss: the scheme decides the sets and reps, from the first one.
+  const staged = policy === 'stages' && mode === 'reps'
+  const ladder = staged ? stagesOf(cfg) : null
+  const stageAt = i => ({ stage: i, sets: ladder[i].sets, reps: isPerSide(cfg) ? ladder[i].reps * 2 : ladder[i].reps })
   if (policy === 'ladder' && mode === 'reps') return ladderPrescription(S, cfg, last, policy)
   if (policy === 'undulating' && mode === 'reps') {
     const out = undulatingPrescription(S, cfg, { policy, inc, unit, owned, assisted })
@@ -840,6 +886,7 @@ function policyPrescription(S, cfg, routine) {
   if (!last) {
     if (steady) return { policy, kind: 'first', reps: rangeS.repsMin, rowReps: Array(Math.max(1, cfg.sets || 1)).fill(rangeS.repsMin), why: ['Nothing logged yet, so this session sets the baseline.'] }
     if (triple) return { policy, kind: 'first', reps: range3.repsMin, sets: sets3.setsMin, rowReps: startRows(range3.repsMin), why: ['Nothing logged yet, so this session sets the baseline.'] }
+    if (staged) return { policy, kind: 'first', ...stageAt(0), why: ['Nothing logged yet, so this session sets the baseline.'] }
     return { policy, kind: 'first', why: ['Nothing logged yet, so this session sets the baseline.'] }
   }
 
@@ -874,6 +921,8 @@ function policyPrescription(S, cfg, routine) {
       const aim = set ? range3.repsMin : Math.min(range3.reps, Math.max(range3.repsMin, last.low + repStep(cfg)))
       return { policy, kind: 'hold', ...held, reps: aim, sets: sets3.setsMin, rowReps: startRows(aim), why }
     }
+    // The first scheme again: what was missed under the old plan says nothing about the new one.
+    if (staged) return { policy, kind: 'hold', ...held, ...stageAt(0), why }
     if (policy === 'double' || steady) {
       const range = normalizeRepRange(cfg.reps || last.goal || 10, cfg.repsMin, repStep(cfg))
       // A new weight starts at the bottom of the range, the way a raise does: the reps managed
@@ -1008,6 +1057,28 @@ function policyPrescription(S, cfg, routine) {
         ? ['Stuck for {0} sessions. Hold {1} {2} and use {3} reps.', stalls, candidate.weight, unit, candidate.reps]
         : ['Stuck for {0} sessions. Epley deload to {1} {2} for {3} reps.', stalls, candidate.weight, unit, candidate.reps]
     }
+  }
+
+  if (staged) {
+    const at = stageIndexOf(last, ladder.length)
+    if (last.ok) {
+      if (topped(w)) return toppedOut(w, stageAt(at))
+      const up = harder(w, inc)
+      const by = owned ? Math.round((up - w) * 100) / 100 : inc
+      return { policy, kind: 'up', weight: up, ...stageAt(at), why: assisted
+        ? ['Every rep last time. {0} {1} less help.', inc, unit]
+        : ['Every rep last time. {0} {1} more.', by, unit] }
+    }
+    if (at < ladder.length - 1) {
+      const nx = stageAt(at + 1)
+      return { policy, kind: 'hold', weight: w, ...nx, why: ['Missed reps. Same weight, next stage: {0} × {1}.', nx.sets, nx.reps] }
+    }
+    // Out of stages: the first scheme again, lighter, the way the other rules deload.
+    const dw = easier(w)
+    const first = stageAt(0)
+    return { policy, kind: 'deload', weight: dw, ...first, why: assisted
+      ? ['Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.', first.sets, first.reps, dw, unit]
+      : ['Missed reps on the last stage. Back to {0} × {1} at {2} {3}.', first.sets, first.reps, dw, unit] }
   }
 
   if (triple) {

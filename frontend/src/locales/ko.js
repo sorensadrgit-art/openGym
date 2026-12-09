@@ -6095,4 +6095,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "{0}에서. 거기서 바꾸면 이 스택을 쓰는 모든 운동에 적용됩니다.",
   "Share this list with other exercises": "이 목록을 다른 운동과 공유",
   "No weights yet, so the exercises on it step by their increment as usual.": "아직 무게가 없어서 이 스택을 쓰는 운동은 평소 증가량대로 올라갑니다.",
+  "Stages (GZCLP)": "단계 (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "모든 반복을 해내면 무게가 오릅니다. 놓치면 같은 무게로 다음 단계로 넘어갑니다: 세트는 늘고 반복은 줄어듭니다. 마지막 단계에서 놓치면 조금 가볍게 첫 단계부터 다시 시작합니다.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "반복을 놓쳤습니다. 같은 무게, 다음 단계: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "마지막 단계에서 반복을 놓쳤습니다. {2} {3}로 {0} × {1}부터 다시.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "마지막 단계에서 반복을 놓쳤습니다. 보조 {2} {3}로 {0} × {1}부터 다시.",
+  "Stages": "단계",
 }

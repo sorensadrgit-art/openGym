@@ -114,6 +114,13 @@ describe('what survives a shared plan', () => {
     expect('tm' in roundTrip({ tm: 0 })).toBe(false)
   })
 
+  it('carries a slot’s own stages (N14), and nothing for the default ones', () => {
+    const t2 = [{ sets: 3, reps: 10 }, { sets: 3, reps: 8 }, { sets: 3, reps: 6 }]
+    expect(roundTrip({ prog: 'stages', stages: t2 })).toMatchObject({ prog: 'stages', stages: t2 })
+    expect('stages' in roundTrip({ prog: 'stages', stages: [{ sets: 5, reps: 3 }, { sets: 6, reps: 2 }, { sets: 10, reps: 1 }] })).toBe(false)
+    expect('stages' in roundTrip({ stages: 'x' })).toBe(false)
+  })
+
   it('converts the training max with the unit', () => {
     const source = { unit: 'kg', week: {}, customEx: [], routines: [{ id: 'r', name: 'S', ex: [{ id: '0025', sets: 3, reps: 5, weight: 60, prog: 'wave', tm: 100 }] }] }
     expect(parsePlan(buildPlanBundle(source, 'S'), 'lb').routines[0].ex[0].tm).toBe(220.5)

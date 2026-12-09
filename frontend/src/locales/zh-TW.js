@@ -6088,4 +6088,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "來自{0}。在那裡修改會套用到每個使用它的動作。",
   "Share this list with other exercises": "把這份清單共用給其他動作",
   "No weights yet, so the exercises on it step by their increment as usual.": "還沒有重量，所以使用它的動作照常按增量加重。",
+  "Stages (GZCLP)": "階段 (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "完成所有次數，重量就會增加。沒完成時，同樣的重量進入下一階段：組數更多，每組次數更少。在最後一個階段沒完成，就從第一階段重新開始，重量稍輕。",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "次數未完成。重量不變，下一階段：{0} × {1}。",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "最後階段次數未完成。回到 {0} × {1}，重量 {2} {3}。",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "最後階段次數未完成。回到 {0} × {1}，輔助 {2} {3}。",
+  "Stages": "階段",
 }

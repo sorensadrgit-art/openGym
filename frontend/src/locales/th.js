@@ -6106,4 +6106,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "จาก {0} การเปลี่ยนที่นั่นมีผลกับทุกท่าที่ใช้",
   "Share this list with other exercises": "แชร์รายการนี้กับท่าอื่น",
   "No weights yet, so the exercises on it step by their increment as usual.": "ยังไม่มีน้ำหนัก ท่าที่ใช้จึงเพิ่มตามค่าเพิ่มปกติ",
+  "Stages (GZCLP)": "ขั้น (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "ทำครบทุกครั้งแล้วน้ำหนักจะเพิ่ม ถ้าพลาด น้ำหนักเดิมจะไปขั้นถัดไป: เซ็ตมากขึ้นแต่จำนวนครั้งน้อยลง พลาดที่ขั้นสุดท้ายจะเริ่มขั้นแรกใหม่ เบาลงเล็กน้อย",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "ทำไม่ครบ น้ำหนักเดิม ขั้นถัดไป: {0} × {1}",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "ทำไม่ครบในขั้นสุดท้าย กลับไปที่ {0} × {1} ที่ {2} {3}",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "ทำไม่ครบในขั้นสุดท้าย กลับไปที่ {0} × {1} โดยมีตัวช่วย {2} {3}",
+  "Stages": "ขั้น",
 }

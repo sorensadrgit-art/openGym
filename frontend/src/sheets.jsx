@@ -84,7 +84,7 @@ import { exerciseHistory } from './lib/exercise-history.js'
 import { relativeSeries } from './lib/relative-strength.js'
 import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, entryDbLoad, currentDbLoad, isOneArm, dumbbellsOf, withDumbbells, ownsNoDumbbells, withNoDumbbells, presetWeights, cleanWeights, canHaveStack, stackOf, withStack, stackFromStep, parseWeightList, namedStacksOf, namedStackOf, withNamedStack, withoutNamedStack, stackRefOf, withStackRef, exercisesOnStack, STACK_NAME_MAX } from './lib/dumbbells.js'
 import { nextStep } from './lib/weight-step.js'
-import { policyFor, profileRule, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS, DENSITY_FLOOR, dupReps, maxRpeOf, MAX_RPE_MIN, MAX_RPE_MAX, waveWeeksOf, waveSettingsOf, sumTargetOf } from './lib/progression.js'
+import { policyFor, profileRule, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS, DENSITY_FLOOR, dupReps, maxRpeOf, MAX_RPE_MIN, MAX_RPE_MAX, waveWeeksOf, waveSettingsOf, sumTargetOf, stagesOf, stageSettingsOf, STAGE_SCHEMES } from './lib/progression.js'
 import { previewLine } from './lib/rule-preview.js'
 import { layoffGapOf, LAYOFF_GAP_DEFAULT, LAYOFF_GAP_MIN, LAYOFF_GAP_MAX } from './lib/layoff.js'
 import { normalizeRepRange } from './lib/rep-range.js'
@@ -2763,6 +2763,13 @@ const backoffOffered = (c, mode, ex, bw) => mode === 'reps' && !bw && !isAssiste
 // Double and triple progression both climb a rep range (`repsMin`..`reps`), so the sheet keeps it
 // normalised for either.
 const climbsRange = policy => policy === 'double' || policy === 'steady' || policy === 'triple'
+// Stages on a miss (progression.js stagesOf): the GZCLP T1 and T2 schemes to pick from, named the
+// way the program names them. A slot of 6 reps or more starts on T2, the volume one.
+const STAGE_CHOICES = ['t1', 't2']
+const stagesLabel = list => list.map(s => `${s.sets} × ${s.reps}`).join(', ')
+const stageKeyOf = c => STAGE_CHOICES.find(k => JSON.stringify(STAGE_SCHEMES[k]) === JSON.stringify(stagesOf(c))) || 'own'
+// The schemes picked, the slot's sets and reps with them: the first scheme is what it opens with.
+const withStages = (c, list, stride) => ({ ...c, stages: list.map(s => ({ ...s })), sets: list[0].sets, reps: list[0].reps * stride })
 // Triple progression's set ceiling while it is being edited: never below the starting sets.
 const setsMaxOf = c => Math.max(Math.max(1, Math.round(c.sets) || 1), Math.min(MAX_TRIPLE_SETS, Math.round(c.setsMax) || 0))
 
@@ -2818,6 +2825,13 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit, perSide, bw, fall
     const picked = policyFor({ ...next, id: ex.id }, routine, mode, fallback)
     // Triple progression opens with room for two more sets, the usual 3 to 5.
     if (picked === 'triple' && !(next.setsMax > 0)) next.setsMax = Math.min(MAX_TRIPLE_SETS, Math.max(1, Math.round(next.sets) || 1) + 2)
+    // Stages run their own sets and reps: the slot's own schemes, else T1, or T2 on a slot of 6 reps
+    // or more, and the sets and reps follow the first one.
+    if (picked === 'stages' && mode === 'reps') {
+      const own = stageSettingsOf(next) || (Array.isArray(next.stages) && stagesOf(next))
+      const list = own || ((Math.round(next.reps) || 0) / stride >= 6 ? STAGE_SCHEMES.t2 : STAGE_SCHEMES.t1)
+      return withStages(next, list, stride)
+    }
     return climbsRange(picked)
       ? { ...next, ...normalizeRepRange(next.reps, next.repsMin, stride) }
       : next
@@ -2875,6 +2889,13 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit, perSide, bw, fall
     {/* What the three undulating days ask for, from the reps above. */}
     {active === 'undulating' && mode === 'reps' && <div className="small dim" style={{ marginTop: -8, marginBottom: 18 }}>
       {t('Medium {0} reps · heavy {1} · light {2}', dupReps({ ...c, id: ex.id }, 'medium'), dupReps({ ...c, id: ex.id }, 'heavy'), dupReps({ ...c, id: ex.id }, 'light'))}
+    </div>}
+    {/* The set schemes stages run through (progression.js stagesOf). */}
+    {active === 'stages' && mode === 'reps' && <div className="sect-b" style={{ marginTop: -8, marginBottom: 18 }}>
+      <SelectRow title={t('Stages')} value={stageKeyOf(c)} stackedValue
+        onChange={k => setC(x => withStages(x, STAGE_SCHEMES[k] || stagesOf(x), stride))}
+        options={[...STAGE_CHOICES.map(k => ({ value: k, label: `${k.toUpperCase()}: ${stagesLabel(STAGE_SCHEMES[k])}` })),
+          ...(stageKeyOf(c) === 'own' ? [{ value: 'own', label: stagesLabel(stagesOf(c)) }] : [])]} />
     </div>}
     {/* The wave's weeks, and its optional lighter week. */}
     {active === 'wave' && mode === 'reps' && <>
@@ -3231,6 +3252,8 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
       // same number it would add nothing, and the plan keeps the shape it had.
       if (triple && !list.length && setsMaxOf(c) > sets) out.setsMax = setsMaxOf(c)
       // Sum of reps' total, written only when it is not sets × reps, the total it aims at anyway.
+      // Stages' own schemes, written only when they are not the T1 default the rule runs anyway.
+      if (activePolicy === 'stages' && !list.length && stageSettingsOf(c)) out.stages = stageSettingsOf(c)
       if (activePolicy === 'sum' && !list.length && Math.round(Number(c.sumReps)) > 0 && Math.round(Number(c.sumReps)) !== sets * reps) out.sumReps = Math.min(500, Math.round(Number(c.sumReps)))
       // A ceiling below the working reps would tell you to add a set on day one.
       if (bw && !(out.weight > 0) && c.repsMax > 0) out.repsMax = Math.max(reps, Math.round(c.repsMax))

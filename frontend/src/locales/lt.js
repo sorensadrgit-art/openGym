@@ -6086,4 +6086,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "Iš {0}. Pakeitimas ten taikomas kiekvienam jį naudojančiam pratimui.",
   "Share this list with other exercises": "Bendrinti šį sąrašą su kitais pratimais",
   "No weights yet, so the exercises on it step by their increment as usual.": "Svorių dar nėra, todėl jį naudojantys pratimai didėja įprastu žingsniu.",
+  "Stages (GZCLP)": "Etapai (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Atlikai visus pakartojimus, ir svoris kyla. Nepavyko, ir su tuo pačiu svoriu pereini į kitą etapą: daugiau serijų po mažiau pakartojimų. Nesėkmė paskutiniame etape vėl pradeda nuo pirmojo, šiek tiek lengviau.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Pakartojimai neatlikti. Tas pats svoris, kitas etapas: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Pakartojimai neatlikti paskutiniame etape. Atgal į {0} × {1} su {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Pakartojimai neatlikti paskutiniame etape. Atgal į {0} × {1} su {2} {3} pagalbos.",
+  "Stages": "Etapai",
 }

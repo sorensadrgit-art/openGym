@@ -6095,4 +6095,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "Kaynak: {0}. Oradaki bir değişiklik onu kullanan her egzersize uygulanır.",
   "Share this list with other exercises": "Bu listeyi diğer egzersizlerle paylaş",
   "No weights yet, so the exercises on it step by their increment as usual.": "Henüz ağırlık yok, bu yüzden onu kullanan egzersizler her zamanki artışlarıyla ilerler.",
+  "Stages (GZCLP)": "Aşamalar (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Her tekrarı tamamla, ağırlık artar. Kaçırırsan aynı ağırlıkla bir sonraki aşamaya geçersin: daha az tekrarlı daha çok set. Son aşamada kaçırırsan biraz daha hafif olarak ilk aşamadan yeniden başlarsın.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Tekrarlar kaçtı. Aynı ağırlık, sonraki aşama: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Son aşamada tekrarlar kaçtı. {2} {3} ile {0} × {1} düzenine geri dön.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Son aşamada tekrarlar kaçtı. {2} {3} destekle {0} × {1} düzenine geri dön.",
+  "Stages": "Aşamalar",
 }

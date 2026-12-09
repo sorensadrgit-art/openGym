@@ -6061,4 +6061,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "Z {0}. Změna tam platí pro každý cvik, který ho používá.",
   "Share this list with other exercises": "Sdílet tento seznam s dalšími cviky",
   "No weights yet, so the exercises on it step by their increment as usual.": "Zatím žádná závaží, takže cviky, které ho používají, přidávají jako obvykle o svůj krok.",
+  "Stages (GZCLP)": "Fáze (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Uděláš každé opakování a váha jde nahoru. Když nezvládneš, se stejnou váhou přejdeš na další fázi: víc sérií s méně opakováními. Neúspěch v poslední fázi začne znovu první fází, o něco lehčeji.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Nedokončená opakování. Stejná váha, další fáze: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Nedokončená opakování v poslední fázi. Zpět na {0} × {1} s {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Nedokončená opakování v poslední fázi. Zpět na {0} × {1} s {2} {3} dopomoci.",
+  "Stages": "Fáze",
 }

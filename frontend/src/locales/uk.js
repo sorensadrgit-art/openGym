@@ -6092,4 +6092,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "З {0}. Зміна там діє для кожної вправи на ньому.",
   "Share this list with other exercises": "Поділитися цим списком з іншими вправами",
   "No weights yet, so the exercises on it step by their increment as usual.": "Вантажів ще немає, тож вправи на ньому зростають на свій звичайний крок.",
+  "Stages (GZCLP)": "Етапи (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Зробив усі повторення, і вага зростає. Не зробив, і з тією ж вагою переходиш на наступний етап: більше підходів з меншою кількістю повторень. Невдача на останньому етапі починає знову з першого, трохи легше.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Повторення не зроблено. Та сама вага, наступний етап: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Повторення не зроблено на останньому етапі. Назад до {0} × {1} з {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Повторення не зроблено на останньому етапі. Назад до {0} × {1} з допомогою {2} {3}.",
+  "Stages": "Етапи",
 }

@@ -6099,4 +6099,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "Из {0}. Изменение там действует для каждого упражнения на нём.",
   "Share this list with other exercises": "Поделиться этим списком с другими упражнениями",
   "No weights yet, so the exercises on it step by their increment as usual.": "Грузов пока нет, поэтому упражнения на нём растут на свой обычный шаг.",
+  "Stages (GZCLP)": "Этапы (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Сделал все повторения, и вес растёт. Не сделал, и с тем же весом переходишь на следующий этап: больше подходов с меньшим числом повторений. Неудача на последнем этапе начинает снова с первого, чуть легче.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Повторения не сделаны. Тот же вес, следующий этап: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Повторения не сделаны на последнем этапе. Назад к {0} × {1} с {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Повторения не сделаны на последнем этапе. Назад к {0} × {1} с помощью {2} {3}.",
+  "Stages": "Этапы",
 }

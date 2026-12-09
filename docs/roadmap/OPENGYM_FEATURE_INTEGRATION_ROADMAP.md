@@ -143,6 +143,12 @@ N21 built (routine variants, backlog #1022):
 |---|---|---|
 | N21 | `lib/routine-variants.js`; `session-merge.js` buildCombinedEntries; `session-start.js` buildPlannedEntry; `finish-workout.js`; RoutineEdit's Variants switcher and "Add a variant"; Start's "Which variant?" sheet; the workout detail's "Variant B" | A routine may carry `variants: [{ id, name, ex }]`; its own `ex` is variant A, so a routine without variants and every older reader see what they always saw. A session stores `variants: { [routineId]: variantId }` (only for a variant other than A) and the next one is read from the routine's latest workout, never from a counter. Rulings: at most 4 (A to D); a lift planned alike in two variants is one line of progress, planned differently each plan goes on from its own last session (`variantLine`); Start always asks when a routine has variants, the next one picked; a past workout logged and a routine added mid-session take the next one without asking; plan files, routine links and the printout carry A only; the Coach and the MCP edit A and keep the variants; `variants` merges as one routine field, like `ex`. |
 
+N14 as built:
+
+| Item | Where | Note |
+|---|---|---|
+| N14 | `lib/progression.js` `stages` policy, STAGE_SCHEMES, stagesOf, stageSettingsOf; `lib/session-start.js` (rows and `target.stage`); the rule picker's Stages row; `lib/plan-share.js`; the Coach's validator and payload rule lists | GZCLP style: every rep done adds weight at the same stage; a miss keeps the weight and moves to the next set scheme (T1 5 × 3, 6 × 2, 10 × 1; T2 3 × 10, 3 × 8, 3 × 6); a miss on the last stage goes back to the first at the usual 90 % deload. Rulings: the stage is derived, stamped on each session's target like undulating's day, so nothing new is stored or synced; the scheme sets the sets and reps whatever the slot says, and picking the rule writes the first scheme's sets and reps (T2 on a slot of 6 reps or more); a plan edit or a borrowed session restarts at stage 1; a miss is not a stall (no DELOAD_AFTER, so no plateau flag); the RPE cap holds a raise but never the move to the next stage; bodyweight work with no load climbs reps as under every rule. The Coach knows the id but its prompt does not describe the rule, and its validator does not keep a slot's own schemes. |
+
 ## Next step
 
 Phases 1 to 6: done apart from the D5 acceptance of O8 and O9.

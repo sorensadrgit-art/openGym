@@ -6035,4 +6035,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "Fra {0}. En ændring der gælder for alle øvelser på den.",
   "Share this list with other exercises": "Del denne liste med andre øvelser",
   "No weights yet, so the exercises on it step by their increment as usual.": "Ingen vægte endnu, så øvelserne på den stiger med deres sædvanlige spring.",
+  "Stages (GZCLP)": "Trin (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Klar alle gentagelser, og vægten stiger. Misser du, går samme vægt videre til næste trin: flere sæt med færre gentagelser. Et miss på sidste trin starter forfra på første trin, lidt lettere.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Missede gentagelser. Samme vægt, næste trin: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Missede gentagelser på sidste trin. Tilbage til {0} × {1} med {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Missede gentagelser på sidste trin. Tilbage til {0} × {1} med {2} {3} hjælp.",
+  "Stages": "Trin",
 }

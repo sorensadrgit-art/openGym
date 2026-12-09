@@ -6061,4 +6061,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "از {0}. هر تغییری آنجا برای همه حرکت‌هایی که از آن استفاده می‌کنند اعمال می‌شود.",
   "Share this list with other exercises": "این فهرست را با حرکت‌های دیگر به اشتراک بگذارید",
   "No weights yet, so the exercises on it step by their increment as usual.": "هنوز وزنه‌ای نیست، پس حرکت‌هایی که از آن استفاده می‌کنند با افزایش همیشگی‌شان بالا می‌روند.",
+  "Stages (GZCLP)": "مرحله‌ها (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "همه تکرارها را کامل کن تا وزنه بالا برود. اگر جا بماند، همان وزنه به مرحله بعد می‌رود: ست‌های بیشتر با تکرار کمتر. جا ماندن در مرحله آخر دوباره از مرحله اول شروع می‌شود، کمی سبک‌تر.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "تکرارها کامل نشد. همان وزنه، مرحله بعد: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "تکرارها در مرحله آخر کامل نشد. برگشت به {0} × {1} با {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "تکرارها در مرحله آخر کامل نشد. برگشت به {0} × {1} با {2} {3} کمک.",
+  "Stages": "مرحله‌ها",
 }

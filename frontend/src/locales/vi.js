@@ -6061,4 +6061,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "Từ {0}. Thay đổi ở đó áp dụng cho mọi bài tập dùng nó.",
   "Share this list with other exercises": "Chia sẻ danh sách này với các bài tập khác",
   "No weights yet, so the exercises on it step by their increment as usual.": "Chưa có mức tạ nào, nên các bài tập dùng nó tăng theo mức tăng thường lệ.",
+  "Stages (GZCLP)": "Giai đoạn (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Hoàn thành mọi lần lặp thì mức tạ tăng. Nếu hụt, giữ nguyên mức tạ và chuyển sang giai đoạn tiếp theo: nhiều hiệp hơn với ít lần lặp hơn. Hụt ở giai đoạn cuối thì bắt đầu lại từ giai đoạn đầu, nhẹ hơn một chút.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Hụt lần lặp. Giữ mức tạ, giai đoạn tiếp theo: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Hụt lần lặp ở giai đoạn cuối. Quay lại {0} × {1} với {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Hụt lần lặp ở giai đoạn cuối. Quay lại {0} × {1} với {2} {3} hỗ trợ.",
+  "Stages": "Giai đoạn",
 };

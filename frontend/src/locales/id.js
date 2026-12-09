@@ -6060,4 +6060,10 @@ export default {
   "From {0}. A change there applies to every exercise on it.": "Dari {0}. Perubahan di sana berlaku untuk setiap latihan yang memakainya.",
   "Share this list with other exercises": "Bagikan daftar ini ke latihan lain",
   "No weights yet, so the exercises on it step by their increment as usual.": "Belum ada beban, jadi latihan yang memakainya naik dengan kenaikan biasanya.",
+  "Stages (GZCLP)": "Tahapan (GZCLP)",
+  "Hit every rep and the weight goes up. Miss, and the same weight moves to the next stage: more sets of fewer reps. A miss on the last stage starts the first one again, a bit lighter.": "Selesaikan setiap repetisi dan beban naik. Kalau gagal, beban yang sama pindah ke tahap berikutnya: lebih banyak set dengan repetisi lebih sedikit. Gagal di tahap terakhir memulai lagi dari tahap pertama, sedikit lebih ringan.",
+  "Missed reps. Same weight, next stage: {0} × {1}.": "Repetisi terlewat. Beban sama, tahap berikutnya: {0} × {1}.",
+  "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Repetisi terlewat di tahap terakhir. Kembali ke {0} × {1} dengan {2} {3}.",
+  "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Repetisi terlewat di tahap terakhir. Kembali ke {0} × {1} dengan bantuan {2} {3}.",
+  "Stages": "Tahapan",
 };
