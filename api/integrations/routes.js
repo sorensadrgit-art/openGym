@@ -7,9 +7,12 @@
 export function integrationRoutes({ json, readBody, readSession, hub, audit = () => {}, origin = 'http://localhost:8080' }) {
   // OAuth (Strava): the browser goes to the provider and comes back here; both answers are
   // redirects, the second back to Settings → Integrations with how it went in the query.
-  const base = String(origin).replace(/\/$/, '');
+  // `origin` is the app's own address, BASE_PATH included (server.js WEB_APP): the browser comes
+  // back through nginx, which forwards only <prefix>/api/. The app routes by the hash, so the page
+  // and its query go after the #, where its router reads them.
+  const base = String(origin).replace(/\/+$/, '');
   const callbackUrl = base + '/api/integrations/oauth/callback';
-  const back = (res, q) => { res.writeHead(302, { Location: base + '/settings/integrations?' + new URLSearchParams(q).toString(), 'Cache-Control': 'no-store' }); res.end(); };
+  const back = (res, q) => { res.writeHead(302, { Location: base + '/#/settings/integrations?' + new URLSearchParams(q).toString(), 'Cache-Control': 'no-store' }); res.end(); };
   // A refusal the hub throws ({ status, code, message }) is the caller's to read, never a 500.
   const guard = fn => async (req, res) => {
     const user = readSession(req);

@@ -30,7 +30,9 @@ const DAY = 86400000;
 const isISO = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d + 'T00:00:00Z'));
 const UNDO_DAYS = 30;
 
-export function dashboardRoutes({ json, readBody, userById, audit, org, perms, log, budgets, notify, nutrition, state, origin, helpers, media = null }) {
+export function dashboardRoutes({ json, readBody, userById, audit, org, perms, log, budgets, notify, nutrition, state, origin, appUrl = origin, helpers, media = null }) {
+  // `origin` names this server on a copy (origin.js); `appUrl` (server.js WEB_APP, BASE_PATH
+  // included) starts a link someone opens.
   const { guard, nameOf, person, gymCard, pausedWhy, consentBody, text, idOf } = helpers;
   const nowMs = () => Date.now();
 
@@ -338,7 +340,7 @@ export function dashboardRoutes({ json, readBody, userById, audit, org, perms, l
       if (!may.ok) return json(res, may.status === 404 ? 404 : 403, { error: 'only the gym lead hands out its code', code: may.reason });
       const { code, row } = org.createCode({ ownerId: user.id, gymId: gid, kind: 'gym', maxUses: +body.maxUses || 50, days: +body.days || 30 });
       audit(req, 'gym.code', { user, msg: org.gym(gid)?.name });
-      json(res, 200, { id: row.id, code, link: `${origin}/#/settings/trainer?code=${encodeURIComponent(code)}`, expires: row.expires, maxUses: row.maxUses, gymId: gid });
+      json(res, 200, { id: row.id, code, link: `${appUrl}/#/settings/trainer?code=${encodeURIComponent(code)}`, expires: row.expires, maxUses: row.maxUses, gymId: gid });
     }),
 
     'POST /api/gym/staff': guard('trainer.answer', async (req, res, user) => {
