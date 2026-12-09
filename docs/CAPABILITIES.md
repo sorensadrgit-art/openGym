@@ -7,7 +7,7 @@ which was written before rounds 1 to 3 of the feature roadmap were built.
 | | |
 |---|---|
 | Written | 2026-12-09 |
-| Commit | `6f9895d3c` for the capability map; section 4 and the appendix updated after the wrap-up fixes on the same branch (PR #244) |
+| Commit | `6f9895d3c` for the capability map; section 4 and the appendix updated after the two wrap-up rounds on the same branch (PR #244) |
 | Method | Every capability below was looked up in the code at that commit; the file named is where it lives. Counts come from commands run on that tree (listed in the appendix). Where a doc claims something the code does not show, section 6 says so. |
 | Not looked at | The hosted deployment, real phones, browsers other than Chromium, the exercise media themselves (they are never opened or fed to an AI tool). A headless Chromium check of the round 3 screens against a local API is in [next/evidence/2026-12-09-round3-browser-acceptance.md](next/evidence/2026-12-09-round3-browser-acceptance.md). |
 
@@ -289,7 +289,7 @@ the connector sign-in). See `mcp/README.md` and [MCP_REMOTE.md](MCP_REMOTE.md).
 
 | What | Where it lives | Status |
 |---|---|---|
-| 26 languages: English plus 25 locale packs (ar, bn, cs, da, de, es, fa, fr, hi, hu, id, it, ko, lt, pl, pt, pt-BR, ru, sv, th, tr, uk, vi, zh, zh-TW), 6,136 keys each, in sync | `locales/`, `lib/i18n.js`, `lib/i18n-core.js`, `frontend/scripts/check-locales.mjs` | Built |
+| 26 languages: English plus 25 locale packs (ar, bn, cs, da, de, es, fa, fr, hi, hu, id, it, ko, lt, pl, pt, pt-BR, ru, sv, th, tr, uk, vi, zh, zh-TW), 6,146 keys each, in sync | `locales/`, `lib/i18n.js`, `lib/i18n-core.js`, `frontend/scripts/check-locales.mjs` | Built |
 | pt-BR inherits from pt, with a fingerprint check | `frontend/scripts/pt-br-inheritance-fingerprint.mjs` | Built |
 | Right-to-left (Arabic, Persian) | `lib/bidi.js` | Built |
 | Native-speaker review of machine-translated strings | `docs/next/NEXT-STEPS.md` section 3, task 7 | Owner-gated (people task) |
@@ -345,10 +345,10 @@ the connector sign-in). See `mcp/README.md` and [MCP_REMOTE.md](MCP_REMOTE.md).
 
 | Gate | Where | Result at `6f9895d3c` |
 |---|---|---|
-| Frontend unit and component tests (Vitest) | `cd frontend && npx vitest run` | 970 files, 11,000 tests passed, 0 failed |
-| API tests (`node --test`) | `cd api && npm test` | 1,555 tests: 1,552 passed, 0 failed, 3 skipped |
-| MCP tests | `cd mcp && npm test` | 13 files, 202 tests: 201 passed, 1 skipped |
-| Locale packs in sync | `node scripts/check-locales.mjs` | 25 packs, 6,136 keys each |
+| Frontend unit and component tests (Vitest) | `cd frontend && npx vitest run` | 972 files, 11,055 tests passed, 0 failed |
+| API tests (`node --test`) | `cd api && npm test` | 1,562 tests: 1,559 passed, 0 failed, 3 skipped |
+| MCP tests | `cd mcp && npm test` | 13 files, 203 tests: 202 passed, 1 skipped |
+| Locale packs in sync | `node scripts/check-locales.mjs` | 25 packs, 6,146 keys each |
 | Route table equals the OpenAPI spec | `api/test/openapi-routes.test.js` | 171 operations on 158 paths (103 POST, 59 GET, 5 DELETE, 3 PUT, 1 PATCH) |
 | Safari 15.5 bundle syntax guard | `frontend/scripts/check-bundle-syntax.test.mjs` | in the unit suite |
 | CI (`.github/workflows/test.yml`) | jobs `frontend`, `ui-layout`, `e2e` (4 shards, Chromium, Pixel and iPhone WebKit, two Cloud projects), `api`, `mcp`, `catalogue` (validation, generated files, 180 px media, `replacedBy`, levels, text source), `routines`, `images` (builds and boots every image), `nodered`, `report`, gate `tests-ok` | not run for this document |
@@ -484,29 +484,42 @@ browser check is [next/evidence/2026-12-09-round3-browser-acceptance.md](next/ev
 | React warned about two children with key "1" when snow, sleigh and sparkle overlapped in December | Distinct keys | `seasonal/christmas.jsx` |
 | The programme chip read "Week 2 Of 4" | The existing `nocap` class on Programmes, Home and Plan | `views/Programmes.jsx`, `views/Home.jsx`, `views/Plan.jsx` |
 
-#### Other open gaps found
+#### Fixed in the second wrap-up (2026-12-09)
+
+Same rule: each confirmed in the code first, then fixed with a test that failed before the change.
+
+| What was wrong | What changed | Where |
+|---|---|---|
+| "Squat 3x8 @ 60kg" was not read in "Log from text" | `@` followed by a number with kg, lb or lbs is the weight; without a unit it stays RPE. The "Type sets" field reads it too | `lib/set-shorthand.js`, `lib/log-text.js` |
+| A workout copied with no name read back with its date as the name | A heading that is only a date (in the app's language, English, ISO or the Thai year) is a date item, not the name | `lib/log-text.js` |
+| "Log from text" dropped cardio, carries, rest-pause, per side, bands and a second session (R5) | Read into the fields the app already stores: runs by distance and time, minutes or speed; carries in m, yd or km; "60x10+4+2"; "per side" and Copy as text's "L … · R …"; bands by your own band names. A second session is shown as "Another workout starts here", not merged | `lib/log-text.js`, `components/LogFromText.jsx` |
+| A CSV round trip turned a made-up 18:00 into a real start | A `noClock` workout exports its day alone as the start; our importer marks it again | `lib/export-csv.js` |
+| No CSV export of activities | "Activities (CSV)" in the CSV export sheet: date, start, sport, title, minutes, km, heart rate, kcal, gear, note; it imports back through the health CSV reader | `lib/export-csv.js`, `components/CsvExportSheet.jsx`, `lib/health-csv.js` |
+| Stats showed metres for exercises logged in yards (N18) | The picker, chart, best and session rows use the exercise's distance unit; distance-mode charts plot the longest distance per workout (they plotted load) | `views/Stats.jsx` |
+| The "Leave out of statistics" switch was hidden in a folded section | It sits above the fold, always visible | `sheets.jsx` |
+| The `/home` axe baseline entry (`label-content-name-mismatch`) | Card headers are named by all their visible words; the baseline is empty. The a11y e2e passed on Chromium (WebKit not run here) | `components/CardHead.jsx`, `e2e/a11y.e2e.mjs` |
+| A guest who opened a connector consent link was told it had expired (confirmed still true) | A 401 offers sign-in and comes back to the consent screen; a dead session signs in again in place and the request is asked for again | `views/Connect.jsx` |
+| The trainer's key-lift numbers and weekly volume counted left-out exercises | Left out the same way the app's statistics are; the workout log still lists them | `api/trainers/projections.js` |
+| Under `BASE_PATH` the OIDC redirect, the Strava callback and landing, the trainer invite and the gym join links left out the prefix | All built from `WEB_APP`; the Strava landing now uses the hash route (it never showed its toast before). Calendar, upload address and MCP OAuth were already right; WebAuthn, CORS and origin checks stay on `ORIGIN` on purpose | `api/server.js`, `api/trainers/routes.js`, `api/dashboard-routes.js`, `.env.example`, `docs/SELF_HOSTING.md`, `helm/values.yaml` |
+| The Coach's prompt did not describe the stages rule (N14) | Described beside the other rules, with schemes read from the validator in its test; the payload now carries a slot's own stages | `api/coach/prompts/common.md`, `api/coach/core/payload.js` |
+| The MCP server said `0.3.0` | `0.4.0` in the code and `package.json`; `/mcp/health` reports it | `mcp/src/server.js`, `mcp/package.json` |
+| Apple Health and Health Connect laps were not read (R12) | Lap events (segments only when there are no laps) and Health Connect lap rows become laps in the FIT/TCX shape | `lib/apple-health.js`, `lib/health-connect.js` |
+| Documentation drift (section 6) | Corrected in `CLAUDE.md`, `docs/AI_COACH.md`, the inventory and the roadmap; upstream's `ROADMAP.md` has a note pointing here | see section 6 |
+| Review findings on the PR: an inbox reset that could not reach the server let the next check import the wiped runs; the activities CSV did not import back; a re-signed-in consent screen stayed on the sign-in prompt | A check deletes waiting files older than the last reset; headers such as `distance_km` are read; the request is asked for again after sign-in | `lib/activity-inbox-run.js`, `lib/health-csv.js`, `views/Connect.jsx` |
+
+#### Still open
 
 | What | Why it matters | Where | Who, size |
 |---|---|---|---|
-| "Squat 3x8 @ 60kg" is not read in "Log from text"; only weight-first forms such as `60x8x3` are | A common way of writing sets is dropped. The `@` already means RPE, so this needs a rule for a unit after it | `lib/set-shorthand.js`, `lib/log-text.js` | agent, S |
-| A workout copied as text with no name reads back with its date as the name | Small surprise on read-back | `lib/log-text.js` | agent, S |
-| CSV export then import turns a made-up 18:00 into a real start (the JSON backup keeps the mark) | The time-of-day fix does not survive a CSV round trip | `lib/export-csv.js`, `lib/import-csv.js` | agent, S |
-| Stats "Recent workouts" and History count a workout with a left-out exercise differently (10 sets, 0 kg against 15 sets, 2,125 kg) | Two screens disagree; may be intended, owner to say | `views/Stats.jsx` | owner call, then agent S |
-| The "Leave out of statistics" switch sits in the folded "Setup for this exercise" section | Hard to find | `sheets.jsx` (ExerciseDetail) | agent, S |
-| The trainer's key-lift numbers and weekly volume still include left-out exercises | A statistic, not stored records; same promise as R10 | `api/trainers/projections.js` | agent, S |
-| There is no CSV export of activities, so gear on runs is in no CSV | The JSON backup holds it | `lib/export-csv.js` | agent, S |
-| Other addresses built from `ORIGIN` alone (OIDC, library, trainer, integrations, dashboards) were not checked against `BASE_PATH` | The same bug may hide in links those features hand out | `api/server.js` | agent, S |
-| The Coach's prompt does not describe the stages rule (N14), though it knows the id | The Coach can pick a rule it cannot explain | `api/coach/prompts/`, `api/coach/core/system-prompt.js` | agent, S |
-| Apple Health and Health Connect laps are read from synthetic files only (R12) | The Health Connect lap table name (`exercise_laps_table`) is not yet checked against a real export | `lib/apple-health.js`, `lib/health-connect.js` | owner: real files (D17) |
+| Stats "Recent workouts" and History count a workout with a left-out exercise differently (10 sets, 0 kg against 15 sets, 2,125 kg) | Two screens disagree; may be intended, owner to say (4b) | `views/Stats.jsx` | owner call, then agent S |
 | Gear life is distance only (R13) | Shoes are fine; kit measured in hours is not | `lib/gear.js`, `lib/gear-totals.js` | agent, S (needs an owner yes on the design) |
-| "Log from text" leaves out cardio, distance, rest-pause, sets per side, bands, more than one session (R5) | People paste those and see them dropped | `lib/log-text.js` | agent, M |
 | Plan files, routine links and the printout carry variant A only (N21) | A shared routine loses its B to D | `lib/plan-share.js`, `lib/routine-link.js` | agent, M (format change, owner call) |
-| Charts and Stats stay in metres for yards users (N18) | Inconsistent units on one screen | `views/Stats.jsx`, `lib/distance.js` | agent, S |
-| The `/home` axe baseline entry | The last known accessibility violation | `components/CardHead.jsx` | agent, S (it is upstream's design; owner may prefer to report it upstream) |
-| A guest who opens a connector consent link sees "expired" instead of an offer to sign in (recorded in NEXT-STEPS on 2026-12-06, not rechecked here) | Confusing first contact for assistant users | `views/Connect.jsx`, `lib/connect-resume.js` | agent, S |
-| The MCP server still says version `0.3.0` though `draft_plan` and `list_gear` were added after 0.3.0 was deployed | `/mcp/health` cannot tell which tool set is running | `mcp/src/server.js`, `mcp/package.json` | agent, S |
+| Health Connect lap table and column names (`exercise_laps_table`, `parent_key`, `lap_start_time`, `lap_end_time`, `lap_length`) are inferred, not read from a real export | A real export may name them differently; without the table a file reads as before, with no laps | `lib/health-connect.js` | owner provides a file (4c), agent S |
+| "Log from text" logs on the day picked, not the date the text names; a timed hold per side and band names you have not set up are shown as not understood; a second session must be logged on its own | Smaller gaps left on purpose: each would change the sheet's date checks or create data | `lib/log-text.js`, `components/LogFromText.jsx` | agent, S each |
+| The Coach's prompt does not describe the `ladder` and `distance` rules, though the validator accepts them | Same kind of gap as N14 | `api/coach/prompts/common.md` | agent, S |
+| `docs/api/FRONTEND-INTEGRATION-CONTRACT.md` cites `api/server.js:2371-2378` for `readForm`, which is near line 2389 | A wrong pointer for contributors | `docs/api/FRONTEND-INTEGRATION-CONTRACT.md` | agent, S |
+| The a11y e2e was not run on WebKit here (the container has no WebKit) | Safari users are the ones the baseline protects most | `e2e/a11y.e2e.mjs` | CI or owner, S |
 | Clean-up kept on purpose so far: `finishWorkoutNow` used only by tests, `lib/anim-quality.js` used only by a release script, the "Ended by itself" label nothing sets, about 119 test-only exports, old `watch-<uid>.json` files, bearer sessions from old pairings | Dead weight; each needs an owner yes because it touches upstream code or is a breaking change | NEXT-STEPS section 0a | agent after owner yes, S each |
-| Documentation drift (section 6) | New contributors are misled | `README.md`, `CLAUDE.md`, `docs/AI_COACH.md`, `ROADMAP.md`, `docs/next/NEXT-STEPS.md` | agent, S |
 
 ### 4b. Owner decisions still open
 
@@ -609,8 +622,8 @@ users ask; EP15 (rehab) only with a named licensed reviewer.
 
 ## 6. Doc claims the code does not bear out
 
-Found while writing this map. None is a bug in the app; each is a document that has drifted. The
-Coach payload path in `docs/AI_COACH.md` and the guide count in NEXT-STEPS were corrected in the wrap-up.
+Found while writing this map. None is a bug in the app; each is a document that has drifted. All
+below were corrected in the second wrap-up (2026-12-09); the list stays as the record.
 
 - `CLAUDE.md` says the frontend is "React + Router + Zustand"; `frontend/package.json` has ten runtime
   dependencies (also `three`, `echarts`, `motion`, `@mediapipe/tasks-vision`, `jsqr`, `lean-qr`).
@@ -634,17 +647,17 @@ Coach payload path in `docs/AI_COACH.md` and the guide count in NEXT-STEPS were 
 ## 7. Appendix: how the numbers were counted
 
 Run in a Linux container, Node 22.23.5, with the repository's installed `node_modules` (no install).
-Test counts are from the branch after the wrap-up fixes; the other counts from `6f9895d3c`, which the
-wrap-up did not change except the locale keys.
+Test counts are from the branch after the second wrap-up; the other counts from `6f9895d3c`, which the
+wrap-ups did not change except the locale keys and the MCP version.
 
 | Number | Command or source |
 |---|---|
-| Frontend tests | `cd frontend && npx vitest run`: 970 files, 11,000 tests passed, 0 failed (one plural test that failed in the full run was fixed and its files rerun) |
-| API tests | `cd api && npm test`: 1,555 tests, 1,552 passed, 0 failed, 3 skipped |
-| MCP tests | `cd mcp && npm test`: 13 files, 202 tests, 201 passed, 1 skipped |
+| Frontend tests | `cd frontend && npx vitest run`: 972 files, 11,055 tests passed, 0 failed (after the second wrap-up) |
+| API tests | `cd api && npm test`: 1,562 tests, 1,559 passed, 0 failed, 3 skipped |
+| MCP tests | `cd mcp && npm test`: 13 files, 203 tests, 202 passed, 1 skipped |
 | API routes | `'METHOD /path':` keys in the nine route files that `api/test/openapi-routes.test.js` reads: 171 unique; `api/openapi.yaml`: 171 operations on 158 paths |
 | MCP tools | `name:` entries in `mcp/src/tools.js` (12), `plan-tools.js` (1), `write-tools.js` (1), `routine-tools.js` (3), `assistant-tools.js` (6) |
-| Locales | `ls frontend/src/locales` (25) and `node scripts/check-locales.mjs` (6,136 keys) |
+| Locales | `ls frontend/src/locales` (25) and `node scripts/check-locales.mjs` (6,146 keys) |
 | Catalogue | `ls catalogue/exercises \| wc -l` (6,554), records with `variantOf` (922), `catalogue/i18n` (22), media folders (6,554 each, counted by name only) |
 | Guides | `EXERCISE_GUIDES` in `content/exercise-guides.js`: 56, all `review: 'draft'` |
 | Progression rules | `POLICIES` in `lib/progression.js`: 14 including `off` |
