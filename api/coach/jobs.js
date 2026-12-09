@@ -266,6 +266,9 @@ export function enqueue(uid, opts) {
     focus: opts.kind === 'adapt' && opts.focus && typeof opts.focus === 'object' ? { entry: opts.focus.entry, reason: opts.focus.reason } : null,
     activeId: opts.kind === 'adapt' && typeof opts.activeId === 'string' ? opts.activeId.slice(0, 64) : null,
     lang: payloadLib.langTag(opts.lang),              // the language the app was showing (#303)
+    // The device's local date, so the payload's "today" is the person's (payload.js deviceDate
+    // checks it when the payload is built). A scheduled review has none: the server's date.
+    date: typeof opts.date === 'string' && opts.date.length <= 10 ? opts.date : null,
     state: 'queued',
     startedAt: Date.now()
   };
@@ -455,6 +458,7 @@ async function execute(job) {
     // The app says which language it is in. A scheduled review has no app behind it: a profile
     // that never picked a language then gets the instance's DEFAULT_LANG, like its screens do.
     lang: job.lang || (S.langAuto === true ? payloadLib.langTag(process.env.DEFAULT_LANG) : null),
+    date: job.date,
     // The room's medians ride along on a review or a debrief when the admin allows it and
     // this person opted in; null otherwise, and the payload then carries no `cohort` at all.
     cohort: (job.kind === 'review' || job.kind === 'debrief') ? cohortForPayload(job.uid) : null

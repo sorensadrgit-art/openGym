@@ -4194,6 +4194,8 @@ paths:
                   description: |
                     The language the app is showing, which the Coach writes in. Absent or not a
                     language tag, the profile's stored `lang` is used.
+                date:
+                  $ref: '#/components/schemas/CoachDeviceDate'
             example: { intake: { goal: muscle, experience: novice, daysPerWeek: 3, equipment: [dumbbell, barbell] } }
       responses:
         '202': { $ref: '#/components/responses/CoachJobQueued' }
@@ -4231,6 +4233,8 @@ paths:
                   description: |
                     The language the app is showing, which the Coach writes in. Absent or not a
                     language tag, the profile's stored `lang` is used.
+                date:
+                  $ref: '#/components/schemas/CoachDeviceDate'
       responses:
         '202': { $ref: '#/components/responses/CoachJobQueued' }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -4314,6 +4318,8 @@ paths:
                   type: string
                   pattern: '^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})?$'
                   description: The language the app is showing, which the Coach answers in.
+                date:
+                  $ref: '#/components/schemas/CoachDeviceDate'
       responses:
         '202': { $ref: '#/components/responses/CoachJobQueued' }
         '400':
@@ -4364,6 +4370,8 @@ paths:
                   type: string
                   pattern: '^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})?$'
                   description: The language the app is showing, which the Coach answers in.
+                date:
+                  $ref: '#/components/schemas/CoachDeviceDate'
       responses:
         '202': { $ref: '#/components/responses/CoachJobQueued' }
         '400':
@@ -4399,6 +4407,8 @@ paths:
                   description: |
                     The language the app is showing, which the Coach writes in. Absent or not a
                     language tag, the profile's stored `lang` is used.
+                date:
+                  $ref: '#/components/schemas/CoachDeviceDate'
       responses:
         '202': { $ref: '#/components/responses/CoachJobQueued' }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -7344,6 +7354,16 @@ components:
           description: Which session a debrief read.
           additionalProperties: true
       additionalProperties: true
+
+    CoachDeviceDate:
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      example: '2026-10-26'
+      description: |
+        The device's local date. The Coach is told this day, and counts a running programme's
+        week, this month's challenges and the food diary's days by it, as the app does. Used
+        only when it is a real date within two days of the server's UTC date; absent or not
+        believable, the server's date is used, as before.
 
     CoachIntake:
       type: object

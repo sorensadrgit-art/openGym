@@ -381,6 +381,11 @@ All built in `api/coach/core/context.js` and `payload.js`, by name, bounded, and
   weigh-ins the day had;
 - `rotation`: the routine loop and what is next, when the plan runs as one.
 
+"Today" (`meta.today`, and with it the programme week, this month's challenges and the days of
+the food diary) is the date on your device: the app sends it with each request, and the server
+uses it when it is a real date within two days of its own. A scheduled review, or an app that
+sends none, gets the server's UTC date.
+
 Three more, each with its own switch under **Coach menu → What the Coach sees** (and on the
 consent screen), stored as `S.coach.share`:
 
