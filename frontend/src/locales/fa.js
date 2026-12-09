@@ -6067,4 +6067,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "تکرارها در مرحله آخر کامل نشد. برگشت به {0} × {1} با {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "تکرارها در مرحله آخر کامل نشد. برگشت به {0} × {1} با {2} {3} کمک.",
   "Stages": "مرحله‌ها",
+  "The same weight and reps felt harder three sessions in a row.": "همان وزن و تکرارها سه جلسه پشت سر هم سخت‌تر حس شد.",
+  "Getting harder at the same weight: {0}": "با همان وزن سخت‌تر می‌شود: {0}",
 }

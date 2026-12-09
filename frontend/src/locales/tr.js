@@ -6101,4 +6101,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Son aşamada tekrarlar kaçtı. {2} {3} ile {0} × {1} düzenine geri dön.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Son aşamada tekrarlar kaçtı. {2} {3} destekle {0} × {1} düzenine geri dön.",
   "Stages": "Aşamalar",
+  "The same weight and reps felt harder three sessions in a row.": "Aynı ağırlık ve tekrarlar üst üste üç antrenmanda daha zor geldi.",
+  "Getting harder at the same weight: {0}": "Aynı ağırlıkta giderek zorlaşıyor: {0}",
 }

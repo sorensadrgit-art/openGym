@@ -8,22 +8,17 @@ import { blockOf } from './workout-model.js'
 import { allExercises } from './exercises.js'
 import { gymSplitView } from './gym-split.js'
 import { dbLoadFor, historyAs } from './dumbbells.js'
+import { effortReadsOf, risingEffort } from './effort-creep.js'
 
-/**
- * `[{ id, rid, routine, weight, stalls, policy, since, last }]`, most stalls first. One entry per
- * exercise and routine that has its own sessions; `rid` and `routine` are null where the lift's
- * whole history is read as one line ("Last time means any workout", or a routine not trained yet,
- * listed only when no routine has sessions of the lift of its own).
- * Reps exercises under a policy that counts stalls only.
- */
-export function plateausOf(S, { minStalls = 3 } = {}) {
-  if (!S || !Array.isArray(S.routines)) return []
+// Every routine slot the plateau view reads, after the filters both of its lists share: `visit`
+// gets the slot, the lift's history as that slot sees it (`view`), its sessions and whether they
+// are the routine's own. Returns what the callers need to drop a borrowed duplicate line.
+function eachLine(S, visit) {
   const known = new Set(allExercises(S).map(e => e.id))
   const across = lastAcrossRoutines(S)
   // Lifts some routine has sessions of its own for: a routine not trained yet reads the lift's
   // whole history, which is mostly those sessions again, so it adds no line of its own.
   const ownIds = new Set()
-  const byKey = new Map()
   for (const routine of S.routines) {
     for (const cfg of routine?.ex || []) {
       // A mobility or cool-down slot (N19) does not progress, so it cannot stall.
@@ -47,23 +42,64 @@ export function plateausOf(S, { minStalls = 3 } = {}) {
       // another's sessions (borrowed) still shows the lift's history, as above.
       const { restart, borrowed } = planRestarts(view, cfg, routine, last)
       if (restart && !borrowed) continue
-      const stalls = stallCount(sessions, policy, cfg)
-      if (stalls < minStalls) continue
-      const key = (own ? routine.id : '') + '|' + cfg.id
-      const prev = byKey.get(key)
-      if (!prev || stalls > prev.stalls || (stalls === prev.stalls && last.d > prev.last)) {
-        byKey.set(key, {
-          id: cfg.id,
-          rid: own ? routine.id : null,
-          routine: own ? routine.name || null : null,
-          weight: last.weight,
-          stalls,
-          policy,
-          since: sessions[sessions.length - stalls].d,
-          last: last.d,
-        })
-      }
+      visit({ routine, cfg, view, sessions, last, own, policy })
     }
   }
-  return [...byKey.values()].filter(p => across || p.rid || !ownIds.has(p.id)).sort((a, b) => b.stalls - a.stalls || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0))
+  return { across, ownIds }
+}
+const keyOf = (rid, id) => (rid || '') + '|' + id
+const byLatest = (a, b) => (a.last < b.last ? 1 : a.last > b.last ? -1 : 0)
+
+/**
+ * `[{ id, rid, routine, weight, stalls, policy, since, last }]`, most stalls first. One entry per
+ * exercise and routine that has its own sessions; `rid` and `routine` are null where the lift's
+ * whole history is read as one line ("Last time means any workout", or a routine not trained yet,
+ * listed only when no routine has sessions of the lift of its own).
+ * Reps exercises under a policy that counts stalls only.
+ */
+export function plateausOf(S, { minStalls = 3 } = {}) {
+  if (!S || !Array.isArray(S.routines)) return []
+  const byKey = new Map()
+  const { across, ownIds } = eachLine(S, ({ routine, cfg, sessions, last, own, policy }) => {
+    const stalls = stallCount(sessions, policy, cfg)
+    if (stalls < minStalls) return
+    const key = keyOf(own ? routine.id : '', cfg.id)
+    const prev = byKey.get(key)
+    if (!prev || stalls > prev.stalls || (stalls === prev.stalls && last.d > prev.last)) {
+      byKey.set(key, {
+        id: cfg.id,
+        rid: own ? routine.id : null,
+        routine: own ? routine.name || null : null,
+        weight: last.weight,
+        stalls,
+        policy,
+        since: sessions[sessions.length - stalls].d,
+        last: last.d,
+      })
+    }
+  })
+  return [...byKey.values()].filter(p => across || p.rid || !ownIds.has(p.id)).sort((a, b) => b.stalls - a.stalls || byLatest(a, b))
+}
+
+/**
+ * Rising effort at the same load (R1; the rulings are in lib/effort-creep.js):
+ * `[{ id, rid, routine, weight, reps, rirs, since, last }]`, latest first, on the same lines as
+ * plateausOf. A line already listed there as stalled is left out: the stall says it already.
+ * Empty when nothing was rated, which is every profile that never turned effort logging on.
+ */
+export function effortCreepOf(S) {
+  if (!S || !Array.isArray(S.routines)) return []
+  const stalled = new Set(plateausOf(S).map(p => keyOf(p.rid, p.id)))
+  const byKey = new Map()
+  const { across, ownIds } = eachLine(S, ({ routine, cfg, view, own }) => {
+    const key = keyOf(own ? routine.id : '', cfg.id)
+    if (stalled.has(key)) return
+    const hit = risingEffort(effortReadsOf(view, cfg.id, own ? routine.id : null))
+    if (!hit) return
+    const prev = byKey.get(key)
+    if (!prev || hit.last > prev.last) {
+      byKey.set(key, { id: cfg.id, rid: own ? routine.id : null, routine: own ? routine.name || null : null, ...hit })
+    }
+  })
+  return [...byKey.values()].filter(p => across || p.rid || !ownIds.has(p.id)).sort(byLatest)
 }

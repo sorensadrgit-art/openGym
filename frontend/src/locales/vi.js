@@ -6067,4 +6067,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Hụt lần lặp ở giai đoạn cuối. Quay lại {0} × {1} với {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Hụt lần lặp ở giai đoạn cuối. Quay lại {0} × {1} với {2} {3} hỗ trợ.",
   "Stages": "Giai đoạn",
+  "The same weight and reps felt harder three sessions in a row.": "Cùng mức tạ và số lần lặp nhưng thấy nặng hơn ba buổi liên tiếp.",
+  "Getting harder at the same weight: {0}": "Ngày càng nặng hơn ở cùng mức tạ: {0}",
 };

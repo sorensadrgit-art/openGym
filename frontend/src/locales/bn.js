@@ -6180,4 +6180,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "শেষ ধাপে রেপ মিস হয়েছে। আবার {0} × {1}, {2} {3}-এ।",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "শেষ ধাপে রেপ মিস হয়েছে। আবার {0} × {1}, {2} {3} সহায়তায়।",
   "Stages": "ধাপ",
+  "The same weight and reps felt harder three sessions in a row.": "একই ওজন ও রেপ পরপর তিন সেশনে আরও কঠিন লেগেছে।",
+  "Getting harder at the same weight: {0}": "একই ওজনে আরও কঠিন হচ্ছে: {0}",
 }

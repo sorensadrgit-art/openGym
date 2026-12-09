@@ -6092,4 +6092,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Pakartojimai neatlikti paskutiniame etape. Atgal į {0} × {1} su {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Pakartojimai neatlikti paskutiniame etape. Atgal į {0} × {1} su {2} {3} pagalbos.",
   "Stages": "Etapai",
+  "The same weight and reps felt harder three sessions in a row.": "Tas pats svoris ir pakartojimai tris treniruotes iš eilės atrodė sunkesni.",
+  "Getting harder at the same weight: {0}": "Su tuo pačiu svoriu vis sunkiau: {0}",
 }

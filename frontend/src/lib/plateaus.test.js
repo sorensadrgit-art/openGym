@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { plateausOf } from './plateaus.js'
+import { plateausOf, effortCreepOf } from './plateaus.js'
 
 const BENCH = '0025', SQUAT = '0043'
 const cfg = (id, extra = {}) => ({ id, sets: 3, reps: 5, weight: 100, prog: 'linear', ...extra })
@@ -132,5 +132,57 @@ describe('plateausOf (O13)', () => {
     // 6, 5 and 4 reach the 15 of 3 × 5 although one set fell short: not stalled.
     const uneven = state([1, 4, 7].map(n => sumSession(`2026-11-0${n}`, [6, 5, 4])), [{ id: 'r1', name: 'Push', ex: [cfg(BENCH, { prog: 'sum' })] }])
     expect(plateausOf(uneven)).toEqual([])
+  })
+})
+
+describe('effortCreepOf (R1): rising effort at the same load', () => {
+  // Every set hits 3 × 5 at 100, rated with the RIR given: progressing, by the stall count.
+  const rated = (d, rir, extra = {}, w = 100, r = 5) => ({
+    d, routineIds: ['r1'], ...extra,
+    entries: [{ id: BENCH, target: { sets: 3, reps: 5, weight: w }, planned: { sets: 3, reps: 5, weight: w }, sets: [0, 1, 2].map(() => ({ w, r, done: true, ...(rir == null ? {} : { rir }) })) }]
+  })
+  const creeping = [rated('2026-11-01', 3), rated('2026-11-04', 2), rated('2026-11-07', 0)]
+
+  it('lists a lift logged at the same weight and reps with RIR 3, then 2, then 0', () => {
+    expect(effortCreepOf(state(creeping))).toEqual([{ id: BENCH, rid: 'r1', routine: 'Push', weight: 100, reps: 5, rirs: [3, 2, 0], since: '2026-11-01', last: '2026-11-07' }])
+    expect(plateausOf(state(creeping))).toEqual([])
+  })
+
+  it('nothing rated, nothing shown: the view stays as it was', () => {
+    expect(effortCreepOf(state([1, 4, 7].map(n => rated(`2026-11-0${n}`, null))))).toEqual([])
+    expect(effortCreepOf(state([rated('2026-11-01', 3), rated('2026-11-04', null), rated('2026-11-07', 0)]))).toEqual([])
+  })
+
+  it('a lift already listed as stalled is not listed twice', () => {
+    const misses = [1, 4, 7].map((n, i) => {
+      const s = session(`2026-11-0${n}`, BENCH, 100, MISS)
+      s.entries[0].sets.forEach(x => { x.rir = [3, 2, 0][i] })
+      return s
+    })
+    expect(plateausOf(state(misses))).toHaveLength(1)
+    expect(effortCreepOf(state(misses))).toEqual([])
+  })
+
+  it('reads the same lines as the plateau view: progression off, timed work and a recovery block are out', () => {
+    expect(effortCreepOf(state(creeping, [{ id: 'r1', name: 'Push', ex: [cfg(BENCH, { prog: 'off' })] }]))).toEqual([])
+    expect(effortCreepOf(state(creeping, [{ id: 'r1', name: 'Push', ex: [cfg(BENCH, { mode: 'time', sec: 30 })] }]))).toEqual([])
+    expect(effortCreepOf(state(creeping, [{ id: 'r1', name: 'Push', ex: [cfg(BENCH, { block: 'cooldown' })] }]))).toEqual([])
+    expect(effortCreepOf(state(creeping, [{ id: 'r1', name: 'Push', excludeFromProgression: true, ex: [cfg(BENCH)] }]))).toEqual([])
+  })
+
+  it('more weight each time is progress, not creep', () => {
+    const up = [rated('2026-11-01', 3, {}, 100), rated('2026-11-04', 2, {}, 102.5), rated('2026-11-07', 0, {}, 105)]
+    expect(effortCreepOf(state(up, [{ id: 'r1', name: 'Push', ex: [cfg(BENCH, { weight: 105 })] }]))).toEqual([])
+  })
+
+  it('one line for the lift under Any workout history', () => {
+    const routines = [{ id: 'r1', name: 'Push', ex: [cfg(BENCH)] }, { id: 'r2', name: 'Upper', ex: [cfg(BENCH)] }]
+    expect(effortCreepOf(state(creeping, routines, { lastFrom: 'any' })).map(p => [p.id, p.rid])).toEqual([[BENCH, null]])
+    expect(effortCreepOf(state(creeping, routines)).map(p => [p.id, p.rid])).toEqual([[BENCH, 'r1']])
+  })
+
+  it('empty state', () => {
+    expect(effortCreepOf({})).toEqual([])
+    expect(effortCreepOf(null)).toEqual([])
   })
 })

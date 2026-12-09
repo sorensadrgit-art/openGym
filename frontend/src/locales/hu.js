@@ -6104,4 +6104,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Elmaradt ismétlések az utolsó szakaszban. Vissza ide: {0} × {1}, {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Elmaradt ismétlések az utolsó szakaszban. Vissza ide: {0} × {1}, {2} {3} segítséggel.",
   "Stages": "Szakaszok",
+  "The same weight and reps felt harder three sessions in a row.": "Ugyanaz a súly és ismétlésszám három edzésen át egyre nehezebbnek tűnt.",
+  "Getting harder at the same weight: {0}": "Ugyanazzal a súllyal egyre nehezebb: {0}",
 }

@@ -6105,4 +6105,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Повторения не сделаны на последнем этапе. Назад к {0} × {1} с {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Повторения не сделаны на последнем этапе. Назад к {0} × {1} с помощью {2} {3}.",
   "Stages": "Этапы",
+  "The same weight and reps felt harder three sessions in a row.": "Тот же вес и те же повторения давались тяжелее три тренировки подряд.",
+  "Getting harder at the same weight: {0}": "С тем же весом всё тяжелее: {0}",
 }

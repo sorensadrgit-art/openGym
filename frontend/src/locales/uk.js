@@ -6098,4 +6098,6 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Повторення не зроблено на останньому етапі. Назад до {0} × {1} з {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Повторення не зроблено на останньому етапі. Назад до {0} × {1} з допомогою {2} {3}.",
   "Stages": "Етапи",
+  "The same weight and reps felt harder three sessions in a row.": "Та сама вага й ті самі повторення давалися важче три тренування поспіль.",
+  "Getting harder at the same weight: {0}": "З тією самою вагою дедалі важче: {0}",
 }
