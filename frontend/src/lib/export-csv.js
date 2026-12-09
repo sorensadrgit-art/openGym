@@ -23,6 +23,7 @@ import { setNoteOf } from './set-notes.js'
 import { setTagCell } from './set-tags.js'
 import { hasLevel } from './incline.js'
 import { gearOf, gearIdOf } from './gear.js'
+import { activitiesOf, SPORT_LABEL } from './activities.js'
 
 export const WORKOUT_COLUMNS = [
   'date', 'start_time', 'end_time', 'workout', 'workout_note', 'exercise', 'exercise_id', 'body_part',
@@ -103,7 +104,11 @@ export function workoutRows(S, { from = null, to = null } = {}) {
     const gear = gearName.get(gearIdOf(w.gear)) || ''
     // Superset tags are random ids; in a spreadsheet 1, 2, 3 per workout reads better and says the same.
     const groups = new Map()
-    const head = [day, stamp(w.start), w.end > w.start ? stamp(w.end) : '', w.name || '', w.note || '']
+    // A date-only import's start is a stand-in 18:00 (noClock, lib/import-csv.js): written as the
+    // day alone, so a spreadsheet shows no made-up time and our importer marks it again on the way
+    // back. The end stays, so the length still comes back.
+    const startCell = w.noClock === true ? stamp(w.start).slice(0, 10) : stamp(w.start)
+    const head = [day, startCell, w.end > w.start ? stamp(w.end) : '', w.name || '', w.note || '']
     for (const e of w.entries || []) {
       const { ex, name } = exerciseFor(S, e.id)
       if (e.sg && !groups.has(e.sg)) groups.set(e.sg, groups.size + 1)
@@ -196,7 +201,32 @@ export function bodyCSV(S, { from = null, to = null } = {}) {
   return csvText(header, rows)
 }
 
-/** What each file would hold, for the line under its button: workouts and sets, weigh-ins and measurements. */
+export const ACTIVITY_COLUMNS = ['date', 'start_time', 'sport', 'title', 'duration_min', 'distance_km', 'avg_hr', 'max_hr', 'kcal', 'gear', 'note']
+
+/** Activities whose day falls inside [from, to], oldest first, by start within a day. */
+const activitiesIn = (S, from, to) => activitiesOf(S)
+  .filter(a => (!from || a.d >= from) && (!to || a.d <= to))
+  .sort((a, b) => (a.d === b.d ? (a.at || 0) - (b.at || 0) : a.d < b.d ? -1 : 1))
+
+/**
+ * Activities (runs, rides, a football match: lib/activities.js), one row per session, a third file
+ * beside the workouts and the body one. The sport by its English name, as exercises are; the
+ * distance always in kilometres, the way it is stored, whatever unit the profile shows (the
+ * header says so); heart rate in bpm, energy in kcal, the gear by name (a link to gear removed
+ * since names nothing). A session typed in without a time has a blank start.
+ */
+export function activityRows(S, { from = null, to = null } = {}) {
+  const gearName = new Map(gearOf(S).map(g => [g.id, g.name]))
+  return activitiesIn(S, from, to).map(a => [
+    a.d, a.at ? stamp(a.at) : '', SPORT_LABEL[a.sport] || SPORT_LABEL.other, a.title || '', n(a.min),
+    a.km ? n(a.km) : '', a.hr?.avg ? n(a.hr.avg) : '', a.hr?.max ? n(a.hr.max) : '', a.kcal ? n(a.kcal) : '',
+    gearName.get(gearIdOf(a.gear)) || '', a.note || '',
+  ])
+}
+
+export const activitiesCSV = (S, range) => csvText(ACTIVITY_COLUMNS, activityRows(S, range))
+
+/** What each file would hold, for the line under its button: workouts and sets, weigh-ins and measurements, activities. */
 export function csvCounts(S, range) {
   const from = range?.from, to = range?.to
   const inside = d => d && (!from || d >= from) && (!to || d <= to)
@@ -205,5 +235,6 @@ export function csvCounts(S, range) {
     sets: workoutRows(S, range).length,
     weighIns: (S.bodyweight || []).filter(b => inside(b?.d) && b.w > 0).reduce((sum, b) => sum + Math.max(1, readingsOf(b).length), 0),
     measurements: (S.measurements || []).filter(m => inside(m?.d)).length,
+    activities: activitiesIn(S, from, to).length,
   }
 }

@@ -6210,4 +6210,8 @@ export default {
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "Файли GPX, TCX і FIT зберігаються на твоєму сервері, доки один із твоїх пристроїв їх не забере.",
   "The address can only add files, it cannot read anything.": "Адреса може лише додавати файли, читати вона нічого не може.",
   "Distance (optional)": "Дистанція (необов’язково)",
+  "Activities (CSV)": "Активності (CSV)",
+  "{0} activity": "{0} активність",
+  "{0} activities": {"one": "{0} активність", "few": "{0} активності", "many": "{0} активностей", "other": "{0} активності"},
+  "Longest distance per workout": "Найдовша дистанція за тренування",
 }

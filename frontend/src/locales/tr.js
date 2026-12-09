@@ -6213,4 +6213,8 @@ export default {
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "GPX, TCX ve FIT dosyaları, cihazlarından biri alana kadar sunucunda tutulur.",
   "The address can only add files, it cannot read anything.": "Adres yalnızca dosya ekleyebilir, hiçbir şey okuyamaz.",
   "Distance (optional)": "Mesafe (isteğe bağlı)",
+  "Activities (CSV)": "Aktiviteler (CSV)",
+  "{0} activity": "{0} aktivite",
+  "{0} activities": "{0} aktivite",
+  "Longest distance per workout": "Antrenman başına en uzun mesafe",
 }

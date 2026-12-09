@@ -6213,4 +6213,8 @@ export default {
   "GPX, TCX and FIT files, kept on your server until one of your devices brings them in.": "GPX、TCX 和 FIT 文件，保存在你的服务器上，直到你的某台设备把它们取走。",
   "The address can only add files, it cannot read anything.": "这个地址只能添加文件，不能读取任何内容。",
   "Distance (optional)": "距离（可选）",
+  "Activities (CSV)": "活动 (CSV)",
+  "{0} activity": "{0} 项活动",
+  "{0} activities": "{0} 项活动",
+  "Longest distance per workout": "每次训练的最长距离",
 }
