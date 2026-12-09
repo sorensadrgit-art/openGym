@@ -168,4 +168,14 @@ describe('exercise history sheet', () => {
     expect(marks.length).toBeGreaterThan(0)
     expect(marks[0].getAttribute('aria-label')).toContain('Heaviest yet')
   })
+
+  it('awards no trophy to a session whose cool-down block sits on the entry, not its target', () => {
+    // A timed session stores the block on the entry (N19); the sheet must still see it.
+    const cool = session(2, [{ w: 70, r: 5, done: true }])
+    cool.entries[0] = { ...cool.entries[0], block: 'cooldown' }
+    useStore.setState(s => ({ S: { ...s.S, workouts: [session(0, [{ w: 60, r: 5, done: true }]), cool] } }))
+    exerciseHistorySheet(EX)
+    const host = renderTop()
+    expect(host.querySelectorAll('.list .setrec-mark')).toHaveLength(0)
+  })
 })

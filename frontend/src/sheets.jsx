@@ -1983,11 +1983,12 @@ function ExerciseHistory({ exId }) {
   const motionList = motionRecordList(st, exId)
   const motionCfg = h.sessions.find(s => s.mode === 'distance')?.target
   // The trophies each set of a session earned, against the sessions before it: rep work, and
-  // holds, carries and cardio (R4) alike.
+  // holds, carries and cardio (R4) alike. The block goes along, wherever the session stored it,
+  // so a mobility or cool-down block (N19) earns none.
   const recsOf = s => {
     if (!liveRecordsOn(st)) return []
     const wk = st.workouts.find(x => x.id != null && x.id === s.id)
-    return wk ? savedEntryRecords(st, wk, { id: exId, ...(s.target ? { target: s.target } : {}), sets: s.sets }, { as: currentDbLoad(st, exId), formula }) : []
+    return wk ? savedEntryRecords(st, wk, { id: exId, ...(s.target ? { target: s.target } : {}), ...(s.block ? { block: s.block } : {}), sets: s.sets }, { as: currentDbLoad(st, exId), formula }) : []
   }
   const tail = s => [
     s.volume > 0 && t('Volume') + ' ' + fmtVol(s.volume, st.unit),
