@@ -2699,6 +2699,19 @@ describe('collapsing completed workout exercises', () => {
     expect(units()[0].querySelectorAll('[role="checkbox"]').length).toBe(2)
   })
 
+  // R6: the folded line says what the best set was, not only how many there were.
+  it('writes the best set done after the count on a folded card, and only the count without one', async () => {
+    await mount([
+      exercise('bench', [true, true, true], { sets: [{ w: 40, r: 5, done: true, phase: 'warmup' }, { w: 70, r: 3, done: true }, { w: 60, r: 8, done: true }] }),
+      exercise('row', [true, true], { sets: [{ w: 80, r: 0, done: true }, { w: 80, r: 0, done: true }] }),
+      exercise('squat', [false]),
+    ], 2, { active: { workoutView: 'list', collapseCompleted: true } })
+    const tag = i => units()[i].querySelector('.wl-summary .tag').textContent.replace(/[⁦-⁩]/g, '')
+    expect(tag(0)).toBe('3 sets · 70×3')
+    // two missed attempts: nothing was lifted, so the line reads as it always did
+    expect(tag(1)).toBe('2 sets')
+  })
+
   it('treats duplicate exercise occurrences separately when restoring a running session', async () => {
     await mount([exercise('bench', [true]), exercise('bench', [false]), exercise('row', [false])], 2,
       { active: { workoutView: 'compact', collapseCompleted: true } })

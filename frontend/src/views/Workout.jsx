@@ -69,7 +69,7 @@ import { hasConsent } from '../lib/coach.js'
 import { sessionNoProg, setSessionNoProg, setEntryNoProg, joinSessionNoProg } from '../lib/session-noprog.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
-import { bestSetFor } from '../lib/exercise-history.js'
+import { bestSetFor, bestSetIn } from '../lib/exercise-history.js'
 import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited, blockOf } from '../lib/workout-model.js'
 import { blockRuns, BLOCK_NAME, BLOCK_ICON } from '../lib/routine-blocks.js'
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry } from '../lib/active-workout-order.js'
@@ -82,7 +82,7 @@ import { SeasonDeco } from '../components/Seasonal.jsx'
 import { entryDbLoad, bellsIn, ownedWeightsFor, stepOwned } from '../lib/dumbbells.js'
 import { sessionGymView, gymsOf, activeGym, gymLabel, switchGym, reRoundOpenSets } from '../lib/gym-inventory.js'
 import { gymNoteFor } from '../lib/journal.js'
-import { exView, viewEntry, inEntryUnit, exUnitOf } from '../lib/ex-unit.js'
+import { exView, viewEntry, inEntryUnit, exUnitOf, exUnitTag } from '../lib/ex-unit.js'
 import { parseShorthand, applyShorthand } from '../lib/set-shorthand.js'
 import { setTrendOn, setTrendsFor, trendGlyph, trendLabel } from '../lib/set-trend.js'
 import { formulaOf } from '../lib/onerm.js'
@@ -1712,6 +1712,13 @@ function ActiveWorkout() {
     return () => cancel(frame)
   }, [workoutView])
 
+  // A folded card's best set as its label, null when none is done (lib/exercise-history.js
+  // bestSetIn). One pass over that entry's sets, and only for the cards that are folded.
+  const foldedBest = stored => {
+    const en = viewEntry(S, stored)
+    const set = bestSetIn(en)
+    return set ? setLabel(en.id, set, en.target, speedUnitOf(S)) + exUnitTag(S, en.id) : null
+  }
   const total = setUnitsTotal(A.entries)
   const done = setsDoneActive(A)
   // The volume so far (#774), in the header every layout shares. It shows from the first second
@@ -2821,10 +2828,15 @@ function ActiveWorkout() {
                 to fix a number, without making it the current exercise. */}
             {isCollapsed ? <button type="button" className="wl-summary" aria-expanded="false" title={t('Show the sets')}
               onClick={() => setUnitOpen(u.join('-'), true)}>
-              {u.map(idx => <span key={idx} className="row between" style={{ gap: 8 }}>
-                <span className={exerciseNameClass(exOr(A.entries[idx].id))} style={{ fontWeight: 600 }}>{exerciseNameFor(exOr(A.entries[idx].id))}</span>
-                <span className="tag acc nocap"><Icon name="check" />{t('{0} sets', A.entries[idx].sets.length)}</span>
-              </span>)}
+              {u.map(idx => {
+                // The best set done, after the count (R6): "3 sets · 100×5", written as the history
+                // and the Best set line write it, in the exercise's own unit (lib/ex-unit.js).
+                const best = foldedBest(A.entries[idx])
+                return <span key={idx} className="row between" style={{ gap: 8 }}>
+                  <span className={exerciseNameClass(exOr(A.entries[idx].id))} style={{ fontWeight: 600 }}>{exerciseNameFor(exOr(A.entries[idx].id))}</span>
+                  <span className="tag acc nocap"><Icon name="check" />{t('{0} sets', A.entries[idx].sets.length)}{best && <> · <bdi dir={isoDir(best)}>{best}</bdi></>}</span>
+                </span>
+              })}
             </button> : multi ? (
               <div className="ss-card">
                 <div className="ss-hd" style={{ justifyContent: 'space-between' }}>
