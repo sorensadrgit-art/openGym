@@ -132,6 +132,20 @@ describe('the stored goals', () => {
     const many = Object.fromEntries(Array.from({ length: 30 }, (_, i) => ['k' + String(i).padStart(2, '0'), { period: 'year', metric: 'distance', kind: ['run', 'ride', 'swim', 'walk', 'hike', 'row', 'elliptical', 'ski'][i % 8], target: i + 1, _ts: i }]))
     expect(periodGoalsOf({ periodGoals: { ...many, ...Object.fromEntries(Array.from({ length: 20 }, (_, i) => ['w' + i, { period: i % 2 ? 'month' : 'year', metric: 'duration', kind: ['any', 'run', 'ride', 'swim', 'walk', 'hike', 'row', 'elliptical', 'stairs', 'rope'][i % 10], target: 60, _ts: 100 + i }])) } }).length).toBe(PERIOD_GOALS_MAX)
   })
+  it('removing or moving a goal clears the copies two devices made of it, so none comes back', () => {
+    // Two devices added the same month goal before syncing: 12 hidden, 16 shown.
+    const map = {
+      a: { period: 'month', metric: 'workouts', target: 12, _ts: 1 },
+      b: { period: 'month', metric: 'workouts', target: 16, _ts: 5 },
+      c: { period: 'year', metric: 'workouts', target: 150, _ts: 2 },
+    }
+    const ids = m => periodGoalsOf({ periodGoals: m }).map(g => [g.id, g.period, g.target])
+    expect(ids(map)).toEqual([['b', 'month', 16], ['c', 'year', 150]])
+    expect(ids(withPeriodGoal(map, 'b', null, 9))).toEqual([['c', 'year', 150]])
+    // Changed to a run goal: the hidden month workouts goal does not take its place.
+    expect(ids(withPeriodGoal(map, 'b', { period: 'month', metric: 'workouts', kind: 'run', target: 8 }, 9))).toEqual([['b', 'month', 8], ['c', 'year', 150]])
+  })
+
   it('makes ids that do not collide', () => {
     const a = newPeriodGoalId(1), b = newPeriodGoalId(1)
     expect(a).not.toBe(b)

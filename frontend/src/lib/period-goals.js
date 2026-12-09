@@ -86,11 +86,24 @@ export function periodGoalsOf(S) {
     .map(({ id, g }) => ({ id, ...g }))
 }
 
-/** `map` with goal `id` set, or cleared with `goal` null (a stamped empty entry). */
+/**
+ * `map` with goal `id` set, or cleared with `goal` null (a stamped empty entry). Two devices can
+ * each add the same goal before they sync; periodGoalsOf shows only the one set last. Any other
+ * copy of the goal as it was, or as it becomes, is cleared too, so a removed or changed goal never
+ * hands its place back to a hidden older copy.
+ */
 export function withPeriodGoal(map, id, goal, now = Date.now()) {
   const base = isMap(map) ? map : {}
   const g = goal ? readPeriodGoal(goal) : null
-  return { ...base, [id]: g ? { ...g, _ts: now } : { _ts: now } }
+  const was = readPeriodGoal(base[id])
+  const keys = new Set([was && keyOf(was), g && keyOf(g)].filter(Boolean))
+  const out = { ...base }
+  for (const [k, e] of Object.entries(base)) {
+    const other = k !== id && readPeriodGoal(e)
+    if (other && keys.has(keyOf(other))) out[k] = { _ts: now }
+  }
+  out[id] = g ? { ...g, _ts: now } : { _ts: now }
+  return out
 }
 
 let seq = 0
