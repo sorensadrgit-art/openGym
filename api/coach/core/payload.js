@@ -16,6 +16,7 @@ import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, n
 import { shareOf } from './categories.js';
 import { asksForBodyweight, asksForBodyweightOnly, cleanHits } from './routine-library.js';
 import { draftForCoach } from './coach-draft.js';
+import { programmeWeek } from './programme-week.js';
 
 export const CONTRACT = 1;
 // Bounds from FR-22. A review reads a training block, not a training career: more history
@@ -327,6 +328,9 @@ function programmeWeekOut(w) {
 export function programmesOut(S, now) {
   const all = S?.programmes && typeof S.programmes === 'object' && !Array.isArray(S.programmes) ? Object.values(S.programmes) : [];
   const run = S?.programme && typeof S.programme === 'object' ? S.programme : null;
+  // Where the running one stands, the week the app shows (core/programme-week.js, a copy of the
+  // app's programmeStatus): on the payload's own date, the one meta.today carries.
+  const st = run ? programmeWeek(S, iso(new Date(Number.isFinite(now) ? now : Date.now()))) : null;
   return all.filter(p => p && typeof p === 'object' && typeof p.id === 'string' && p.id)
     .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))
     .slice(0, MAX_PROGRAMMES)
@@ -335,16 +339,23 @@ export function programmesOut(S, now) {
       const running = run && run.id === p.id && typeof run.startedOn === 'string';
       return {
         id: ident(p.id), name: text(String(p.name ?? ''), NAME_MAX), weeks: weeks.length ? weeks : [{}],
-        ...(running ? { running: { startedOn: day(run.startedOn), week: runWeek(run, now, weeks.length || 1), ...(typeof run.pausedOn === 'string' ? { paused: true } : {}) } } : {})
+        // Its weeks move on by sessions done rather than by the calendar (R7); absent for the calendar.
+        ...(p.advance === 'sessions' ? { advance: 'sessions' } : {}),
+        ...(running ? { running: runningOut(run, st, weeks.length || 1) } : {})
       };
     });
 }
-// The week of the block a running programme is in today, by whole weeks since it started (the
-// app counts calendar weeks from the profile's week start; a week either way is close enough here).
-function runWeek(run, now, weeks) {
-  const start = Date.parse(String(run.startedOn).slice(0, 10) + 'T12:00:00Z');
-  if (!Number.isFinite(start)) return 1;
-  return Math.min(weeks, Math.max(1, Math.floor(((Number.isFinite(now) ? now : Date.now()) - start) / (7 * 86400000)) + 1));
+function runningOut(run, st, weeks) {
+  if (!st) return { startedOn: day(run.startedOn), week: 1, ...(typeof run.pausedOn === 'string' ? { paused: true } : {}) };
+  return {
+    startedOn: day(run.startedOn), week: Math.min(st.week, weeks),
+    ...(st.paused ? { paused: true } : {}),
+    ...(st.done ? { done: true } : {}),
+    // By sessions: how many of this week's are done, of how many it asks for.
+    ...(st.sessions ? { sessions: { done: st.sessions.done, of: st.sessions.of } } : {}),
+    // By the calendar: this week runs once more next week.
+    ...(st.again ? { again: true } : {})
+  };
 }
 /**
  * The plan reduced to exactly the fields that decide whether it has *changed* — mode-aware,

@@ -6137,4 +6137,12 @@ export default {
   "Every year": "Каждый год",
   "All training": "Все тренировки",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Ваше собственное число на месяц или год: тренировки, время, дистанция или объём. С каждым новым месяцем или годом счёт начинается заново.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "Считать недели по",
+  "Calendar": "Календарь",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Тренировок в неделю: {0}. Неделя заканчивается, когда они выполнены, в любые дни, так что пропущенная тренировка вас подождёт. Пауза её останавливает.",
+  "Sessions done: {0} of {1}": "Выполнено тренировок: {0} из {1}",
+  "Next week is week {0} again.": "Следующая неделя снова будет неделей {0}.",
+  "Repeat week {0}": "Повторить неделю {0}",
+  "Week {0} runs once more.": "Неделя {0} пройдёт ещё раз.",
 }

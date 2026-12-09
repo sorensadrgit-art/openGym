@@ -6130,4 +6130,12 @@ export default {
   "Every year": "Щороку",
   "All training": "Усі тренування",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Ваше власне число на місяць або рік: тренування, час, дистанція чи обсяг. З кожним новим місяцем або роком відлік починається знову.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "Рахувати тижні за",
+  "Calendar": "Календар",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Занять на тиждень: {0}. Тиждень закінчується, коли їх виконано, у будь-які дні, тож пропущене заняття на тебе зачекає. Пауза його зупиняє.",
+  "Sessions done: {0} of {1}": "Виконано занять: {0} з {1}",
+  "Next week is week {0} again.": "Наступний тиждень знову буде тижнем {0}.",
+  "Repeat week {0}": "Повторити тиждень {0}",
+  "Week {0} runs once more.": "Тиждень {0} пройде ще раз.",
 }

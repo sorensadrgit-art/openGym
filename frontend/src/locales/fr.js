@@ -6133,4 +6133,12 @@ export default {
   "Every year": "Chaque année",
   "All training": "Tout l’entraînement",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Votre propre chiffre pour un mois ou une année : séances, temps, distance ou volume. Il repart de zéro à chaque nouveau mois ou nouvelle année.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "Compter les semaines par",
+  "Calendar": "Calendrier",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Séances par semaine : {0}. Une semaine se termine quand elles sont faites, n’importe quels jours, donc une séance manquée t’attend. Une pause la met en attente.",
+  "Sessions done: {0} of {1}": "Séances faites : {0} sur {1}",
+  "Next week is week {0} again.": "La semaine prochaine, c’est encore la semaine {0}.",
+  "Repeat week {0}": "Refaire la semaine {0}",
+  "Week {0} runs once more.": "La semaine {0} repart pour un tour.",
 }

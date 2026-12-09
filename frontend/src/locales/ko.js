@@ -6133,4 +6133,12 @@ export default {
   "Every year": "매년",
   "All training": "모든 운동",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "한 달 또는 한 해를 위한 나만의 숫자: 운동 수, 시간, 거리 또는 볼륨. 새 달이나 새해가 되면 다시 시작합니다.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "주 계산 기준",
+  "Calendar": "달력",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "주당 세션: {0}회. 요일과 상관없이 세션을 모두 마치면 한 주가 끝나요. 그래서 놓친 세션은 기다려 줘요. 일시정지하면 멈춰 있어요.",
+  "Sessions done: {0} of {1}": "완료한 세션: {0}/{1}",
+  "Next week is week {0} again.": "다음 주에도 {0}주차예요.",
+  "Repeat week {0}": "{0}주차 반복",
+  "Week {0} runs once more.": "{0}주차를 한 번 더 해요.",
 }

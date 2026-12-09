@@ -6099,4 +6099,12 @@ export default {
   "Every year": "هر سال",
   "All training": "همه تمرین‌ها",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "عدد خودت برای یک ماه یا یک سال: تمرینات، زمان، مسافت یا حجم تمرین. با هر ماه یا سال تازه از نو شروع می‌شود.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "شمارش هفته‌ها بر اساس",
+  "Calendar": "تقویم",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "جلسه در هفته: {0}. هفته وقتی تمام می‌شود که جلسه‌ها انجام شوند، در هر روزی، پس جلسهٔ ازدست‌رفته منتظرت می‌ماند. مکث آن را نگه می‌دارد.",
+  "Sessions done: {0} of {1}": "جلسه‌های انجام‌شده: {0} از {1}",
+  "Next week is week {0} again.": "هفتهٔ بعد دوباره هفته {0} است.",
+  "Repeat week {0}": "تکرار هفته {0}",
+  "Week {0} runs once more.": "هفته {0} یک بار دیگر اجرا می‌شود.",
 }

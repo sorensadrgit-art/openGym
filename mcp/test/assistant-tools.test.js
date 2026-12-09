@@ -124,6 +124,19 @@ test('a programme just started is in week 1 even when the server is a week bound
   expect(r).toMatchObject({ saved: true, started: true, running: { week: 1, weeks: 1, started_on: '2026-12-06', done: false } })
 })
 
+// R7: a block whose weeks move on by sessions done says so, and where its count stands.
+test('a programme that moves on by sessions starts at week 1 with none of its sessions done', async () => {
+  _resetWriteWindow()
+  const state = { unit: 'kg', routines: [{ id: 'r1', name: 'A', ex: [{ id: '0025', sets: 3, reps: 5 }] }, { id: 'r2', name: 'B', ex: [{ id: '0025', sets: 3, reps: 5 }] }], week: { 1: ['r1'], 4: ['r2'] } }
+  const fetchImpl = async (url, opts) => {
+    if (url.endsWith('/api/me')) return new Response(JSON.stringify({ user: { id: 'test-uid' } }))
+    if (opts.method === 'GET') return new Response(JSON.stringify({ state, rev: 1 }))
+    return new Response(JSON.stringify({ rev: 2 }))
+  }
+  const r = await createProgrammeTool.handler({ name: 'Count', weeks: 3, advance: 'sessions', start: true, start_date: '2026-12-07' }, { env: { OPENGYM_URL: 'https://example.invalid', OPENGYM_TOKEN: 'synthetic' }, fetchImpl, now: new Date('2026-12-07T08:00:00') })
+  expect(r).toMatchObject({ saved: true, started: true, programme: { advance: 'sessions' }, running: { week: 1, weeks: 3, sessions_done: 0, sessions_per_week: 2 } })
+})
+
 // The reverse case: the person and the server are on the same Sunday, and a workout imported from a
 // zone ahead is dated Monday. The date the assistant gives is the person's, and wins.
 test('a today the caller gives wins over a workout dated ahead, and has to be a possible today', () => {

@@ -20,7 +20,7 @@ import { isoDate, customOf } from './tools.js'
 import { writePlan } from './routine-tools.js'
 import { muscleName, friendlyDuration } from './labels.js'
 import { logWeighIn, setWeightGoal, setProgression, createProgramme, shiftDay, PROGRESSION_RULES, BODY_LIMITS, PROGRAMME_LIMITS } from '../../frontend/src/lib/assistant-write.js'
-import { PCT_MIN, PCT_MAX, RPE_MIN, RPE_MAX, programmeStatus, currentSchedule } from '../../frontend/src/lib/programmes.js'
+import { PCT_MIN, PCT_MAX, RPE_MIN, RPE_MAX, programmeStatus, currentSchedule, advanceOf } from '../../frontend/src/lib/programmes.js'
 import { POLICY_DESC } from '../../frontend/src/lib/progression.js'
 import { fatigueOf, strengthOf, LB_TO_KG } from '../../frontend/src/lib/recovery.js'
 import { fatigueStateOf, fatigueRecoveryMs } from '../../frontend/src/lib/recovery-view.js'
@@ -162,7 +162,8 @@ const weekSchema = z.object({
 export const createProgrammeTool = {
   name: 'create_programme',
   description: [
-    `Create a programme: the plan the user trains by now, run as a block of 1 to ${PROGRAMME_LIMITS.maxWeeks} calendar weeks, each week with optional targets (a %1RM or an RPE per exercise, an RPE for the whole week, a deload week).`,
+    `Create a programme: the plan the user trains by now, run as a block of 1 to ${PROGRAMME_LIMITS.maxWeeks} weeks, each week with optional targets (a %1RM or an RPE per exercise, an RPE for the whole week, a deload week).`,
+    'Its weeks are calendar weeks unless advance is "sessions": then a week ends once the sessions it asks for (each routine on its weekdays, or the loop once round) are done, on any days. Only when the user asked for that.',
     'The programme takes the current schedule (get_week_plan), so set up the routines and their weekdays first. `weeks` is a number for plain weeks, or one object per week.',
     `With start: true it starts and its schedule becomes the plan; a programme already running is ended first. Without it the programme is saved for the user to start in the app. It starts today: pass start_date with the user\'s own date, which is required unless the profile says its time zone. A programme cannot be backdated.`,
     'Call with dry_run: true first, show the weeks, and save once the user agrees. get_programme reads it back.',
@@ -170,6 +171,7 @@ export const createProgrammeTool = {
   schema: {
     name: z.string().min(1).max(PROGRAMME_LIMITS.maxName),
     weeks: z.union([z.number().int().min(1).max(PROGRAMME_LIMITS.maxWeeks), z.array(weekSchema).min(1).max(PROGRAMME_LIMITS.maxWeeks)]),
+    advance: z.enum(['calendar', 'sessions']).optional().describe('How its weeks move on: calendar (the default) or sessions done.'),
     start: z.boolean().optional().describe('Start it. Only when the user asked to start it.'),
     start_date: isoDate().optional().describe('With start: true, today\'s date where the user is, YYYY-MM-DD, for when this server is in another time zone. A programme is not backdated or scheduled ahead.'),
     dry_run: z.boolean().optional(),
@@ -188,12 +190,12 @@ export const createProgrammeTool = {
       const st = out.started ? programmeStatus(S, out.at.exact ? out.at.today : out.startedOn) : null
       return {
         programme: {
-          id: out.programme.id, name: out.programme.name, weeks: out.programme.weeks.length,
+          id: out.programme.id, name: out.programme.name, weeks: out.programme.weeks.length, advance: advanceOf(out.programme),
           schedule: out.programme.sequence ? { kind: 'rotation', sequence: out.programme.sequence } : { kind: 'weekdays', days: out.programme.days },
           week_plan: out.programme.weeks.map((w, i) => ({ week: i + 1, deload: w.deload === true, rpe: w.rpe ?? null, targets: Object.keys(w.t || {}).length })),
         },
         started: out.started === true,
-        ...(st ? { running: { week: st.week, weeks: st.weeks, started_on: st.run.startedOn, done: st.done === true } } : {}),
+        ...(st ? { running: { week: st.week, weeks: st.weeks, started_on: st.run.startedOn, done: st.done === true, ...(st.sessions ? { sessions_done: st.sessions.done, sessions_per_week: st.sessions.of } : {}) } } : {}),
         time_zone: out.at.time_zone,
       }
     },

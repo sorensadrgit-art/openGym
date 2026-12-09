@@ -102,7 +102,7 @@ export const DEF = {
   // Settings/Plan through to the first routine being added — there's no queue yet to derive it from.
   scheduleMode: null,
   // Programmes (#159, lib/programmes.js): { [id]: programme }, merged per programme, and the one
-  // running ({ id, startedOn, pausedOn?, cycle, bump, saved }) or null. Starting one writes its
+  // running ({ id, startedOn, pausedOn?, cycle, bump, saved, from? }) or null. Starting one writes its
   // schedule into `week` or `rotation` above, so everything that reads those follows it.
   programmes: {}, programme: null,
   exWeights: {}, workouts: [], active: null, customEx: [], gifSize: 'full',

@@ -6144,4 +6144,12 @@ export default {
   "Every year": "ทุกปี",
   "All training": "การฝึกทั้งหมด",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "ตัวเลขของคุณเองสำหรับหนึ่งเดือนหรือหนึ่งปี: จำนวนครั้งที่ออกกำลังกาย เวลา ระยะทาง หรือปริมาณงาน เริ่มนับใหม่ทุกเดือนหรือทุกปีใหม่",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "นับสัปดาห์ตาม",
+  "Calendar": "ปฏิทิน",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "เซสชันต่อสัปดาห์: {0} สัปดาห์จะจบเมื่อทำครบ วันไหนก็ได้ เซสชันที่พลาดไปจึงรอคุณอยู่ การหยุดชั่วคราวจะพักไว้",
+  "Sessions done: {0} of {1}": "ทำแล้ว: {0} จาก {1} เซสชัน",
+  "Next week is week {0} again.": "สัปดาห์หน้ายังเป็นสัปดาห์ที่ {0}",
+  "Repeat week {0}": "ทำสัปดาห์ที่ {0} ซ้ำ",
+  "Week {0} runs once more.": "สัปดาห์ที่ {0} จะทำอีกรอบ",
 }

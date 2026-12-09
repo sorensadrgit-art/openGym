@@ -6098,4 +6098,12 @@ export default {
   "Every year": "Setiap tahun",
   "All training": "Semua latihan",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Angka Anda sendiri untuk sebulan atau setahun: sesi latihan, waktu, jarak, atau volume. Dimulai lagi di setiap bulan atau tahun baru.",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "Hitung minggu berdasarkan",
+  "Calendar": "Kalender",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Sesi per minggu: {0}. Satu minggu selesai setelah semuanya dilakukan, di hari apa saja, jadi sesi yang terlewat akan menunggumu. Jeda akan menahannya.",
+  "Sessions done: {0} of {1}": "Sesi selesai: {0} dari {1}",
+  "Next week is week {0} again.": "Minggu depan adalah minggu {0} lagi.",
+  "Repeat week {0}": "Ulangi minggu {0}",
+  "Week {0} runs once more.": "Minggu {0} diulang sekali lagi.",
 };

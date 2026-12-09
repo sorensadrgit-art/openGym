@@ -4626,5 +4626,8 @@ export const PT_BR_OVERRIDES = {
   "Every year": "Todo ano",
   "All training": "Todo o treino",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Seu próprio número para um mês ou um ano: treinos, tempo, distância ou volume. Recomeça a cada novo mês ou ano.",
+  // Programme weeks by sessions: pt-PT says falhada, à tua espera, segura-a and repete-se (European); Brazilian wording is overridden here.
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "Sessões por semana: {0}. Uma semana termina quando elas forem feitas, em qualquer dia, então uma sessão perdida fica esperando por você. Pausar congela a contagem.",
+  "Week {0} runs once more.": "A semana {0} vai se repetir mais uma vez.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

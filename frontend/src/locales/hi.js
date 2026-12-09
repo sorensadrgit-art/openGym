@@ -6133,4 +6133,12 @@ export default {
   "Every year": "हर साल",
   "All training": "सारी ट्रेनिंग",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "एक महीने या एक साल के लिए आपकी अपनी संख्या: वर्कआउट, समय, दूरी या वॉल्यूम। हर नए महीने या साल के साथ यह फिर से शुरू होती है।",
+  // Programme weeks by sessions done, and repeat a week (R7).
+  "Count weeks by": "हफ़्ते गिनें",
+  "Calendar": "कैलेंडर",
+  "Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.": "हर हफ़्ते सत्र: {0}। हफ़्ता तब पूरा होता है जब ये सत्र हो जाएँ, किसी भी दिन, इसलिए छूटा हुआ सत्र आपका इंतज़ार करता है। विराम इसे रोक देता है।",
+  "Sessions done: {0} of {1}": "पूरे हुए सत्र: {0} / {1}",
+  "Next week is week {0} again.": "अगला हफ़्ता फिर से हफ़्ता {0} है।",
+  "Repeat week {0}": "हफ़्ता {0} दोहराएँ",
+  "Week {0} runs once more.": "हफ़्ता {0} एक बार और चलेगा।",
 }
