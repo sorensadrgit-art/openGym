@@ -4793,16 +4793,60 @@ function LogPastWorkout({ initial, close }) {
     let allResults = null
     let replaceIds = null
     const labelOf = (i, n) => t('Workout {0} of {1}', i + 1, n)
+    // What a session is for matching one attempt to the next: its day, heading, note and
+    // items, without line numbers, which move when a session above is removed. Superset
+    // tags are numbered in the order seen, so removing a session above keeps the rest equal.
+    const sessionKey = s => {
+      const groups = []
+      const items = (s.items || []).map(it => {
+        const { at, ...rest } = it || {}
+        if (rest.sg == null) return rest
+        let k = groups.indexOf(rest.sg)
+        if (k < 0) { groups.push(rest.sg); k = groups.length - 1 }
+        return { ...rest, sg: k }
+      })
+      return JSON.stringify({ iso: s.iso, name: s.name, note: s.note, items })
+    }
     const handleAll = (sessions, closeText) => {
       if (saving) return
       if (!Array.isArray(sessions) || !sessions.length) return
       saving = true
       // The same ids for every attempt of this text, so a retry meets its own ids and writes
-      // nothing twice, including after an ambiguous failure.
-      if (!plannedIds || plannedIds.length !== sessions.length) {
+      // nothing twice, including after an ambiguous failure. A session already saved keeps its
+      // id when the text is edited and sent again, so it is seen as already saved; only a
+      // session with no match gets a new id. Each past id is used once, so two identical
+      // sessions stay two workouts.
+      if (!plannedIds || !allSessions) {
         plannedIds = sessions.map(() => uid())
         allResults = sessions.map(() => null)
         replaceIds = sessions.map(() => null)
+      } else {
+        const prevKeys = allSessions.map(sessionKey)
+        const used = prevKeys.map(() => false)
+        const nextIds = []
+        const nextResults = []
+        const nextReplace = []
+        for (let i = 0; i < sessions.length; i++) {
+          const key = sessionKey(sessions[i])
+          let found = -1
+          for (let j = 0; j < prevKeys.length; j++) {
+            if (!used[j] && prevKeys[j] === key) { found = j; break }
+          }
+          if (found >= 0) {
+            used[found] = true
+            nextIds.push(plannedIds[found])
+            const prev = allResults[found]
+            nextResults.push(prev ? { ...prev, index: i } : null)
+            nextReplace.push(replaceIds[found])
+          } else {
+            nextIds.push(uid())
+            nextResults.push(null)
+            nextReplace.push(null)
+          }
+        }
+        plannedIds = nextIds
+        allResults = nextResults
+        replaceIds = nextReplace
       }
       allSessions = sessions
       const n = sessions.length

@@ -188,4 +188,22 @@ describe('log every session at once', () => {
     expect(sheet.querySelector('textarea').value).toContain('Bench 80x8')
     expect(useUI.getState().toast).toHaveBeenCalled()
   })
+
+  it('removing a failed session after a partial save writes nothing twice', () => {
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5\n\n2020-01-04\n\nBench 80x8')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 2 of 3')
+    expect(useStore.getState().S.workouts).toHaveLength(2)
+    act(() => { button(first, 'Done').click() })
+    typeText(sheet.querySelector('textarea'), '2020-01-02\n\nSquat 100x5\n\n2020-01-04\n\nBench 80x8')
+    logAll(sheet)
+    let top = mountTopSheet()
+    while (top.textContent.includes('There is already a workout on that day.')) {
+      act(() => { button(top, 'Add as second workout').click() })
+      top = mountTopSheet()
+    }
+    expect(top.textContent).toContain('Workouts logged')
+    expect(useStore.getState().S.workouts).toHaveLength(2)
+  })
 })
