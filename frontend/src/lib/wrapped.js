@@ -14,7 +14,7 @@
 // UNITS: every weight in a profile is in its unit (S.unit). Totals are reported in it; the fun
 // comparisons work in kg underneath, so a lb profile gets the same blue whales.
 import { workoutDay, workoutDuration, sessionVolume, doneUnits } from './history.js'
-import { isWarmupRow } from './workout-model.js'
+import { isWarmupRow, isRecoveryBlockEntry } from './workout-model.js'
 import { isAssisted, isCardio } from './exercises.js'
 import { MUSCLES, loadOfWorkouts } from './muscles.js'
 import { isoOf, weekKey, weekStartOf, weekOrder } from './format.js'
@@ -130,7 +130,9 @@ export function notificationPlan(S, now = new Date(), { granted = false } = {}) 
 
 // A set's weight as logged (the heavier side of a per-side set, as its row shows it).
 const setWeight = s => Number(s?.w) || 0
-const workSets = e => (Array.isArray(e?.sets) ? e.sets : []).filter(s => !isWarmupRow(s) && doneUnits(s) > 0)
+// A mobility or cool-down block (N19) is no training set, as a warm-up is none: not in the totals,
+// the top exercise, a record's load or what was new.
+const workSets = e => (Array.isArray(e?.sets) && !isRecoveryBlockEntry(e) ? e.sets : []).filter(s => !isWarmupRow(s) && doneUnits(s) > 0)
 const entryName = e => (typeof e?.exercise?.n === 'string' ? e.exercise.n : typeof e?.ex?.n === 'string' ? e.ex.n : null)
 
 /** Morning 5–11, midday 11–14, afternoon 14–17, evening 17–21, night 21–5. */

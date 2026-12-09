@@ -278,3 +278,15 @@ describe('the phone’s December notification: once a year', () => {
     expect(notificationPlan({ ...st, wrappedNotify: false }, nov, { granted: true }).action).toBe('cancel')
   })
 })
+
+describe('the year and a mobility or cool-down block (N19)', () => {
+  it('counts no block set in the year\'s sets or its top exercise', () => {
+    const main = W('2026-03-02', '10:00', 45, [[BENCH, [set(60, 8), set(60, 8)]]])
+    const cool = W('2026-03-03', '10:00', 20, [[SQUAT, [set(20, 10), set(20, 10), set(20, 10)]]])
+    cool.entries[0].block = 'cooldown'
+    cool.entries[0].target = { mode: 'reps', block: 'cooldown' }
+    const st = yearStats(S([main, cool]), 2026)
+    expect(st.sets).toBe(2)
+    expect(st.topExercise).toMatchObject({ id: BENCH, sets: 2 })
+  })
+})

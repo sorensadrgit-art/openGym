@@ -81,3 +81,18 @@ describe('the cards', () => {
     expect(monthCards(null, S())).toEqual([])
   })
 })
+
+describe('a mobility or cool-down block (N19)', () => {
+  it('is no training set, no exercise of the month, no record load and nothing new', () => {
+    const s = S()
+    const DEAD = '0032'
+    s.workouts.splice(4, 0, w('cd', '2026-10-20', [[CURL, 30, 20], [DEAD, 200, 10]]))
+    s.workouts[4].entries.forEach(e => { e.block = 'cooldown'; e.target = { mode: 'reps', block: 'cooldown' } })
+    s.workouts[4].prs = []
+    const st = monthStats(s, '2026-10')
+    expect(st.sets).toBe(14)
+    expect(st.topExercise.id).toBe(BENCH)
+    expect(st.newExercises.sort()).toEqual([SQUAT, CURL].sort())
+    expect(st.records.find(r => r.id === CURL)).toMatchObject({ w: 14 })
+  })
+})
