@@ -6101,4 +6101,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "最后阶段次数未完成。回到 {0} × {1}，重量 {2} {3}。",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "最后阶段次数未完成。回到 {0} × {1}，辅助 {2} {3}。",
   "Stages": "阶段",
+  "Daily targets": "每日目标",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "你自己的数字，显示在当日合计旁。字段留空即不设目标。",
+  "Save targets": "保存目标",
 }

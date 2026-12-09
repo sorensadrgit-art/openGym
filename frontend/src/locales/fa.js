@@ -6067,4 +6067,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "تکرارها در مرحله آخر کامل نشد. برگشت به {0} × {1} با {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "تکرارها در مرحله آخر کامل نشد. برگشت به {0} × {1} با {2} {3} کمک.",
   "Stages": "مرحله‌ها",
+  "Daily targets": "اهداف روزانه",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "عددهای خودتان، کنار جمع‌های روز نمایش داده می‌شوند. برای نداشتن هدف، فیلد را خالی بگذارید.",
+  "Save targets": "ذخیرهٔ اهداف",
 }

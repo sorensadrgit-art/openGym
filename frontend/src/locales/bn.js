@@ -6180,4 +6180,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "শেষ ধাপে রেপ মিস হয়েছে। আবার {0} × {1}, {2} {3}-এ।",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "শেষ ধাপে রেপ মিস হয়েছে। আবার {0} × {1}, {2} {3} সহায়তায়।",
   "Stages": "ধাপ",
+  "Daily targets": "দৈনিক লক্ষ্য",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "আপনার নিজের সংখ্যা, দিনের মোটের পাশে দেখানো হয়। কোনো লক্ষ্য না চাইলে ঘরটি খালি রাখুন।",
+  "Save targets": "লক্ষ্য সংরক্ষণ করুন",
 }

@@ -6041,4 +6041,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Missede gentagelser på sidste trin. Tilbage til {0} × {1} med {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Missede gentagelser på sidste trin. Tilbage til {0} × {1} med {2} {3} hjælp.",
   "Stages": "Trin",
+  "Daily targets": "Daglige mål",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Dine egne tal, vist ved siden af dagens totaler. Lad et felt stå tomt for intet mål.",
+  "Save targets": "Gem mål",
 }

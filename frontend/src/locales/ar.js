@@ -6156,4 +6156,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "تكرارات فائتة في المرحلة الأخيرة. العودة إلى {0} × {1} بوزن {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "تكرارات فائتة في المرحلة الأخيرة. العودة إلى {0} × {1} مع مساعدة {2} {3}.",
   "Stages": "المراحل",
+  "Daily targets": "الأهداف اليومية",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "أرقامك الخاصة، تظهر بجانب إجماليات اليوم. اترك الحقل فارغاً إن لم ترد هدفاً.",
+  "Save targets": "حفظ الأهداف",
 }

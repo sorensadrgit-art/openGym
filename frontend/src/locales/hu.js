@@ -6104,4 +6104,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Elmaradt ismétlések az utolsó szakaszban. Vissza ide: {0} × {1}, {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Elmaradt ismétlések az utolsó szakaszban. Vissza ide: {0} × {1}, {2} {3} segítséggel.",
   "Stages": "Szakaszok",
+  "Daily targets": "Napi célok",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "A saját számaid, a napi összegek mellett látszanak. Hagyd üresen a mezőt, ha nem kérsz célt.",
+  "Save targets": "Célok mentése",
 }

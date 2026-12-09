@@ -6067,4 +6067,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Hụt lần lặp ở giai đoạn cuối. Quay lại {0} × {1} với {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Hụt lần lặp ở giai đoạn cuối. Quay lại {0} × {1} với {2} {3} hỗ trợ.",
   "Stages": "Giai đoạn",
+  "Daily targets": "Mục tiêu hằng ngày",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Con số của riêng bạn, hiện bên cạnh tổng của ngày. Để trống một ô nếu không muốn đặt mục tiêu.",
+  "Save targets": "Lưu mục tiêu",
 };

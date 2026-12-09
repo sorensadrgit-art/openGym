@@ -6112,4 +6112,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "ทำไม่ครบในขั้นสุดท้าย กลับไปที่ {0} × {1} ที่ {2} {3}",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "ทำไม่ครบในขั้นสุดท้าย กลับไปที่ {0} × {1} โดยมีตัวช่วย {2} {3}",
   "Stages": "ขั้น",
+  "Daily targets": "เป้าหมายรายวัน",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "ตัวเลขของคุณเอง แสดงข้างยอดรวมของวัน เว้นช่องว่างไว้หากไม่ต้องการเป้าหมาย",
+  "Save targets": "บันทึกเป้าหมาย",
 }

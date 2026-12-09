@@ -6101,4 +6101,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Repeticiones falladas en la última etapa. Vuelta a {0} × {1} con {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Repeticiones falladas en la última etapa. Vuelta a {0} × {1} con {2} {3} de ayuda.",
   "Stages": "Etapas",
+  "Daily targets": "Objetivos diarios",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Tus propios números, junto a los totales del día. Deja un campo vacío para no tener objetivo.",
+  "Save targets": "Guardar objetivos",
 }

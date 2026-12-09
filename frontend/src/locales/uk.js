@@ -6098,4 +6098,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Повторення не зроблено на останньому етапі. Назад до {0} × {1} з {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Повторення не зроблено на останньому етапі. Назад до {0} × {1} з допомогою {2} {3}.",
   "Stages": "Етапи",
+  "Daily targets": "Цілі на день",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Ваші власні числа поруч із підсумками за день. Залиште поле порожнім, якщо ціль не потрібна.",
+  "Save targets": "Зберегти цілі",
 }

@@ -4605,5 +4605,8 @@ export const PT_BR_OVERRIDES = {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Repetições perdidas no último estágio. De volta para {0} × {1} com {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Repetições perdidas no último estágio. De volta para {0} × {1} com {2} {3} de ajuda.",
   "Stages": "Estágios",
+  // Food targets: pt-PT says os teus/Deixa/Guardar (European); Brazilian wording is overridden here.
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Seus próprios números, mostrados ao lado dos totais do dia. Deixe um campo vazio para não ter meta.",
+  "Save targets": "Salvar metas",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

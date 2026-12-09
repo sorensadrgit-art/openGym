@@ -6101,4 +6101,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Son aşamada tekrarlar kaçtı. {2} {3} ile {0} × {1} düzenine geri dön.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Son aşamada tekrarlar kaçtı. {2} {3} destekle {0} × {1} düzenine geri dön.",
   "Stages": "Aşamalar",
+  "Daily targets": "Günlük hedefler",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Kendi sayıların, günün toplamlarının yanında gösterilir. Hedef istemiyorsan alanı boş bırak.",
+  "Save targets": "Hedefleri kaydet",
 }

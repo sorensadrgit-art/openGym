@@ -6101,4 +6101,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "आखिरी चरण में रेप्स छूट गए। वापस {0} × {1}, {2} {3} पर।",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "आखिरी चरण में रेप्स छूट गए। वापस {0} × {1}, {2} {3} सहायता के साथ।",
   "Stages": "चरण",
+  "Daily targets": "दैनिक लक्ष्य",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "आपकी अपनी संख्याएँ, दिन के कुल के पास दिखाई जाती हैं। कोई लक्ष्य न चाहें तो फ़ील्ड खाली छोड़ दें।",
+  "Save targets": "लक्ष्य सहेजें",
 }

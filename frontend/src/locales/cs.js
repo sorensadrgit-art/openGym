@@ -6067,4 +6067,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Nedokončená opakování v poslední fázi. Zpět na {0} × {1} s {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Nedokončená opakování v poslední fázi. Zpět na {0} × {1} s {2} {3} dopomoci.",
   "Stages": "Fáze",
+  "Daily targets": "Denní cíle",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Vaše vlastní čísla, zobrazená vedle denních součtů. Pokud cíl nechcete, nechte pole prázdné.",
+  "Save targets": "Uložit cíle",
 }

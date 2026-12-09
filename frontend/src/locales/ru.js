@@ -6105,4 +6105,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "Повторения не сделаны на последнем этапе. Назад к {0} × {1} с {2} {3}.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "Повторения не сделаны на последнем этапе. Назад к {0} × {1} с помощью {2} {3}.",
   "Stages": "Этапы",
+  "Daily targets": "Цели на день",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "Ваши собственные числа рядом с итогами за день. Оставьте поле пустым, если цель не нужна.",
+  "Save targets": "Сохранить цели",
 }

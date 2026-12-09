@@ -6101,4 +6101,7 @@ export default {
   "Missed reps on the last stage. Back to {0} × {1} at {2} {3}.": "마지막 단계에서 반복을 놓쳤습니다. {2} {3}로 {0} × {1}부터 다시.",
   "Missed reps on the last stage. Back to {0} × {1} with {2} {3} of help.": "마지막 단계에서 반복을 놓쳤습니다. 보조 {2} {3}로 {0} × {1}부터 다시.",
   "Stages": "단계",
+  "Daily targets": "일일 목표",
+  "Your own numbers, shown beside the day's totals. Leave a field empty for no target.": "직접 정한 숫자로, 하루 합계 옆에 표시됩니다. 목표를 두지 않으려면 칸을 비워 두세요.",
+  "Save targets": "목표 저장",
 }
