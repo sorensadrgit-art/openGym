@@ -133,9 +133,11 @@ export function saveLogTextSessions(S, sessions, choices = {}, opts = {}) {
         results.push({ index, id, status: 'skipped', reason: 'already saved' })
         return
       }
+      const replaceId = session.replaceId != null ? session.replaceId : c.replaceId
+      if (replaceId && !(state.workouts || []).some(w => w.id === replaceId)) throw new Error('Replacement workout no longer exists')
       const active = buildLogTextSession(state, session, {
         time: c.time, durationMin: c.durationMin,
-        replaceId: session.replaceId != null ? session.replaceId : c.replaceId,
+        replaceId,
       })
       const done = finishLogTextSession(state, active, { now: o.now, today: o.today })
       state = done.state
