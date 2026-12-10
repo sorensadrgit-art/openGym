@@ -272,6 +272,57 @@ describe('several sessions in one text (A05)', () => {
     expect(onContinue.mock.calls[0][0].sessions).toHaveLength(1)
   })
 
+  // Open review finding: editing a session's parsed day to match another session's used to
+  // inherit that other's correction, because the choice was keyed by the parsed days plus the
+  // order among the identical ones. The edited session must start undecided instead.
+  it('does not inherit another session’s correction when its parsed day is edited to match', async () => {
+    const { pickDate } = await import('./DateField.test-util.js')
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nBench 80x8')
+    const tabs = () => [...host.querySelectorAll('[data-log-text-sessions] button')]
+    act(() => { tabs()[1].click() })
+    expect(pickDate(host.querySelector('[data-log-text-date] [data-datefield]'), '2026-09-04')).toBe(true)
+    // The first session's day is edited to the second session's day.
+    type(host.querySelector('textarea'), '2026-09-05\n\nSquat 100x5\n\n2026-09-05\n\nBench 80x8')
+    act(() => { tabs()[0].click() })
+    expect(host.querySelector('[data-log-text-date]').textContent).not.toContain(fmtDate('2026-09-04', true, true))
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'text', chosenDate: '2026-09-05' })
+  })
+
+  // A correction answers the session's parsed days, so edits to anything else leave it alone.
+  it.each([
+    ['its note', '2026-09-03\n\nSquat 100x5\ntired legs', '2026-09-03\n\nSquat 100x5\nfresh legs'],
+    ['its name', 'Legs day\n\n2026-09-03\n\nSquat 100x5', 'Legs day two\n\n2026-09-03\n\nSquat 100x5'],
+  ])('keeps a session’s corrected day when %s is edited', async (what, before, after) => {
+    const { pickDate } = await import('./DateField.test-util.js')
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
+    void what
+    type(host.querySelector('textarea'), before + '\n\n2026-09-05\n\nBench 80x8')
+    expect(pickDate(host.querySelector('[data-log-text-date] [data-datefield]'), '2026-09-04')).toBe(true)
+    type(host.querySelector('textarea'), after + '\n\n2026-09-05\n\nBench 80x8')
+    expect(host.querySelector('[data-log-text-date]').textContent).toContain(fmtDate('2026-09-04', true, true))
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'text', chosenDate: '2026-09-04' })
+  })
+
+  it('keeps a session’s corrected day when an exercise is picked for it', async () => {
+    const { pickDate } = await import('./DateField.test-util.js')
+    const onPick = vi.fn()
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={onPick} onContinue={onContinue} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nZzyzx frobnicate 80x8')
+    expect(pickDate(host.querySelector('[data-log-text-date] [data-datefield]'), '2026-09-04')).toBe(true)
+    act(() => button('Choose exercise').click())
+    act(() => onPick.mock.calls[0][0]({ id: '0025' }))
+    expect(rows()[1].dataset.kind).toBe('exercise')
+    expect(host.querySelector('[data-log-text-date]').textContent).toContain(fmtDate('2026-09-04', true, true))
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'text', chosenDate: '2026-09-04' })
+  })
+
   // Review finding: correcting a later session's day and then removing an earlier session from
   // the text used to discard the correction, because the choice was looked up by array index.
   it('keeps the second session’s corrected day when the first session is removed from the text', async () => {

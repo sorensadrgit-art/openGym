@@ -4,10 +4,11 @@
 // given its exercise from the usual picker. Nothing is logged here: Continue hands what was read
 // to the past-workout flow, which opens it on the usual workout screen to finish and save
 // (sheets.jsx LogPastWorkout). The reading itself is lib/log-text.js.
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
 import { readLogText } from '../lib/log-text.js'
+import { createRegistry, reconcileSessions, sameSessionContent } from '../lib/log-text-reconcile.js'
 import { EXIDX } from '../lib/exercises.js'
 import { exerciseNameText, fmtDate, todayISO } from '../lib/format.js'
 import { setLabel } from '../lib/history.js'
@@ -19,6 +20,11 @@ import { Button, TextArea } from './ui.jsx'
 
 const exName = id => (EXIDX[id] ? exerciseNameText(EXIDX[id]) : id)
 
+// A session as its day choice sees it: the parsed days only, so the choice survives edits
+// to anything else. The registry still matches whole rows exactly; it is the rows that
+// carry the days and nothing else.
+const dayRowOf = s => ({ date: s.date != null ? s.date : null, name: s.proposedDate != null ? s.proposedDate : null, note: (s.dateConflict || []).join(','), items: [] })
+
 // The sets as the history writes them, in the profile's unit when there is a weight.
 function setsText(it, unit, speedUnit) {
   const cfg = { id: it.id, mode: it.mode, bodyweight: !!it.bodyweight, ...(it.dbLoad ? { dbLoad: it.dbLoad } : {}) }
@@ -27,7 +33,7 @@ function setsText(it, unit, speedUnit) {
   return loaded ? `${labels} ${unit}` : labels
 }
 
-export default function LogFromText({ onPick, onContinue, onContinueAll, pickedDate, onEquipment = bandsSheet }) {
+export default function LogFromText({ onPick, onContinue, onContinueAll, pickedDate, registryRef, onEquipment = bandsSheet }) {
   const S = useStore(s => s.S)
   const [text, setText] = useState('')
   const [picks, setPicks] = useState({})
@@ -50,22 +56,35 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
   const today = todayISO()
   const proposed = session.proposedDate || null
   const conflict = session.dateConflict || null
-  // One choice per session, kept when another tab is opened and when other sessions are
-  // removed or reordered: each session is matched by its own parsed dates, not by its
-  // position, so a correction follows its session to another index. Sets, load, note, name
-  // and exercise picks leave the match alone; only that session's own parsed dates start it
-  // again. Two sessions naming the same days keep their own choices by their order among
-  // the identical ones.
-  const dateKey = [proposed, (conflict || []).join(','), session.date].join('|')
-  const sessionSig = s => [s.proposedDate || null, ((s.dateConflict || []).join(',')), s.date].join('|')
-  const sigs = read.sessions.map(sessionSig)
-  const sigKey = (v, i) => v + '#' + sigs.slice(0, i).filter(x => x === v).length
-  const mySig = sigKey(sessionSig(session), safeSel)
+  // One choice per session, bound to that session's stable id from the reconcile registry
+  // (lib/log-text-reconcile.js), never to a date signature, an index or item text. A
+  // correction answers the session's parsed days, so it is the days that are reconciled:
+  // the choice follows its session across tab switches and across other sessions being
+  // removed or reordered, and edits to that session's own sets, load, note, name and picks
+  // leave it alone. Only that session's own parsed days start it again. Two sessions
+  // naming the same days are ambiguous to the core, so both start undecided rather than
+  // one inheriting the other's correction. The workflow owns the registry
+  // (sheets.jsx LogPastWorkout) so the ids survive this sheet being reopened; on its own
+  // the review keeps a registry of its own that lasts as long as it is open.
+  const localCell = useRef(null)
+  if (!localCell.current) localCell.current = { current: createRegistry() }
+  const cell = registryRef || localCell.current
+  const dayRows = useMemo(() => read.sessions.map(dayRowOf), [read.sessions])
+  const reconciled = useMemo(() => reconcileSessions(cell.current, dayRows), [cell, dayRows])
+  useEffect(() => {
+    if (reconciled.registry.entries.length !== cell.current.entries.length) cell.current = reconciled.registry
+  }, [cell, reconciled])
+  const rowKeyOf = k => (reconciled.results[k] ? reconciled.results[k].key : 'row-' + k)
+  const myKey = rowKeyOf(safeSel)
   const [dateChoices, setDateChoices] = useState({})
-  const stored = dateChoices[mySig]
-  if (!stored || stored.key !== dateKey) setDateChoices(u => ({ ...u, [mySig]: { key: dateKey, choice: null, fix: '' } }))
-  const dateUi = stored && stored.key === dateKey ? stored : { key: dateKey, choice: null, fix: '' }
-  const setDateUi = updater => setDateChoices(u => ({ ...u, [mySig]: updater(dateUi) }))
+  // An ambiguous row is keyed by its position, which another session can later take; a
+  // stored choice counts only when the days it answered are still these days.
+  const choiceFor = k => {
+    const st = dateChoices[rowKeyOf(k)]
+    return st && st.proj && sameSessionContent(st.proj, dayRows[k]) ? st : { choice: null, fix: '' }
+  }
+  const dateUi = choiceFor(safeSel)
+  const setDateUi = updater => setDateChoices(u => ({ ...u, [myKey]: { proj: dayRows[safeSel], ...updater(choiceFor(safeSel)) } }))
   const fix = dateUi.fix || ''
   const dateChoice = proposed ? (dateUi.choice || 'text') : (fix ? 'text' : 'picked')
   const chosenDate = dateChoice === 'text' ? (fix || proposed || null) : null
@@ -81,10 +100,7 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
   // would show. Each session's items pass through untouched, never merged.
   const sessionsForAll = () => read.sessions.map((s, k) => {
     const p = s.proposedDate || null
-    const c = s.dateConflict || null
-    const key = [p, (c || []).join(','), s.date].join('|')
-    const st = dateChoices[sigKey(sessionSig(s), k)]
-    const ui = st && st.key === key ? st : { key, choice: null, fix: '' }
+    const ui = choiceFor(k)
     const f = ui.fix || ''
     const choice = p ? (ui.choice || 'text') : (f ? 'text' : 'picked')
     const chosen = choice === 'text' ? (f || p || null) : null
@@ -168,7 +184,7 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
     <Button variant="primary" disabled={!understood} onClick={() => onContinue(continued)}>{t('Continue')}</Button>
     {read.sessions.length > 1 && onContinueAll && <>
       <div style={{ height: 8 }} />
-      <Button variant="primary" disabled={!anyUnderstood} onClick={() => onContinueAll(sessionsForAll())}>{t('Log all workouts')}</Button>
+      <Button variant="primary" disabled={!anyUnderstood} onClick={() => onContinueAll(sessionsForAll(), read.sessions)}>{t('Log all workouts')}</Button>
     </>}
   </>
 }
