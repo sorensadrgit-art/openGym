@@ -4715,5 +4715,6 @@ export const PT_BR_OVERRIDES = {
   "Two sessions would write to the same workout. Pick different targets.": "Two sessions would write to the same workout. Pick different targets.",
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
+  "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

@@ -128,9 +128,10 @@ describe('the date the text names (A03)', () => {
     expect(onContinue.mock.calls[1][0]).toMatchObject({ dateChoice: 'picked', chosenDate: null })
   })
 
-  // Review finding: editing a session's sets used to discard its date choice, because the
-  // choice was keyed by every item's raw text, so Continue could save on a rejected day.
-  it('keeps a rejected day when only its sets are edited', () => {
+  // Identity-anchored days replaced the days-based choice: editing a session's sets is
+  // a new anchor, so the rejected day is held under the old one and the edited session
+  // starts undecided. Restoring the sets brings the same anchor, and the held day, back.
+  it('holds a rejected day under its anchor when its sets are edited', () => {
     const onContinue = vi.fn()
     render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
     type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5')
@@ -138,9 +139,11 @@ describe('the date the text names (A03)', () => {
     act(() => { radios()[1].click() })
     expect(radios()[1].checked).toBe(true)
     type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x6')
-    expect(radios()[1].checked).toBe(true)
+    expect(radios().map(r => r.checked)).toEqual([true, false])
     act(() => button('Continue').click())
-    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'picked', chosenDate: null })
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'text', chosenDate: '2026-09-03' })
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5')
+    expect(radios()[1].checked).toBe(true)
   })
 
   it('keeps the day picked when the text names none', () => {
@@ -291,11 +294,13 @@ describe('several sessions in one text (A05)', () => {
     expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'text', chosenDate: '2026-09-05' })
   })
 
-  // A correction answers the session's parsed days, so edits to anything else leave it alone.
+  // Identity-anchored days replaced the days-based survival: editing a session's note,
+  // name or picked exercise is a new anchor, so the correction is held under the old one
+  // and the edited session starts undecided instead of inheriting it.
   it.each([
     ['its note', '2026-09-03\n\nSquat 100x5\ntired legs', '2026-09-03\n\nSquat 100x5\nfresh legs'],
     ['its name', 'Legs day\n\n2026-09-03\n\nSquat 100x5', 'Legs day two\n\n2026-09-03\n\nSquat 100x5'],
-  ])('keeps a session’s corrected day when %s is edited', async (what, before, after) => {
+  ])('holds a session’s corrected day under its anchor when %s is edited', async (what, before, after) => {
     const { pickDate } = await import('./DateField.test-util.js')
     const onContinue = vi.fn()
     render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
@@ -303,12 +308,12 @@ describe('several sessions in one text (A05)', () => {
     type(host.querySelector('textarea'), before + '\n\n2026-09-05\n\nBench 80x8')
     expect(pickDate(host.querySelector('[data-log-text-date] [data-datefield]'), '2026-09-04')).toBe(true)
     type(host.querySelector('textarea'), after + '\n\n2026-09-05\n\nBench 80x8')
-    expect(host.querySelector('[data-log-text-date]').textContent).toContain(fmtDate('2026-09-04', true, true))
+    expect(host.querySelector('[data-log-text-date]').textContent).not.toContain(fmtDate('2026-09-04', true, true))
     act(() => button('Continue').click())
-    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'text', chosenDate: '2026-09-04' })
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'text', chosenDate: '2026-09-03' })
   })
 
-  it('keeps a session’s corrected day when an exercise is picked for it', async () => {
+  it('holds a session’s corrected day under its anchor when an exercise is picked for it', async () => {
     const { pickDate } = await import('./DateField.test-util.js')
     const onPick = vi.fn()
     const onContinue = vi.fn()
@@ -318,9 +323,9 @@ describe('several sessions in one text (A05)', () => {
     act(() => button('Choose exercise').click())
     act(() => onPick.mock.calls[0][0]({ id: '0025' }))
     expect(rows()[1].dataset.kind).toBe('exercise')
-    expect(host.querySelector('[data-log-text-date]').textContent).toContain(fmtDate('2026-09-04', true, true))
+    expect(host.querySelector('[data-log-text-date]').textContent).not.toContain(fmtDate('2026-09-04', true, true))
     act(() => button('Continue').click())
-    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'text', chosenDate: '2026-09-04' })
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'text', chosenDate: '2026-09-03' })
   })
 
   // Review finding: correcting a later session's day and then removing an earlier session from
@@ -374,7 +379,9 @@ describe('several sessions logged at once (A05 continuation)', () => {
     expect(sessions[1].iso).toBe('2026-09-05')
   })
 
-  it('respects each session’s own day choice', () => {
+  // Identity-anchored days replaced immediate applying: an undecided session's rejected
+  // day is held for the workflow to resolve after the decisions, not handed as its day.
+  it('holds each undecided session’s own day choice for after the decisions', () => {
     const onContinueAll = vi.fn()
     render(<LogFromText pickedDate="2020-01-02" onPick={() => {}} onContinue={() => {}} onContinueAll={onContinueAll} />)
     type(host.querySelector('textarea'), multi)
@@ -384,7 +391,8 @@ describe('several sessions logged at once (A05 continuation)', () => {
     act(() => { tabs()[1].click() })
     act(() => { allButton().click() })
     const sessions = onContinueAll.mock.calls[0][0]
-    expect(sessions[0].iso).toBe('2020-01-02')
+    expect(sessions[0].iso).toBe('2026-09-03')
+    expect(sessions[0].heldIso).toBe('2020-01-02')
     expect(sessions[1].iso).toBe('2026-09-05')
   })
 
@@ -418,5 +426,51 @@ describe('several sessions logged at once (A05 continuation)', () => {
     render(<LogFromText pickedDate="2020-01-02" onPick={() => {}} onContinue={() => {}} onContinueAll={() => {}} />)
     type(host.querySelector('textarea'), 'Squat 100x5')
     expect(allButton()).toBeFalsy()
+  })
+})
+
+describe('date corrections bound to identity, not to parsed days', () => {
+  it('keeps a matched session’s correction when another session’s sets are edited', async () => {
+    const { pickDate } = await import('./DateField.test-util.js')
+    const onContinueAll = vi.fn()
+    render(<LogFromText pickedDate="2020-01-02" onPick={() => {}} onContinue={() => {}} onContinueAll={onContinueAll} />)
+    const first = '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nBench 80x8'
+    type(host.querySelector('textarea'), first)
+    // The same text again establishes the sessions as matched.
+    type(host.querySelector('textarea'), first)
+    expect(pickDate(host.querySelector('[data-log-text-date] [data-datefield]'), '2026-09-04')).toBe(true)
+    // Only the other session's sets change; the corrected session is untouched.
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nBench 80x9')
+    expect(host.querySelector('[data-log-text-date]').textContent).toContain(fmtDate('2026-09-04', true, true))
+    act(() => { button('Log all workouts').click() })
+    expect(onContinueAll.mock.calls[0][0][0].iso).toBe('2026-09-04')
+  })
+
+  it('never moves a correction when another session’s days come to match', async () => {
+    const { pickDate } = await import('./DateField.test-util.js')
+    const onContinue = vi.fn()
+    render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nBench 80x8')
+    expect(pickDate(host.querySelector('[data-log-text-date] [data-datefield]'), '2026-09-04')).toBe(true)
+    // The squat session is gone; the bench session now names the squat day. Whatever the
+    // dates say, the squat correction must not land on the bench session.
+    type(host.querySelector('textarea'), '2026-09-03\n\nBench 80x8')
+    expect(host.querySelector('[data-log-text-date]').textContent).not.toContain(fmtDate('2026-09-04', true, true))
+    act(() => button('Continue').click())
+    expect(onContinue.mock.calls[0][0]).toMatchObject({ chosenDate: '2026-09-03' })
+  })
+
+  it('holds an undecided session’s correction instead of applying it', async () => {
+    const { pickDate } = await import('./DateField.test-util.js')
+    const onContinueAll = vi.fn()
+    render(<LogFromText pickedDate="2020-01-02" onPick={() => {}} onContinue={() => {}} onContinueAll={onContinueAll} />)
+    type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nBench 80x8')
+    expect(pickDate(host.querySelector('[data-log-text-date] [data-datefield]'), '2026-09-04')).toBe(true)
+    act(() => { button('Log all workouts').click() })
+    const sessions = onContinueAll.mock.calls[0][0]
+    // No decision yet, so the correction is held: the day stays the text day.
+    expect(sessions[0].iso).toBe('2026-09-03')
+    expect(sessions[0].heldIso).toBe('2026-09-04')
+    expect(sessions[1].iso).toBe('2026-09-05')
   })
 })

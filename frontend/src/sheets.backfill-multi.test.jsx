@@ -89,7 +89,9 @@ describe('log every session at once', () => {
     expect(saved.filter(w => w.d === '2020-01-02')).toHaveLength(1)
   })
 
-  it('a replaced workout is replaced only for its own session, a skipped one stays out', () => {
+  // Cancelling before the commit replaced cancel-as-skip: backing out of any same-day
+  // question writes nothing at all, including the session already answered Replace.
+  it('cancelling any same-day question writes nothing, including an answered Replace', () => {
     useStore.setState(s => ({ S: { ...s.S, workouts: [
       { id: 'keep', d: '2020-01-02', start: 1, end: 2, name: 'Old legs', entries: [], prs: [] },
       { id: 'drop', d: '2020-01-03', start: 3, end: 4, name: 'Old push', entries: [], prs: [] },
@@ -102,14 +104,12 @@ describe('log every session at once', () => {
     const second = mountTopSheet()
     expect(second.textContent).toContain('Workout 2 of 2')
     act(() => { button(second, 'Cancel').click() })
-    const summary = mountTopSheet()
-    expect(summary.textContent).toContain('Saved 1 of 2')
-    expect(summary.textContent).toContain('Skipped')
     const saved = useStore.getState().S.workouts
-    expect(saved.find(w => w.id === 'keep')).toBeFalsy()
+    expect(saved.find(w => w.id === 'keep')).toBeTruthy()
     expect(saved.find(w => w.id === 'drop')).toBeTruthy()
-    expect(saved.filter(w => w.d === '2020-01-02')).toHaveLength(1)
-    expect(saved.filter(w => w.d === '2020-01-03')).toHaveLength(1)
+    expect(saved).toHaveLength(2)
+    expect(useStore.getState().S.active).toBeNull()
+    expect(sheet.querySelector('textarea').value).toContain('Squat 100x5')
   })
 
   it('a failed session leaves the others saved, is reported, and keeps the pasted text', () => {

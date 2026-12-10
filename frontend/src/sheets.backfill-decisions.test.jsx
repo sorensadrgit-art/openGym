@@ -447,19 +447,16 @@ describe('the summary and the single session', () => {
     expect(saved()).toHaveLength(3)
   })
 
-  it('a corrected day is an explicit decision, and lands on the corrected day', async () => {
+  // Identity-anchored days replaced the corrected-day decision: the preview holds the
+  // correction while the row has no decision, so identity stays the text day (no review)
+  // and the held day resolves after the decisions, landing on the corrected day.
+  it('a held correction resolves after the decisions, and lands on the corrected day', async () => {
     const { pickDate: pick } = await import('./components/DateField.test-util.js')
     const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nBench 80x8')
     const tabs = () => [...sheet.querySelectorAll('[data-log-text-sessions] button')]
     expect(pick(sheet.querySelector('[data-log-text-date] [data-datefield]'), '2020-01-09')).toBe(true)
     expect(tabs()).toHaveLength(2)
     logAll(sheet)
-    const review = mountTopSheet()
-    const rows = decisionsOf(review)
-    expect(rows[0].querySelectorAll('input[type="radio"]')).not.toHaveLength(0)
-    expect(rows[1].querySelectorAll('input[type="radio"]')).toHaveLength(0)
-    decide(rows[0], 'new')
-    act(() => { importButton(review).click() })
     expect(mountTopSheet().textContent).toContain('Saved 2 of 2')
     expect(saved().map(w => w.d).sort()).toEqual(['2020-01-03', '2020-01-09'])
   })
@@ -476,5 +473,50 @@ describe('the summary and the single session', () => {
     act(() => finishWorkoutNow())
     expect(useStore.getState().S.workouts).toHaveLength(1)
     expect(useStore.getState().S.active).toBeNull()
+  })
+})
+
+describe('sequencing: nothing before every decision, same-day after', () => {
+  it('writes nothing while any decision is unresolved', () => {
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-02\n\nSquat 100x5')
+    logAll(sheet)
+    const review = mountTopSheet()
+    const rows = decisionsOf(review)
+    expect(rows).toHaveLength(2)
+    // The review is open and one decision is still missing: nothing may be written.
+    expect(saved()).toEqual([])
+    expect(useStore.getState().S.active).toBeNull()
+    decide(rows[0], 'new')
+    expect(importButton(review).disabled).toBe(true)
+    expect(saved()).toEqual([])
+    act(() => { button(review, 'Cancel').click() })
+    expect(saved()).toEqual([])
+    expect(sheet.querySelector('textarea').value).toContain('Squat 100x5')
+  })
+
+  it('asks the same-day question after the decisions, not before', () => {
+    useStore.setState(s => ({ S: { ...s.S, workouts: [{ id: 'old', d: '2020-01-02', start: 1, end: 2, name: 'Old', entries: [], prs: [] }] } }))
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-02\n\nSquat 100x5')
+    logAll(sheet)
+    // First the decisions review, never the same-day question.
+    const review = mountTopSheet()
+    expect(review.querySelector('[data-log-decisions]')).toBeTruthy()
+    expect(review.textContent).not.toContain('There is already a workout on that day.')
+    const rows = decisionsOf(review)
+    decide(rows[0], 'new')
+    decide(rows[1], 'new')
+    act(() => { importButton(review).click() })
+    // Only now, with every decision resolved, the occupied day asks.
+    const sameDay = mountTopSheet()
+    expect(sameDay.textContent).toContain('There is already a workout on that day.')
+    act(() => { button(sameDay, 'Add as second workout').click() })
+    const second = mountTopSheet()
+    if (second.textContent.includes('There is already a workout on that day.')) {
+      act(() => { button(second, 'Add as second workout').click() })
+      expect(mountTopSheet().textContent).toContain('Saved 2 of 2')
+    } else {
+      expect(second.textContent).toContain('Saved 2 of 2')
+    }
+    expect(saved().filter(w => w.d === '2020-01-02')).toHaveLength(3)
   })
 })

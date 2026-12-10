@@ -20,10 +20,23 @@ import { Button, TextArea } from './ui.jsx'
 
 const exName = id => (EXIDX[id] ? exerciseNameText(EXIDX[id]) : id)
 
-// A session as its day choice sees it: the parsed days only, so the choice survives edits
-// to anything else. The registry still matches whole rows exactly; it is the rows that
-// carry the days and nothing else.
-const dayRowOf = s => ({ date: s.date != null ? s.date : null, name: s.proposedDate != null ? s.proposedDate : null, note: (s.dateConflict || []).join(','), items: [] })
+// A session as its day choice sees it: the whole session, the way the reconcile registry
+// sees it (sheets.jsx strips the same): line numbers stripped (they move when a session
+// above is removed) and superset tags numbered in the order seen within the session.
+// The choice is bound to the session's identity anchor, never to its parsed days.
+const identityItemOf = (it, groups) => {
+  if (!it || typeof it !== 'object') return it
+  const { at, ...rest } = it
+  if (rest.sg == null) return rest
+  let k = groups.indexOf(rest.sg)
+  if (k < 0) { groups.push(rest.sg); k = groups.length - 1 }
+  return { ...rest, sg: k }
+}
+const identitySessionOf = s => {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return s
+  const groups = []
+  return { ...s, items: (s.items || []).map(it => identityItemOf(it, groups)) }
+}
 
 // The sets as the history writes them, in the profile's unit when there is a weight.
 function setsText(it, unit, speedUnit) {
@@ -56,21 +69,19 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
   const today = todayISO()
   const proposed = session.proposedDate || null
   const conflict = session.dateConflict || null
-  // One choice per session, bound to that session's stable id from the reconcile registry
-  // (lib/log-text-reconcile.js), never to a date signature, an index or item text. A
-  // correction answers the session's parsed days, so it is the days that are reconciled:
-  // the choice follows its session across tab switches and across other sessions being
-  // removed or reordered, and edits to that session's own sets, load, note, name and picks
-  // leave it alone. Only that session's own parsed days start it again. Two sessions
-  // naming the same days are ambiguous to the core, so both start undecided rather than
-  // one inheriting the other's correction. The workflow owns the registry
-  // (sheets.jsx LogPastWorkout) so the ids survive this sheet being reopened; on its own
-  // the review keeps a registry of its own that lasts as long as it is open.
+  // One choice per session, bound to that session's identity anchor from the reconcile
+  // registry (lib/log-text-reconcile.js), never to parsed days, an index or item text.
+  // The whole session is reconciled, so a correction can never move to another session
+  // whose days happen to match: different content is a different anchor. While a row is
+  // unmatched or ambiguous and has no decision yet, its correction is held, not applied.
+  // The workflow owns the registry (sheets.jsx LogPastWorkout) so the ids survive this
+  // sheet being reopened; on its own the review keeps a registry of its own that lasts
+  // as long as it is open.
   const localCell = useRef(null)
   if (!localCell.current) localCell.current = { current: createRegistry() }
   const cell = registryRef || localCell.current
-  const dayRows = useMemo(() => read.sessions.map(dayRowOf), [read.sessions])
-  const reconciled = useMemo(() => reconcileSessions(cell.current, dayRows), [cell, dayRows])
+  const fullRows = useMemo(() => read.sessions.map(identitySessionOf), [read.sessions])
+  const reconciled = useMemo(() => reconcileSessions(cell.current, fullRows), [cell, fullRows])
   useEffect(() => {
     if (reconciled.registry.entries.length !== cell.current.entries.length) cell.current = reconciled.registry
   }, [cell, reconciled])
@@ -78,13 +89,13 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
   const myKey = rowKeyOf(safeSel)
   const [dateChoices, setDateChoices] = useState({})
   // An ambiguous row is keyed by its position, which another session can later take; a
-  // stored choice counts only when the days it answered are still these days.
+  // stored choice counts only when the session it answered is still this session, whole.
   const choiceFor = k => {
     const st = dateChoices[rowKeyOf(k)]
-    return st && st.proj && sameSessionContent(st.proj, dayRows[k]) ? st : { choice: null, fix: '' }
+    return st && st.proj && sameSessionContent(st.proj, fullRows[k]) ? st : { choice: null, fix: '' }
   }
   const dateUi = choiceFor(safeSel)
-  const setDateUi = updater => setDateChoices(u => ({ ...u, [myKey]: { proj: dayRows[safeSel], ...updater(choiceFor(safeSel)) } }))
+  const setDateUi = updater => setDateChoices(u => ({ ...u, [myKey]: { proj: fullRows[safeSel], ...updater(choiceFor(safeSel)) } }))
   const fix = dateUi.fix || ''
   const dateChoice = proposed ? (dateUi.choice || 'text') : (fix ? 'text' : 'picked')
   const chosenDate = dateChoice === 'text' ? (fix || proposed || null) : null
@@ -95,16 +106,24 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
     items: shownItems, sessions: read.sessions, sessionIndex: safeSel, dateChoice, chosenDate,
   }
 
-  // Every session's day for Log all (A05 continuation): its own confirmed text day, otherwise
-  // the day picked in the sheet behind it. A tab never opened keeps the default its chooser
-  // would show. Each session's items pass through untouched, never merged.
+  // Every session's day for Log all (A05 continuation): a matched session's own
+  // confirmed text day, otherwise the day picked in the sheet behind it. A row that is
+  // unmatched or ambiguous has no decision yet, so its correction is held, not applied:
+  // its day stays the text day and the held day rides along as `heldIso` for the
+  // workflow to resolve after the decisions (sheets.jsx LogPastWorkout). A tab never
+  // opened keeps the default its chooser would show. Each session's items pass through
+  // untouched, never merged.
   const sessionsForAll = () => read.sessions.map((s, k) => {
     const p = s.proposedDate || null
     const ui = choiceFor(k)
     const f = ui.fix || ''
-    const choice = p ? (ui.choice || 'text') : (f ? 'text' : 'picked')
-    const chosen = choice === 'text' ? (f || p || null) : null
-    return { iso: chosen || pickedDate || null, name: s.name, note: s.note, items: s.items }
+    const heldChoice = p ? (ui.choice || 'text') : (f ? 'text' : 'picked')
+    const heldChosen = heldChoice === 'text' ? (f || p || null) : null
+    const heldIso = heldChosen || pickedDate || null
+    const row = reconciled.results[k]
+    if (row && row.status === 'matched') return { iso: heldIso, heldIso: null, name: s.name, note: s.note, items: s.items }
+    const plain = p || pickedDate || null
+    return { iso: plain, heldIso: heldIso !== plain ? heldIso : null, name: s.name, note: s.note, items: s.items }
   })
   const anyUnderstood = read.sessions.some(s => s.items.some(it => it.kind === 'exercise'))
 
