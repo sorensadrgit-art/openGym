@@ -179,6 +179,10 @@ export default function Modals() {
   const suppressPop = useRef(false)
   const pushedEntries = useRef(0)
   const sheetEntries = useRef([])
+  // What the restore sequence below has armed and not yet run, so none of it runs once this
+  // component is gone (see the unmount cleanup under the un-pin).
+  const restoreTimers = useRef(new Set())
+  const restoreFrames = useRef(new Set())
 
   // Every opened sheet gets a history entry so Android back dismisses it instead of
   // leaving the page (issue #63). Keep the pushed-entry count and each active sheet's
@@ -276,7 +280,10 @@ export default function Modals() {
       window.scrollTo(0, restoreY)
       // iOS scrolls asynchronously; a restore issued in the same task as the un-pin can be applied
       // a frame late or against the still-short layout. Say it once more on the next frame.
-      if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(() => { if (document.body.style.position !== 'fixed') window.scrollTo(0, restoreY) })
+      if (typeof window.requestAnimationFrame === 'function') {
+        const frame = window.requestAnimationFrame(() => { restoreFrames.current.delete(frame); if (document.body.style.position !== 'fixed') window.scrollTo(0, restoreY) })
+        restoreFrames.current.add(frame)
+      }
       // If the sheet closed with the keyboard still up (tap "+" in the picker, then finish),
       // iOS scrolls the page again while the keyboard dismisses — after the line above ran.
       // Ask once more when that animation is over. The window-level guard in
@@ -298,13 +305,29 @@ export default function Modals() {
       let anchored = false
       const onAnchor = () => { anchored = true }
       window.addEventListener('workout-scroll-anchor', onAnchor, { once: true })
-      window.setTimeout(() => {
+      const timer = window.setTimeout(() => {
+        restoreTimers.current.delete(timer)
         window.removeEventListener('workout-scroll-anchor', onAnchor)
         if (hadKeyboard && !anchored && document.body.style.position !== 'fixed') window.scrollTo(0, restoreY)
         drainScrollRestore(close)
       }, RESTORE_MS)
+      restoreTimers.current.add(timer)
     }
   }, [sheets.length > 0])
+  // The restore sequence above is this component's own: a timer or a frame it armed must not run
+  // against a page that is gone. Unmounting with a sheet open used to leave the 350 ms timer
+  // armed, and a test file that ended before it came due then took an unhandled "window is not
+  // defined" from it, which failed the whole run (PR #245). React runs this cleanup after the
+  // layout effect's, so it cancels the one that cleanup arms on its way out as well. In the app
+  // Modals is mounted for the life of the page, so a normal close is never cancelled.
+  useEffect(() => () => {
+    for (const timer of restoreTimers.current) window.clearTimeout(timer)
+    restoreTimers.current.clear()
+    if (typeof window.cancelAnimationFrame === 'function') {
+      for (const frame of restoreFrames.current) window.cancelAnimationFrame(frame)
+    }
+    restoreFrames.current.clear()
+  }, [])
 
   if (!sheets.length) return null
   return (

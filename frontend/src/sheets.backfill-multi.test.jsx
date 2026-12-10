@@ -160,6 +160,80 @@ describe('log every session at once', () => {
     expect(useStore.getState().S.workouts.filter(w => w.d === '2020-01-02')).toHaveLength(2)
   })
 
+  it('a later import of the same text is a new import, not the earlier one\u2019s saved workouts', () => {
+    const text = '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nBench 80x8'
+    const first = openLogAll('2020-01-02', text)
+    logAll(first.sheet)
+    const summary = mountTopSheet()
+    expect(summary.textContent).toContain('Saved 2 of 2')
+    act(() => { button(summary, 'Done').click() })
+    expect(useStore.getState().S.workouts).toHaveLength(2)
+    // A new Log a past workout with the very same text: its sessions are new sessions, each on a
+    // day that now holds one, never the earlier import's workouts reported as already saved.
+    const second = openLogAll('2020-01-02', text)
+    logAll(second.sheet)
+    const prompt = mountTopSheet()
+    expect(prompt.textContent).toContain('There is already a workout on that day.')
+    act(() => { button(prompt, 'Add as second workout').click() })
+    const next = mountTopSheet()
+    expect(next.textContent).toContain('There is already a workout on that day.')
+    act(() => { button(next, 'Add as second workout').click() })
+    const again = mountTopSheet()
+    expect(again.textContent).toContain('Saved 2 of 2')
+    expect(useStore.getState().S.workouts).toHaveLength(4)
+  })
+
+  it('two sessions on one occupied day are never both pointed at the same workout', () => {
+    useStore.setState(s => ({ S: { ...s.S, workouts: [{ id: 'old', d: '2020-01-03', start: 1, end: 2, name: 'Old', entries: [], prs: [] }] } }))
+    const { sheet } = openLogAll('2020-01-02', '2020-01-03\n\nSquat 100x5\n\n2020-01-03\n\nBench 80x8')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Workout 1 of 2')
+    act(() => { button(first, 'Replace').click() })
+    // Nothing is written until every question is answered, so the only workout on that day is
+    // still there: it must not be offered to the second session as well.
+    const second = mountTopSheet()
+    expect(second.textContent).toContain('Workout 2 of 2')
+    expect(button(second, 'Replace')).toBeFalsy()
+    act(() => { button(second, 'Add as second workout').click() })
+    const summary = mountTopSheet()
+    expect(summary.textContent).toContain('Saved 2 of 2')
+    const saved = useStore.getState().S.workouts
+    expect(saved.find(w => w.id === 'old')).toBeFalsy()
+    expect(saved.filter(w => w.d === '2020-01-03')).toHaveLength(2)
+  })
+
+  it('a same-day pick whose workout is gone is asked again, not retried into the same failure', () => {
+    useStore.setState(s => ({ S: { ...s.S, workouts: [
+      { id: 'old', d: '2020-01-03', start: 1, end: 2, name: 'Old', entries: [], prs: [] },
+      { id: 'other', d: '2020-01-03', start: 3, end: 4, name: 'Other', entries: [], prs: [] },
+    ] } }))
+    const { sheet } = openLogAll('2020-01-02', '2020-01-03\n\nblah blah 100x5\n\n2020-01-04\n\nBench 80x8')
+    logAll(sheet)
+    const prompt = mountTopSheet()
+    expect(prompt.textContent).toContain('Workout 1 of 2')
+    act(() => { button(prompt, 'Replace \u00b7 Old').click() })
+    // The session that would replace it has nothing understood, so nothing is written for it.
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 1 of 2')
+    act(() => { button(first, 'Done').click() })
+    // The chosen workout is gone (deleted here, as another device or a sync could do).
+    useStore.setState(s => ({ S: { ...s.S, workouts: s.S.workouts.filter(w => w.id !== 'old') } }))
+    logAll(sheet)
+    // The stored pick names a workout that no longer exists: the question is asked again.
+    const again = mountTopSheet()
+    expect(again.textContent).toContain('There is already a workout on that day.')
+    // Only the workout that is still there is offered, and it is the one named.
+    expect(again.querySelectorAll('button.btn.danger')).toHaveLength(1)
+    act(() => { button(again, 'Replace').click() })
+    const summary = mountTopSheet()
+    // The session still has nothing understood, so it fails again for its own reason, never
+    // "Replacement workout no longer exists", and the workout it was pointed at stays.
+    expect(summary.textContent).toContain('Saved 1 of 2')
+    expect(summary.textContent).not.toContain('Replacement workout no longer exists')
+    expect(useStore.getState().S.workouts.find(w => w.id === 'other')).toBeTruthy()
+  })
+
   it('single-session importing behaves exactly as before', () => {
     const { sheet } = openLogAll('2020-01-02', 'Leg day\n\nSquat 140x5x3')
     expect(sheet.querySelector('[data-log-text-sessions]')).toBeNull()

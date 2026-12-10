@@ -156,6 +156,20 @@ describe('reconcileSessions matching', () => {
     expect(registry.entries.map(e => e.id)).toEqual([...seen])
   })
 
+  it('ids from separate registries never collide', () => {
+    // A registry is one import's memory (LogPastWorkout mounts one per Log from text), and its
+    // ids are used as workout ids. Two registries handing out the same id made a later import
+    // of the same text look already saved, and could collide across devices on sync.
+    const first = reconcileSessions(createRegistry(), [session(), benchDay()])
+    const second = reconcileSessions(createRegistry(), [session(), benchDay()])
+    const ids = [...idsOf(first.results), ...idsOf(second.results)]
+    expect(new Set(ids).size).toBe(4)
+    // A hand-made registry without a scope gets one of its own too.
+    const plain = reconcileSessions({ entries: [], next: 1 }, [session()])
+    expect(ids).not.toContain(plain.results[0].id)
+    expect(plain.results[0].id).not.toBe(reconcileSessions({ entries: [], next: 1 }, [session()]).results[0].id)
+  })
+
   it('repeated submissions of unchanged sessions write nothing twice', () => {
     const first = reconcileSessions(createRegistry(), [session(), benchDay()])
     const again = reconcileSessions(first.registry, [session(), benchDay()])

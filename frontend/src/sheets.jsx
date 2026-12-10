@@ -4867,7 +4867,7 @@ function LogPastWorkout({ initial, close }) {
         resolveDays()
         // Sessions already saved stay saved without another question. A row skipped by an
         // explicit decision stays skipped; only a session with no outcome is asked again.
-        const need = []
+        const writes = []
         for (let i = 0; i < n; i++) {
           const key = rows[i].key
           const outcome = outcomeOf(key)
@@ -4879,15 +4879,50 @@ function LogPastWorkout({ initial, close }) {
             sub.outcomeFor[key] = rows[i].session
             continue
           }
-          const replaceId = (decision && decision.action === 'replace' && decision.replaceId) || sameDayOf(key) || null
-          if (replaceId) continue
+          writes.push(i)
+        }
+        // Two sessions must never write to one workout. An explicit decision claims its workout
+        // first; a same-day pick keeps its own only while that workout still exists and nobody
+        // else is replacing it. Anything else is stale: the pick is dropped and the question is
+        // asked again, rather than refused at the commit with nothing written and the same
+        // refusal on every resubmission. The commit validates the combined targets again
+        // (doSave), so a conflict that slips through here still writes nothing.
+        const claimed = new Set()
+        for (const i of writes) {
+          const decision = decisionOf(rows[i].key)
+          if (decision && decision.action === 'replace' && decision.replaceId) claimed.add(decision.replaceId)
+        }
+        const need = []
+        for (const i of writes) {
+          const key = rows[i].key
+          const decision = decisionOf(key)
+          const explicit = (decision && decision.action === 'replace' && decision.replaceId) || null
+          let picked = explicit ? null : (sameDayOf(key) || null)
+          if (picked && (claimed.has(picked) || !(S().workouts || []).some(w => w.id === picked))) {
+            delete sub.sameDay[key]
+            delete sub.sameDayFor[key]
+            picked = null
+          }
+          if (picked) claimed.add(picked)
+          if (explicit || picked) continue
           if (workoutsOn(S(), finalIsoOf(i)).length > 0) need.push(i)
         }
         if (!need.length) {
           doSave(closeText, false)
           return
         }
-        askSameDay(need, 0, closeText)
+        askSameDay(need, 0, closeText, claimed)
+      }
+      // A decision carried from an earlier attempt still counts only while the workout it
+      // replaces is still there: one that is gone is no decision, and is asked again.
+      for (const r of sub.rows) {
+        const carriedDecision = decisionOf(r.key)
+        if (carriedDecision && carriedDecision.action === 'replace' && carriedDecision.replaceId && !(S().workouts || []).some(w => w.id === carriedDecision.replaceId)) {
+          const kept = { ...sub.decisions }
+          delete kept[r.key]
+          sub.decisions = kept
+          delete sub.decisionFor[r.key]
+        }
       }
       // A decision carried from an earlier attempt still counts; anything else the core
       // reports is asked now, and cancelling writes nothing. The days validate later, at
@@ -4920,7 +4955,7 @@ function LogPastWorkout({ initial, close }) {
         proceed()
       }} onCancel={() => { c(); sub.saving = false }} />, { kind: 'center', locked: true })
     }
-    const askSameDay = (need, pos, closeText) => {
+    const askSameDay = (need, pos, closeText, claimed) => {
       if (pos >= need.length) {
         doSave(closeText, false)
         return
@@ -4928,11 +4963,14 @@ function LogPastWorkout({ initial, close }) {
       const i = need[pos]
       const key = sub.rows[i].key
       const iso = finalIsoOf(i)
-      const existing = workoutsOn(S(), iso)
-      if (!existing.length) {
-        askSameDay(need, pos + 1, closeText)
+      const onDay = workoutsOn(S(), iso)
+      if (!onDay.length) {
+        askSameDay(need, pos + 1, closeText, claimed)
         return
       }
+      // A workout another session is already replacing is not offered again: nothing is written
+      // until every question is answered, so it would still be there to pick a second time.
+      const existing = onDay.filter(w => !claimed.has(w.id))
       ui().openSheet(c => <SameDayChoice iso={iso} existing={existing} label={labelOf(i, sub.rows.length)} close={() => {
         // Cancelling before the commit writes nothing at all: no workout, no replaced
         // workout, no session target consumed, no rotation moved. The pasted text stays.
@@ -4943,11 +4981,12 @@ function LogPastWorkout({ initial, close }) {
         sub.sameDay[key] = id
         sub.sameDayFor[key] = sub.rows[i].session
         if (id && finalIsoOf(i)) sub.corrections[id] = finalIsoOf(i)
-        askSameDay(need, pos + 1, closeText)
+        claimed.add(id)
+        askSameDay(need, pos + 1, closeText, claimed)
       }} onAdd={() => {
         c()
         delete sub.sameDay[key]
-        askSameDay(need, pos + 1, closeText)
+        askSameDay(need, pos + 1, closeText, claimed)
       }} />, { kind: 'center', locked: true })
     }
     const doSave = (closeText, onlyFailed) => {

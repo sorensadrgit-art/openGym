@@ -21,6 +21,8 @@
 // items read from it. A reviewed session carries the same content with its resolved day as
 // `iso` (lib/log-text-sessions.js); the two shapes match each other.
 
+import { uid } from './format.js'
+
 // A plain-data copy with object keys in order, so the same content keys the same however it
 // was built. Arrays keep their order: reordered items are edited content, not the same
 // session. Values the parser never holds (functions, dates) pass through as they are.
@@ -45,9 +47,17 @@ const contentKey = s => JSON.stringify(sortedClone(contentOf(s)))
 
 const isRegistry = r => !!r && typeof r === 'object' && Array.isArray(r.entries) && typeof r.next === 'number'
 
-/** A registry holding no seen session yet. The workflow keeps the one each reconcile returns. */
+/**
+ * A registry holding no seen session yet. The workflow keeps the one each reconcile returns.
+ *
+ * `scope` makes this registry's ids its own. Every import mounts its own registry (sheets.jsx)
+ * and the ids are used as workout ids, so a counter alone restarted at 1 for each import: a
+ * later import of the same text met the earlier one's `log-1` as a workout already saved and
+ * wrote nothing while reporting it as saved, and two devices could collide on sync. A registry
+ * made by hand without a scope gets one the first time it is reconciled against.
+ */
 export function createRegistry() {
-  return { entries: [], next: 1 }
+  return { entries: [], next: 1, scope: uid() }
 }
 
 /**
@@ -72,13 +82,15 @@ export function sameSessionContent(a, b) {
  * given, unfiltered), so the person can decide. Nothing is chosen for them.
  *
  * The returned registry is the next one to reconcile against: the given entries plus one
- * fresh entry per newly seen session, each under an id no other session will ever take. A
- * missing row gets no id and no entry. An absent registry reads as an empty one.
+ * fresh entry per newly seen session, each under an id no other session will ever take, in
+ * this registry or in any other. A missing row gets no id and no entry. An absent registry
+ * reads as an empty one.
  */
 export function reconcileSessions(registry, sessions, opts = {}) {
   if (!Array.isArray(sessions)) throw new Error('Sessions must be a list')
   const base = registry == null ? createRegistry() : registry
   if (!isRegistry(base)) throw new Error('Registry is not a reconcile registry')
+  const scope = typeof base.scope === 'string' && base.scope ? base.scope : uid()
   const workouts = Array.isArray(opts && opts.workouts) ? opts.workouts : []
   const keys = base.entries.map(e => JSON.stringify(sortedClone({ day: e.day, name: e.name, note: e.note, items: e.items })))
   const rowKeys = sessions.map(s => (s && typeof s === 'object' && !Array.isArray(s) ? contentKey(s) : null))
@@ -106,11 +118,11 @@ export function reconcileSessions(registry, sessions, opts = {}) {
     if (hits.length > 1) return { index, key: 'row-' + index, status: 'ambiguous', id: null, session: s, candidates, reason: 'identical to more than one seen session' }
     if (hits.length === 1) return { index, key: 'row-' + index, status: 'ambiguous', id: null, session: s, candidates, reason: 'another parsed session matches the same seen session' }
     // Newly seen: a snapshot under a fresh id, so later edits to the parsed row move nothing.
-    const id = 'log-' + (next++)
+    const id = 'log-' + scope + '-' + (next++)
     entries.push({ id, ...sortedClone(contentOf(s)) })
     return { index, key: id, status: 'unmatched', id, session: s, candidates, reason: 'no identical session seen before' }
   })
-  return { results, registry: { entries, next } }
+  return { results, registry: { entries, next, scope } }
 }
 
 /**

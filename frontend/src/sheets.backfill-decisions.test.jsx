@@ -278,6 +278,29 @@ describe('replace decisions', () => {
     expect(saved().filter(w => w.d === '2020-01-02')).toHaveLength(2)
   })
 
+  it('a same-day question never offers a workout an explicit decision already replaces', () => {
+    useStore.setState(s => ({ S: { ...s.S, workouts: [{ id: 'old', d: '2020-01-03', start: 1, end: 2, name: 'Old', entries: [], prs: [] }] } }))
+    // The first session names no day, so it resolves on the picked day and needs a decision.
+    const { sheet } = openLogAll('2020-01-03', 'Squat 100x5\n\n2020-01-03\n\nBench 80x8')
+    logAll(sheet)
+    const review = mountTopSheet()
+    const rows = decisionsOf(review)
+    expect(rows).toHaveLength(2)
+    decide(rows[0], 'replace')
+    replacePick(rows[0], 'old')
+    act(() => { importButton(review).click() })
+    // The review's collision check knows nothing of same-day picks: the question for the other
+    // session must not offer the workout the first one is already replacing.
+    const sameDay = mountTopSheet()
+    expect(sameDay.textContent).toContain('Workout 2 of 2')
+    expect(button(sameDay, 'Replace')).toBeFalsy()
+    act(() => { button(sameDay, 'Add as second workout').click() })
+    const summary = mountTopSheet()
+    expect(summary.textContent).toContain('Saved 2 of 2')
+    expect(saved().find(w => w.id === 'old')).toBeFalsy()
+    expect(saved().filter(w => w.d === '2020-01-03')).toHaveLength(2)
+  })
+
   it('overlapping days are decided independently', () => {
     // Both sessions land on the picked day: one dateless, one naming it.
     const { sheet } = openLogAll('2020-01-02', 'Squat 100x5\n\n2020-01-02\n\nBench 80x8')
