@@ -60,3 +60,28 @@ test('the stages rule (GZCLP, N14) is described where the other policies are, wi
   assert.ok(line.includes(scheme(STAGE_SCHEMES.t2)), 'T2: ' + scheme(STAGE_SCHEMES.t2));
   assert.match(line, /`stages: \[\{ sets, reps \}/);
 });
+
+test('the ladder and distance rules are described where the other policies are, with what the validator takes', () => {
+  // POLICIES is not exported, so the accepted set is read from the validator's own source: a
+  // policy added there without a description in the prompt fails here.
+  const src = fs.readFileSync(path.join(dir, '..', 'core', 'validate.js'), 'utf8');
+  const list = src.match(/const POLICIES = \[([^\]]+)\]/)?.[1] || '';
+  const policies = list.match(/'([^']+)'/g)?.map(s => s.slice(1, -1)) || [];
+  assert.ok(policies.includes('ladder') && policies.includes('distance'), 'the validator still accepts both: ' + policies.join(', '));
+
+  const line = PROMPTS.common.split('\n').find(l => l.startsWith('- Progression policies:'));
+  assert.ok(line, 'common.md lists the progression policies');
+  // Every policy the validator accepts is named, so none can be picked blind.
+  for (const p of policies) assert.ok(line.includes('`' + p + '`'), p + ' is not named in the policies line');
+  // Described, not only named: the Coach may pick a rule it can explain.
+  assert.match(line, /`ladder` \(/);
+  assert.match(line, /`distance` \(/);
+  // Offered for the modes the engine applies them to.
+  const repList = line.match(/Rep-mode exercises take ([^;]+);/)?.[1] || '';
+  assert.ok(repList.includes('`ladder`'), repList);
+  assert.match(line, /distance-mode exercises[^.]*`distance`/);
+  // The fields each takes, and the ones the app supplies itself.
+  assert.match(line, /`repsMin`/);
+  assert.match(line, /`inc`/);
+  assert.match(line, /never send `m` or `mUnit`/);
+});

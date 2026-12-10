@@ -505,8 +505,29 @@ Same rule: each confirmed in the code first, then fixed with a test that failed 
 | The MCP server said `0.3.0` | `0.4.0` in the code and `package.json`; `/mcp/health` reports it | `mcp/src/server.js`, `mcp/package.json` |
 | Apple Health and Health Connect laps were not read (R12) | Lap events (segments only when there are no laps) and Health Connect lap rows become laps in the FIT/TCX shape | `lib/apple-health.js`, `lib/health-connect.js` |
 | Documentation drift (section 6) | Corrected in `CLAUDE.md`, `docs/AI_COACH.md`, the inventory and the roadmap; upstream's `ROADMAP.md` has a note pointing here | see section 6 |
-| Review findings on the PR: an inbox reset that could not reach the server let the next check import the wiped runs; the activities CSV did not import back; a re-signed-in consent screen stayed on the sign-in prompt | A check deletes waiting files older than the last reset; headers such as `distance_km` are read; the request is asked for again after sign-in |
-| Review finding: an exported activities CSV lost every start time on import (`start_time` holds a whole date and time), and two like runs on one day became one | A time cell that is itself a date and time is read alone, so the start is kept and goes into the record id | `lib/health-csv.js` | `lib/activity-inbox-run.js`, `lib/health-csv.js`, `views/Connect.jsx` |
+| Review findings on the PR: an inbox reset that could not reach the server let the next check import the wiped runs; the activities CSV did not import back; a re-signed-in consent screen stayed on the sign-in prompt | A check deletes waiting files older than the last reset; headers such as `distance_km` are read; the request is asked for again after sign-in | `lib/activity-inbox-run.js`, `lib/health-csv.js`, `views/Connect.jsx` |
+| Review finding: an exported activities CSV lost every start time on import (`start_time` holds a whole date and time), and two like runs on one day became one | A time cell that is itself a date and time is read alone, so the start is kept and goes into the record id | `lib/health-csv.js` |
+
+#### Fixed after the second wrap-up (2026-12-09)
+
+The CSV fix follows the same rule: confirmed in the code first, then fixed with a test that
+failed before the change. The contract pointer was checked against `api/server.js`.
+
+| What was wrong | What changed | Where |
+|---|---|---|
+| An activities CSV exported by the app read its own "Racket sports" and "Ball games" rows back as "Other sport" | The sport cell is read against the app's own exported sport names first, in any case, then the existing lookups; every exported sport reads back as itself | `lib/health-csv.js` |
+| `docs/api/FRONTEND-INTEGRATION-CONTRACT.md` cited `api/server.js:2371-2378` for `readForm`, which had moved | The pointer names the `readForm` symbol, with a note that the document's line numbers refer to commit `a4d830df7` | `docs/api/FRONTEND-INTEGRATION-CONTRACT.md` |
+
+#### Fixed in PR #245 (2026-12-09)
+
+Same rule: each confirmed in the code first, then fixed with a test that failed before the change.
+
+| What was wrong | What changed | Where |
+|---|---|---|
+| The Coach's prompt did not describe the `ladder` and `distance` progression rules, though the validator accepts them | Both are described beside the other policies, from the engine's own behaviour; a test reads `POLICIES` from the validator and requires every accepted policy to be named and both described | `api/coach/prompts/common.md`, `api/test/prompts.test.js` |
+| "Log from text" logged on the day picked, not the day the text names | The day the text names is proposed in the preview, confirmed or corrected there, and once confirmed it is the day the workout is logged on; the picked day stays the default when the text names none, two days, or one still ahead | `lib/log-text.js`, `components/LogFromText.jsx`, `sheets.jsx` |
+| A timed hold per side, and a band name that was not set up, were shown as not understood | Holds per side read onto the existing side-tagged rows; an unfamiliar band is named with the band editor one tap away, and nothing is created silently | `lib/log-text.js`, `components/LogFromText.jsx` |
+| A second session in one text had to be logged on its own | Every session is reviewed on its own tab and one submission saves them all, with a day check and a same-day question per session, no duplicate writes on retry, and a summary of what was saved, failed or skipped | `lib/log-text-sessions.js`, `components/LogFromText.jsx`, `sheets.jsx` |
 
 #### Still open
 
@@ -516,9 +537,6 @@ Same rule: each confirmed in the code first, then fixed with a test that failed 
 | Gear life is distance only (R13) | Shoes are fine; kit measured in hours is not | `lib/gear.js`, `lib/gear-totals.js` | agent, S (needs an owner yes on the design) |
 | Plan files, routine links and the printout carry variant A only (N21) | A shared routine loses its B to D | `lib/plan-share.js`, `lib/routine-link.js` | agent, M (format change, owner call) |
 | Health Connect lap table and column names (`exercise_laps_table`, `parent_key`, `lap_start_time`, `lap_end_time`, `lap_length`) are inferred, not read from a real export | A real export may name them differently; without the table a file reads as before, with no laps | `lib/health-connect.js` | owner provides a file (4c), agent S |
-| "Log from text" logs on the day picked, not the date the text names; a timed hold per side and band names you have not set up are shown as not understood; a second session must be logged on its own | Smaller gaps left on purpose: each would change the sheet's date checks or create data | `lib/log-text.js`, `components/LogFromText.jsx` | agent, S each |
-| The Coach's prompt does not describe the `ladder` and `distance` rules, though the validator accepts them | Same kind of gap as N14 | `api/coach/prompts/common.md` | agent, S |
-| `docs/api/FRONTEND-INTEGRATION-CONTRACT.md` cites `api/server.js:2371-2378` for `readForm`, which is near line 2389 | A wrong pointer for contributors | `docs/api/FRONTEND-INTEGRATION-CONTRACT.md` | agent, S |
 | The a11y e2e was not run on WebKit here (the container has no WebKit) | Safari users are the ones the baseline protects most | `e2e/a11y.e2e.mjs` | CI or owner, S |
 | Clean-up kept on purpose so far: `finishWorkoutNow` used only by tests, `lib/anim-quality.js` used only by a release script, the "Ended by itself" label nothing sets, about 119 test-only exports, old `watch-<uid>.json` files, bearer sessions from old pairings | Dead weight; each needs an owner yes because it touches upstream code or is a breaking change | NEXT-STEPS section 0a | agent after owner yes, S each |
 
@@ -588,7 +606,7 @@ users ask; EP15 (rehab) only with a named licensed reviewer.
 | Railway cutover | Railway is a frozen candidate; traffic moves only by `vercel promote` ([CUTOVER.md](deployment/CUTOVER.md)) | owner, L |
 | Legal text | `website/privacy.html` still describes app stores and live Health Connect / Apple Health; the README CLA paragraph; the Garmin paragraph in `NOTICE.md` (Connect IQ SDK, watch app) | owner decides wording, agent drafts, S |
 | Baseline tag | Not created; point the proposal at current `main` before approving | owner, S |
-| Development-tool advisories | tar (high), glob, minimatch (moderate), dev-only, recorded on 2026-12-05 | agent, S |
+| Development-tool advisories | Revalidated 2026-12-09 at `9445c4a`: `npm audit` reports 0 vulnerabilities in the root, `frontend/`, `api/` and `mcp/`, and `tar`, `glob` and `minimatch` appear in none of the four lockfiles. The 2026-12-05 findings no longer apply and no dependency or lockfile changed | done |
 
 ### 4e. People tasks
 

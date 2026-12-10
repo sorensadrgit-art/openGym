@@ -80,8 +80,11 @@ The web client has only two timeouts: 20 s for a GET and 60 s for anything else
   (`BODY_TIMEOUT_MS`, `:3549`). The exceptions:
   - `PUT /api/media/{hash}` takes raw bytes and may take 30 minutes once admitted (`:2239`, `:3661`).
   - `POST /api/oauth/token` and `/api/oauth/revoke` take `application/x-www-form-urlencoded` or
-    JSON, with a 16 KiB cap (`api/server.js:2371-2378`). An oversized body returns JSON
+    JSON, with a 16 KiB cap (`readForm` in `api/server.js`). An oversized body returns JSON
     `413 {"error":"body too large"}`.
+
+  The line numbers in this document refer to commit `a4d830df7` (see the header) and have
+  since moved, so this pointer names the `readForm` symbol instead of a line range.
 - **Graceful shutdown.** A new request on an existing connection can receive
   `503 {"error":"server is shutting down, try again shortly"}` with `Connection: close` and
   the usual origin reflection. Keep locally owed edits for the existing sync retry flow.

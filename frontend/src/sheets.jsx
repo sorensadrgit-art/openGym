@@ -125,6 +125,8 @@ import { BASE_VARIANT, hasVariants, nextVariant, routineAs, variantOf, variantsO
 import { leadEntries } from './lib/leftovers.js'
 import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, sessionHistory } from './lib/backfill.js'
 import { logTextEntries } from './lib/log-text.js'
+import { saveLogTextSessions } from './lib/log-text-sessions.js'
+import { createRegistry, reconcileSessions, recordDecision, markSaved, markFailed, sameSessionContent, wouldWriteTwice } from './lib/log-text-reconcile.js'
 import LogFromText from './components/LogFromText.jsx'
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout-date.js'
 import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing } from './lib/session-edit.js'
@@ -4745,6 +4747,17 @@ function LogPastWorkout({ initial, close }) {
   const [time, setTime] = useState('18:00')
   const [dur, setDur] = useState(60)
   const [routineId, setRoutineId] = useState(planned.length > 1 ? PLANNED_DAY : planned[0]?.id || '')
+  // The Log all submission lives here, not in the text sheet: the reconcile registry
+  // (lib/log-text-reconcile.js) the text review threads through, one decision per row, one
+  // outcome per row, the same-day replace picks, the date corrections by Replace anchor,
+  // the resolved days of the running submission, whether a submission is running, and the
+  // rows of the running submission. Plain refs, read and written imperatively: the sheets
+  // render in their own roots, so state would not reach them, and the ids must survive the
+  // text sheet being closed and reopened. A clean save closes this sheet, which ends them.
+  const regCell = useRef(null)
+  if (!regCell.current) regCell.current = { current: createRegistry() }
+  const subRef = useRef(null)
+  if (!subRef.current) subRef.current = { decisions: {}, outcomes: {}, sameDay: {}, corrections: {}, saving: false, rows: null, sessions: null, finals: null, decisionFor: {}, outcomeFor: {}, sameDayFor: {}, stateFor: {}, revisedSaved: {}, pendingRegistry: null, pendingCorrections: null }
   const today = todayISO()
   const options = [
     { value: '', label: t('Freestyle') },
@@ -4753,30 +4766,432 @@ function LogPastWorkout({ initial, close }) {
   ]
 
   // `fromText`: what Log from text read (lib/log-text.js); its exercises replace the routine's.
-  const go = (replaceId, fromText) => {
+  const go = (replaceId, fromText, iso = date) => {
     close()
     const routineIds = fromText ? [] : routineId === PLANNED_DAY ? planned.map(r => r.id) : routineId ? [routineId] : []
-    beginBackfill({ iso: date, time, durationMin: Math.max(1, dur), routineIds, replaceId, fromText })
+    beginBackfill({ iso, time, durationMin: Math.max(1, dur), routineIds, replaceId, fromText })
   }
-  const valid = () => {
-    if (!date || date > today) { toast(t('Pick a day up to today')); return false }
+  const valid = (iso = date) => {
+    if (!iso || iso > today) { toast(t('Pick a day up to today')); return false }
     if (!(dur >= 1)) { toast(t('Enter how long it took (at least 1 minute).')); return false }
     if (dur > MAX_DURATION_MIN) { toast(t('That’s more than a day. Keep it to 24 hours or less.')); return false }
-    if (endsInFuture(date, time, dur)) { toast(t('That’s still in the future. Try an earlier start.')); return false }
+    if (endsInFuture(iso, time, dur)) { toast(t('That’s still in the future. Try an earlier start.')); return false }
     return true
   }
-  const submit = fromText => {
-    if (!valid()) return
-    const existing = workoutsOn(S(), date)
-    if (!existing.length) { go(null, fromText); return }
-    ui().openSheet(c => <SameDayChoice iso={date} existing={existing} close={c}
-      onReplace={id => { c(); go(id, fromText) }} onAdd={() => { c(); go(null, fromText) }} />, { kind: 'center' })
+  // A03: a day written in the text, once the person confirms it in the preview, is the day the
+  // workout is logged on; the picked day stays the default when the text names none. The same
+  // checks (up to today, not in the future, already a workout on that day) run against it.
+  const submit = (fromText, iso = date) => {
+    if (!valid(iso)) return
+    const existing = workoutsOn(S(), iso)
+    if (!existing.length) { go(null, fromText, iso); return }
+    ui().openSheet(c => <SameDayChoice iso={iso} existing={existing} close={c}
+      onReplace={id => { c(); go(id, fromText, iso) }} onAdd={() => { c(); go(null, fromText, iso) }} />, { kind: 'center' })
   }
   // R5: the day, start and length as above, the exercises from text. The text sheet opens over
   // this one, so backing out of it comes back here with the date as it was.
+  // A05 continuation: Log all hands every reviewed session at once, saved by one submission
+  // (lib/log-text-sessions.js) without the workout screen. Each keeps its own day, edits and
+  // unit; a day already holding a workout asks per session what to do.
   const fromText = () => {
     if (!valid()) return
-    ui().openSheet(c => <LogFromText onContinue={read => { c(); submit(read) }}
+    const picked = date
+    const startTime = time
+    const duration = Math.max(1, dur)
+    const sub = subRef.current
+    const labelOf = (i, n) => t('Workout {0} of {1}', i + 1, n)
+    // A stored decision, outcome or same-day pick counts only for the session it was
+    // stored for. Row keys are stable ids, except an ambiguous row's, which is its
+    // position: another session can later take it, so each store keeps the session it
+    // decided, and the stored session must still be this row's session, compared whole,
+    // the way the registry compares.
+    const rowOf = key => (sub.rows || []).find(r => r.key === key)
+    const storedFor = (kept, key) => {
+      const r = rowOf(key)
+      return r && kept[key] && sameSessionContent(kept[key], r.session) ? r : null
+    }
+    // A decision counts only in the state it was made in: one made before a saved session's day
+    // was corrected does not answer the corrected submission, one made for a corrected day does
+    // not answer a further correction, and one made while the workout its outcome named was
+    // there does not answer a submission where it is gone.
+    const stateOf = r => (r.obsolete ? 'gone' : r.revised ? finalIsoOf(r.index) : null)
+    const decisionOf = key => {
+      const r = storedFor(sub.decisionFor, key)
+      if (!r) return undefined
+      return (sub.stateFor[key] || null) === stateOf(r) ? sub.decisions[key] : undefined
+    }
+    const outcomeOf = key => (storedFor(sub.outcomeFor, key) ? sub.outcomes[key] : undefined)
+    const sameDayOf = key => (storedFor(sub.sameDayFor, key) ? sub.sameDay[key] : undefined)
+    // The resolved day per row, after the decisions: the preview's held correction for
+    // this row when it has one, else the correction stored against this row's Replace
+    // anchor (the chosen saved workout's id, stable across edits to sets, names and
+    // notes), else the day the preview handed. Matched and New rows keep the preview's
+    // day, which is already bound to their registry anchor there; only Replace anchors
+    // are stored here, because only the chosen workout survives the session being
+    // edited. A held correction never moves: it applies to its own row now, and a
+    // stored one only to a row choosing the same workout later, whatever the dates say.
+    const resolveDays = () => {
+      const rows = sub.rows || []
+      const finals = rows.map((r, i) => {
+        const s = (sub.sessions || [])[i] || {}
+        const key = r.key
+        const decision = decisionOf(key)
+        const replaceId = (decision && decision.action === 'replace' && decision.replaceId) || sameDayOf(key) || null
+        const held = s.heldIso || null
+        const anchors = sub.pendingCorrections || sub.corrections
+        const stored = replaceId && anchors[replaceId] ? anchors[replaceId] : null
+        const final = held || stored || s.iso || null
+        // Only a correction the person made is anchored to the workout it replaces: the text's
+        // own day is never anchored, so a later change to it is honoured. The anchors are held
+        // back with the registry until the submission commits, so a cancelled one leaves none.
+        if (replaceId && held) anchors[replaceId] = held
+        return final
+      })
+      sub.finals = finals
+      return finals
+    }
+    const finalIsoOf = i => (sub.finals && sub.finals[i] != null ? sub.finals[i] : (sub.sessions[i] && sub.sessions[i].iso) || null)
+    // Two ways a saved row is no longer the submission that was saved. Its resolved day has
+    // changed since (revised), or the workout its outcome named is gone (obsolete, after a
+    // replacement or a deletion). Either way it is asked about (replace a saved workout, import
+    // it as another, or leave it) instead of being reported as already saved.
+    const markRows = () => {
+      for (let i = 0; i < sub.rows.length; i++) {
+        const r = sub.rows[i]
+        const saved = r.id != null ? (S().workouts || []).find(w => w.id === r.id) : null
+        r.revised = !!saved && finalIsoOf(i) !== saved.d
+        const outcome = outcomeOf(r.key)
+        r.obsolete = !!outcome && outcome.status === 'saved' && !(S().workouts || []).some(w => w.id === outcome.id)
+      }
+    }
+    // Whether a row is already saved as it now stands: a revised row is not, until it has been
+    // saved again on the day it is now resolved to; an obsolete one never is.
+    const settled = (r, i) => {
+      const outcome = outcomeOf(r.key)
+      if (!outcome || outcome.status !== 'saved' || r.obsolete) return false
+      return !r.revised || sub.revisedSaved[r.key] === finalIsoOf(i)
+    }
+    // One submission of every reviewed session, in order: parse, establish identity,
+    // resolve every New / Replace / Skip decision, then resolve date corrections and
+    // the same-day questions, then validate, then commit. Nothing is written before the
+    // commit, and cancelling anywhere before it writes nothing at all. Matched sessions
+    // are processed without asking. Nothing here infers which session is which: that is
+    // what the registry and the decisions say.
+    const handleAll = (sessions, parsed, closeText) => {
+      if (sub.saving) return
+      if (!Array.isArray(sessions) || !sessions.length) return
+      sub.saving = true
+      // The reviewed sessions first reconcile against the identities the last submission
+      // established, with the saved workouts as the replace candidates, unfiltered. When one
+      // of those sessions was saved and is no longer in the text, it was removed or edited:
+      // every session that is not identical to a seen one is then a question for the person
+      // (the review), never a new workout written beside the record it was edited from.
+      // Otherwise, and on the first submission of an import, what was just read is registered
+      // first so a session nobody has seen is imported without asking. The registry the
+      // reconcile returns is the next submission's to reconcile against, so a retry meets its
+      // own ids and writes nothing twice.
+      const previous = regCell.current.current
+      const reviewed = sessions.map(reconcileSessionOf)
+      const workouts = S().workouts || []
+      const against = reconcileSessions(previous, reviewed, { workouts })
+      const savedIds = new Set(Object.values(sub.outcomes).filter(o => o && o.status === 'saved').map(o => o.id))
+      const stillThere = new Set(against.results.filter(r => r.status === 'matched').map(r => r.id))
+      const lostSaved = previous.entries.some(e => savedIds.has(e.id) && !stillThere.has(e.id))
+      const reconciled = previous.entries.length && lostSaved
+        ? against
+        : reconcileSessions(reconcileSessions(previous, (Array.isArray(parsed) ? parsed : []).map(reconcileSessionOf)).registry, reviewed, { workouts })
+      // The registry this submission would establish is held back until it commits: a review
+      // or a same-day question that is cancelled leaves the identities as they were, so the
+      // same text asks again instead of importing in silence.
+      sub.pendingRegistry = reconciled.registry
+      sub.pendingCorrections = { ...sub.corrections }
+      sub.rows = reconciled.results
+      sub.sessions = sessions
+      sub.finals = null
+      // The days resolve before the review as well, so a saved session whose day was corrected
+      // since is known; proceed resolves them again once every decision is made.
+      resolveDays()
+      markRows()
+      const proceed = () => {
+        const rows = sub.rows
+        const n = rows.length
+        // Date corrections resolve here, after every decision and before anything else:
+        // the held days the preview kept back, now bound to their anchors.
+        resolveDays()
+        markRows()
+        // Sessions already saved stay saved without another question. A row skipped by an
+        // explicit decision stays skipped; only a session with no outcome is asked again.
+        const writes = []
+        for (let i = 0; i < n; i++) {
+          const key = rows[i].key
+          if (settled(rows[i], i)) continue
+          const decision = decisionOf(key)
+          if (decision && decision.action === 'skip') continue
+          if (!rows[i].revised && !rows[i].obsolete && rows[i].id != null && (S().workouts || []).some(w => w.id === rows[i].id)) {
+            sub.outcomes = markSaved(sub.outcomes, key, rows[i].id)
+            sub.outcomeFor[key] = rows[i].session
+            continue
+          }
+          writes.push(i)
+        }
+        // Two sessions must never write to one workout. An explicit decision claims its workout
+        // first; a same-day pick keeps its own only while that workout still exists and nobody
+        // else is replacing it. Anything else is stale: the pick is dropped and the question is
+        // asked again, rather than refused at the commit with nothing written and the same
+        // refusal on every resubmission. The commit validates the combined targets again
+        // (doSave), so a conflict that slips through here still writes nothing.
+        const claimed = new Set()
+        for (const i of writes) {
+          const decision = decisionOf(rows[i].key)
+          if (decision && decision.action === 'replace' && decision.replaceId) claimed.add(decision.replaceId)
+        }
+        const need = []
+        for (const i of writes) {
+          const key = rows[i].key
+          const decision = decisionOf(key)
+          const explicit = (decision && decision.action === 'replace' && decision.replaceId) || null
+          let picked = explicit ? null : (sameDayOf(key) || null)
+          if (picked && (claimed.has(picked) || !(S().workouts || []).some(w => w.id === picked))) {
+            delete sub.sameDay[key]
+            delete sub.sameDayFor[key]
+            picked = null
+          }
+          if (picked) claimed.add(picked)
+          if (explicit || picked) continue
+          if (workoutsOn(S(), finalIsoOf(i)).length > 0) need.push(i)
+        }
+        if (!need.length) {
+          doSave(closeText, false)
+          return
+        }
+        askSameDay(need, 0, closeText, claimed)
+      }
+      // A decision carried from an earlier attempt still counts only while the workout it
+      // replaces is still there: one that is gone is no decision, and is asked again.
+      for (const r of sub.rows) {
+        const carriedDecision = decisionOf(r.key)
+        if (carriedDecision && carriedDecision.action === 'replace' && carriedDecision.replaceId && !(S().workouts || []).some(w => w.id === carriedDecision.replaceId)) {
+          const kept = { ...sub.decisions }
+          delete kept[r.key]
+          sub.decisions = kept
+          delete sub.decisionFor[r.key]
+        }
+      }
+      // A decision carried from an earlier attempt still counts; anything else the core
+      // reports is asked now, and cancelling writes nothing. The days validate later, at
+      // the commit, once corrections resolved what the preview held back.
+      const asking = sub.rows.some(r => (r.status === 'unmatched' || r.status === 'ambiguous' || r.revised || r.obsolete) && !decisionOf(r.key))
+      if (!asking) {
+        proceed()
+        return
+      }
+      const carried = {}
+      for (const r of sub.rows) {
+        if (decisionOf(r.key)) carried[r.key] = sub.decisions[r.key]
+      }
+      ui().openSheet(c => <LogTextDecisions rows={sub.rows} decisions={carried} days={sub.finals} onSubmit={decided => {
+        try {
+          let next = sub.decisions
+          for (const r of sub.rows) {
+            if (decided[r.key]) {
+              next = recordDecision(next, r.key, decided[r.key])
+              sub.decisionFor[r.key] = r.session
+              sub.stateFor[r.key] = stateOf(r)
+            }
+          }
+          sub.decisions = next
+        } catch (err) {
+          sub.saving = false
+          toast(err && err.message ? err.message : String(err))
+          return
+        }
+        c()
+        proceed()
+      }} onCancel={() => { c(); sub.saving = false; sub.pendingRegistry = null; sub.pendingCorrections = null }} />, { kind: 'center', locked: true })
+    }
+    const askSameDay = (need, pos, closeText, claimed) => {
+      if (pos >= need.length) {
+        doSave(closeText, false)
+        return
+      }
+      const i = need[pos]
+      const key = sub.rows[i].key
+      const iso = finalIsoOf(i)
+      const onDay = workoutsOn(S(), iso)
+      if (!onDay.length) {
+        askSameDay(need, pos + 1, closeText, claimed)
+        return
+      }
+      // A workout another session is already replacing is not offered again: nothing is written
+      // until every question is answered, so it would still be there to pick a second time.
+      const existing = onDay.filter(w => !claimed.has(w.id))
+      ui().openSheet(c => <SameDayChoice iso={iso} existing={existing} label={labelOf(i, sub.rows.length)} close={() => {
+        // Cancelling before the commit writes nothing at all: no workout, no replaced
+        // workout, no session target consumed, no rotation moved. The pasted text stays, and
+        // no identity is established.
+        c()
+        sub.saving = false
+        sub.pendingRegistry = null
+        sub.pendingCorrections = null
+      }} onReplace={id => {
+        c()
+        sub.sameDay[key] = id
+        sub.sameDayFor[key] = sub.rows[i].session
+        if (id && finalIsoOf(i)) sub.corrections[id] = finalIsoOf(i)
+        claimed.add(id)
+        askSameDay(need, pos + 1, closeText, claimed)
+      }} onAdd={() => {
+        c()
+        delete sub.sameDay[key]
+        askSameDay(need, pos + 1, closeText, claimed)
+      }} />, { kind: 'center', locked: true })
+    }
+    const doSave = (closeText, onlyFailed) => {
+      try {
+        const rows = sub.rows
+        const n = rows.length
+        // Validate everything before anything is written: every decision resolved, every
+        // replacement target still there, no two rows landing on one workout, and every
+        // resolved day valid on its own. Any failure stops the whole commit and writes
+        // nothing: no workout, no replaced workout, no target consumed, no rotation moved.
+        if (!onlyFailed) {
+          const missing = rows.some(r => (r.status === 'unmatched' || r.status === 'ambiguous' || r.revised || r.obsolete) && !decisionOf(r.key))
+          if (missing) {
+            sub.saving = false
+            toast(t('Decide for every workout to continue.'))
+            return
+          }
+        }
+        const effective = {}
+        for (const r of rows) {
+          const decision = decisionOf(r.key)
+          if (decision && decision.action === 'skip') effective[r.key] = { action: 'skip' }
+          else {
+            const replaceId = (decision && decision.action === 'replace' && decision.replaceId) || sameDayOf(r.key) || null
+            if (replaceId) effective[r.key] = { action: 'replace', replaceId }
+            else if (decision) effective[r.key] = { action: decision.action }
+          }
+        }
+        if (wouldWriteTwice(rows, effective)) {
+          sub.saving = false
+          toast(t('Two sessions would write to the same workout. Pick different targets.'))
+          return
+        }
+        const targets = new Set((S().workouts || []).map(w => w.id))
+        for (let i = 0; i < n; i++) {
+          const key = rows[i].key
+          if (decisionOf(key) && decisionOf(key).action === 'skip') continue
+          const outcome = outcomeOf(key)
+          if (settled(rows[i], i)) continue
+          if (onlyFailed && (!outcome || outcome.status !== 'failed')) continue
+          const replaceId = (decisionOf(key) && decisionOf(key).action === 'replace' && decisionOf(key).replaceId) || sameDayOf(key) || null
+          if (replaceId && !targets.has(replaceId)) {
+            sub.saving = false
+            toast(t('A workout to replace no longer exists. Nothing was written.'))
+            return
+          }
+          const iso = finalIsoOf(i)
+          if (!iso || iso > todayISO()) {
+            sub.saving = false
+            toast(labelOf(i, n) + ': ' + t('Pick a day up to today'))
+            return
+          }
+          if (endsInFuture(iso, startTime, duration)) {
+            sub.saving = false
+            toast(labelOf(i, n) + ': ' + t('That’s still in the future. Try an earlier start.'))
+            return
+          }
+        }
+        // Every question was answered and nothing stands in the way: the identities this
+        // submission established count from here.
+        regCell.current.current = sub.pendingRegistry || regCell.current.current
+        sub.corrections = sub.pendingCorrections || sub.corrections
+        sub.pendingCorrections = null
+        const order = []
+        const payloads = []
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i]
+          const key = r.key
+          const outcome = outcomeOf(key)
+          if (settled(r, i)) continue
+          const decision = decisionOf(key)
+          if (decision && decision.action === 'skip') continue
+          if (onlyFailed && (!outcome || outcome.status !== 'failed')) continue
+          if (!r.revised && !r.obsolete && r.id != null && (S().workouts || []).some(w => w.id === r.id)) {
+            sub.outcomes = markSaved(sub.outcomes, key, r.id)
+            sub.outcomeFor[key] = r.session
+            continue
+          }
+          const s = sub.sessions[i]
+          order.push(i)
+          // A row with no id is ambiguous; the save mints its workout id, which the
+          // outcome then records, so a retry meets the same id and writes nothing twice.
+          const replaceId = (decision && decision.action === 'replace' && decision.replaceId) || sameDayOf(key) || null
+          // A revised or obsolete row is written as its own new record: its old id is the saved
+          // workout it was revised from, which the save would otherwise take as proof it is
+          // already saved.
+          payloads.push({ id: r.id != null && !r.revised && !r.obsolete ? r.id : null, iso: finalIsoOf(i), name: s.name, note: s.note, items: s.items, replaceId })
+        }
+        if (payloads.length) {
+          const savedIds = Object.values(sub.outcomes).filter(o => o && o.status === 'saved').map(o => o.id)
+          const out = saveLogTextSessions(S(), payloads, { time: startTime, durationMin: duration, replaceId: null }, { savedIds })
+          // Everything the save changed, not only the workouts: finishing a session can refill a
+          // completed rotation pass (lib/rotation.js refillAfter), which moves s.queue and
+          // s.rotation. Copying a few keys would drop that silently.
+          update(s => { Object.assign(s, out.state) })
+          out.results.forEach((r, k) => {
+            const key = rows[order[k]].key
+            if (r.status === 'saved' || r.status === 'skipped') {
+              sub.outcomes = markSaved(sub.outcomes, key, r.id)
+              if (rows[order[k]].revised) sub.revisedSaved[key] = finalIsoOf(order[k])
+            } else sub.outcomes = markFailed(sub.outcomes, key, r.reason || 'save failed')
+            sub.outcomeFor[key] = rows[order[k]].session
+          })
+        }
+      } catch (err) {
+        toast(err && err.message ? err.message : String(err))
+      }
+      sub.saving = false
+      showSummary(closeText)
+    }
+    const showSummary = closeText => {
+      const rows = sub.rows
+      const total = rows.length
+      // What happened by kind: a saved row that replaced a workout is replaced, one that
+      // was decided new is new, and the rest were already as they are.
+      const snapshot = rows.map((r, i) => {
+        const key = r.key
+        const outcome = outcomeOf(key)
+        const decision = decisionOf(key)
+        if (decision && decision.action === 'skip') return { index: i, id: r.id, status: 'skipped' }
+        if (outcome && outcome.status === 'saved') {
+          const replaceId = (decision && decision.action === 'replace' && decision.replaceId) || sameDayOf(key) || null
+          return { index: i, id: outcome.id, status: 'saved', kind: replaceId ? 'replaced' : (decision ? 'new' : 'unchanged') }
+        }
+        if (outcome && outcome.status === 'failed') return { index: i, id: r.id, status: 'failed', reason: outcome.reason }
+        return { index: i, id: r.id, status: 'skipped' }
+      })
+      ui().openSheet(c => <LogTextSummary results={snapshot} total={total} onRetry={() => {
+        if (sub.saving) return
+        sub.saving = true
+        c()
+        doSave(closeText, true)
+      }} onDone={() => {
+        c()
+        // A clean save leaves nothing behind; a failed one keeps the pasted text.
+        if (!snapshot.some(r => r && r.status === 'failed')) {
+          closeText()
+          close()
+        }
+      }} />, { kind: 'center', locked: true })
+    }
+    ui().openSheet(c => <LogFromText pickedDate={picked} registryRef={regCell.current} onContinue={read => {
+      // The day the text names is only known once it has been read, so it is checked before the
+      // preview closes: a day that fails must not throw away what was pasted and corrected there.
+      const iso = read?.chosenDate || date
+      if (!valid(iso)) return
+      c(); submit(read, iso)
+    }} onContinueAll={(sessions, parsed) => handleAll(sessions, parsed, c)}
       onPick={cb => { const picker = exercisePicker(ex => { picker.close(); cb(ex) }, { title: t('Choose exercise'), actionIcon: 'check' }) }} />)
   }
 
@@ -4798,11 +5213,120 @@ function LogPastWorkout({ initial, close }) {
     <Button variant="ghost" icon="note" onClick={fromText}>{t('Log from text')}</Button>
   </>
 }
+// A session as the reconcile registry sees it: line numbers stripped (they move when a
+// session above is removed) and superset tags numbered in the order seen within the
+// session (they are numbered across the whole text). Only the grouping is content; the
+// save still gets the full items.
+const reconcileItemOf = (it, groups) => {
+  if (!it || typeof it !== 'object') return it
+  const { at, ...rest } = it
+  if (rest.sg == null) return rest
+  let k = groups.indexOf(rest.sg)
+  if (k < 0) { groups.push(rest.sg); k = groups.length - 1 }
+  return { ...rest, sg: k }
+}
+const reconcileSessionOf = s => {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return s
+  const groups = []
+  return { ...s, items: (s.items || []).map(it => reconcileItemOf(it, groups)) }
+}
+// An exercise's name for the replace comparison: the catalogue's, an exercise of your
+// own, or the id when neither knows it.
+const decidedExName = id => {
+  if (EXIDX[id]) return exerciseNameText(EXIDX[id])
+  const own = (S().customEx || []).find(e => e && e.id === id)
+  return (own && own.n) || id
+}
+// The day, the name and the understood exercises of a saved workout or a reviewed
+// session, for the replace comparison. Only what would actually be logged is shown.
+const decidedLines = session => (session.items || []).filter(it => it && it.kind === 'exercise' && it.id).map(it => decidedExName(it.id))
+const decidedWorkoutLines = w => (w.entries || []).map(e => decidedExName(e.id))
+// The explicit review before Log all writes anything: every reconciled row the core
+// reports as unmatched or ambiguous gets its decision here (new, replace a saved
+// workout, or skip), with the existing workout and the edited session side by side for
+// a replace. Matched rows are shown as unchanged, without controls. The import stays
+// disabled until every row that needs one has a complete decision, and while two rows
+// would write to the same workout. `decisions` carries the decisions of an earlier
+// attempt; `onSubmit` gets the whole map once it is complete.
+// `days` are the days the rows would be logged on, as resolved after the decisions: a
+// session's own `iso` is the day the text names, which its identity is kept on, and a correction
+// rides along separately. The review shows what will be written, never the other one.
+function LogTextDecisions({ rows, decisions, days, onSubmit, onCancel }) {
+  const list = Array.isArray(rows) ? rows : []
+  const [local, setLocal] = useState(decisions || {})
+  const dayOf = i => (Array.isArray(days) && days[i] != null ? days[i] : (list[i] && list[i].session && list[i].session.iso) || null)
+  const needs = r => r.status === 'unmatched' || r.status === 'ambiguous' || r.revised === true || r.obsolete === true
+  const complete = r => {
+    const d = local[r.key]
+    if (!d) return false
+    if (d.action === 'new' || d.action === 'skip') return true
+    return d.action === 'replace' && !!d.replaceId
+  }
+  const done = list.filter(needs).every(complete)
+  const collides = wouldWriteTwice(list, local)
+  const setAction = (key, action) => setLocal(u => {
+    const prev = u[key]
+    if (action === 'replace') return { ...u, [key]: { action, ...(prev && prev.action === 'replace' && prev.replaceId ? { replaceId: prev.replaceId } : {}) } }
+    return { ...u, [key]: { action } }
+  })
+  const setReplace = (key, replaceId) => setLocal(u => ({ ...u, [key]: { action: 'replace', ...(replaceId ? { replaceId } : {}) } }))
+  const radio = (r, value, label, hint) => <label className="small" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginBottom: 6 }}>
+    <input type="radio" name={'ltd-' + r.key} value={value} checked={(local[r.key] || {}).action === value} onChange={() => setAction(r.key, value)} style={{ marginTop: 2 }} />
+    <span><b>{label}</b> <span className="dim">{hint}</span></span>
+  </label>
+  return <div data-log-decisions style={{ padding: '4px 0' }}>
+    <h3 style={{ marginBottom: 8 }}>{t('Review the import')}</h3>
+    {list.map((r, i) => {
+      const session = r.session || {}
+      const iso = dayOf(i)
+      const title = t('Workout {0} of {1}', i + 1, list.length)
+      const sub = [session.name, iso && fmtDate(iso, true, true)].filter(Boolean).join(' · ')
+      if (!needs(r)) return <div key={r.key} data-log-decision className="small dim" style={{ marginBottom: 8 }}>{title}{sub ? ` ${sub}` : ''}: {t('Unchanged')}</div>
+      const d = local[r.key] || {}
+      const picked = (r.candidates || []).find(w => w.id === d.replaceId) || null
+      return <fieldset key={r.key} data-log-decision style={{ marginBottom: 12 }}>
+        <legend className="small"><b>{title}</b>{sub ? ` ${sub}` : ''}</legend>
+        {radio(r, 'new', t('New workout'), t('Import it as a separate workout.'))}
+        {radio(r, 'replace', t('Replace existing workout'), t('Pick the saved workout it replaces.'))}
+        {d.action === 'replace' && <>
+          <div className="small dim" style={{ marginBottom: 6 }}>{t('Replacing re-logs the sets. The replaced workout’s photos, videos and note move onto the new record.')}</div>
+          <label className="small" style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
+            <span>{t('Workout to replace')}</span>
+            <select data-log-replace-pick value={d.replaceId || ''} onChange={e => setReplace(r.key, e.target.value)}>
+              <option value="">{t('Choose a workout')}</option>
+              {(r.candidates || []).map(w => <option key={w.id} value={w.id}>{`${fmtDate(w.d, true)} · ${w.name}`}</option>)}
+            </select>
+          </label>
+          {picked && <div data-log-replace-compare style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 8 }}>
+            <div style={{ flex: '1 1 140px' }}>
+              <div className="small"><b>{t('Existing workout')}</b></div>
+              <div className="small dim">{`${fmtDate(picked.d, true, true)} · ${picked.name}`}</div>
+              {decidedWorkoutLines(picked).map((name, k) => <div key={k} className="small">{name}</div>)}
+            </div>
+            <div style={{ flex: '1 1 140px' }}>
+              <div className="small"><b>{t('Edited session')}</b></div>
+              <div className="small dim">{`${iso ? fmtDate(iso, true, true) : ''} · ${session.name || t('Freestyle')}`}</div>
+              {decidedLines(session).map((name, k) => <div key={k} className="small">{name}</div>)}
+            </div>
+          </div>}
+        </>}
+        {radio(r, 'skip', t('Skip'), t('Do not import this session.'))}
+      </fieldset>
+    })}
+    {collides && <div className="small ltx-out" style={{ marginBottom: 8 }}>{t('Two sessions would write to the same workout. Pick different targets.')}</div>}
+    {!done && <div className="small dim" style={{ marginBottom: 8 }}>{t('Decide for every workout to continue.')}</div>}
+    <Button variant="primary" disabled={!done || collides} onClick={() => onSubmit(local)}>{t('Import')}</Button>
+    <div style={{ height: 8 }} />
+    <Button variant="ghost" onClick={onCancel}>{t('Cancel')}</Button>
+  </div>
+}
 // Three ways out when the day already has a workout. Replacing with several on that day means
 // picking which one; the rest of the day is left alone. A workout with photos or videos says
-// they come along.
-function SameDayChoice({ iso, existing, onReplace, onAdd, close }) {
+// they come along. `label` names which reviewed session the question is for (Log all); without
+// it the prompt reads exactly as the single-session one does.
+function SameDayChoice({ iso, existing, onReplace, onAdd, close, label }) {
   return <div style={{ textAlign: 'center', padding: '4px 0' }}>
+    {label && <div className="muted small" style={{ marginBottom: 4 }}>{label}</div>}
     <h3 style={{ marginBottom: 8 }}>{fmtDate(iso, true)}</h3>
     <div className="muted" style={{ marginBottom: 18, lineHeight: 1.5 }}>{t('There is already a workout on that day.')}</div>
     {existing.map(w => {
@@ -4816,6 +5340,63 @@ function SameDayChoice({ iso, existing, onReplace, onAdd, close }) {
     <button className="btn primary" onClick={onAdd}>{t('Add as second workout')}</button>
     <div style={{ height: 8 }} />
     <Button variant="ghost" className="dim" onClick={close}>{t('Cancel')}</Button>
+  </div>
+}
+// The pure save reports failures in English (lib/log-text-sessions.js); the summary shows
+// them in the language on screen. Only what the UI can reach is mapped; anything else falls
+// back to the raw reason so nothing is ever blank.
+const logTextReason = reason => {
+  if (reason === 'Cannot log a session with no understood exercises') return t('Nothing understood yet.')
+  if (reason === 'Cannot log a session with no day') return t('Pick a day up to today')
+  return reason || ''
+}
+// The report after Log all saved every reviewed session: how many landed, and what
+// happened by kind (new, replaced, unchanged and skipped workouts, plus anything that
+// failed with its reason), with the failed ones retryable. `results` is one entry per
+// session in order; `total` is how many were reviewed. `onRetry` tries the failed ones
+// again, `onDone` closes the report.
+function LogTextSummary({ results, total, onRetry, onDone }) {
+  const list = Array.isArray(results) ? results : []
+  const saved = list.filter(r => r && r.status === 'saved').length
+  const failed = list.filter(r => r && r.status === 'failed')
+  const fresh = list.filter(r => r && r.status === 'saved' && r.kind === 'new')
+  const replaced = list.filter(r => r && r.status === 'saved' && r.kind === 'replaced')
+  const unchanged = list.filter(r => r && r.status === 'saved' && r.kind !== 'new' && r.kind !== 'replaced')
+  const skipped = list.filter(r => r && r.status === 'skipped')
+  const nameOf = r => t('Workout {0} of {1}', (r.index != null ? r.index : 0) + 1, total)
+  return <div data-log-all-summary style={{ padding: '4px 0' }}>
+    <h3 style={{ marginBottom: 8 }}>{t('Workouts logged')}</h3>
+    <div className="muted" style={{ marginBottom: 12 }}>{t('Saved {0} of {1}', saved, total)}</div>
+    {failed.length > 0 && <div style={{ marginBottom: 12 }}>
+      {failed.map(r => <div key={r.index} className="small ltx-out" data-log-all-failed style={{ marginBottom: 4 }}>
+        {nameOf(r)}: {logTextReason(r.reason)}
+      </div>)}
+    </div>}
+    {fresh.length > 0 && <div style={{ marginBottom: 12 }}>
+      {fresh.map(r => <div key={r.index} className="small" data-log-all-new style={{ marginBottom: 4 }}>
+        {nameOf(r)}: {t('New workout')}
+      </div>)}
+    </div>}
+    {replaced.length > 0 && <div style={{ marginBottom: 12 }}>
+      {replaced.map(r => <div key={r.index} className="small" data-log-all-replaced style={{ marginBottom: 4 }}>
+        {nameOf(r)}: {t('Replaced')}
+      </div>)}
+    </div>}
+    {unchanged.length > 0 && <div style={{ marginBottom: 12 }}>
+      {unchanged.map(r => <div key={r.index} className="small dim" data-log-all-unchanged style={{ marginBottom: 4 }}>
+        {nameOf(r)}: {t('Unchanged')}
+      </div>)}
+    </div>}
+    {skipped.length > 0 && <div style={{ marginBottom: 12 }}>
+      {skipped.map(r => <div key={r.index} className="small dim" data-log-all-skipped style={{ marginBottom: 4 }}>
+        {nameOf(r)}: {t('Skipped')}
+      </div>)}
+    </div>}
+    {failed.length > 0 && <>
+      <Button variant="primary" onClick={onRetry}>{t('Try again')}</Button>
+      <div style={{ height: 8 }} />
+    </>}
+    <Button variant={failed.length > 0 ? 'ghost' : 'primary'} onClick={onDone}>{t('Done')}</Button>
   </div>
 }
 // History's button hands this its click event; only a day from the plan counts as `initial`.

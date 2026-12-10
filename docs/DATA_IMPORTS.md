@@ -199,9 +199,9 @@ usually works already, see [your own CSV](#your-own-csv).
 
 ## A workout written down as text
 
-For one session logged after the fact, or moved over from a notes app: **History → Log a past
-workout**, pick the day, start and length, then **Log from text** and paste or type it, one exercise
-per line:
+For a session logged after the fact, or several at once, or moved over from a notes app:
+**History → Log a past workout**, pick the day, start and length, then **Log from text** and paste or
+type it, one exercise per line:
 
 ```
 Squat 140x5x3
@@ -215,6 +215,11 @@ Under the text, every line shows what it was read as: the exercise and its sets,
 out. A name that matches no exercise, or more than one, can be given one from the exercise picker;
 otherwise that line is left out. Nothing is saved yet: **Continue** opens the session on the usual
 workout screen with every set ticked, and **Finish** saves it like any past workout.
+
+A text can hold several sessions: a second dated heading starts another one, and each is reviewed
+on its own tab with its own day. **Log all workouts** then saves them all in one submission, asking
+about each day that already holds a workout and reporting what was saved, what failed and what was
+skipped. A session that failed can be tried again without writing the others twice.
 
 - **Names** match your own exercises, the other names you gave an exercise, every exercise's name as
   the app shows it (in your language too), then the same match the importers use ("Squat" is the

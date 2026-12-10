@@ -4,7 +4,7 @@ import { workoutText } from './workout-text.js'
 import { convertExact, EXACT_STORE } from './units.js'
 import { EXIDX } from './exercises.js'
 import { _setLangState, exerciseNameFor } from './i18n-core.js'
-import { setsDone } from './history.js'
+import { setsDone, setsFromRows } from './history.js'
 import { setKnownBands } from './bands.js'
 import { fmtDate } from './format.js'
 import de from '../exercise-names/de.js'
@@ -136,6 +136,15 @@ describe('cardio, carries, rest-pause, sides and bands', () => {
   it('a note that ends in a distance or a time stays a note', () => {
     const r = read('Squat 100x5\nfelt easy for 30 min')
     expect(exercises(r)[0].note).toBe('felt easy for 30 min')
+  })
+
+  it('a note that ends in seconds stays a note, keeping the sets around it', () => {
+    const r = read('Squat 100x5\nRest 30 seconds\n* belt on\n100x4')
+    const [squat] = exercises(r)
+    expect(squat.sets).toEqual([{ w: 100, r: 5 }, { w: 100, r: 4 }])
+    expect(squat.note).toBe('Rest 30 seconds\nbelt on')
+    expect(r.items.some(i => i.name === 'Rest')).toBe(false)
+    expect(logTextEntries(profile(), r.items).map(e => e.id)).toEqual(['0043'])
   })
 })
 
@@ -410,5 +419,293 @@ describe('the entries a backfilled session opens with', () => {
     const [curl, bench] = logTextEntries(profile(), r.items)
     expect(curl.note).toBe('narrow')
     expect(curl.sg).toBe(bench.sg)
+  })
+})
+
+describe('the date the text names (A03)', () => {
+  const TODAY = '2026-12-09'
+  afterEach(() => _setLangState('en', {}, null, null))
+
+  it('proposes an explicit ISO date as the workout date', () => {
+    expect(read('2026-09-03\n\nSquat 100x5', profile(), { today: TODAY }))
+      .toMatchObject({ date: '2026-09-03', proposedDate: '2026-09-03', dateConflict: null, dateInFuture: false })
+  })
+
+  it('proposes a localized date, in the language it was copied in', () => {
+    _setLangState('de', {}, null, de, false)
+    const head = fmtDate('2026-09-03', true, true)
+    expect(read(head + '\n\nSquat 100x5', profile(), { today: TODAY }))
+      .toMatchObject({ date: '2026-09-03', proposedDate: '2026-09-03', dateConflict: null })
+  })
+
+  it('proposes nothing when the text names no date', () => {
+    expect(read('Push day\n\nSquat 100x5', profile(), { today: TODAY }))
+      .toMatchObject({ name: 'Push day', date: null, proposedDate: null, dateConflict: null })
+  })
+
+  it('proposes nothing for an invalid date, which stays a name', () => {
+    expect(read('Gym 2026-13-40\n\nSquat 100x5', profile(), { today: TODAY }))
+      .toMatchObject({ name: 'Gym 2026-13-40', date: null, proposedDate: null })
+  })
+
+  it('proposes nothing for a future date, and says it is one', () => {
+    const r = read('2026-09-03\n\nSquat 100x5', profile(), { today: '2026-09-01' })
+    expect(r.date).toBe('2026-09-03')
+    expect(r.dateInFuture).toBe(true)
+    expect(r.proposedDate).toBeNull()
+  })
+
+  it('proposes nothing when the text names two different days', () => {
+    const r = read('Push · ' + fmtDate('2026-09-03', true, true) + '\n' + fmtDate('2026-09-05', true, true) + '\n\nSquat 100x5', profile(), { today: TODAY })
+    expect(r.date).toBe('2026-09-03')
+    expect(r.dateConflict).toEqual(['2026-09-03', '2026-09-05'])
+    expect(r.proposedDate).toBeNull()
+    // the lines themselves read as before: a name, then a date
+    expect(r.items.slice(0, 2).map(i => i.kind)).toEqual(['name', 'date'])
+  })
+
+  it('reads localized dates on daylight-saving boundaries as the day they name', () => {
+    // the EU spring forward and fall back in 2026, read in German
+    _setLangState('de', {}, null, de, false)
+    for (const iso of ['2026-03-29', '2026-10-25']) {
+      const r = read(fmtDate(iso, true, true) + '\n\nSquat 100x5', profile(), { today: '2026-12-31' })
+      expect(r.date, iso).toBe(iso)
+      expect(r.proposedDate, iso).toBe(iso)
+    }
+    // the US spring forward and fall back, read in English
+    _setLangState('en', {}, null, null)
+    for (const iso of ['2026-03-08', '2026-11-01']) {
+      const r = read(fmtDate(iso, true, true) + '\n\nSquat 100x5', profile(), { today: '2026-12-31' })
+      expect(r.date, iso).toBe(iso)
+      expect(r.proposedDate, iso).toBe(iso)
+    }
+  })
+})
+
+describe('timed holds per side and durations in words (A04)', () => {
+  it('reads "Side plank, 30 seconds per side"', () => {
+    const [plank] = exercises(read('Side plank, 30 seconds per side'))
+    expect(plank).toMatchObject({ id: '0715', mode: 'time', side: true, sets: [{ sec: 30, w: 0 }] })
+  })
+
+  it('reads "Single-leg balance, 45 seconds each side"', () => {
+    // the name is several exercises: the person picked one, the duration reads on it
+    const [bal] = exercises(read('Single-leg balance, 45 seconds each side', profile(), { picks: { 0: '5975' } }))
+    expect(bal).toMatchObject({ id: '5975', mode: 'time', side: true, sets: [{ sec: 45, w: 0 }] })
+  })
+
+  it('reads "Isometric hold, 3 sets of 20 seconds"', () => {
+    const [hold] = exercises(read('Isometric hold, 3 sets of 20 seconds', profile(), { picks: { 0: '9325' } }))
+    expect(hold).toMatchObject({ id: '9325', mode: 'time', sets: [{ sec: 20, w: 0 }, { sec: 20, w: 0 }, { sec: 20, w: 0 }] })
+    expect(hold.side).toBeUndefined()
+  })
+
+  it('reads a clock hold per side in every supported side writing', () => {
+    for (const mark of ['per side', 'each side', '/side']) {
+      const [plank] = exercises(read(`Side plank 0:30 ${mark}`))
+      expect(plank, mark).toMatchObject({ id: '0715', mode: 'time', side: true, sets: [{ sec: 30, w: 0 }] })
+    }
+    // with a load, as Copy as text writes it
+    const [loaded] = exercises(read('Side plank 1:00 · 10 per side'))
+    expect(loaded).toMatchObject({ mode: 'time', side: true, sets: [{ sec: 60, w: 10 }] })
+  })
+
+  it('reads each side on its own ("L 0:30 · R 0:45")', () => {
+    const [plank] = exercises(read('Side plank L 0:30 · R 0:45'))
+    expect(plank).toMatchObject({ mode: 'time', side: true })
+    expect(plank.sets).toEqual([{ sec: 30, w: 0, side: 'L' }, { sec: 45, w: 0, side: 'R' }])
+  })
+
+  it('opens per-side holds as left and right rows, the way the session stores them', () => {
+    const r = read('Side plank, 30 seconds per side\nSide plank L 0:30 · R 0:45')
+    const [marked, split] = logTextEntries(profile(), r.items)
+    expect(marked.target.side).toBe(true)
+    expect(marked.sets).toEqual([
+      { sec: 30, w: 0, done: true, side: 'L' }, { sec: 30, w: 0, done: true, side: 'R' },
+    ])
+    // sides written out keep their own durations
+    expect(split.target.side).toBe(true)
+    expect(split.sets).toEqual([
+      { sec: 30, w: 0, done: true, side: 'L' }, { sec: 45, w: 0, done: true, side: 'R' },
+    ])
+  })
+
+  it('Copy as text of per-side holds still reads back as holds', () => {
+    const S = profile()
+    const nameOf = e => exerciseNameFor(EXIDX[e.id])
+    const w = {
+      id: 'w1', d: '2026-09-03', start: 0, end: 60 * 60000, name: 'Core', vol: 0,
+      entries: [{ id: '0715', target: { id: '0715', mode: 'time', side: true }, sets: [
+        { sec: 30, w: 0, done: true, side: 'L' }, { sec: 30, w: 0, done: true, side: 'R' },
+      ] }],
+    }
+    const [plank] = exercises(read(workoutText(w, { unit: 'kg', nameOf, state: S }), S))
+    expect(plank).toMatchObject({ id: '0715', mode: 'time', sets: [{ sec: 30, w: 0 }, { sec: 30, w: 0 }] })
+  })
+})
+
+describe('a band that is not one of yours, named (A04)', () => {
+  const banded = () => profile({ bands: [{ id: 'b-red', name: 'Red', color: '#eb5757' }] })
+
+  it('names the unfamiliar band instead of only saying the line was not understood', () => {
+    const [item] = read('Band pull-apart 15 × Purple', banded()).items
+    expect(item).toMatchObject({ kind: 'unknown', bandNames: ['Purple'] })
+    expect(item).not.toHaveProperty('bands')
+  })
+
+  it('names only the unfamiliar ones when mixed with yours', () => {
+    const [item] = read('Band pull-apart 15 × Red + Purple', banded()).items
+    expect(item).toMatchObject({ kind: 'unknown', bandNames: ['Purple'] })
+  })
+
+  it('names the band on a loaded set too ("Squat 60×10 + Purple")', () => {
+    const [item] = read('Squat 60×10 + Purple', banded()).items
+    expect(item).toMatchObject({ kind: 'unknown', bandNames: ['Purple'] })
+  })
+
+  it('names the band on a sets line under its exercise', () => {
+    const r = read('Band pull-apart\n15 × Purple', banded())
+    expect(r.items.map(i => i.kind)).toEqual(['nosets', 'unknown'])
+    expect(r.items[1]).toMatchObject({ bandNames: ['Purple'] })
+  })
+
+  it('once added, the unfamiliar band logs with the rest, with no resistance invented', () => {
+    const S = profile({ bands: [...banded().bands, { id: 'b-purple', name: 'Purple', color: '#9b51e0' }] })
+    const [apart] = exercises(read('Band pull-apart 15 × Red + Purple', S))
+    expect(apart.sets).toEqual([{ w: 0, r: 15, bands: ['b-red', 'b-purple'] }])
+    const [entry] = logTextEntries(S, [apart])
+    expect(entry.sets).toEqual([{ w: 0, r: 15, done: true, bands: ['b-red', 'b-purple'] }])
+  })
+
+  it('a note that only looks band-shaped stays a note', () => {
+    const r = read('Squat 100x5\ndid 3 + paused', banded())
+    expect(exercises(r)[0].note).toBe('did 3 + paused')
+  })
+})
+
+describe('several sessions in one text (A05)', () => {
+  const S = profile()
+  const TODAY = '2026-12-31'
+  const nameOf = e => exerciseNameFor(EXIDX[e.id])
+  const wk = (over = {}) => ({
+    id: 'w1', d: '2026-09-03', start: 0, end: 58 * 60000, name: 'Push', vol: 0, note: '',
+    entries: [{ id: '0043', target: { id: '0043', mode: 'reps' }, sets: [{ w: 100, r: 5, done: true }] }],
+    ...over,
+  })
+  const textOf = w => workoutText(w, { unit: 'kg', nameOf, state: S })
+
+  it('a single session reads as one session, as before', () => {
+    const r = read('Push day\n\nSquat 100x5', S)
+    expect(r.sessions).toHaveLength(1)
+    expect(r.sessions[0]).toMatchObject({ name: 'Push day', date: null, note: '' })
+    expect(r.sessions[0].items).toEqual(r.items)
+    expect(r.items.some(i => i.kind === 'later')).toBe(false)
+  })
+
+  it('two sessions on different dates read as two, never merged', () => {
+    const r = read(textOf(wk({ note: 'Felt strong.' })) + '\n\n' + textOf(wk({
+      id: 'w2', d: '2026-09-05', name: 'Pull', note: 'Tired.',
+      entries: [{ id: '0025', target: { id: '0025', mode: 'reps' }, note: 'wide', sets: [{ w: 80, r: 8, done: true }] }],
+    })), S, { today: TODAY })
+    expect(r.sessions).toHaveLength(2)
+    const [push, pull] = r.sessions
+    expect(push).toMatchObject({ name: 'Push', date: '2026-09-03', note: 'Felt strong.', proposedDate: '2026-09-03' })
+    expect(pull).toMatchObject({ name: 'Pull', date: '2026-09-05', note: 'Tired.', proposedDate: '2026-09-05' })
+    expect(push.items.filter(i => i.kind === 'exercise').map(i => i.id)).toEqual(['0043'])
+    expect(pull.items.filter(i => i.kind === 'exercise')).toEqual([expect.objectContaining({ id: '0025', note: 'wide', sets: [{ w: 80, r: 8 }] })])
+    expect(pull.items.map(i => i.kind)).toEqual(['name', 'exercise', 'note'])
+    // the top level stays as before: the first session, plus one later item
+    expect(r.items.filter(i => i.kind === 'later')).toHaveLength(1)
+    expect(exercises(r).map(e => e.id)).toEqual(['0043'])
+  })
+
+  it('two sessions on the same date stay two sessions', () => {
+    const r = read(textOf(wk({ name: 'Morning' })) + '\n\n' + textOf(wk({ id: 'w2', name: 'Evening' })), S)
+    expect(r.sessions).toHaveLength(2)
+    expect(r.sessions.map(s => s.date)).toEqual(['2026-09-03', '2026-09-03'])
+    expect(r.sessions.map(s => s.name)).toEqual(['Morning', 'Evening'])
+  })
+
+  it('two Traindown dates read as two sessions', () => {
+    const r = read('@ 2026-12-01\nSquat: 100 5r\n\n@ 2026-12-03\nBench press: 80 8r')
+    expect(r.sessions).toHaveLength(2)
+    expect(r.sessions[0].items.map(i => i.kind)).toEqual(['skipped', 'exercise'])
+    expect(r.sessions[1].items.map(i => i.kind)).toEqual(['skipped', 'exercise'])
+    expect(r.sessions[1].items[1]).toMatchObject({ id: '0025', sets: [{ w: 80, r: 8 }] })
+  })
+
+  it('a session with nothing understood in it is still its own session', () => {
+    const r = read('2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nblah blah 3x\n???', S, { today: TODAY })
+    expect(r.sessions).toHaveLength(2)
+    expect(r.sessions[0].items.some(i => i.kind === 'exercise')).toBe(true)
+    expect(r.sessions[1]).toMatchObject({ date: '2026-09-05', proposedDate: '2026-09-05' })
+    expect(r.sessions[1].items.some(i => i.kind === 'exercise')).toBe(false)
+    // the good session is intact: nothing lost to the bad one
+    expect(exercises(r).map(e => e.id)).toEqual(['0043'])
+  })
+
+  it('two identical sessions are both kept, never deduped silently', () => {
+    const one = textOf(wk())
+    const r = read(one + '\n\n' + one, S)
+    expect(r.sessions).toHaveLength(2)
+    expect(r.sessions[1].items.map(i => [i.kind, i.id])).toEqual(r.sessions[0].items.map(i => [i.kind, i.id]))
+  })
+
+  it('each session opens its own entries, as one session does', () => {
+    const r = read('2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nBench 80x8', S)
+    expect(logTextEntries(S, r.sessions[0].items).map(e => e.id)).toEqual(['0043'])
+    expect(logTextEntries(S, r.sessions[1].items).map(e => e.id)).toEqual(['0025'])
+  })
+
+  it('an unknown band still starts the session, so the next date opens a new one', () => {
+    const S2 = profile({ bands: [{ id: 'b-red', name: 'Red', color: '#eb5757' }] })
+    const r = read('2026-09-03\nBand pull-apart 15 \u00d7 Purple\n2026-09-05\nSquat 100x5', S2, { today: TODAY })
+    expect(r.sessions).toHaveLength(2)
+    expect(r.sessions[1]).toMatchObject({ date: '2026-09-05', proposedDate: '2026-09-05' })
+    expect(r.sessions[0].items.filter(i => i.kind === 'unknown')).toMatchObject([{ bandNames: ['Purple'] }])
+    expect(logTextEntries(S2, r.sessions[0].items)).toEqual([])
+    expect(logTextEntries(S2, r.sessions[1].items).map(e => e.id)).toEqual(['0043'])
+  })
+})
+
+// Review findings on PR #245: an unfamiliar band must not leave the exercise above it open, and a
+// file's unit declaration belongs to the whole file, not only the session it is written under.
+describe('review fixes', () => {
+  it('ends the exercise above an unknown band, so a later set cannot be logged against it', () => {
+    const S = profile({ bands: [{ id: 'b-red', name: 'Red', color: '#eb5757' }] })
+    const r = read('Squat 100x5\nBand pull-apart 15 \u00d7 Purple\n12 \u00d7 Red', S)
+    const [squat] = exercises(r)
+    expect(squat.sets).toEqual([{ w: 100, r: 5 }])
+  })
+
+  it('keeps the exercise open past a set-only line with an unfamiliar band', () => {
+    const S = profile({ bands: [{ id: 'b-red', name: 'Red', color: '#eb5757' }] })
+    const r = read('Band pull-apart\n15 × Red\n15 × Purple\n* keep elbows straight\n12 × Red', S)
+    const [apart] = exercises(r)
+    expect(exercises(r)).toHaveLength(1)
+    expect(apart.sets).toEqual([{ w: 0, r: 15, bands: ['b-red'] }, { w: 0, r: 12, bands: ['b-red'] }])
+    expect(apart.note).toBe('keep elbows straight')
+    expect(r.items.filter(i => i.kind === 'unknown')).toMatchObject([{ bandNames: ['Purple'] }])
+  })
+
+  it('carries a file\'s "# unit: lbs" into a later session', () => {
+    const r = read('# unit: lbs\n2026-01-05\nSquat 225x5\n2026-01-07\nBench 135x5', profile({ unit: 'kg' }))
+    expect(r.sessions).toHaveLength(2)
+    const first = r.sessions[0].items.filter(i => i.kind === 'exercise')
+    const second = r.sessions[1].items.filter(i => i.kind === 'exercise')
+    expect(first[0].sets[0].w).toBeCloseTo(lb(225), 3)
+    expect(second[0].sets[0].w).toBeCloseTo(lb(135), 3)
+  })
+
+  it('keeps a skipped timed side as an unchecked placeholder, so two sets stay two', () => {
+    const r = read('Side plank L 0:30 · R –, L 0:40 · R –')
+    const [entry] = logTextEntries(profile(), r.items)
+    expect(entry.sets).toEqual([
+      { sec: 30, w: 0, done: true, side: 'L' },
+      { sec: 0, w: 0, done: false, side: 'R' },
+      { sec: 40, w: 0, done: true, side: 'L' },
+      { sec: 0, w: 0, done: false, side: 'R' },
+    ])
+    expect(setsFromRows(entry.target, entry.sets.length)).toBe(2)
   })
 })

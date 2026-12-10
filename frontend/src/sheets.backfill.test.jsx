@@ -247,6 +247,43 @@ describe('log a past workout', () => {
       expect(prs[0].toLowerCase()).toContain('bench')
     })
 
+    // A03: a day written in the text is the day the workout is logged on once the preview
+    // confirms it, and the same-day question is asked about that day, not the picked one.
+    it('logs on the day the text names, once the preview confirms it', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {} } }))
+      fromText('2020-01-02', '2020-03-04\n\nSquat 140x5x3')
+      const A = useStore.getState().S.active
+      expect(A.d).toBe('2020-03-04')
+      expect(new Date(A.start).getHours()).toBe(18)
+      expect(useStore.getState().S.workouts.map(w => w.id)).toEqual(['old'])
+    })
+
+    it('asks about the day the text names when that day already has a workout', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {}, workouts: [{ id: 'other', d: '2020-03-04', start: 1, end: 2, name: 'Other', entries: [], prs: [] }] } }))
+      fromText('2020-01-02', '2020-03-04\n\nSquat 140x5x3')
+      const prompt = mountTopSheet()
+      expect(prompt.textContent).toContain('There is already a workout on that day.')
+      act(() => { button(prompt, 'Add as second workout').click() })
+      expect(useStore.getState().S.active.d).toBe('2020-03-04')
+    })
+
+    // Review finding on PR #245: a day the text names is only known once it is read, so it is
+    // checked before the preview closes; a refused day must not throw away what was pasted.
+    it('keeps the pasted text when the day it names is refused', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {} } }))
+      logPastWorkoutSheet()
+      const host = mountTopSheet()
+      pickDate(host.querySelector('[data-datefield]'), '2020-01-02')
+      act(() => { type(host.querySelector('input[type=time]'), '23:30') })
+      act(() => { button(host, 'Log from text').click() })
+      const sheet = mountTopSheet()
+      typeText(sheet.querySelector('textarea'), '2026-08-26\n\nSquat 100x5')
+      act(() => { button(sheet, 'Continue').click() })
+      expect(useStore.getState().S.active).toBeNull()
+      expect(sheet.querySelector('textarea').value).toContain('Squat 100x5')
+      expect(useUI.getState().sheets.length).toBeGreaterThan(0)
+    })
+
     it('asks about a day that already has a workout first, as Continue does', () => {
       fromText(todayISO(), 'Squat 100x5')
       const prompt = mountTopSheet()
