@@ -4848,13 +4848,25 @@ function LogPastWorkout({ initial, close }) {
       if (sub.saving) return
       if (!Array.isArray(sessions) || !sessions.length) return
       sub.saving = true
-      // The registry sees the parsed sessions first, so a reviewed session that kept its
-      // day matches what was just read; the reviewed sessions then reconcile against that,
-      // with the saved workouts as the replace candidates, unfiltered. The registry the
-      // reconcile returns is the next submission's to reconcile against, so a retry meets
-      // its own ids and writes nothing twice.
-      const seen = reconcileSessions(regCell.current.current, (Array.isArray(parsed) ? parsed : []).map(reconcileSessionOf))
-      const reconciled = reconcileSessions(seen.registry, sessions.map(reconcileSessionOf), { workouts: S().workouts || [] })
+      // The reviewed sessions first reconcile against the identities the last submission
+      // established, with the saved workouts as the replace candidates, unfiltered. When one
+      // of those sessions was saved and is no longer in the text, it was removed or edited:
+      // every session that is not identical to a seen one is then a question for the person
+      // (the review), never a new workout written beside the record it was edited from.
+      // Otherwise, and on the first submission of an import, what was just read is registered
+      // first so a session nobody has seen is imported without asking. The registry the
+      // reconcile returns is the next submission's to reconcile against, so a retry meets its
+      // own ids and writes nothing twice.
+      const previous = regCell.current.current
+      const reviewed = sessions.map(reconcileSessionOf)
+      const workouts = S().workouts || []
+      const against = reconcileSessions(previous, reviewed, { workouts })
+      const savedIds = new Set(Object.values(sub.outcomes).filter(o => o && o.status === 'saved').map(o => o.id))
+      const stillThere = new Set(against.results.filter(r => r.status === 'matched').map(r => r.id))
+      const lostSaved = previous.entries.some(e => savedIds.has(e.id) && !stillThere.has(e.id))
+      const reconciled = previous.entries.length && lostSaved
+        ? against
+        : reconcileSessions(reconcileSessions(previous, (Array.isArray(parsed) ? parsed : []).map(reconcileSessionOf)).registry, reviewed, { workouts })
       regCell.current.current = reconciled.registry
       sub.rows = reconciled.results
       sub.sessions = sessions

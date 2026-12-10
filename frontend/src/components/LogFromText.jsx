@@ -74,12 +74,14 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
   // The whole session is reconciled, so a correction can never move to another session
   // whose days happen to match: different content is a different anchor. While a row is
   // unmatched or ambiguous and has no decision yet, its correction is held, not applied.
-  // The workflow owns the registry (sheets.jsx LogPastWorkout) so the ids survive this
-  // sheet being reopened; on its own the review keeps a registry of its own that lasts
-  // as long as it is open.
+  // The sheet never writes to the workflow's registry (sheets.jsx LogPastWorkout): content
+  // typed here is not an established identity until a submission has reconciled it. It keeps
+  // a registry of its own for the day choices, seeded from the workflow's when it is given
+  // one, so a session already seen keeps its id across this sheet being reopened; on its own
+  // the review keeps a registry that lasts as long as it is open.
   const localCell = useRef(null)
-  if (!localCell.current) localCell.current = { current: createRegistry() }
-  const cell = registryRef || localCell.current
+  if (!localCell.current) localCell.current = { current: registryRef ? registryRef.current : createRegistry() }
+  const cell = localCell.current
   const fullRows = useMemo(() => read.sessions.map(identitySessionOf), [read.sessions])
   const reconciled = useMemo(() => reconcileSessions(cell.current, fullRows), [cell, fullRows])
   useEffect(() => {

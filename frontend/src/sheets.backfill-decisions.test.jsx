@@ -80,8 +80,8 @@ afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) 
 describe('explicit decisions for sessions the core reports', () => {
   // Open review finding: after a partial save, a genuinely new session that reused an
   // exercise from a removed saved session was silently skipped (warned about as an edited
-  // orphan, then never saved). It is imported now: matched on its own content, with no
-  // warning and no silent skip.
+  // orphan, then never saved). A saved session has left the text, so the new session is now a
+  // question for the person; choosing New imports it, with no silent skip.
   it('imports a new session reusing an exercise from a removed saved session, instead of skipping it', () => {
     const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5\n\n2020-01-04\n\nBench 80x8')
     logAll(sheet)
@@ -91,6 +91,14 @@ describe('explicit decisions for sessions the core reports', () => {
     // The saved squat day is gone from the text; a new squat session reuses its exercise.
     typeText(sheet.querySelector('textarea'), '2020-01-05\n\nSquat 110x5\n\n2020-01-04\n\nBench 80x8')
     logAll(sheet)
+    // The saved squat day left the text: the new session is asked about, the untouched one is not.
+    const review = mountTopSheet()
+    const rows = decisionsOf(review)
+    expect(rows).toHaveLength(2)
+    expect(rows[0].querySelectorAll('input[type="radio"]')).not.toHaveLength(0)
+    expect(rows[1].querySelectorAll('input[type="radio"]')).toHaveLength(0)
+    decide(rows[0], 'new')
+    act(() => { importButton(review).click() })
     const summary = mountTopSheet()
     expect(summary.textContent).not.toContain('stay as they are')
     expect(summary.textContent).toContain('Workouts logged')
@@ -519,6 +527,35 @@ describe('a corrected day and identity', () => {
     const summary = mountTopSheet()
     expect(summary.textContent).toContain('Saved 2 of 2')
     expect(saved().map(w => w.d).sort()).toEqual(['2020-01-03', '2020-01-09'])
+  })
+})
+
+describe('a session edited after it was saved', () => {
+  // Codex finding on cc5fb92d3: content registered since the last submission (the preview
+  // registers what is typed, and the submission registered what was read before reconciling)
+  // made an edited session look already seen, so the review was bypassed and a second workout
+  // was written beside the record it was edited from.
+  it('is reviewed, so it can replace the record it was edited from', () => {
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 1 of 2')
+    const savedId = saved()[0].id
+    act(() => { button(first, 'Done').click() })
+    // The saved squat session is edited: another day, other reps. The failed one is untouched.
+    typeText(sheet.querySelector('textarea'), '2020-01-05\n\nSquat 120x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const review = mountTopSheet()
+    const rows = decisionsOf(review)
+    expect(rows).toHaveLength(2)
+    expect(rows[0].querySelectorAll('input[type="radio"]')).not.toHaveLength(0)
+    expect(rows[1].querySelectorAll('input[type="radio"]')).toHaveLength(0)
+    decide(rows[0], 'replace')
+    replacePick(rows[0], savedId)
+    act(() => { importButton(review).click() })
+    const summary = mountTopSheet()
+    expect(summary.textContent).toContain('Saved 1 of 2')
+    expect(saved().map(w => w.d)).toEqual(['2020-01-05'])
   })
 })
 

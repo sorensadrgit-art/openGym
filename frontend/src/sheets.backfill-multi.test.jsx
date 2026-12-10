@@ -46,6 +46,12 @@ const logAll = sheet => {
   expect(btn).toBeTruthy()
   act(() => { btn.click() })
 }
+// The review opened for sessions that need a decision: its rows in order, and choosing New.
+const reviewRows = host => {
+  expect(host.querySelector('[data-log-decisions]')).toBeTruthy()
+  return [...host.querySelectorAll('[data-log-decision]')]
+}
+const decideNew = row => act(() => { row.querySelector('input[type="radio"][value="new"]').click() })
 
 describe('log every session at once', () => {
   beforeEach(() => {
@@ -295,9 +301,9 @@ describe('log every session at once', () => {
     }
   })
 
-  // The orphan warning is gone with the heuristic: removing a saved session and
-  // repairing a failed one imports the repaired session, with no warning and no skip.
-  it('removing a saved session imports a repaired failure, with no warning', () => {
+  // A saved session has left the text, so the repaired failure is a question for the person
+  // rather than a silent import: choosing New imports it, and the removed day stays saved.
+  it('removing a saved session asks about the repaired failure, which is imported as new', () => {
     const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5\n\n2020-01-04\n\nBench 80x8')
     logAll(sheet)
     const first = mountTopSheet()
@@ -306,6 +312,13 @@ describe('log every session at once', () => {
     act(() => { button(first, 'Done').click() })
     typeText(sheet.querySelector('textarea'), '2020-01-03\n\nBench 60x8\n\n2020-01-04\n\nBench 80x8')
     logAll(sheet)
+    const review = mountTopSheet()
+    const rows = reviewRows(review)
+    expect(rows).toHaveLength(2)
+    expect(rows[0].querySelectorAll('input[type="radio"]')).not.toHaveLength(0)
+    expect(rows[1].querySelectorAll('input[type="radio"]')).toHaveLength(0)
+    decideNew(rows[0])
+    act(() => { button(review, 'Import').click() })
     const second = mountTopSheet()
     expect(second.textContent).not.toContain('stay as they are')
     expect(second.textContent).toContain('Workouts logged')
@@ -315,7 +328,7 @@ describe('log every session at once', () => {
     expect(saved.map(w => w.d).sort()).toEqual(['2020-01-02', '2020-01-03', '2020-01-04'])
   })
 
-  it('an edited session moved to an empty day is imported, never silently skipped', () => {
+  it('an edited session moved to an empty day is asked about, then imported as new', () => {
     const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5\n\n2020-01-04\n\nBench 80x8')
     logAll(sheet)
     const first = mountTopSheet()
@@ -325,6 +338,15 @@ describe('log every session at once', () => {
     // The saved squat day is edited and moved to an empty day; the failed session stays failed.
     typeText(sheet.querySelector('textarea'), '2020-01-05\n\nSquat 120x5\n\n2020-01-03\n\nblah blah 100x5\n\n2020-01-04\n\nBench 80x8')
     logAll(sheet)
+    // The saved squat day left the text: the edited session is asked about, never written in silence.
+    const review = mountTopSheet()
+    const rows = reviewRows(review)
+    expect(rows).toHaveLength(3)
+    expect(rows[0].querySelectorAll('input[type="radio"]')).not.toHaveLength(0)
+    expect(rows[1].querySelectorAll('input[type="radio"]')).toHaveLength(0)
+    expect(rows[2].querySelectorAll('input[type="radio"]')).toHaveLength(0)
+    decideNew(rows[0])
+    act(() => { button(review, 'Import').click() })
     const second = mountTopSheet()
     expect(second.textContent).not.toContain('stay as they are')
     expect(second.textContent).toContain('Workouts logged')
