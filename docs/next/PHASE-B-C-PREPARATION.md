@@ -5,6 +5,14 @@ approves anything: every Phase B item starts only after the owner answers its qu
 [OWNER-DECISION-PACKET.md](OWNER-DECISION-PACKET.md). Phase C lists what must exist before its
 acceptance can run.
 
+## A lesson from Phase A that shapes Phase B
+
+The log-from-text reconciliation was rewritten to stop inferring identity and ask instead, because
+two rounds of inference produced four review findings. Any Phase B item that would have to guess
+what a person meant (B09 variants in a shared link, B10 sessions completing a week, B11 records of
+excluded exercises) should prefer an explicit choice or a deterministic rule over a heuristic. If a
+heuristic seems unavoidable, that is the signal to ask the owner which rule they want.
+
 ## Phase B: implementation sequence once a decision is approved
 
 Each entry is the order to work in, the files it touches and what must not change. Read the

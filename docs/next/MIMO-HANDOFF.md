@@ -3,7 +3,7 @@
 Repository: https://github.com/sorensadrgit-art/openGym
 Owner: Soren
 Branch: `mimo/opengym-engineering-continuation`, PR #245 against `main`
-Head at the time of writing: `9f0c4bc2` (a merge of the owner's legal-draft commit and this work)
+Head at the time of writing: `21ad4ea0`
 
 This ledger is the resume point for the next agent. Read it before touching code.
 
@@ -96,6 +96,39 @@ green in CI on ubuntu. No test was weakened to hide them.
   improvement.
 - Docker is not installed here, so C22 remains blocked.
 - The Phase B decisions are unanswered and Phase C needs files, devices and a Coach provider.
+
+## 6a. The reconciliation redesign (2026-12-09)
+
+Two review findings showed that inferring session identity across edits is wrong in both directions:
+a session could inherit another session's date correction, and a genuinely new session could be
+silently skipped. The owner chose to stop inferring and ask.
+
+- `826629de` — `frontend/src/lib/log-text-reconcile.js`: a registry of seen sessions with stable
+  ids. A parsed session is matched automatically only when its whole content is identical to
+  exactly one unclaimed registry entry; everything else is unmatched or ambiguous, carrying the
+  candidate saved workouts. Decisions (new, replace a specific workout, skip), outcomes and a
+  double-write check.
+- `555d5dcb` — the UI: `LogPastWorkout` owns the registry; every unmatched or ambiguous session
+  is reviewed before anything is written, with the existing and the edited workout side by side
+  and what replacement does stated plainly; submission stays disabled until every decision is
+  made; cancelling writes nothing; the summary reports new, replaced, unchanged, skipped and
+  failed. Same-day questions and single-session importing are unchanged.
+- `21ad4ea0` — a merge that keeps this redesign over the parallel fix `1f6d22c3`, while keeping
+  that commit's guard in `log-text-sessions.js` that refuses a replacement whose target workout
+  no longer exists.
+
+Verified on the merged tree: 980 files, 11,273 tests, 0 failed; 25 locales, 6,173 keys in sync;
+source strings clean; Chromium and WebKit both save a two-session first import with no unnecessary
+prompts.
+
+Known limits:
+
+- The reconciliation review was not reached in a browser. On resubmission the same-day question
+  comes first; the review is covered by 20 unit tests rather than by browser evidence.
+- Date choices reconcile on the session's parsed days so that a correction survives edits to sets,
+  load, note, name and picks, while submission identity is whole-content. This is a deliberate
+  trade-off and is the one place where matching still looks at dates.
+- All fourteen review conversations on #245 are resolved.
 
 ## 7. Next executable task
 
