@@ -667,6 +667,36 @@ describe('a session edited after it was saved', () => {
   })
 })
 
+describe('a review that is cancelled', () => {
+  // Codex finding on 9a2ce4370: the registry was advanced before the review was accepted, so
+  // cancelling the review and submitting the same text again treated the edited session as
+  // already seen and imported another workout without offering to replace the original.
+  it('asks again when the same text is submitted after the review was cancelled', () => {
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 1 of 2')
+    act(() => { button(first, 'Done').click() })
+    // The saved squat session is edited to another day; the failed session stays failed.
+    typeText(sheet.querySelector('textarea'), '2020-01-05\n\nSquat 120x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const review = mountTopSheet()
+    expect(review.querySelector('[data-log-decisions]')).toBeTruthy()
+    act(() => { button(review, 'Cancel').click() })
+    expect(saved().map(w => w.d)).toEqual(['2020-01-02'])
+    // Nothing was decided, so the same text asks again rather than importing in silence.
+    logAll(sheet)
+    const again = mountTopSheet()
+    const rows = decisionsOf(again)
+    expect(rows[0].querySelectorAll('input[type="radio"]')).not.toHaveLength(0)
+    decide(rows[0], 'skip')
+    act(() => { importButton(again).click() })
+    const summary = mountTopSheet()
+    expect(summary.textContent).toContain('Saved 0 of 2')
+    expect(saved().map(w => w.d)).toEqual(['2020-01-02'])
+  })
+})
+
 describe('sequencing: nothing before every decision, same-day after', () => {
   it('writes nothing while any decision is unresolved', () => {
     const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-02\n\nSquat 100x5')

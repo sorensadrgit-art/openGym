@@ -4757,7 +4757,7 @@ function LogPastWorkout({ initial, close }) {
   const regCell = useRef(null)
   if (!regCell.current) regCell.current = { current: createRegistry() }
   const subRef = useRef(null)
-  if (!subRef.current) subRef.current = { decisions: {}, outcomes: {}, sameDay: {}, corrections: {}, saving: false, rows: null, sessions: null, finals: null, decisionFor: {}, outcomeFor: {}, sameDayFor: {}, revisedFor: {}, revisedSaved: {} }
+  if (!subRef.current) subRef.current = { decisions: {}, outcomes: {}, sameDay: {}, corrections: {}, saving: false, rows: null, sessions: null, finals: null, decisionFor: {}, outcomeFor: {}, sameDayFor: {}, revisedFor: {}, revisedSaved: {}, pendingRegistry: null }
   const today = todayISO()
   const options = [
     { value: '', label: t('Freestyle') },
@@ -4895,7 +4895,10 @@ function LogPastWorkout({ initial, close }) {
       const reconciled = previous.entries.length && lostSaved
         ? against
         : reconcileSessions(reconcileSessions(previous, (Array.isArray(parsed) ? parsed : []).map(reconcileSessionOf)).registry, reviewed, { workouts })
-      regCell.current.current = reconciled.registry
+      // The registry this submission would establish is held back until it commits: a review
+      // or a same-day question that is cancelled leaves the identities as they were, so the
+      // same text asks again instead of importing in silence.
+      sub.pendingRegistry = reconciled.registry
       sub.rows = reconciled.results
       sub.sessions = sessions
       sub.finals = null
@@ -4998,7 +5001,7 @@ function LogPastWorkout({ initial, close }) {
         }
         c()
         proceed()
-      }} onCancel={() => { c(); sub.saving = false }} />, { kind: 'center', locked: true })
+      }} onCancel={() => { c(); sub.saving = false; sub.pendingRegistry = null }} />, { kind: 'center', locked: true })
     }
     const askSameDay = (need, pos, closeText, claimed) => {
       if (pos >= need.length) {
@@ -5018,9 +5021,11 @@ function LogPastWorkout({ initial, close }) {
       const existing = onDay.filter(w => !claimed.has(w.id))
       ui().openSheet(c => <SameDayChoice iso={iso} existing={existing} label={labelOf(i, sub.rows.length)} close={() => {
         // Cancelling before the commit writes nothing at all: no workout, no replaced
-        // workout, no session target consumed, no rotation moved. The pasted text stays.
+        // workout, no session target consumed, no rotation moved. The pasted text stays, and
+        // no identity is established.
         c()
         sub.saving = false
+        sub.pendingRegistry = null
       }} onReplace={id => {
         c()
         sub.sameDay[key] = id
@@ -5090,6 +5095,9 @@ function LogPastWorkout({ initial, close }) {
             return
           }
         }
+        // Every question was answered and nothing stands in the way: the identities this
+        // submission established count from here.
+        regCell.current.current = sub.pendingRegistry || regCell.current.current
         const order = []
         const payloads = []
         for (let i = 0; i < rows.length; i++) {
