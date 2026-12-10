@@ -530,6 +530,114 @@ describe('a corrected day and identity', () => {
   })
 })
 
+describe('a saved session whose day is corrected afterwards', () => {
+  // Codex finding on 8a6d43cee: after a partial save, correcting a saved session's day in the
+  // retained preview was silently ignored on resubmission. Identity and the saved outcome were
+  // unchanged, so the row was reported as already saved and the correction was dropped.
+  it('is asked about, not reported as already saved', async () => {
+    const { pickDate: pick } = await import('./components/DateField.test-util.js')
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 1 of 2')
+    const savedId = saved()[0].id
+    act(() => { button(first, 'Done').click() })
+    // The failed session is repaired, and the saved squat day is corrected to January 9.
+    typeText(sheet.querySelector('textarea'), '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nBench 80x8')
+    expect(pick(sheet.querySelector('[data-log-text-date] [data-datefield]'), '2020-01-09')).toBe(true)
+    logAll(sheet)
+    // The saved workout no longer satisfies the revised submission: the person decides.
+    const review = mountTopSheet()
+    const rows = decisionsOf(review)
+    expect(rows).toHaveLength(2)
+    expect(rows[0].querySelectorAll('input[type="radio"]')).not.toHaveLength(0)
+    expect(rows[1].querySelectorAll('input[type="radio"]')).toHaveLength(0)
+    decide(rows[0], 'replace')
+    replacePick(rows[0], savedId)
+    act(() => { importButton(review).click() })
+    const summary = mountTopSheet()
+    expect(summary.textContent).toContain('Saved 2 of 2')
+    expect(saved().map(w => w.d).sort()).toEqual(['2020-01-03', '2020-01-09'])
+  })
+
+  it('can be imported as another workout, and is not asked again afterwards', async () => {
+    const { pickDate: pick } = await import('./components/DateField.test-util.js')
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 1 of 2')
+    act(() => { button(first, 'Done').click() })
+    // The failed session stays failed, so the sheet stays open for a second submission.
+    expect(pick(sheet.querySelector('[data-log-text-date] [data-datefield]'), '2020-01-09')).toBe(true)
+    logAll(sheet)
+    const review = mountTopSheet()
+    decide(decisionsOf(review)[0], 'new')
+    act(() => { importButton(review).click() })
+    const summary = mountTopSheet()
+    expect(summary.textContent).toContain('Saved 1 of 2')
+    // The old workout stays, and the corrected day is a second one.
+    expect(saved().map(w => w.d).sort()).toEqual(['2020-01-02', '2020-01-09'])
+    act(() => { button(summary, 'Done').click() })
+    logAll(sheet)
+    // Nothing changed since: no question, nothing written twice.
+    const again = mountTopSheet()
+    expect(again.textContent).toContain('Workouts logged')
+    expect(again.textContent).toContain('Saved 1 of 2')
+    expect(saved().map(w => w.d).sort()).toEqual(['2020-01-02', '2020-01-09'])
+  })
+
+  it('is asked again when its day is corrected a second time', async () => {
+    const { pickDate: pick } = await import('./components/DateField.test-util.js')
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 1 of 2')
+    act(() => { button(first, 'Done').click() })
+    expect(pick(sheet.querySelector('[data-log-text-date] [data-datefield]'), '2020-01-09')).toBe(true)
+    logAll(sheet)
+    const review = mountTopSheet()
+    decide(decisionsOf(review)[0], 'new')
+    act(() => { importButton(review).click() })
+    const summary = mountTopSheet()
+    expect(summary.textContent).toContain('Saved 1 of 2')
+    act(() => { button(summary, 'Done').click() })
+    // A second correction: the answer was for January 9, not for this.
+    expect(pick(sheet.querySelector('[data-log-text-date] [data-datefield]'), '2020-01-12')).toBe(true)
+    logAll(sheet)
+    const second = mountTopSheet()
+    decide(decisionsOf(second)[0], 'skip')
+    act(() => { importButton(second).click() })
+    const last = mountTopSheet()
+    expect(last.textContent).toContain('Saved 0 of 2')
+    expect(saved().map(w => w.d).sort()).toEqual(['2020-01-02', '2020-01-09'])
+  })
+
+  it('can be left as it is, and is not asked again afterwards', async () => {
+    const { pickDate: pick } = await import('./components/DateField.test-util.js')
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 1 of 2')
+    act(() => { button(first, 'Done').click() })
+    expect(pick(sheet.querySelector('[data-log-text-date] [data-datefield]'), '2020-01-09')).toBe(true)
+    logAll(sheet)
+    const review = mountTopSheet()
+    decide(decisionsOf(review)[0], 'skip')
+    act(() => { importButton(review).click() })
+    const summary = mountTopSheet()
+    expect(summary.textContent).toContain('Saved 0 of 2')
+    expect(summary.textContent).toContain('Skipped')
+    expect(saved().map(w => w.d)).toEqual(['2020-01-02'])
+    act(() => { button(summary, 'Done').click() })
+    logAll(sheet)
+    // The answer stands for the corrected submission: no question, nothing written.
+    const again = mountTopSheet()
+    expect(again.textContent).toContain('Workouts logged')
+    expect(again.textContent).toContain('Saved 0 of 2')
+    expect(saved().map(w => w.d)).toEqual(['2020-01-02'])
+  })
+})
+
 describe('a session edited after it was saved', () => {
   // Codex finding on cc5fb92d3: content registered since the last submission (the preview
   // registers what is typed, and the submission registered what was read before reconciling)
