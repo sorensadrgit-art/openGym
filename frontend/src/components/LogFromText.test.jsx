@@ -443,7 +443,9 @@ describe('date corrections bound to identity, not to parsed days', () => {
     type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nBench 80x9')
     expect(host.querySelector('[data-log-text-date]').textContent).toContain(fmtDate('2026-09-04', true, true))
     act(() => { button('Log all workouts').click() })
-    expect(onContinueAll.mock.calls[0][0][0].iso).toBe('2026-09-04')
+    // The correction is kept, held against the session's identity (the text day).
+    expect(onContinueAll.mock.calls[0][0][0].iso).toBe('2026-09-03')
+    expect(onContinueAll.mock.calls[0][0][0].heldIso).toBe('2026-09-04')
   })
 
   it('never moves a correction when another session’s days come to match', async () => {

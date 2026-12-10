@@ -499,6 +499,29 @@ describe('the summary and the single session', () => {
   })
 })
 
+describe('a corrected day and identity', () => {
+  // Codex finding: a session saved with a corrected day lost its identity when another session
+  // was repaired, because the preview sent the corrected day as `iso` once the row was matched
+  // and the parsed day while it was not. Identity must not depend on whether the correction is
+  // held or applied.
+  it('a saved session with a corrected day is not imported again when another session is repaired', async () => {
+    const { pickDate: pick } = await import('./components/DateField.test-util.js')
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5')
+    expect(pick(sheet.querySelector('[data-log-text-date] [data-datefield]'), '2020-01-09')).toBe(true)
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 1 of 2')
+    expect(saved().map(w => w.d)).toEqual(['2020-01-09'])
+    act(() => { button(first, 'Done').click() })
+    // Only the failed session is repaired; the corrected one is untouched.
+    typeText(sheet.querySelector('textarea'), '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nBench 80x8')
+    logAll(sheet)
+    const summary = mountTopSheet()
+    expect(summary.textContent).toContain('Saved 2 of 2')
+    expect(saved().map(w => w.d).sort()).toEqual(['2020-01-03', '2020-01-09'])
+  })
+})
+
 describe('sequencing: nothing before every decision, same-day after', () => {
   it('writes nothing while any decision is unresolved', () => {
     const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-02\n\nSquat 100x5')

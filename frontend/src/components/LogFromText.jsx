@@ -106,13 +106,14 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
     items: shownItems, sessions: read.sessions, sessionIndex: safeSel, dateChoice, chosenDate,
   }
 
-  // Every session's day for Log all (A05 continuation): a matched session's own
-  // confirmed text day, otherwise the day picked in the sheet behind it. A row that is
-  // unmatched or ambiguous has no decision yet, so its correction is held, not applied:
-  // its day stays the text day and the held day rides along as `heldIso` for the
-  // workflow to resolve after the decisions (sheets.jsx LogPastWorkout). A tab never
-  // opened keeps the default its chooser would show. Each session's items pass through
-  // untouched, never merged.
+  // Every session for Log all (A05 continuation): its identity is the session as the text
+  // reads it (the text day, or the day picked in the sheet behind it when the text names
+  // none), and a corrected day rides along as `heldIso` for the workflow to resolve after
+  // the decisions (sheets.jsx LogPastWorkout). Identity never depends on whether a correction
+  // is held or applied: a session saved with a corrected day used to lose its identity on the
+  // next submission, because the corrected day was sent as `iso` once its row was matched.
+  // A tab never opened keeps the default its chooser would show. Each session's items pass
+  // through untouched, never merged.
   const sessionsForAll = () => read.sessions.map((s, k) => {
     const p = s.proposedDate || null
     const ui = choiceFor(k)
@@ -120,8 +121,6 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
     const heldChoice = p ? (ui.choice || 'text') : (f ? 'text' : 'picked')
     const heldChosen = heldChoice === 'text' ? (f || p || null) : null
     const heldIso = heldChosen || pickedDate || null
-    const row = reconciled.results[k]
-    if (row && row.status === 'matched') return { iso: heldIso, heldIso: null, name: s.name, note: s.note, items: s.items }
     const plain = p || pickedDate || null
     return { iso: plain, heldIso: heldIso !== plain ? heldIso : null, name: s.name, note: s.note, items: s.items }
   })
