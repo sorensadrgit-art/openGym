@@ -159,7 +159,7 @@ present. The unhandled error did not reproduce in a local full run: the pull req
 
 ## 6c. The Codex findings that followed cc5fb92d3 (2026-12-10)
 
-Codex reviewed `cc5fb92d3` and then each fix. Five findings, each fixed with a test that failed
+Codex reviewed `cc5fb92d3` and then each fix. Six findings, each fixed with a test that failed
 first, each conversation answered and resolved.
 
 | Commit | Finding | Fix |
@@ -169,13 +169,14 @@ first, each conversation answered and resolved.
 | `d865d21aa` | Correcting a saved session's day after a partial save was silently ignored | A saved row whose resolved day changed is asked about (replace, import as another, or leave), and counts as settled again only once saved on the day it resolves to |
 | `182459312` | Cancelling the review still established the edited session's identity | The registry a submission would establish is held back until it commits; a cancelled review or same-day question leaves it as it was |
 | `b3e147aec` | The review's comparison showed the text's day, not the corrected one | The workflow passes the resolved days into the review, which shows them in the heading and the comparison |
+| `e36724d44` | A saved outcome outlived the workout it named, so a restored session was silently skipped | A row whose saved outcome names a workout that no longer exists is asked about, like a revised one |
 
 `9a2ce4370` changes behaviour the earlier tests pinned: when a saved session is no longer in the
 text (removed or edited), every session that is not identical to a seen one goes through the
 review. New sessions and repaired failures still import without asking when no saved session has
 left the text. The owner chose that rule over asking on every resubmission.
 
-Verified on `b3e147aec` with `core.autocrlf=false` and Git Bash on `PATH`: 981 files, 11,293
+Verified on `e36724d44` with `core.autocrlf=false` and Git Bash on `PATH`: 981 files, 11,295
 tests, 0 failed; `npm run build` exit 0; 25 locales, 6,174 keys in sync; 4,913 source strings
 present. One local full run on this tree also showed a timing failure in an unrelated file
 (`views/Trainer.test.jsx`, once with an unhandled rejection); it passes alone and did not recur.
