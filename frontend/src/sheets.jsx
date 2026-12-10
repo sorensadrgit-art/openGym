@@ -4757,7 +4757,7 @@ function LogPastWorkout({ initial, close }) {
   const regCell = useRef(null)
   if (!regCell.current) regCell.current = { current: createRegistry() }
   const subRef = useRef(null)
-  if (!subRef.current) subRef.current = { decisions: {}, outcomes: {}, sameDay: {}, corrections: {}, saving: false, rows: null, sessions: null, finals: null, decisionFor: {}, outcomeFor: {}, sameDayFor: {}, revisedFor: {}, revisedSaved: {}, pendingRegistry: null }
+  if (!subRef.current) subRef.current = { decisions: {}, outcomes: {}, sameDay: {}, corrections: {}, saving: false, rows: null, sessions: null, finals: null, decisionFor: {}, outcomeFor: {}, sameDayFor: {}, stateFor: {}, revisedSaved: {}, pendingRegistry: null }
   const today = todayISO()
   const options = [
     { value: '', label: t('Freestyle') },
@@ -4811,15 +4811,14 @@ function LogPastWorkout({ initial, close }) {
       return r && kept[key] && sameSessionContent(kept[key], r.session) ? r : null
     }
     // A decision counts only in the state it was made in: one made before a saved session's day
-    // was corrected does not answer the corrected submission, and one made for a corrected day
-    // does not answer a further correction. The state is the corrected day itself, or nothing
-    // for a row that is not revised.
+    // was corrected does not answer the corrected submission, one made for a corrected day does
+    // not answer a further correction, and one made while the workout its outcome named was
+    // there does not answer a submission where it is gone.
+    const stateOf = r => (r.obsolete ? 'gone' : r.revised ? finalIsoOf(r.index) : null)
     const decisionOf = key => {
       const r = storedFor(sub.decisionFor, key)
       if (!r) return undefined
-      const made = sub.revisedFor[key] || null
-      const now = r.revised ? finalIsoOf(r.index) : null
-      return made === now ? sub.decisions[key] : undefined
+      return (sub.stateFor[key] || null) === stateOf(r) ? sub.decisions[key] : undefined
     }
     const outcomeOf = key => (storedFor(sub.outcomeFor, key) ? sub.outcomes[key] : undefined)
     const sameDayOf = key => (storedFor(sub.sameDayFor, key) ? sub.sameDay[key] : undefined)
@@ -4848,22 +4847,24 @@ function LogPastWorkout({ initial, close }) {
       return finals
     }
     const finalIsoOf = i => (sub.finals && sub.finals[i] != null ? sub.finals[i] : (sub.sessions[i] && sub.sessions[i].iso) || null)
-    // A session that was saved and whose resolved day has changed since is not the same
-    // submission: the saved workout no longer satisfies it. It is asked about (replace the saved
-    // workout, import it as another, or leave it) instead of being reported as already saved
-    // with the correction dropped.
-    const markRevised = () => {
+    // Two ways a saved row is no longer the submission that was saved. Its resolved day has
+    // changed since (revised), or the workout its outcome named is gone (obsolete, after a
+    // replacement or a deletion). Either way it is asked about (replace a saved workout, import
+    // it as another, or leave it) instead of being reported as already saved.
+    const markRows = () => {
       for (let i = 0; i < sub.rows.length; i++) {
         const r = sub.rows[i]
         const saved = r.id != null ? (S().workouts || []).find(w => w.id === r.id) : null
         r.revised = !!saved && finalIsoOf(i) !== saved.d
+        const outcome = outcomeOf(r.key)
+        r.obsolete = !!outcome && outcome.status === 'saved' && !(S().workouts || []).some(w => w.id === outcome.id)
       }
     }
     // Whether a row is already saved as it now stands: a revised row is not, until it has been
-    // saved again on the day it is now resolved to.
+    // saved again on the day it is now resolved to; an obsolete one never is.
     const settled = (r, i) => {
       const outcome = outcomeOf(r.key)
-      if (!outcome || outcome.status !== 'saved') return false
+      if (!outcome || outcome.status !== 'saved' || r.obsolete) return false
       return !r.revised || sub.revisedSaved[r.key] === finalIsoOf(i)
     }
     // One submission of every reviewed session, in order: parse, establish identity,
@@ -4905,14 +4906,14 @@ function LogPastWorkout({ initial, close }) {
       // The days resolve before the review as well, so a saved session whose day was corrected
       // since is known; proceed resolves them again once every decision is made.
       resolveDays()
-      markRevised()
+      markRows()
       const proceed = () => {
         const rows = sub.rows
         const n = rows.length
         // Date corrections resolve here, after every decision and before anything else:
         // the held days the preview kept back, now bound to their anchors.
         resolveDays()
-        markRevised()
+        markRows()
         // Sessions already saved stay saved without another question. A row skipped by an
         // explicit decision stays skipped; only a session with no outcome is asked again.
         const writes = []
@@ -4921,7 +4922,7 @@ function LogPastWorkout({ initial, close }) {
           if (settled(rows[i], i)) continue
           const decision = decisionOf(key)
           if (decision && decision.action === 'skip') continue
-          if (!rows[i].revised && rows[i].id != null && (S().workouts || []).some(w => w.id === rows[i].id)) {
+          if (!rows[i].revised && !rows[i].obsolete && rows[i].id != null && (S().workouts || []).some(w => w.id === rows[i].id)) {
             sub.outcomes = markSaved(sub.outcomes, key, rows[i].id)
             sub.outcomeFor[key] = rows[i].session
             continue
@@ -4974,7 +4975,7 @@ function LogPastWorkout({ initial, close }) {
       // A decision carried from an earlier attempt still counts; anything else the core
       // reports is asked now, and cancelling writes nothing. The days validate later, at
       // the commit, once corrections resolved what the preview held back.
-      const asking = sub.rows.some(r => (r.status === 'unmatched' || r.status === 'ambiguous' || r.revised) && !decisionOf(r.key))
+      const asking = sub.rows.some(r => (r.status === 'unmatched' || r.status === 'ambiguous' || r.revised || r.obsolete) && !decisionOf(r.key))
       if (!asking) {
         proceed()
         return
@@ -4990,7 +4991,7 @@ function LogPastWorkout({ initial, close }) {
             if (decided[r.key]) {
               next = recordDecision(next, r.key, decided[r.key])
               sub.decisionFor[r.key] = r.session
-              sub.revisedFor[r.key] = r.revised ? finalIsoOf(r.index) : null
+              sub.stateFor[r.key] = stateOf(r)
             }
           }
           sub.decisions = next
@@ -5048,7 +5049,7 @@ function LogPastWorkout({ initial, close }) {
         // resolved day valid on its own. Any failure stops the whole commit and writes
         // nothing: no workout, no replaced workout, no target consumed, no rotation moved.
         if (!onlyFailed) {
-          const missing = rows.some(r => (r.status === 'unmatched' || r.status === 'ambiguous' || r.revised) && !decisionOf(r.key))
+          const missing = rows.some(r => (r.status === 'unmatched' || r.status === 'ambiguous' || r.revised || r.obsolete) && !decisionOf(r.key))
           if (missing) {
             sub.saving = false
             toast(t('Decide for every workout to continue.'))
@@ -5108,7 +5109,7 @@ function LogPastWorkout({ initial, close }) {
           const decision = decisionOf(key)
           if (decision && decision.action === 'skip') continue
           if (onlyFailed && (!outcome || outcome.status !== 'failed')) continue
-          if (!r.revised && r.id != null && (S().workouts || []).some(w => w.id === r.id)) {
+          if (!r.revised && !r.obsolete && r.id != null && (S().workouts || []).some(w => w.id === r.id)) {
             sub.outcomes = markSaved(sub.outcomes, key, r.id)
             sub.outcomeFor[key] = r.session
             continue
@@ -5118,9 +5119,10 @@ function LogPastWorkout({ initial, close }) {
           // A row with no id is ambiguous; the save mints its workout id, which the
           // outcome then records, so a retry meets the same id and writes nothing twice.
           const replaceId = (decision && decision.action === 'replace' && decision.replaceId) || sameDayOf(key) || null
-          // A revised row is written as its own new record: its old id is the saved workout it
-          // was revised from, which the save would otherwise take as proof it is already saved.
-          payloads.push({ id: r.id != null && !r.revised ? r.id : null, iso: finalIsoOf(i), name: s.name, note: s.note, items: s.items, replaceId })
+          // A revised or obsolete row is written as its own new record: its old id is the saved
+          // workout it was revised from, which the save would otherwise take as proof it is
+          // already saved.
+          payloads.push({ id: r.id != null && !r.revised && !r.obsolete ? r.id : null, iso: finalIsoOf(i), name: s.name, note: s.note, items: s.items, replaceId })
         }
         if (payloads.length) {
           const savedIds = Object.values(sub.outcomes).filter(o => o && o.status === 'saved').map(o => o.id)
@@ -5245,7 +5247,7 @@ function LogTextDecisions({ rows, decisions, days, onSubmit, onCancel }) {
   const list = Array.isArray(rows) ? rows : []
   const [local, setLocal] = useState(decisions || {})
   const dayOf = i => (Array.isArray(days) && days[i] != null ? days[i] : (list[i] && list[i].session && list[i].session.iso) || null)
-  const needs = r => r.status === 'unmatched' || r.status === 'ambiguous' || r.revised === true
+  const needs = r => r.status === 'unmatched' || r.status === 'ambiguous' || r.revised === true || r.obsolete === true
   const complete = r => {
     const d = local[r.key]
     if (!d) return false

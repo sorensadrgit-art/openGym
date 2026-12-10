@@ -674,6 +674,63 @@ describe('a session edited after it was saved', () => {
   })
 })
 
+describe('a saved outcome whose workout is gone', () => {
+  // Codex finding on 182459312: an earlier successful outcome can outlive the workout it names
+  // (a replacement removes it), so the row was reported as saved and silently skipped.
+  it('is asked about when its workout was replaced by another submission', () => {
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 1 of 2')
+    const savedId = saved()[0].id
+    act(() => { button(first, 'Done').click() })
+    // The squat is edited to January 5 and replaces its own January 2 record.
+    typeText(sheet.querySelector('textarea'), '2020-01-05\n\nSquat 120x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const review = mountTopSheet()
+    const rows = decisionsOf(review)
+    decide(rows[0], 'replace')
+    replacePick(rows[0], savedId)
+    act(() => { importButton(review).click() })
+    const second = mountTopSheet()
+    expect(second.textContent).toContain('Saved 1 of 2')
+    expect(saved().map(w => w.d)).toEqual(['2020-01-05'])
+    act(() => { button(second, 'Done').click() })
+    // The original text comes back and the failed session is repaired.
+    typeText(sheet.querySelector('textarea'), '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nBench 80x8')
+    logAll(sheet)
+    // The January 2 outcome names a workout that no longer exists: it is asked about again.
+    const again = mountTopSheet()
+    const asked = decisionsOf(again)
+    expect(asked[0].querySelectorAll('input[type="radio"]')).not.toHaveLength(0)
+    decide(asked[0], 'new')
+    decide(asked[1], 'new')
+    act(() => { importButton(again).click() })
+    const last = mountTopSheet()
+    expect(last.textContent).toContain('Saved 2 of 2')
+    expect(saved().map(w => w.d).sort()).toEqual(['2020-01-02', '2020-01-03', '2020-01-05'])
+  })
+
+  it('is asked about when its workout was deleted', () => {
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('Saved 1 of 2')
+    act(() => { button(first, 'Done').click() })
+    // The saved workout is gone (deleted here, as another device or a sync could do).
+    useStore.setState(s => ({ S: { ...s.S, workouts: [] } }))
+    logAll(sheet)
+    const review = mountTopSheet()
+    const rows = decisionsOf(review)
+    expect(rows[0].querySelectorAll('input[type="radio"]')).not.toHaveLength(0)
+    decide(rows[0], 'skip')
+    act(() => { importButton(review).click() })
+    const summary = mountTopSheet()
+    expect(summary.textContent).toContain('Saved 0 of 2')
+    expect(saved()).toEqual([])
+  })
+})
+
 describe('a review that is cancelled', () => {
   // Codex finding on 9a2ce4370: the registry was advanced before the review was accepted, so
   // cancelling the review and submitting the same text again treated the edited session as
