@@ -4983,7 +4983,7 @@ function LogPastWorkout({ initial, close }) {
       for (const r of sub.rows) {
         if (decisionOf(r.key)) carried[r.key] = sub.decisions[r.key]
       }
-      ui().openSheet(c => <LogTextDecisions rows={sub.rows} decisions={carried} onSubmit={decided => {
+      ui().openSheet(c => <LogTextDecisions rows={sub.rows} decisions={carried} days={sub.finals} onSubmit={decided => {
         try {
           let next = sub.decisions
           for (const r of sub.rows) {
@@ -5238,9 +5238,13 @@ const decidedWorkoutLines = w => (w.entries || []).map(e => decidedExName(e.id))
 // disabled until every row that needs one has a complete decision, and while two rows
 // would write to the same workout. `decisions` carries the decisions of an earlier
 // attempt; `onSubmit` gets the whole map once it is complete.
-function LogTextDecisions({ rows, decisions, onSubmit, onCancel }) {
+// `days` are the days the rows would be logged on, as resolved after the decisions: a
+// session's own `iso` is the day the text names, which its identity is kept on, and a correction
+// rides along separately. The review shows what will be written, never the other one.
+function LogTextDecisions({ rows, decisions, days, onSubmit, onCancel }) {
   const list = Array.isArray(rows) ? rows : []
   const [local, setLocal] = useState(decisions || {})
+  const dayOf = i => (Array.isArray(days) && days[i] != null ? days[i] : (list[i] && list[i].session && list[i].session.iso) || null)
   const needs = r => r.status === 'unmatched' || r.status === 'ambiguous' || r.revised === true
   const complete = r => {
     const d = local[r.key]
@@ -5264,8 +5268,9 @@ function LogTextDecisions({ rows, decisions, onSubmit, onCancel }) {
     <h3 style={{ marginBottom: 8 }}>{t('Review the import')}</h3>
     {list.map((r, i) => {
       const session = r.session || {}
+      const iso = dayOf(i)
       const title = t('Workout {0} of {1}', i + 1, list.length)
-      const sub = [session.name, session.iso && fmtDate(session.iso, true, true)].filter(Boolean).join(' · ')
+      const sub = [session.name, iso && fmtDate(iso, true, true)].filter(Boolean).join(' · ')
       if (!needs(r)) return <div key={r.key} data-log-decision className="small dim" style={{ marginBottom: 8 }}>{title}{sub ? ` ${sub}` : ''}: {t('Unchanged')}</div>
       const d = local[r.key] || {}
       const picked = (r.candidates || []).find(w => w.id === d.replaceId) || null
@@ -5290,7 +5295,7 @@ function LogTextDecisions({ rows, decisions, onSubmit, onCancel }) {
             </div>
             <div style={{ flex: '1 1 140px' }}>
               <div className="small"><b>{t('Edited session')}</b></div>
-              <div className="small dim">{`${fmtDate(session.iso, true, true)} · ${session.name || t('Freestyle')}`}</div>
+              <div className="small dim">{`${iso ? fmtDate(iso, true, true) : ''} · ${session.name || t('Freestyle')}`}</div>
               {decidedLines(session).map((name, k) => <div key={k} className="small">{name}</div>)}
             </div>
           </div>}

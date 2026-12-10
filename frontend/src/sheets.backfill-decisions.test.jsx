@@ -10,6 +10,7 @@ import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { logPastWorkoutSheet, finishWorkoutNow } from './sheets.jsx'
 import { pickDate } from './components/DateField.test-util.js'
+import { fmtDate } from './lib/format.js'
 
 const mounted = []
 function mountTopSheet() {
@@ -554,6 +555,12 @@ describe('a saved session whose day is corrected afterwards', () => {
     expect(rows[1].querySelectorAll('input[type="radio"]')).toHaveLength(0)
     decide(rows[0], 'replace')
     replacePick(rows[0], savedId)
+    // The review shows the day that will be written, not the day the text names: the comparison
+    // must not hide the only value that changed.
+    expect(rows[0].textContent).toContain(fmtDate('2020-01-09', true, true))
+    const compare = rows[0].querySelector('[data-log-replace-compare]')
+    expect(compare.textContent).toContain(fmtDate('2020-01-02', true, true))
+    expect(compare.textContent).toContain(fmtDate('2020-01-09', true, true))
     act(() => { importButton(review).click() })
     const summary = mountTopSheet()
     expect(summary.textContent).toContain('Saved 2 of 2')
