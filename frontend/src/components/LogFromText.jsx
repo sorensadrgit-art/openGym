@@ -36,6 +36,7 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
   // Several sessions in one text (A05): each on its own tab, reviewed and continued on its own,
   // never merged. The first tab shows the first session as before, later sessions past it.
   const [sel, setSel] = useState(0)
+  const [batchStarted, setBatchStarted] = useState(false)
   const safeSel = Math.min(sel, read.sessions.length - 1)
   const session = read.sessions[safeSel]
   const shownItems = safeSel === 0 ? read.items : session.items
@@ -50,22 +51,32 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
   const today = todayISO()
   const proposed = session.proposedDate || null
   const conflict = session.dateConflict || null
-  // One choice per session, kept when another tab is opened and when other sessions are
-  // removed or reordered: each session is matched by its own parsed dates, not by its
-  // position, so a correction follows its session to another index. Sets, load, note, name
-  // and exercise picks leave the match alone; only that session's own parsed dates start it
-  // again. Two sessions naming the same days keep their own choices by their order among
-  // the identical ones.
-  const dateKey = [proposed, (conflict || []).join(','), session.date].join('|')
-  const sessionSig = s => [s.proposedDate || null, ((s.dateConflict || []).join(',')), s.date].join('|')
-  const sigs = read.sessions.map(sessionSig)
-  const sigKey = (v, i) => v + '#' + sigs.slice(0, i).filter(x => x === v).length
-  const mySig = sigKey(sessionSig(session), safeSel)
-  const [dateChoices, setDateChoices] = useState({})
-  const stored = dateChoices[mySig]
-  if (!stored || stored.key !== dateKey) setDateChoices(u => ({ ...u, [mySig]: { key: dateKey, choice: null, fix: '' } }))
-  const dateUi = stored && stored.key === dateKey ? stored : { key: dateKey, choice: null, fix: '' }
-  const setDateUi = updater => setDateChoices(u => ({ ...u, [mySig]: updater(dateUi) }))
+  // Preserve choices only for uniquely unchanged session text. A date or position is
+  // not an identity, and identical sessions cannot safely be distinguished after an edit.
+  // If a chosen date loses its identity, require the person to confirm the new date.
+  const keys = read.sessions.map(s => JSON.stringify([
+    s.date, s.proposedDate, s.dateConflict, s.name, s.note,
+    s.items.map(it => [it.text, it.note || '']),
+  ]))
+  const emptyChoice = () => ({ choice: null, fix: '', review: false })
+  const [dateState, setDateState] = useState(() => ({
+    revision: shown, keys, choices: keys.map(emptyChoice),
+  }))
+  let choices = dateState.choices
+  if (dateState.revision !== shown || JSON.stringify(dateState.keys) !== JSON.stringify(keys)) {
+    const previous = dateState.keys
+    const matched = keys.map(key => {
+      const i = previous.indexOf(key)
+      return i >= 0 && previous.lastIndexOf(key) === i && keys.indexOf(key) === keys.lastIndexOf(key) ? i : -1
+    })
+    const lostChoice = choices.some((c, i) => !matched.includes(i) && (c.choice || c.fix || c.review))
+    choices = matched.map(i => i >= 0 ? choices[i] : { ...emptyChoice(), review: lostChoice })
+    setDateState({ revision: shown, keys, choices })
+  }
+  const dateUi = choices[safeSel] || emptyChoice()
+  const setDateUi = updater => setDateState(state => ({
+    ...state, choices: state.choices.map((c, i) => i === safeSel ? { ...updater(c), review: false } : c),
+  }))
   const fix = dateUi.fix || ''
   const dateChoice = proposed ? (dateUi.choice || 'text') : (fix ? 'text' : 'picked')
   const chosenDate = dateChoice === 'text' ? (fix || proposed || null) : null
@@ -81,10 +92,7 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
   // would show. Each session's items pass through untouched, never merged.
   const sessionsForAll = () => read.sessions.map((s, k) => {
     const p = s.proposedDate || null
-    const c = s.dateConflict || null
-    const key = [p, (c || []).join(','), s.date].join('|')
-    const st = dateChoices[sigKey(sessionSig(s), k)]
-    const ui = st && st.key === key ? st : { key, choice: null, fix: '' }
+    const ui = choices[k] || emptyChoice()
     const f = ui.fix || ''
     const choice = p ? (ui.choice || 'text') : (f ? 'text' : 'picked')
     const chosen = choice === 'text' ? (f || p || null) : null
@@ -144,9 +152,9 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
         </Button>
       })}
     </div>}
-    {session.date != null && <div className="ltx-item" data-log-text-date style={{ marginTop: 12 }}>
+    {(session.date != null || dateUi.review || !!fix) && <div className="ltx-item" data-log-text-date style={{ marginTop: 12 }}>
       {conflict && <div className="small ltx-out" style={{ marginBottom: 6 }}>{t('The text names more than one day ({0}). Pick one, or keep the day picked.', conflict.map(d => fmtDate(d, true, true)).join(', '))}</div>}
-      {!conflict && !proposed && <div className="small ltx-out" style={{ marginBottom: 6 }}>{t('The text names a day in the future ({0}). Pick a day up to today, or keep the day picked.', fmtDate(session.date, true, true))}</div>}
+      {session.date != null && !conflict && !proposed && <div className="small ltx-out" style={{ marginBottom: 6 }}>{t('The text names a day in the future ({0}). Pick a day up to today, or keep the day picked.', fmtDate(session.date, true, true))}</div>}
       {proposed && <>
         {radio('text', t('Log on {0}, the day the text names', fmtDate(fix || proposed, true, true)))}
         {radio('picked', t('Log on the day picked'))}
@@ -155,6 +163,10 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
         <span className="small dim">{t('Correct the day')}</span>
         <DateField value={fix} max={today} onChange={v => setDateUi(u => ({ ...u, fix: v || '' }))} label={t('Correct the day')} />
       </div>
+      {dateUi.review && <div role="status" className="small ltx-out" style={{ marginTop: 8 }}>
+        <div>{t('Confirm the day after editing this workout.')}</div>
+        <Button size="sm" variant="plain" onClick={() => setDateUi(u => u)}>{t('Confirm')} · {chosenDate || pickedDate ? fmtDate(chosenDate || pickedDate, true, true) : t('Log on the day picked')}</Button>
+      </div>}
       {dateDup && <div className="small ltx-out" style={{ marginTop: 6 }}>{t('There is already a workout on that day.')}</div>}
     </div>}
     {shownItems.length > 0 && <ul className="ltx-list" data-log-text-review>
@@ -165,10 +177,10 @@ export default function LogFromText({ onPick, onContinue, onContinueAll, pickedD
     </ul>}
     {shown.trim() && !understood && <div className="small ltx-out" role="status">{t('Nothing understood yet.')}</div>}
     <div style={{ height: 14 }} />
-    <Button variant="primary" disabled={!understood} onClick={() => onContinue(continued)}>{t('Continue')}</Button>
-    {read.sessions.length > 1 && onContinueAll && <>
+    {!batchStarted && <Button variant="primary" disabled={!understood || dateUi.review || text !== shown} onClick={() => onContinue(continued)}>{t('Continue')}</Button>}
+    {(read.sessions.length > 1 || batchStarted) && onContinueAll && <>
       <div style={{ height: 8 }} />
-      <Button variant="primary" disabled={!anyUnderstood} onClick={() => onContinueAll(sessionsForAll())}>{t('Log all workouts')}</Button>
+      <Button variant="primary" disabled={!anyUnderstood || choices.some(c => c.review) || text !== shown} onClick={() => { setBatchStarted(true); onContinueAll(sessionsForAll()) }}>{t('Log all workouts')}</Button>
     </>}
   </>
 }

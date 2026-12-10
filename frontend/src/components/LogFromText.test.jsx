@@ -130,7 +130,7 @@ describe('the date the text names (A03)', () => {
 
   // Review finding: editing a session's sets used to discard its date choice, because the
   // choice was keyed by every item's raw text, so Continue could save on a rejected day.
-  it('keeps a rejected day when only its sets are edited', () => {
+  it('requires a fresh date confirmation when a session with a rejected date is edited', () => {
     const onContinue = vi.fn()
     render(<LogFromText onPick={() => {}} onContinue={onContinue} />)
     type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x5')
@@ -138,6 +138,8 @@ describe('the date the text names (A03)', () => {
     act(() => { radios()[1].click() })
     expect(radios()[1].checked).toBe(true)
     type(host.querySelector('textarea'), '2026-09-03\n\nSquat 100x6')
+    expect(button('Continue').disabled).toBe(true)
+    act(() => { radios()[1].click() })
     expect(radios()[1].checked).toBe(true)
     act(() => button('Continue').click())
     expect(onContinue.mock.calls[0][0]).toMatchObject({ dateChoice: 'picked', chosenDate: null })
@@ -292,6 +294,19 @@ describe('several sessions logged at once (A05 continuation)', () => {
   const multi = '2026-09-03\n\nSquat 100x5\n\n2026-09-05\n\nBench 80x8'
   const tabs = () => [...host.querySelectorAll('[data-log-text-sessions] button')]
   const allButton = () => button('Log all workouts')
+
+  it('does not transfer a corrected date when another session is edited to the same date', async () => {
+    const { pickDate } = await import('./DateField.test-util.js')
+    const onContinueAll = vi.fn()
+    render(<LogFromText pickedDate="2020-01-02" onPick={() => {}} onContinue={() => {}} onContinueAll={onContinueAll} />)
+    type(host.querySelector('textarea'), multi)
+    act(() => tabs()[1].click())
+    expect(pickDate(host.querySelector('[data-log-text-date] [data-datefield]'), '2026-09-06')).toBe(true)
+    type(host.querySelector('textarea'), multi.replace('2026-09-03', '2026-09-05'))
+    act(() => allButton().click())
+    expect(onContinueAll).toHaveBeenCalledTimes(1)
+    expect(onContinueAll.mock.calls[0][0].map(s => s.iso)).toEqual(['2026-09-05', '2026-09-06'])
+  })
 
   it('hands every session with its resolved day when logging them all', () => {
     const onContinueAll = vi.fn()

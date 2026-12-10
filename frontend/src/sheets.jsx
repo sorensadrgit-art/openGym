@@ -4811,6 +4811,7 @@ function LogPastWorkout({ initial, close }) {
       if (saving) return
       if (!Array.isArray(sessions) || !sessions.length) return
       saving = true
+      const explicitChoices = new Set()
       // The same ids for every attempt of this text, so a retry meets its own ids and writes
       // nothing twice, including after an ambiguous failure. A session already saved keeps its
       // id when the text is edited and sent again, so it is seen as already saved; only a
@@ -4842,6 +4843,7 @@ function LogPastWorkout({ initial, close }) {
             allResults[i] = { index: i, id: plannedIds[i], status: 'skipped', reason: 'already saved' }
             continue
           }
+          if (explicitChoices.has(i)) continue
           if (prev && prev.status === 'skipped' && prev.reason === 'skipped') allResults[i] = null
           else if (prev && prev.status === 'skipped') continue
           if (workoutsOn(S(), allSessions[i].iso).length > 0) need.push(i)
@@ -4861,19 +4863,20 @@ function LogPastWorkout({ initial, close }) {
         return
       }
       const prevKeys = allSessions.map(sessionKey)
-      const used = prevKeys.map(() => false)
+      const nextKeys = sessions.map(sessionKey)
+      const unchanged = prevKeys.length === nextKeys.length && prevKeys.every((key, i) => key === nextKeys[i])
       const nextIds = []
       const nextResults = []
       const nextReplace = []
       const unmatched = []
       for (let i = 0; i < sessions.length; i++) {
-        const key = sessionKey(sessions[i])
-        let found = -1
-        for (let j = 0; j < prevKeys.length; j++) {
-          if (!used[j] && prevKeys[j] === key) { found = j; break }
-        }
+        const key = nextKeys[i]
+        // An unchanged submission keeps occurrence identity. After an edit, only
+        // uniquely identical records can be matched without asking.
+        const j = prevKeys.indexOf(key)
+        const found = unchanged ? i : j >= 0 && prevKeys.lastIndexOf(key) === j
+          && nextKeys.indexOf(key) === nextKeys.lastIndexOf(key) ? j : -1
         if (found >= 0) {
-          used[found] = true
           nextIds.push(plannedIds[found])
           const prev = allResults[found]
           nextResults.push(prev ? { ...prev, index: i } : null)
@@ -4885,63 +4888,39 @@ function LogPastWorkout({ initial, close }) {
           nextReplace.push(null)
         }
       }
-      // An edited saved session misses its match by content key and would save again as a
-      // second workout while the old one stays. Ids already saved in an earlier attempt that
-      // match nothing new are named before anything is written, so they are never dropped
-      // silently and the edited text is never saved as a duplicate. Unchanged sessions keep
-      // their ids as before, and new ones with no orphans still save as before.
-      const orphanSaved = []
-      const orphanAt = []
-      const otherAt = []
-      for (let j = 0; j < prevKeys.length; j++) {
-        if (used[j]) continue
-        const prevId = plannedIds[j]
-        const prev = allResults[j]
-        const orphan = (prev && prev.status === 'saved')
-          || (prevId != null && savedIds.indexOf(prevId) >= 0)
-          || (prev && prev.status === 'skipped' && prev.reason === 'already saved')
-          || (prevId != null && (S().workouts || []).some(w => w.id === prevId))
-        if (orphan) { orphanSaved.push(prevId); orphanAt.push(j) }
-        else otherAt.push(j)
+      // Keep the saved-id ledger across retries, including sessions removed on a
+      // previous edit. Exact unchanged sessions are not written again. Any other
+      // session that could be a new workout or an edit needs an explicit decision,
+      // never a guess from an overlapping date or exercise.
+      for (const id of plannedIds) {
+        if ((S().workouts || []).some(w => w.id === id) && !savedIds.includes(id)) savedIds.push(id)
       }
-      if (orphanSaved.length) {
-        // Only text that still reads as an already-saved workout is left out: its day, or an
-        // exercise it understood. A repaired failure keeps its failed day, a new session reads
-        // as neither, so both still save; removing a saved session never holds another back.
-        const exOf = s => (s.items || []).filter(it => it && it.kind === 'exercise' && it.id).map(it => it.id)
-        const sharesEx = (a, b) => {
-          const ids = exOf(a)
-          return ids.length > 0 && ids.some(id => exOf(b).indexOf(id) >= 0)
-        }
-        const edited = []
-        for (const i of unmatched) {
-          const day = sessions[i] && sessions[i].iso
-          if (otherAt.some(j => allSessions[j] && allSessions[j].iso === day)) continue
-          if (otherAt.some(j => sharesEx(sessions[i], allSessions[j]))) continue
-          if (orphanAt.some(j => allSessions[j] && allSessions[j].iso === day)) { edited.push(i); continue }
-          if (orphanAt.some(j => sharesEx(sessions[i], allSessions[j]))) edited.push(i)
-        }
-        confirmSheet({
-          message: t('Workouts you already saved changed in the text. Those saved workouts stay as they are and the changed text is not saved again.'),
-          confirmText: t('Continue'),
-          onConfirm: () => {
-            plannedIds = nextIds
-            allResults = nextResults
-            replaceIds = nextReplace
-            allSessions = sessions
-            for (const i of edited) allResults[i] = { index: i, id: nextIds[i], status: 'skipped', reason: 'edited' }
-            proceed()
-          },
-          onCancel: () => { saving = false },
-          locked: true,
-        })
-        return
+      const matchedIds = new Set(nextIds.filter((_, i) => !unmatched.includes(i)))
+      const orphanSaved = (S().workouts || []).filter(w => savedIds.includes(w.id) && !matchedIds.has(w.id))
+      const pending = orphanSaved.length ? unmatched.filter(i => sessions[i].items.some(it => it.kind === 'exercise')) : []
+      const apply = () => {
+        plannedIds = nextIds
+        allResults = nextResults
+        replaceIds = nextReplace
+        allSessions = sessions
+        proceed()
       }
-      plannedIds = nextIds
-      allResults = nextResults
-      replaceIds = nextReplace
-      allSessions = sessions
-      proceed()
+      const ask = pos => {
+        if (pos >= pending.length) { apply(); return }
+        const i = pending[pos]
+        const available = orphanSaved.filter(w => !nextReplace.includes(w.id))
+        ui().openSheet(c => <LogTextReconcileChoice session={sessions[i]} label={labelOf(i, sessions.length)}
+          existing={available}
+          onChoose={decision => {
+            c()
+            explicitChoices.add(i)
+            if (decision.kind === 'replace') nextReplace[i] = decision.id
+            if (decision.kind === 'skip') nextResults[i] = { index: i, id: nextIds[i], status: 'skipped', reason: 'reconciled-skip' }
+            ask(pos + 1)
+          }}
+          close={() => { c(); saving = false }} />, { kind: 'center', locked: true })
+      }
+      ask(0)
     }
     const askSameDay = (need, pos, closeText) => {
       if (pos >= need.length) {
@@ -4950,7 +4929,7 @@ function LogPastWorkout({ initial, close }) {
       }
       const i = need[pos]
       const iso = allSessions[i].iso
-      const existing = workoutsOn(S(), iso)
+      const existing = workoutsOn(S(), iso).filter(w => !replaceIds.some((id, k) => k !== i && id === w.id))
       if (!existing.length) {
         askSameDay(need, pos + 1, closeText)
         return
@@ -5054,6 +5033,21 @@ function LogPastWorkout({ initial, close }) {
 // picking which one; the rest of the day is left alone. A workout with photos or videos says
 // they come along. `label` names which reviewed session the question is for (Log all); without
 // it the prompt reads exactly as the single-session one does.
+function LogTextReconcileChoice({ session, label, existing, onChoose, close }) {
+  return <div style={{ textAlign: 'center', padding: '4px 0' }}>
+    <div className="muted small">{label}</div>
+    <h3>{session.name || t('Workout')} · {fmtDate(session.iso, true)}</h3>
+    <div className="muted" style={{ marginBottom: 12 }}>{t('Previously saved workouts stay as they are unless you choose to replace one. Is this a new workout or a correction?')}</div>
+    <div className="small" style={{ marginBottom: 12 }}>{session.items.filter(it => it.kind === 'exercise').map(it => it.name).join(', ')}</div>
+    <Button variant="primary" onClick={() => onChoose({ kind: 'new' })}>{t('New workout')}</Button>
+    {existing.map(w => <div key={w.id} style={{ marginTop: 8 }}>
+      <button className="btn danger" onClick={() => onChoose({ kind: 'replace', id: w.id })}>{t('Replace')} · {w.name} · {fmtDate(w.d, true)}</button>
+      {workoutMediaOf(w, Infinity).length > 0 && <div className="small dim">{tn('Its photo or video moves to the new workout.', 'Its {0} photos or videos move to the new workout.', workoutMediaOf(w, Infinity).length)}</div>}
+    </div>)}
+    <div style={{ marginTop: 8 }}><Button variant="ghost" onClick={() => onChoose({ kind: 'skip' })}>{t('Skip')}</Button></div>
+    <Button variant="ghost" className="dim" onClick={close}>{t('Cancel')}</Button>
+  </div>
+}
 function SameDayChoice({ iso, existing, onReplace, onAdd, close, label }) {
   return <div style={{ textAlign: 'center', padding: '4px 0' }}>
     {label && <div className="muted small" style={{ marginBottom: 4 }}>{label}</div>}
@@ -5077,6 +5071,7 @@ function SameDayChoice({ iso, existing, onReplace, onAdd, close, label }) {
 // back to the raw reason so nothing is ever blank.
 const logTextReason = reason => {
   if (reason === 'Cannot log a session with no understood exercises') return t('Nothing understood yet.')
+  if (reason === 'Replacement workout no longer exists') return t('Replacement workout no longer exists')
   if (reason === 'Cannot log a session with no day') return t('Pick a day up to today')
   return reason || ''
 }
