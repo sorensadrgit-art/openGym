@@ -674,6 +674,50 @@ describe('a session edited after it was saved', () => {
   })
 })
 
+describe('a day anchored to a replacement in a cancelled submission', () => {
+  // Codex finding on b3e147aec: a cancelled submission had already stored the day it resolved in
+  // the replacement's anchor, and that anchor then won over the text's own day on a later edit.
+  it('does not override the day of a later edit', () => {
+    useStore.setState(s => ({ S: { ...s.S, workouts: [{ id: 'old', d: '2020-01-03', start: 1, end: 2, name: 'Old', entries: [], prs: [] }] } }))
+    const { sheet } = openLogAll('2020-01-02', '2020-01-02\n\nSquat 100x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const first = mountTopSheet()
+    expect(first.textContent).toContain('There is already a workout on that day.')
+    act(() => { button(first, 'Add as second workout').click() })
+    const summary = mountTopSheet()
+    expect(summary.textContent).toContain('Saved 1 of 2')
+    const savedId = saved().find(w => w.d === '2020-01-02').id
+    act(() => { button(summary, 'Done').click() })
+    // The saved squat is edited to January 5 and replaces its own record; the other session's
+    // same-day question is then cancelled, so nothing is written.
+    typeText(sheet.querySelector('textarea'), '2020-01-05\n\nSquat 120x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const review = mountTopSheet()
+    const rows = decisionsOf(review)
+    decide(rows[0], 'replace')
+    replacePick(rows[0], savedId)
+    act(() => { importButton(review).click() })
+    const prompt = mountTopSheet()
+    expect(prompt.textContent).toContain('There is already a workout on that day.')
+    act(() => { button(prompt, 'Cancel').click() })
+    expect(saved().map(w => w.d).sort()).toEqual(['2020-01-02', '2020-01-03'])
+    // The text date changes to January 6 and the same workout is chosen again.
+    typeText(sheet.querySelector('textarea'), '2020-01-06\n\nSquat 120x5\n\n2020-01-03\n\nblah blah 100x5')
+    logAll(sheet)
+    const again = mountTopSheet()
+    const asked = decisionsOf(again)
+    expect(asked[0].textContent).toContain(fmtDate('2020-01-06', true, true))
+    decide(asked[0], 'replace')
+    replacePick(asked[0], savedId)
+    act(() => { importButton(again).click() })
+    const second = mountTopSheet()
+    act(() => { button(second, 'Add as second workout').click() })
+    const last = mountTopSheet()
+    expect(last.textContent).toContain('Saved 1 of 2')
+    expect(saved().map(w => w.d).sort()).toEqual(['2020-01-03', '2020-01-06'])
+  })
+})
+
 describe('a saved outcome whose workout is gone', () => {
   // Codex finding on 182459312: an earlier successful outcome can outlive the workout it names
   // (a replacement removes it), so the row was reported as saved and silently skipped.

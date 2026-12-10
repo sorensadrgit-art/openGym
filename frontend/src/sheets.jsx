@@ -4757,7 +4757,7 @@ function LogPastWorkout({ initial, close }) {
   const regCell = useRef(null)
   if (!regCell.current) regCell.current = { current: createRegistry() }
   const subRef = useRef(null)
-  if (!subRef.current) subRef.current = { decisions: {}, outcomes: {}, sameDay: {}, corrections: {}, saving: false, rows: null, sessions: null, finals: null, decisionFor: {}, outcomeFor: {}, sameDayFor: {}, stateFor: {}, revisedSaved: {}, pendingRegistry: null }
+  if (!subRef.current) subRef.current = { decisions: {}, outcomes: {}, sameDay: {}, corrections: {}, saving: false, rows: null, sessions: null, finals: null, decisionFor: {}, outcomeFor: {}, sameDayFor: {}, stateFor: {}, revisedSaved: {}, pendingRegistry: null, pendingCorrections: null }
   const today = todayISO()
   const options = [
     { value: '', label: t('Freestyle') },
@@ -4838,9 +4838,13 @@ function LogPastWorkout({ initial, close }) {
         const decision = decisionOf(key)
         const replaceId = (decision && decision.action === 'replace' && decision.replaceId) || sameDayOf(key) || null
         const held = s.heldIso || null
-        const stored = replaceId && sub.corrections[replaceId] ? sub.corrections[replaceId] : null
+        const anchors = sub.pendingCorrections || sub.corrections
+        const stored = replaceId && anchors[replaceId] ? anchors[replaceId] : null
         const final = held || stored || s.iso || null
-        if (replaceId && final) sub.corrections[replaceId] = final
+        // Only a correction the person made is anchored to the workout it replaces: the text's
+        // own day is never anchored, so a later change to it is honoured. The anchors are held
+        // back with the registry until the submission commits, so a cancelled one leaves none.
+        if (replaceId && held) anchors[replaceId] = held
         return final
       })
       sub.finals = finals
@@ -4900,6 +4904,7 @@ function LogPastWorkout({ initial, close }) {
       // or a same-day question that is cancelled leaves the identities as they were, so the
       // same text asks again instead of importing in silence.
       sub.pendingRegistry = reconciled.registry
+      sub.pendingCorrections = { ...sub.corrections }
       sub.rows = reconciled.results
       sub.sessions = sessions
       sub.finals = null
@@ -5002,7 +5007,7 @@ function LogPastWorkout({ initial, close }) {
         }
         c()
         proceed()
-      }} onCancel={() => { c(); sub.saving = false; sub.pendingRegistry = null }} />, { kind: 'center', locked: true })
+      }} onCancel={() => { c(); sub.saving = false; sub.pendingRegistry = null; sub.pendingCorrections = null }} />, { kind: 'center', locked: true })
     }
     const askSameDay = (need, pos, closeText, claimed) => {
       if (pos >= need.length) {
@@ -5027,6 +5032,7 @@ function LogPastWorkout({ initial, close }) {
         c()
         sub.saving = false
         sub.pendingRegistry = null
+        sub.pendingCorrections = null
       }} onReplace={id => {
         c()
         sub.sameDay[key] = id
@@ -5099,6 +5105,8 @@ function LogPastWorkout({ initial, close }) {
         // Every question was answered and nothing stands in the way: the identities this
         // submission established count from here.
         regCell.current.current = sub.pendingRegistry || regCell.current.current
+        sub.corrections = sub.pendingCorrections || sub.corrections
+        sub.pendingCorrections = null
         const order = []
         const payloads = []
         for (let i = 0; i < rows.length; i++) {
