@@ -130,6 +130,33 @@ Known limits:
   trade-off and is the one place where matching still looks at dates.
 - All fourteen review conversations on #245 are resolved.
 
+## 6b. The two open findings and the red required check (2026-12-10)
+
+`c3c2f9a` failed the required check `Tests / frontend` with one unhandled error while all 11,273
+tests passed, and Codex left two conversations open on the reconciliation redesign. `cc5fb92d3`
+then passed every check without touching `Modals.jsx`: the error is a race, and it did not fire
+on that run. `2157ec067` fixes all three on top of `cc5fb92d3`, each with a test that failed
+first.
+
+- `components/Modals.jsx`: the scroll-restore timer and frame are cancelled when Modals unmounts.
+  Unmounting with a sheet open left the 350 ms timer armed; it then fired after the test
+  environment was torn down (`window is not defined`) and failed the run. The file is unchanged
+  from `main`: this was a latent race the longer suite hit, not a regression of this branch.
+- `lib/log-text-reconcile.js` (Codex P1): a registry's ids carry a scope unique to it. The ids are
+  workout ids and every import mounts its own registry, so a later import of the same text met
+  the earlier one's `log-1` as already saved and wrote nothing while reporting it as saved.
+- `sheets.jsx` (Codex P2): `cc5fb92d3` already validates the combined explicit and same-day
+  targets at the commit and writes nothing on a conflict. On top of that, an explicit decision
+  claims its workout first, a same-day pick that is gone or already claimed is dropped and asked
+  again instead of being refused on every resubmission, a later same-day question no longer offers
+  a workout another session is replacing, and a carried replace decision whose workout is gone is
+  asked again.
+
+Verified on `2157ec067` with `core.autocrlf=false` and Git Bash on `PATH`: 981 files, 11,286
+tests, 0 failed; `npm run build` exit 0; 25 locales, 6,174 keys in sync; 4,913 source strings
+present. The unhandled error did not reproduce in a local full run: the pull request's own
+`frontend` check is the authority for it.
+
 ## 7. Next executable task
 
 Nothing is executable without the owner. In order:
