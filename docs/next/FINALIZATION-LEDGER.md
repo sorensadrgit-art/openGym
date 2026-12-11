@@ -75,12 +75,37 @@ mixed New/Replace/Skip; two sessions sharing a date; two sessions sharing an exe
 date-correction isolation; replacement target deleted before submission; validation and same-day
 cancellation without partial writes. Every assertion reads the persisted workouts.
 
+## 4a. Phase B: B11 and B07 (owner-approved 2026-12-11)
+
+Branch `mimo/phase-b11-b07`, stacked on the release-gate branch. Both items run through one shared
+exclusion policy in `frontend/src/lib/stats-exclude.js`; B11 was implemented first, as required.
+
+| Item | Decision | What shipped |
+|---|---|---|
+| B11 — records for excluded exercises | **KEEP-LOCAL** | `excludedTotals` states the policy once; the exercise's own history keeps its rep records and its hold/carry/cardio records and labels each block `Left out of statistics`; the policy is pinned end to end (`stats-exclude.policy.test.js`, `sheets.excluded-records.test.jsx`) — no global record, ranking, Coach insight, trainer projection or statistical summary sees it |
+| B07 — Stats versus History | **KEEP-DIVERGENT** | History is unchanged and still shows every recorded set; Stats reads the counted log and says what it left out — `Left out of statistics · N sets · volume` under the lifetime totals, and the same line beside any Recent workouts row that lost sets or volume |
+
+No new locale keys: both readouts are composed from strings already translated in all 25 packs.
+No stored value changed: nothing writes to `w.prs` or the log.
+
+**Independent review: FAIL, then fixed.** One Major (the explanation was gated on dropped sets, so
+warm-up-only rows of an excluded exercise dropped volume and said nothing) and four Minor (a fully
+emptied log showed no explanation; a row that kept some sets said nothing; the memo could go stale
+on a settings-only change; the helper over-claimed what it measures). Each is fixed with a test that
+failed first; the helper is no longer memoised and its wording now says "the difference this
+exclusion makes".
+
+Browser acceptance: `frontend/e2e/stats-excluded.e2e.mjs` — 5 scenarios, green in Chromium and
+WebKit.
+
+Every other Phase B question and all of Phase C remain on hold.
+
 ## 5. Outstanding blockers
 
 | Blocker | Why | What unblocks it |
 |---|---|---|
 | Cloudflare release | No `ironvane-preview` Worker configuration exists in this repository (the only Cloudflare config is `cloudflare/wrangler.jsonc`, the `opengym` failover Worker for opengym.ch, deployed by Workers Builds); wrangler is not installed and no Cloudflare credentials exist on this host | The Worker configuration and credentials, or a deploy through Workers Builds |
-| Phase B | The answer table in [OWNER-DECISION-PACKET.md](OWNER-DECISION-PACKET.md) is empty, so no item is approved | The owner's answers |
+| Phase B (the rest) | B11 and B07 are approved and implemented; B08, B09, B10, B12, B13, B14 and B15 are still unanswered in [OWNER-DECISION-PACKET.md](OWNER-DECISION-PACKET.md) | The owner's answers |
 | Phase C | Needs a complete Linux checkout with `catalogue/media`, Docker, real devices, real export files, two disposable accounts and an authorized Coach provider | The environment listed in [PHASE-B-C-PREPARATION.md](PHASE-B-C-PREPARATION.md) |
 | C22 | Docker is not installed on this host | Docker |
 

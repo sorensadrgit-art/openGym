@@ -21,7 +21,8 @@
 // What it does not change: the log itself (History, the workout's own page, the exercise's own
 // history sheet show the sets, marked as left out), progression and the next weight, and recovery
 // and fatigue (the body did the work either way).
-import { workoutVolume } from './history.js'
+import { workoutVolume, sessionVolume, doneUnits } from './history.js'
+import { isWarmupRow } from './workout-model.js'
 
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
 export const STATS_OFF_KEY = 'exStatsOff'
@@ -74,6 +75,44 @@ export function statsWorkouts(workouts, ids) {
     return next
   })
   return changed ? out : workouts
+}
+
+/**
+ * What this exclusion left out of `workouts` (the profile's own when not given): the exercises
+ * (`ids`), their ticked work sets (`sets`), every completed set including warm-ups (`setsAll`),
+ * the volume they carried (`volume`) and how many workouts held one (`workouts`). Two set counts,
+ * because the two screens count differently: the lifetime totals count work sets only
+ * (lib/lifetime.js), while the row a person reads in History counts every completed set
+ * (lib/history.js setsDone). Warm-ups count in `volume` only as the totals count them, so this is the
+ * difference this exclusion makes between the log and what the statistics show — the one read the
+ * exercise's own label and the Stats explanation are both drawn from (B11, B07). It is the whole
+ * History-to-Stats gap only while no other policy is at work: an entry kept out of progression
+ * (noProg, a mobility or cool-down block) is dropped by the counted log without being one of
+ * these. Empty when nothing is left out.
+ */
+export function excludedTotals(S, workouts) {
+  const ids = statsExcludedIds(S)
+  const list = Array.isArray(workouts) ? workouts : (S?.workouts || [])
+  const seen = new Set()
+  let sets = 0, setsAll = 0, volume = 0, touched = 0
+  if (ids && ids.size) {
+    for (const w of list) {
+      if (!w || typeof w !== 'object') continue
+      const left = (Array.isArray(w.entries) ? w.entries : []).filter(e => ids.has(e?.id))
+      if (!left.length) continue
+      touched++
+      for (const e of left) {
+        seen.add(e.id)
+        for (const s of e.sets || []) {
+          const n = doneUnits(s)
+          setsAll += n
+          if (!isWarmupRow(s)) sets += n
+        }
+      }
+      volume += sessionVolume({ ...w, entries: left }, S)
+    }
+  }
+  return { ids: [...seen], sets, setsAll, volume: Math.round(volume * 10) / 10, workouts: touched }
 }
 
 // One view per copy of S: the readers ask many times per render. A copy changed in place (a test

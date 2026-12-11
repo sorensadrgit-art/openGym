@@ -719,11 +719,11 @@ arrives as its own owner-approved decision with its own packet.
 
 | # | Question | Answer |
 |---|---|---|
-| B07 | Keep History factual + Stats counted with exclusions shown? | **KEEP-DIVERGENT** / **UNIFY-FACTUAL** |
+| B07 | Keep History factual + Stats counted with exclusions shown? | **KEEP-DIVERGENT** — answered 2026-12-11. History shows all recorded data; Stats shows only statistically eligible data and says which sets and how much volume it left out. |
 | B08 | Add optional gear lifespan in hours? | **YES** / **NO** |
 | B09 | Carry variants B–D in files/links/print, never silently dropped? | **YES** / **NO** |
 | B10 | Sessions weeks require each planned session? | **YES-EACH** / **NO-ANY-N** |
-| B11 | Excluded-exercise records local-only vs hidden everywhere? | **KEEP-LOCAL** / **HIDE-EVERYWHERE** |
+| B11 | Excluded-exercise records local-only vs hidden everywhere? | **KEEP-LOCAL** — answered 2026-12-11. Records stay inside the excluded exercise's own history, labelled as left out of statistics, and reach no global record, ranking, Coach insight, trainer projection or statistical summary. |
 | B12 | Strength/activity goals distinct + opt-in all-activity? | **KEEP-DISTINCT** / **COUNT-ALL** |
 | B13 | Prefer embedded GPX/TCX name as proposed title? | **YES** / **NO** |
 | B14a | Remove `finishWorkoutNow`? | **YES** / **NO** |
@@ -733,6 +733,9 @@ arrives as its own owner-approved decision with its own packet.
 | B14e | Legacy watch files/links? | **PURGE** / **LEAVE** |
 | B14f | Legacy bearer sessions? | **END-NOW** / **KEEP** / **END-DATE:** … |
 | B15 | Earlier decisions stay closed, nothing invented? | **YES** / **NO** |
+
+B11 and B07 are implemented on `mimo/phase-b11-b07` (B11 first, both through one shared
+exclusion policy in `frontend/src/lib/stats-exclude.js`). Every other question above is still open.
 
 *Ledger discrepancies found (code won): B13 inbox comment vs readers;
 B14a four test files, not three; B14c label still displays legacy facts;
