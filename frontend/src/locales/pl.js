@@ -6168,7 +6168,7 @@ export default {
   "Nothing understood yet.": "Na razie nic nie zrozumiano.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "Pomijaj w statystykach",
-  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Jego serie zostają w historii i nadal podnoszą Twoje ciężary, ale wykresy, sumy i rekordy je pomijają.",
+  "Its sets stay in History and still move your weights. Records, rankings and statistics skip them; coaching and trainers still see the work.": "Jego serie zostają w historii i nadal podnoszą twoje ciężary. Rekordy, rankingi i statystyki je pomijają; coaching i trenerzy nadal widzą tę pracę.",
   "Left out of statistics": "Pominięte w statystykach",
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "Okrążenie",

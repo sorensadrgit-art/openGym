@@ -6134,7 +6134,7 @@ export default {
   "Nothing understood yet.": "Chưa hiểu được dòng nào.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "Không tính vào thống kê",
-  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Các hiệp của bài này vẫn nằm trong lịch sử và vẫn giúp tăng mức tạ của bạn, nhưng biểu đồ, tổng số và kỷ lục sẽ bỏ qua chúng.",
+  "Its sets stay in History and still move your weights. Records, rankings and statistics skip them; coaching and trainers still see the work.": "Các hiệp của bài này vẫn nằm trong lịch sử và vẫn nâng mức tạ của bạn. Kỷ lục, bảng xếp hạng và thống kê bỏ qua chúng; huấn luyện viên và trợ lý vẫn thấy phần tập đó.",
   "Left out of statistics": "Không tính vào thống kê",
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "Vòng",

@@ -6168,7 +6168,7 @@ export default {
   "Nothing understood yet.": "아직 이해한 내용이 없습니다.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "통계에서 제외",
-  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "세트는 기록에 남고 무게 진행에도 계속 반영되지만, 차트, 합계, 개인 기록에서는 빠집니다.",
+  "Its sets stay in History and still move your weights. Records, rankings and statistics skip them; coaching and trainers still see the work.": "이 운동의 세트는 기록에 남고 여전히 무게를 늘려 줍니다. 기록, 순위, 통계에서는 제외되지만 코칭과 트레이너는 수행 내용을 계속 봅니다.",
   "Left out of statistics": "통계에서 제외됨",
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "랩",
