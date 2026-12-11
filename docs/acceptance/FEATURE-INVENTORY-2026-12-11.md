@@ -43,7 +43,7 @@ The table preserves the audit snapshot at `ee115371`; it is not a live PR or CI 
 
 ## 3. What is deployed versus merged
 
-The deployed build carries none of the markers merged since 2026-12-09. This was checked against
+The sampled deployed build lacks the four selected feature markers merged since 2026-12-09. This was checked against
 **all 191 served assets** — 116 application chunks, the 73 lazily-loaded locale chunks the i18n chunk
 imports, and `index.html` — not only the two entry bundles:
 
@@ -67,10 +67,10 @@ provenance or feature-specific hosted verification rather than inference from a 
 
 | Merged in | What it added | Deployment evidence |
 |---|---|---|
-| #242 (2026-12-09) | Log from text; programme weeks by sessions; leave an exercise out of statistics (R10) | No |
+| #242 (2026-12-09) | Log from text; programme weeks by sessions; leave an exercise out of statistics (R10) | Exclusion marker absent; other features unverified |
 | #243 (2026-12-09) | IronVane adaptive navigation, dashboard and accessible discovery | Unverified |
 | #244 (2026-12-09) | Round 3 phase 15: laps, gear, upload address, gap fixes, capability map | Unverified |
-| #245 (2026-12-10) | Coach progression rules, log-from-text dates/holds/bands/sessions, the explicit-decision reconciliation | No |
+| #245 (2026-12-10) | Coach progression rules, log-from-text dates/holds/bands/sessions, the explicit-decision reconciliation | Reconciliation markers absent; other features unverified |
 | #246 (2026-12-09) | Legal wording review drafts | Unverified |
 | #247 (2026-12-11) | A cancelled same-day answer belongs to its submission; the permanent reconciliation browser suite | Unverified |
 | #248 (2026-12-11) | B11 KEEP-LOCAL and B07 KEEP-DIVERGENT through one exclusion policy | Unverified |
@@ -156,7 +156,7 @@ The workflow was not modified.
 ## 10. What is not accepted, and why
 
 - **Historical hosted checks exist**, but do not establish acceptance of the current revision. See
-  [CLOUD-SERVER.md, account checks](../next/CLOUD-SERVER.md#accounts-and-sign-in) (November 26:
+  [CLOUD-SERVER.md, account checks](../next/CLOUD-SERVER.md#before-real-users) (November 26:
   disposable linked account, non-admin access denial, sign-out, authenticated same-account two-tab
   sign-in; browser HTTP status codes were not captured) and [Coach](../next/CLOUD-SERVER.md#the-coach)
   (November 25: hosted chat reply and a full-plan retry succeeded; the first plan attempt failed at
