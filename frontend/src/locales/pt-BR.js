@@ -4655,7 +4655,7 @@ export const PT_BR_OVERRIDES = {
   "Not understood. Try 40 m, or 40 m · 32.": "Não entendi. Tente 40 m ou 40 m · 32.",
   "Nothing understood yet.": "Nada entendido ainda.",
   // Leave out of statistics (R10): pt-PT uses "continuam a fazer avançar" and "ignoram-nas" (European).
-  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "As séries ficam no histórico e ainda fazem seus pesos avançarem, mas gráficos, totais e recordes as ignoram.",
+  "Its sets stay in History and still move your weights. Records, rankings and statistics skip them; coaching and trainers still see the work.": "As séries dele ficam no histórico e continuam subindo seus pesos. Recordes, rankings e estatísticas não as contam; o coaching e os treinadores continuam vendo o trabalho.",
   // Shoes and kit (R13): pt-PT says "sapatilhas", "desporto", "associe-lhes" (European).
   "Shoes and gear": "Tênis e equipamento",
   "Running shoes, a bike: how far and how long they have gone.": "Tênis de corrida, uma bicicleta: quanta distância e quanto tempo já fizeram.",
