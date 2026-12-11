@@ -1,0 +1,111 @@
+# Finalization ledger
+
+The record of what was verified, on which commit, and what is still open. Written during the
+final merge-readiness round that started from `main` at `68bbdd14`.
+
+## 1. Verified state
+
+| Item | Value |
+|---|---|
+| Repository | https://github.com/sorensadrgit-art/openGym |
+| `main` at the start of this round | `68bbdd14b87471f025e230d9e33389e1287dd4ae` (merge of PR #245) |
+| PR #245 | **merged**; all 23 recorded review conversations resolved |
+| Working branch | `mimo/final-release-gate`, cut from `main` at `68bbdd14` |
+| Release-gate pull request | #247 (draft), head `4f05656c5197e086593aa4211307a84ab5a0ef99` |
+| CI on that head | **all checks green**: `tests-ok`, `frontend`, `ui-layout`, `report`, `changes`, e2e (1)–(4), Windows `guest-sign-in`; `api`, `mcp`, `catalogue`, `routines`, `images`, `nodered` skipped by path filter |
+| Merge policy | Owner only. This branch is never force-pushed and never merged by an agent. |
+
+## 2. What this round changed
+
+| File | What |
+|---|---|
+| `frontend/e2e/log-text-reconcile.e2e.mjs` | New permanent Playwright suite: 12 reconciliation scenarios against the real UI, asserting persisted state (`localStorage['gym_state_v1'].workouts`) |
+| `frontend/src/sheets.backfill-cancel-trace.test.jsx` | New unit tests: a cancelled submission leaves no pick, no day anchor, and a corrected day survives a sets-only edit |
+| `frontend/src/sheets.jsx` | The three fixes below |
+| `docs/next/MIMO-HANDOFF.md`, `docs/next/PHASE-B-C-PREPARATION.md` | Status corrected: #245 merged, multi-session saving shipped |
+
+### The three reproduced defects (independent review of `68bbdd14`)
+
+1. **Blocker — a cancelled same-day question kept its answer.** `sub.sameDay` survived a cancel, so
+   the next submission replaced a saved workout in silence. Same-day answers now live in
+   `pendingSameDay`/`pendingSameDayFor` and are committed with the submission.
+2. **Major — a cancelled same-day question kept its day anchor.** The anchor was written to the
+   committed corrections map, so a later replacement landed on a day the review never showed. It is
+   now written to `pendingCorrections`, which a cancel discards.
+3. **Major — a corrected day was lost after an edit to the sets.** The anchor was keyed by the
+   replaced workout, which the commit deletes. At the commit the anchor moves onto the record the
+   commit wrote.
+
+Each was fixed with a test that failed first.
+
+## 3. Test results on this branch
+
+Run on Windows 10.0.26300, Node 24.23.0, with `C:\Program Files\Git\bin` prepended to `PATH`.
+
+| Check | Command | Result |
+|---|---|---|
+| Frontend suite | `node node_modules/vitest/vitest.mjs run --maxWorkers=8` from `frontend/` | **982 files, 11,299 tests, 0 failed** |
+| Production build | `npm run build` in `frontend/` | exit 0 |
+| Safari 15.5 syntax | `node node_modules/vitest/vitest.mjs run scripts/check-bundle-syntax.test.mjs` | 8 passed |
+| Locales | `node scripts/check-locales.mjs` | 25 locales, 6,174 keys each, in sync |
+| Source strings | `node scripts/check-source-strings.mjs --strict` | 4,913 strings, all present |
+| Coach assets | `node scripts/build-coach-assets.mjs --check` | in sync (1,209 plan exercises, 8 prompts) |
+| API docs | `node scripts/build-api-docs.mjs --check` | in sync, 178 endpoints |
+
+The 16 API and 1 MCP failures on this Windows host are environment-inherent (POSIX file modes,
+`SIGTERM`, unix domain sockets, POSIX path separators, one test reading `catalogue/media/NOTICE.md`).
+They are green in CI on ubuntu. No test was weakened to hide them.
+
+## 4. Browser evidence
+
+Suite: `frontend/e2e/log-text-reconcile.e2e.mjs`. Run against the production build, as a guest,
+with a local API and `vite preview`:
+
+    E2E_BASE_URL=http://localhost:4173 npx playwright test e2e/log-text-reconcile.e2e.mjs \
+      --project=chromium --project=iphone-webkit
+
+| Engine | Result |
+|---|---|
+| Chromium | **12 passed** |
+| WebKit (iPhone 13 profile) | **12 passed** |
+
+Scenarios: initial multi-session import; repeated submission without duplicates; cancellation
+without writes; skip without writes; New through the review; explicit Replace target selection;
+mixed New/Replace/Skip; two sessions sharing a date; two sessions sharing an exercise;
+date-correction isolation; replacement target deleted before submission; validation and same-day
+cancellation without partial writes. Every assertion reads the persisted workouts.
+
+## 5. Outstanding blockers
+
+| Blocker | Why | What unblocks it |
+|---|---|---|
+| Cloudflare release | No `ironvane-preview` Worker configuration exists in this repository (the only Cloudflare config is `cloudflare/wrangler.jsonc`, the `opengym` failover Worker for opengym.ch, deployed by Workers Builds); wrangler is not installed and no Cloudflare credentials exist on this host | The Worker configuration and credentials, or a deploy through Workers Builds |
+| Phase B | The answer table in [OWNER-DECISION-PACKET.md](OWNER-DECISION-PACKET.md) is empty, so no item is approved | The owner's answers |
+| Phase C | Needs a complete Linux checkout with `catalogue/media`, Docker, real devices, real export files, two disposable accounts and an authorized Coach provider | The environment listed in [PHASE-B-C-PREPARATION.md](PHASE-B-C-PREPARATION.md) |
+| C22 | Docker is not installed on this host | Docker |
+
+## 6. Release validation checklist (Cloudflare `ironvane-preview`)
+
+Run after the deploy, against the release URL:
+
+1. HTTPS availability (valid certificate, no redirect loop).
+2. Static assets load (no 404s for JS/CSS).
+3. Deep links resolve (e.g. `/#/history`, `/#/library`).
+4. Authentication: sign in, sign out, session survives a reload.
+5. API connectivity: a request reaches the API and returns data.
+6. MCP connectivity: the MCP endpoint answers.
+7. Workout persistence: log a workout, reload, it is still there.
+8. Cloud synchronization: a change on one client appears on another.
+9. Browser console: no errors on load or during a session.
+10. No change to Railway, Render, Supabase, production DNS or existing user data.
+
+## 7. Rollback
+
+- **Application**: redeploy the previous Worker version from the Cloudflare dashboard or
+  `npx wrangler rollback -c <config>`; the previous build is immutable in Cloudflare's version
+  history. No production route is changed by a preview Worker.
+- **Code**: revert the release-gate commits on the branch; `main` is protected and only the owner
+  merges, so a bad merge is reverted with a normal revert commit, never a force-push.
+- **Data**: the reconciliation changes only write through the app's own save path. A wrongly written
+  workout is removed from History (workout options → Delete workout), or the whole state is restored
+  from Settings → backup import.
