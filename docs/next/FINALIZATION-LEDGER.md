@@ -11,6 +11,8 @@ final merge-readiness round that started from `main` at `68bbdd14`.
 | `main` at the start of this round | `68bbdd14b87471f025e230d9e33389e1287dd4ae` (merge of PR #245) |
 | PR #245 | **merged**; all 23 recorded review conversations resolved |
 | Working branch | `mimo/final-release-gate`, cut from `main` at `68bbdd14` |
+| Release-gate pull request | #247 (draft), head `4f05656c5197e086593aa4211307a84ab5a0ef99` |
+| CI on that head | **all checks green**: `tests-ok`, `frontend`, `ui-layout`, `report`, `changes`, e2e (1)–(4), Windows `guest-sign-in`; `api`, `mcp`, `catalogue`, `routines`, `images`, `nodered` skipped by path filter |
 | Merge policy | Owner only. This branch is never force-pushed and never merged by an agent. |
 
 ## 2. What this round changed
