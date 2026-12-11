@@ -21,7 +21,8 @@
 // What it does not change: the log itself (History, the workout's own page, the exercise's own
 // history sheet show the sets, marked as left out), progression and the next weight, and recovery
 // and fatigue (the body did the work either way).
-import { workoutVolume } from './history.js'
+import { workoutVolume, sessionVolume, doneUnits } from './history.js'
+import { isWarmupRow } from './workout-model.js'
 
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
 export const STATS_OFF_KEY = 'exStatsOff'
@@ -74,6 +75,45 @@ export function statsWorkouts(workouts, ids) {
     return next
   })
   return changed ? out : workouts
+}
+
+/**
+ * What the statistics left out of `workouts` (the profile's own when not given): the exercises
+ * (`ids`), their ticked work sets (`sets`), the volume they carried (`volume`) and how many
+ * workouts held one (`workouts`). Warm-ups count only as the totals count them, so this is exactly
+ * the difference between the log and what the statistics show — the one read the exercise's own
+ * label and the Stats explanation are both drawn from (B11, B07). Empty when nothing is left out.
+ */
+export function excludedTotals(S, workouts) {
+  const ids = statsExcludedIds(S)
+  const list = Array.isArray(workouts) ? workouts : (S?.workouts || [])
+  const seen = new Set()
+  let sets = 0, volume = 0, touched = 0
+  if (ids && ids.size) {
+    for (const w of list) {
+      if (!w || typeof w !== 'object') continue
+      const left = (Array.isArray(w.entries) ? w.entries : []).filter(e => ids.has(e?.id))
+      if (!left.length) continue
+      touched++
+      for (const e of left) {
+        seen.add(e.id)
+        for (const s of e.sets || []) sets += isWarmupRow(s) ? 0 : doneUnits(s)
+      }
+      volume += sessionVolume({ ...w, entries: left }, S)
+    }
+  }
+  return { ids: [...seen], sets, volume: Math.round(volume * 10) / 10, workouts: touched }
+}
+
+/**
+ * Whether the statistics dropped every entry of a workout the log still holds (B07). The workout
+ * was done and is still counted as one, but it contributes nothing to a counted total, so the
+ * screen reading the counted log says so instead of showing an empty row.
+ */
+export function leftOutEntirely(rawWorkout, countedWorkout) {
+  const had = Array.isArray(rawWorkout?.entries) ? rawWorkout.entries.length : 0
+  const kept = Array.isArray(countedWorkout?.entries) ? countedWorkout.entries.length : 0
+  return had > 0 && kept === 0
 }
 
 // One view per copy of S: the readers ask many times per render. A copy changed in place (a test
