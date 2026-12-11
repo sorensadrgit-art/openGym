@@ -83,12 +83,19 @@ exclusion policy in `frontend/src/lib/stats-exclude.js`; B11 was implemented fir
 | Item | Decision | What shipped |
 |---|---|---|
 | B11 — records for excluded exercises | **KEEP-LOCAL** | `excludedTotals` states the policy once; the exercise's own history keeps its rep records and its hold/carry/cardio records and labels each block `Left out of statistics`; the policy is pinned end to end (`stats-exclude.policy.test.js`, `sheets.excluded-records.test.jsx`) — no global record, ranking, Coach insight, trainer projection or statistical summary sees it |
-| B07 — Stats versus History | **KEEP-DIVERGENT** | History is unchanged and still shows every recorded set; Stats reads the counted log and now says what it left out — `Left out of statistics · N sets · volume` under the lifetime totals, and the same label on a Recent workouts row the statistics emptied (`leftOutEntirely`) |
+| B07 — Stats versus History | **KEEP-DIVERGENT** | History is unchanged and still shows every recorded set; Stats reads the counted log and says what it left out — `Left out of statistics · N sets · volume` under the lifetime totals, and the same line beside any Recent workouts row that lost sets or volume |
 
 No new locale keys: both readouts are composed from strings already translated in all 25 packs.
 No stored value changed: nothing writes to `w.prs` or the log.
 
-Browser acceptance: `frontend/e2e/stats-excluded.e2e.mjs` — 3 scenarios, green in Chromium and
+**Independent review: FAIL, then fixed.** One Major (the explanation was gated on dropped sets, so
+warm-up-only rows of an excluded exercise dropped volume and said nothing) and four Minor (a fully
+emptied log showed no explanation; a row that kept some sets said nothing; the memo could go stale
+on a settings-only change; the helper over-claimed what it measures). Each is fixed with a test that
+failed first; the helper is no longer memoised and its wording now says "the difference this
+exclusion makes".
+
+Browser acceptance: `frontend/e2e/stats-excluded.e2e.mjs` — 5 scenarios, green in Chromium and
 WebKit.
 
 Every other Phase B question and all of Phase C remain on hold.

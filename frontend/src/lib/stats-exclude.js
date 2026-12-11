@@ -78,11 +78,14 @@ export function statsWorkouts(workouts, ids) {
 }
 
 /**
- * What the statistics left out of `workouts` (the profile's own when not given): the exercises
+ * What this exclusion left out of `workouts` (the profile's own when not given): the exercises
  * (`ids`), their ticked work sets (`sets`), the volume they carried (`volume`) and how many
- * workouts held one (`workouts`). Warm-ups count only as the totals count them, so this is exactly
- * the difference between the log and what the statistics show — the one read the exercise's own
- * label and the Stats explanation are both drawn from (B11, B07). Empty when nothing is left out.
+ * workouts held one (`workouts`). Warm-ups count only as the totals count them, so this is the
+ * difference this exclusion makes between the log and what the statistics show — the one read the
+ * exercise's own label and the Stats explanation are both drawn from (B11, B07). It is the whole
+ * History-to-Stats gap only while no other policy is at work: an entry kept out of progression
+ * (noProg, a mobility or cool-down block) is dropped by the counted log without being one of
+ * these. Empty when nothing is left out.
  */
 export function excludedTotals(S, workouts) {
   const ids = statsExcludedIds(S)
@@ -103,17 +106,6 @@ export function excludedTotals(S, workouts) {
     }
   }
   return { ids: [...seen], sets, volume: Math.round(volume * 10) / 10, workouts: touched }
-}
-
-/**
- * Whether the statistics dropped every entry of a workout the log still holds (B07). The workout
- * was done and is still counted as one, but it contributes nothing to a counted total, so the
- * screen reading the counted log says so instead of showing an empty row.
- */
-export function leftOutEntirely(rawWorkout, countedWorkout) {
-  const had = Array.isArray(rawWorkout?.entries) ? rawWorkout.entries.length : 0
-  const kept = Array.isArray(countedWorkout?.entries) ? countedWorkout.entries.length : 0
-  return had > 0 && kept === 0
 }
 
 // One view per copy of S: the readers ask many times per render. A copy changed in place (a test

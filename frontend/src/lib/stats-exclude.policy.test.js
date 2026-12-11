@@ -6,7 +6,7 @@
 // what never sees it (everything else). `excludedTotals` is the shared read both this and the
 // Stats explanation (B07) use, so the numbers shown always come from the one rule.
 import { describe, expect, it } from 'vitest'
-import { isStatsExcluded, statsPrs, statsS, statsExcludedIds, withStatsOff, excludedTotals, leftOutEntirely } from './stats-exclude.js'
+import { isStatsExcluded, statsPrs, statsS, statsExcludedIds, withStatsOff, excludedTotals } from './stats-exclude.js'
 import { recordBaseline, sessionRank, repRecordTable } from './set-records.js'
 import { motionRecordList } from './motion-records.js'
 import { totalsOf } from './report.js'
@@ -70,7 +70,10 @@ describe('excludedTotals, the one read both B11 and B07 use', () => {
     expect(t.sets).toBe(9)
     expect(t.volume).toBe(100 * 5 * 3 + 110 * 5 * 3 + 115 * 5 * 3)
   })
-  it('is the difference between the log and what the statistics count', () => {
+  // The difference this exclusion makes. It is the whole History-to-Stats gap only while no other
+  // policy is at work: an entry kept out of progression (noProg, a mobility or cool-down block) is
+  // dropped by the counted log without being one of these.
+  it('is the difference this exclusion makes between the log and what the statistics count', () => {
     const S = off(base())
     const raw = totalsOf(S.workouts, [], S)
     const counted = totalsOf(statsS(S).workouts, [], statsS(S))
@@ -89,22 +92,24 @@ describe('excludedTotals, the one read both B11 and B07 use', () => {
   })
 })
 
-describe('leftOutEntirely, the per-workout half of the explanation (B07)', () => {
-  const S = off(base())
-  const counted = statsS(S).workouts
-  it('is true only where the statistics dropped every entry of a workout that had some', () => {
-    const all = base({ workouts: [wo('only', '2026-11-02', [en(BENCH, 100)])] })
-    expect(leftOutEntirely(all.workouts[0], statsS(off(all)).workouts[0])).toBe(true)
-    // The squat is still counted there, so the workout still contributes something.
-    expect(leftOutEntirely(S.workouts[2], counted[2])).toBe(false)
+describe('what the explanation must not miss (B07)', () => {
+  it('reports the volume of warm-up-only rows when the profile counts warm-ups', () => {
+    const warm = { w: 60, r: 5, done: true, phase: 'warmup' }
+    const S = off(base({ volumeWarmups: true, workouts: [wo('w', '2026-11-02', [{ id: BENCH, sets: [warm] }])] }))
+    const t = excludedTotals(S)
+    expect(t.sets, 'no work set was dropped').toBe(0)
+    expect(t.volume, 'but its volume was').toBe(300)
   })
-  it('is false for a workout that never had an entry, and for a missing workout', () => {
-    expect(leftOutEntirely({ entries: [] }, { entries: [] })).toBe(false)
-    expect(leftOutEntirely(null, null)).toBe(false)
-    expect(leftOutEntirely(undefined, { entries: [] })).toBe(false)
+  it('reads one workout, for the per-row note', () => {
+    const S = off(base())
+    const t = excludedTotals(S, [S.workouts[2]])
+    expect(t.ids).toEqual([BENCH])
+    expect(t.sets).toBe(3)
+    expect(t.workouts).toBe(1)
   })
-  it('is false when nothing is left out at all', () => {
-    expect(leftOutEntirely(base().workouts[0], base().workouts[0])).toBe(false)
+  it('is empty for a workout that lost nothing', () => {
+    const S = off(base())
+    expect(excludedTotals(S, [wo('x', '2026-11-02', [en(SQUAT, 120)])])).toEqual({ ids: [], sets: 0, volume: 0, workouts: 0 })
   })
 })
 

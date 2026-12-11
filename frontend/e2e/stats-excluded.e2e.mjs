@@ -11,6 +11,7 @@ const DAY = 86400000
 const now = Date.now()
 const iso = i => new Date(now - i * DAY).toISOString().slice(0, 10)
 const lift = (id, w, r = 5, n = 3) => ({ id, sets: Array.from({ length: n }, () => ({ w, r, done: true })) })
+const warmup = (id, w, r = 5) => ({ id, sets: [{ w, r, done: true, phase: 'warmup' }] })
 const workout = (i, rows, extra = {}) => ({
   id: 'ex' + i, d: iso(i), t: now - i * DAY, start: now - i * DAY, end: now - i * DAY + 3600000,
   name: 'Push', entries: rows, prs: [], ...extra,
@@ -27,20 +28,21 @@ const openStatsFold = async page => {
   }
 }
 
-const guest = async (page, off) => {
+const guest = async (page, { off = BENCH, workouts = log, volumeWarmups = false } = {}) => {
   await page.addInitScript(() => localStorage.setItem('gym_tour_v1', JSON.stringify({ done: 1 })))
   await enterAsGuest(page)
-  await seedOnNextLoad(page, ({ workouts, off }) => {
+  await seedOnNextLoad(page, ({ workouts, off, volumeWarmups }) => {
     const S = JSON.parse(localStorage.getItem('gym_state_v1') || '{}')
     S.workouts = [...workouts, ...(S.workouts || [])]
     S.exStatsOff = off ? { [off]: { off: true, _ts: 1 } } : {}
+    S.volumeWarmups = volumeWarmups
     localStorage.setItem('gym_state_v1', JSON.stringify(S))
-  }, { workouts: log, off })
+  }, { workouts, off, volumeWarmups })
   await page.reload()
 }
 
 test('Stats explains what it left out, and History still shows every set', async ({ page }) => {
-  await guest(page, BENCH)
+  await guest(page)
   await openRoute(page, '/stats')
   await openStatsFold(page)
 
@@ -51,18 +53,17 @@ test('Stats explains what it left out, and History still shows every set', async
   await expect(line).toContainText('6 sets')
   await expect(line).toContainText('kg')
 
-  // The session that held nothing but the bench press is still a workout, and says why it is empty.
+  // A row that lost sets says so, even when it kept some.
   await expect(page.locator('[data-stats-row-excluded]').first()).toContainText('Left out of statistics')
 
   // History keeps every recorded set, the bench press included.
   await openRoute(page, '/history')
   await expect(page.locator('.list .item').first()).toBeVisible()
-  const text = await page.locator('.list').innerText()
-  expect(text).toContain('Push')
+  expect(await page.locator('.list').innerText()).toContain('Push')
 })
 
 test('the exercise’s own history keeps its records and says they are left out', async ({ page }) => {
-  await guest(page, BENCH)
+  await guest(page)
   await openRoute(page, '/history')
   await click(page.locator('.list .item').first())
   // The workout's page opens; the bench press row leads to its own history.
@@ -74,10 +75,32 @@ test('the exercise’s own history keeps its records and says they are left out'
 })
 
 test('nothing is said when no exercise is left out', async ({ page }) => {
-  await guest(page, null)
+  await guest(page, { off: null })
   await openRoute(page, '/stats')
   await openStatsFold(page)
   await expect(page.locator('[data-lifetime-totals]')).toBeVisible()
   await expect(page.locator('[data-stats-excluded]')).toHaveCount(0)
   await expect(page.locator('[data-stats-row-excluded]')).toHaveCount(0)
+})
+
+// An excluded exercise whose only rows are warm-ups drops no work set but does drop volume, and
+// the profile that counts warm-ups in volume must still be told about it.
+test('warm-up-only rows of an excluded exercise are still explained', async ({ page }) => {
+  await guest(page, { volumeWarmups: true, workouts: [workout(0, [warmup(BENCH, 60), lift(SQUAT, 100, 10)])] })
+  await openRoute(page, '/stats')
+  await openStatsFold(page)
+  const line = page.locator('[data-stats-excluded]')
+  await expect(line).toBeVisible()
+  await expect(line).toContainText('Left out of statistics')
+  await expect(line).toContainText('300')
+})
+
+// A profile whose only exercise is left out has no counted total at all; the explanation must
+// still appear, or the screen shows nothing where History shows the work.
+test('a log the statistics emptied entirely is still explained', async ({ page }) => {
+  await guest(page, { workouts: [workout(0, [lift(BENCH, 100)])] })
+  await openRoute(page, '/stats')
+  await openStatsFold(page)
+  await expect(page.locator('[data-stats-excluded]')).toBeVisible()
+  await expect(page.locator('[data-stats-excluded]')).toContainText('Left out of statistics')
 })
