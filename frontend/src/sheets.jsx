@@ -4757,7 +4757,7 @@ function LogPastWorkout({ initial, close }) {
   const regCell = useRef(null)
   if (!regCell.current) regCell.current = { current: createRegistry() }
   const subRef = useRef(null)
-  if (!subRef.current) subRef.current = { decisions: {}, outcomes: {}, sameDay: {}, corrections: {}, saving: false, rows: null, sessions: null, finals: null, decisionFor: {}, outcomeFor: {}, sameDayFor: {}, stateFor: {}, revisedSaved: {}, pendingRegistry: null, pendingCorrections: null }
+  if (!subRef.current) subRef.current = { decisions: {}, outcomes: {}, sameDay: {}, corrections: {}, saving: false, rows: null, sessions: null, finals: null, decisionFor: {}, outcomeFor: {}, sameDayFor: {}, stateFor: {}, revisedSaved: {}, pendingRegistry: null, pendingCorrections: null, pendingSameDay: null, pendingSameDayFor: null }
   const today = todayISO()
   const options = [
     { value: '', label: t('Freestyle') },
@@ -4821,7 +4821,19 @@ function LogPastWorkout({ initial, close }) {
       return (sub.stateFor[key] || null) === stateOf(r) ? sub.decisions[key] : undefined
     }
     const outcomeOf = key => (storedFor(sub.outcomeFor, key) ? sub.outcomes[key] : undefined)
-    const sameDayOf = key => (storedFor(sub.sameDayFor, key) ? sub.sameDay[key] : undefined)
+    // A same-day answer belongs to the submission that asked it. One given while a submission
+    // is still running is held back with the rest of that submission (pendingSameDay), so a
+    // question cancelled before the commit cannot answer the next submission in silence and
+    // replace a workout nobody was asked about in the submission that did it.
+    const sameDayOf = key => {
+      if (sub.pendingSameDay && storedFor(sub.pendingSameDayFor, key)) return sub.pendingSameDay[key]
+      return storedFor(sub.sameDayFor, key) ? sub.sameDay[key] : undefined
+    }
+    const dropSameDay = key => {
+      delete sub.sameDay[key]
+      delete sub.sameDayFor[key]
+      if (sub.pendingSameDay) { delete sub.pendingSameDay[key]; delete sub.pendingSameDayFor[key] }
+    }
     // The resolved day per row, after the decisions: the preview's held correction for
     // this row when it has one, else the correction stored against this row's Replace
     // anchor (the chosen saved workout's id, stable across edits to sets, names and
@@ -4905,6 +4917,8 @@ function LogPastWorkout({ initial, close }) {
       // same text asks again instead of importing in silence.
       sub.pendingRegistry = reconciled.registry
       sub.pendingCorrections = { ...sub.corrections }
+      sub.pendingSameDay = {}
+      sub.pendingSameDayFor = {}
       sub.rows = reconciled.results
       sub.sessions = sessions
       sub.finals = null
@@ -4952,8 +4966,7 @@ function LogPastWorkout({ initial, close }) {
           const explicit = (decision && decision.action === 'replace' && decision.replaceId) || null
           let picked = explicit ? null : (sameDayOf(key) || null)
           if (picked && (claimed.has(picked) || !(S().workouts || []).some(w => w.id === picked))) {
-            delete sub.sameDay[key]
-            delete sub.sameDayFor[key]
+            dropSameDay(key)
             picked = null
           }
           if (picked) claimed.add(picked)
@@ -5007,7 +5020,7 @@ function LogPastWorkout({ initial, close }) {
         }
         c()
         proceed()
-      }} onCancel={() => { c(); sub.saving = false; sub.pendingRegistry = null; sub.pendingCorrections = null }} />, { kind: 'center', locked: true })
+      }} onCancel={() => { c(); sub.saving = false; sub.pendingRegistry = null; sub.pendingCorrections = null; sub.pendingSameDay = null; sub.pendingSameDayFor = null }} />, { kind: 'center', locked: true })
     }
     const askSameDay = (need, pos, closeText, claimed) => {
       if (pos >= need.length) {
@@ -5033,16 +5046,21 @@ function LogPastWorkout({ initial, close }) {
         sub.saving = false
         sub.pendingRegistry = null
         sub.pendingCorrections = null
+        sub.pendingSameDay = null
+        sub.pendingSameDayFor = null
       }} onReplace={id => {
         c()
-        sub.sameDay[key] = id
-        sub.sameDayFor[key] = sub.rows[i].session
-        if (id && finalIsoOf(i)) sub.corrections[id] = finalIsoOf(i)
+        sub.pendingSameDay[key] = id
+        sub.pendingSameDayFor[key] = sub.rows[i].session
+        // The day this answer anchors is held back with the submission too, so a cancelled
+        // one leaves no anchor for a later replacement of the same workout.
+        const anchors = sub.pendingCorrections || (sub.pendingCorrections = { ...sub.corrections })
+        if (id && finalIsoOf(i)) anchors[id] = finalIsoOf(i)
         claimed.add(id)
         askSameDay(need, pos + 1, closeText, claimed)
       }} onAdd={() => {
         c()
-        delete sub.sameDay[key]
+        dropSameDay(key)
         askSameDay(need, pos + 1, closeText, claimed)
       }} />, { kind: 'center', locked: true })
     }
@@ -5107,6 +5125,13 @@ function LogPastWorkout({ initial, close }) {
         regCell.current.current = sub.pendingRegistry || regCell.current.current
         sub.corrections = sub.pendingCorrections || sub.corrections
         sub.pendingCorrections = null
+        // The same-day answers this submission collected count from here, and only from here.
+        if (sub.pendingSameDay) {
+          sub.sameDay = { ...sub.sameDay, ...sub.pendingSameDay }
+          sub.sameDayFor = { ...sub.sameDayFor, ...sub.pendingSameDayFor }
+        }
+        sub.pendingSameDay = null
+        sub.pendingSameDayFor = null
         const order = []
         const payloads = []
         for (let i = 0; i < rows.length; i++) {
@@ -5141,6 +5166,18 @@ function LogPastWorkout({ initial, close }) {
           update(s => { Object.assign(s, out.state) })
           out.results.forEach((r, k) => {
             const key = rows[order[k]].key
+            // A replaced workout is gone the moment this commit lands, and the day anchored to
+            // it would go with it: the anchor moves onto the record this commit wrote, so a
+            // later submission replacing that record still lands on the day it was corrected
+            // to, whatever the sets say by then.
+            if (r.status === 'saved' && r.id != null) {
+              const from = (decisionOf(key) && decisionOf(key).action === 'replace' && decisionOf(key).replaceId) || sameDayOf(key) || null
+              const day = finalIsoOf(order[k])
+              if (from && day && sub.corrections[from] != null) {
+                sub.corrections[r.id] = sub.corrections[from]
+                delete sub.corrections[from]
+              }
+            }
             if (r.status === 'saved' || r.status === 'skipped') {
               sub.outcomes = markSaved(sub.outcomes, key, r.id)
               if (rows[order[k]].revised) sub.revisedSaved[key] = finalIsoOf(order[k])
