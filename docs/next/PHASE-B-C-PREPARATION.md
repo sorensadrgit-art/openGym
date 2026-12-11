@@ -5,6 +5,17 @@ approves anything: every Phase B item starts only after the owner answers its qu
 [OWNER-DECISION-PACKET.md](OWNER-DECISION-PACKET.md). Phase C lists what must exist before its
 acceptance can run.
 
+## Status (2026-12-11)
+
+- PR #245 is **merged**; `main` is at `68bbdd14`. Log-from-text multi-session saving and its
+  explicit-decision reconciliation are shipped, and are covered by the permanent browser suite
+  `frontend/e2e/log-text-reconcile.e2e.mjs` (12 scenarios, Chromium and WebKit, persisted state).
+- The release-gate round that followed (branch `mimo/final-release-gate`) fixed three reproduced
+  findings from an independent review of `main`; see [FINALIZATION-LEDGER.md](FINALIZATION-LEDGER.md).
+- **No Phase B item is approved**: the answer table in the packet is still empty. Nothing below has
+  been started, and no approved feature work is mixed into the release stabilization.
+- Phase C still needs everything the table at the end of this document lists.
+
 ## A lesson from Phase A that shapes Phase B
 
 The log-from-text reconciliation was rewritten to stop inferring identity and ask instead, because
