@@ -2,18 +2,23 @@
 
 Repository: https://github.com/sorensadrgit-art/openGym
 Owner: Soren
-Branch: `mimo/opengym-engineering-continuation`, PR #245 against `main`
-Head at the time of writing: `21ad4ea0`
+Branch: `mimo/final-release-gate`, cut from `main` at `68bbdd14` (PR #245 is **merged**)
+Head at the time of writing: the commit that adds section 6d; see
+[FINALIZATION-LEDGER.md](FINALIZATION-LEDGER.md) for the verified SHAs and gate results
 
 This ledger is the resume point for the next agent. Read it before touching code.
 
 ## 1. Where things stand
 
-- PR #245 is open against `main`. **Nothing from this work has been merged.** Only the owner merges.
+- **PR #245 is merged.** `main` is at `68bbdd14b87471f025e230d9e33389e1287dd4ae`, which is the
+  merge of #245 with thirteen commits on top of `cc5fb92d`. Nothing from this new branch is merged;
+  only the owner merges.
 - The owner has been active on this branch: PR #244 was merged into `main` (`ea66281c`), the legal
   drafts PR #246 was merged into this branch (`d2aa280a`), and PR #243 was merged into `main` and
   then into this branch. This branch was integrated with those, never force-pushed.
-- Every review conversation on #245 is resolved. The last count was nine threads.
+- Every recorded review conversation on #245 is resolved (23 at the time of the merge).
+- Multi-session log-from-text saving and its reconciliation review are **implemented and shipped**,
+  and are now covered by a permanent browser suite (`frontend/e2e/log-text-reconcile.e2e.mjs`).
 - `main` is protected: required check `tests-ok`, `enforce_admins`, no force-push, conversation
   resolution required.
 
@@ -86,9 +91,10 @@ green in CI on ubuntu. No test was weakened to hide them.
 
 ## 6. Unresolved and known limits
 
-- **No permanent e2e spec** covers the multi-session flow. Browser acceptance was run ad hoc in
-  Chromium and WebKit; the screenshots were kept outside the repository. `npm run test:e2e` cannot
-  run here because it stages `catalogue/media`.
+- **A permanent e2e spec now covers the multi-session flow** (`frontend/e2e/log-text-reconcile.e2e.mjs`:
+  twelve scenarios, Chromium and WebKit, persisted state asserted). `npm run test:e2e` still cannot
+  run here because it stages `catalogue/media`; the suite is driven with
+  `E2E_BASE_URL=http://localhost:4173 npx playwright test` against a local API and `vite preview`.
 - **One start time and duration apply to every session** in a submission: they are the sheet's
   fields, not per-session fields.
 - **An edited already-saved session is skipped, not updated.** The question says the saved workout
@@ -182,14 +188,49 @@ tests, 0 failed; `npm run build` exit 0; 25 locales, 6,174 keys in sync; 4,913 s
 present. One local full run on this tree also showed a timing failure in an unrelated file
 (`views/Trainer.test.jsx`, once with an unhandled rejection); it passes alone and did not recur.
 
+## 6d. The release gate on `main` (2026-12-11)
+
+Started from `main` at `68bbdd14`, not from the old branch: #245 is merged and carries thirteen
+commits beyond `cc5fb92d`.
+
+**Permanent browser acceptance.** `frontend/e2e/log-text-reconcile.e2e.mjs` drives the real UI and
+asserts `localStorage['gym_state_v1'].workouts`, never a success message alone: initial multi-session
+import, repeated submission, cancellation, skip, New through the review, explicit Replace selection,
+mixed decisions, two sessions sharing a date, two sessions sharing an exercise, date-correction
+isolation, a replacement target deleted while the review is open, and validation plus same-day
+cancellation. 12 tests pass in Chromium and in WebKit.
+
+**Independent review of `68bbdd14`** (identity integrity, sequencing, duplicate prevention,
+cancellation, replacement ownership, date corrections) found three reproduced defects, each fixed
+with a test that failed first (`src/sheets.backfill-cancel-trace.test.jsx`):
+
+| Finding | What was wrong | Fix |
+|---|---|---|
+| Blocker | A cancelled same-day question left its `Replace` pick behind; the next submission applied it in silence and rewrote a saved workout nobody was asked about in the submission that did it | Same-day answers are held in `pendingSameDay`/`pendingSameDayFor` and only become the submission's own at the commit, like the registry and the corrections |
+| Major | A cancelled same-day question left its day anchor in the committed corrections map, so a later replacement of that workout was written on a day the review never showed | The anchor is written to `pendingCorrections`, which a cancelled submission discards |
+| Major | A corrected day was lost after an edit to the sets: the anchor was keyed by the replaced workout, which the commit deletes | At the commit the anchor moves onto the record the commit wrote, so a later replacement of that record still lands on the corrected day |
+
+Verified on this branch with `core.autocrlf=false` and Git Bash on `PATH`: 982 files, 11,299 tests,
+0 failed; `npm run build` exit 0; 25 locales, 6,174 keys in sync; 4,913 source strings present;
+bundle-syntax 8 passed; coach assets and API docs in sync; 24 Playwright tests (12 Chromium,
+12 WebKit) green.
+
+**Open blockers, not code**: the `ironvane-preview` Cloudflare Worker is not in this repository and
+no Cloudflare credentials or wrangler exist on this host, and the Phase B answer table in
+[OWNER-DECISION-PACKET.md](OWNER-DECISION-PACKET.md) is still empty.
+
 ## 7. Next executable task
 
 Nothing is executable without the owner. In order:
 
 1. Confirm the required check `tests-ok` is green on the final head and that no conversation has
    been reopened. If a bot posts a new finding, fix it test-first as before.
-2. When the owner answers a question in [OWNER-DECISION-PACKET.md](OWNER-DECISION-PACKET.md),
+2. Merge the release-gate pull request (owner only) and record its SHA in
+   [FINALIZATION-LEDGER.md](FINALIZATION-LEDGER.md).
+3. Deploy `main` to the `ironvane-preview` Worker once the owner supplies the Worker configuration
+   and credentials; the validation list is in the ledger.
+4. When the owner answers a question in [OWNER-DECISION-PACKET.md](OWNER-DECISION-PACKET.md),
    follow the sequence in [PHASE-B-C-PREPARATION.md](PHASE-B-C-PREPARATION.md). The suggested order
    starts with B11 and B07, which share the exclusion policy and are the smallest.
-3. Phase C needs what that document lists: a complete Linux checkout, Docker, real devices, real
+5. Phase C needs what that document lists: a complete Linux checkout, Docker, real devices, real
    export files, two disposable accounts and an authorized Coach provider.
