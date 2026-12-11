@@ -16,9 +16,9 @@ Nothing here claims hosted or production acceptance. None has been granted.
 
 | Item | Value | Evidence |
 |---|---|---|
-| `main` | `ee115371` — the merge of PR #248 (2026-12-11 17:47 UTC) | `gh api .../commits/main` |
-| Merged today | #247 → `f5bc2df9` (17:19 UTC); #248 → `ee115371` (17:47 UTC) | `gh pr view 247`, `gh pr view 248` |
-| Open pull requests | #249 (this document, draft) and #250 (the exclusion contract and its copy, draft, head `af32e5f0`) | `gh pr list` |
+| `main` | `8a66068c` — the merge of PR #250 (2026-12-11 19:49 UTC) | `gh api .../commits/main` |
+| Merged today | #247 → `f5bc2df9` (17:19 UTC); #248 → `ee115371` (17:47 UTC); #250 → `8a66068c` (19:49 UTC) | `gh pr view` for each |
+| Open pull requests | #249 (this document) and #251 (the Phase B implementation plans, draft) | `gh pr list` |
 | CI on `main` @ `ee115371` | `Tests` success, `Windows web acceptance` success, `tests-ok` pass | `gh run list --branch main` |
 | Deploy workflows on that merge | `Deploy demo to GitHub Pages`, `Publish Docker images`, `Mirror to GitLab` — all **skipped** | same |
 | Service versions | api `gym-api` 1.4.5, mcp `opengym-mcp` 0.4.0, frontend `opengym-frontend` 1.4.5 | `package.json` in each |
@@ -68,6 +68,7 @@ Everything merged after that bracket is **implemented but not deployed**:
 | #246 (2026-12-09) | Legal wording review drafts | No |
 | #247 (2026-12-11) | A cancelled same-day answer belongs to its submission; the permanent reconciliation browser suite | No |
 | #248 (2026-12-11) | B11 KEEP-LOCAL and B07 KEEP-DIVERGENT through one exclusion policy | No |
+| #250 (2026-12-11) | The exclusion contract (`docs/EXCLUSION-CONTRACT.md`) and copy that states it accurately, in all 25 packs | No |
 
 ## 4. Capability areas
 
@@ -80,7 +81,7 @@ head; it is not a claim of acceptance.
 | 2.2 Workouts and logging | Implemented and verified | Core log, finish, backfill, log-from-text with multi-session import and explicit reconciliation. `log-text-reconcile.e2e.mjs` (12 scenarios) passed in Chromium and WebKit on #247's head, now merged. |
 | 2.3 Routines, plans and programmes | Implemented, **partly accepted** | Plans, programmes and weekly sets are covered; B09 (shared variants) and B10 (programme weeks by sessions) are owner-blocked decisions. |
 | 2.4 Exercises and catalogue | Implemented and verified | 5,632 exercises in the generated data, in sync. The `catalogue` CI job is path-filtered and has not run green in the last 40 runs, so this rests on the committed data rather than on CI. |
-| 2.5 Statistics and records | Implemented, **changing** | The exclusion is applied on every statistics and record surface. History, the exercise's own sheet, progression and recovery are unchanged **by design**. #248's labels and Stats explanation are merged; #250 documents the contract. |
+| 2.5 Statistics and records | Implemented and verified | The exclusion is applied on every statistics and record surface. History, the exercise's own sheet, progression and recovery are unchanged **by design** — that contract is now written down in `docs/EXCLUSION-CONTRACT.md` (#250). |
 | 2.6 Body | Implemented, not accepted | Weigh-ins, measurements, progress photos; no real device. |
 | 2.7 Nutrition | Implemented, **disabled intentionally** | The only `optIn` module; off by default. |
 | 2.8 Recovery and readiness | Implemented, not accepted | |
