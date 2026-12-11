@@ -6168,7 +6168,7 @@ export default {
   "Nothing understood yet.": "Henüz bir şey anlaşılmadı.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "İstatistiklerin dışında tut",
-  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "Setleri geçmişte kalır ve ağırlıklarını ilerletmeye devam eder, ama grafikler, toplamlar ve rekorlar onları atlar.",
+  "Its sets stay in History and still move your weights. Records, rankings and statistics skip them; coaching and trainers still see the work.": "Setleri geçmişte kalır ve ağırlıklarınızı yine de ilerletir. Rekorlar, sıralamalar ve istatistikler bunları atlar; koçluk ve antrenörler çalışmayı yine de görür.",
   "Left out of statistics": "İstatistiklerin dışında",
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "Tur",

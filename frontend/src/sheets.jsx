@@ -1091,7 +1091,7 @@ function StatsOffRow({ ex }) {
   const on = isStatsExcluded(st, ex.id)
   return <div className="sect-b" style={{ margin: '8px 0 18px' }}>
     <Row icon="chart" iconTint="var(--orange)" title={t('Leave out of statistics')}
-      subtitle={t('Its sets stay in History and still move your weights, but charts, totals and records skip them.')}>
+      subtitle={t('Its sets stay in History and still move your weights. Records, rankings and statistics skip them; coaching and trainers still see the work.')}>
       <Switch checked={on} aria-label={t('Leave out of statistics')} onChange={v => update(s => { s.exStatsOff = withStatsOff(s.exStatsOff, ex.id, v) })} />
     </Row>
   </div>

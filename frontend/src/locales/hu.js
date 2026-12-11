@@ -6171,7 +6171,7 @@ export default {
   "Nothing understood yet.": "Még semmi sem érthető.",
   // Leave an exercise out of statistics and records (R10, lib/stats-exclude.js).
   "Leave out of statistics": "Kihagyás a statisztikából",
-  "Its sets stay in History and still move your weights, but charts, totals and records skip them.": "A szériái az előzményekben maradnak, és továbbra is léptetik a súlyaidat, de a grafikonok, az összesítések és a rekordok kihagyják őket.",
+  "Its sets stay in History and still move your weights. Records, rankings and statistics skip them; coaching and trainers still see the work.": "A sorozatai a történelemben maradnak, és továbbra is emelik a súlyaidat. A rekordok, rangsorok és statisztikák kihagyják őket; a coaching és az edzők továbbra is látják a munkát.",
   "Left out of statistics": "Kihagyva a statisztikából",
   // R12: the laps of an imported run or ride, on its activity sheet.
   "Lap": "Kör",
