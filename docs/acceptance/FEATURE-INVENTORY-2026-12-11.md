@@ -16,9 +16,9 @@ Nothing here claims hosted or production acceptance. None has been granted.
 
 | Item | Value | Evidence |
 |---|---|---|
-| `main` | `8a66068c` — the merge of PR #250 (2026-12-11 19:49 UTC) | `gh api .../commits/main` |
-| Merged today | #247 → `f5bc2df9` (17:19 UTC); #248 → `ee115371` (17:47 UTC); #250 → `8a66068c` (19:49 UTC) | `gh pr view` for each |
-| Open pull requests | #249 (this document) and #251 (the Phase B implementation plans, draft) | `gh pr list` |
+| `main` | `a94a656f` — the merge of PR #251 (2026-12-11) | `gh api .../commits/main` |
+| Merged today | #247 → `f5bc2df9`; #248 → `ee115371`; #250 → `8a66068c`; #251 → `a94a656f` | `gh pr view` for each |
+| Open pull requests | #249 (this document) | `gh pr list` |
 | CI on `main` @ `ee115371` | `Tests` success, `Windows web acceptance` success, `tests-ok` pass | `gh run list --branch main` |
 | Deploy workflows on that merge | `Deploy demo to GitHub Pages`, `Publish Docker images`, `Mirror to GitLab` — all **skipped** | same |
 | Service versions | api `gym-api` 1.4.5, mcp `opengym-mcp` 0.4.0, frontend `opengym-frontend` 1.4.5 | `package.json` in each |
