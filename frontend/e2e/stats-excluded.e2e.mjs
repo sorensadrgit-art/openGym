@@ -95,6 +95,18 @@ test('warm-up-only rows of an excluded exercise are still explained', async ({ p
   await expect(line).toContainText('300')
 })
 
+// The History row counts every completed set, warm-ups included, so a row whose excluded exercise
+// holds only warm-ups still differs from Stats and must say so.
+test('a row whose excluded exercise holds only warm-ups is still explained', async ({ page }) => {
+  await guest(page, { workouts: [workout(0, [warmup(BENCH, 60), lift(SQUAT, 100, 10)])] })
+  await openRoute(page, '/stats')
+  await openStatsFold(page)
+  const note = page.locator('[data-stats-row-excluded]').first()
+  await expect(note).toBeVisible()
+  await expect(note).toContainText('Left out of statistics')
+  await expect(note).toContainText('1 set')
+})
+
 // A profile whose only exercise is left out has no counted total at all; the explanation must
 // still appear, or the screen shows nothing where History shows the work.
 test('a log the statistics emptied entirely is still explained', async ({ page }) => {

@@ -58,8 +58,8 @@ describe('no global record, ranking or summary sees it', () => {
 
 describe('excludedTotals, the one read both B11 and B07 use', () => {
   it('is empty when nothing is left out', () => {
-    expect(excludedTotals(base())).toEqual({ ids: [], sets: 0, volume: 0, workouts: 0 })
-    expect(excludedTotals(null)).toEqual({ ids: [], sets: 0, volume: 0, workouts: 0 })
+    expect(excludedTotals(base())).toEqual({ ids: [], sets: 0, setsAll: 0, volume: 0, workouts: 0 })
+    expect(excludedTotals(null)).toEqual({ ids: [], sets: 0, setsAll: 0, volume: 0, workouts: 0 })
   })
   it('names the exercise and counts exactly what the statistics dropped', () => {
     const S = off(base())
@@ -88,11 +88,22 @@ describe('excludedTotals, the one read both B11 and B07 use', () => {
   it('follows the switch back on', () => {
     const S = { ...off(base()), exStatsOff: withStatsOff({}, BENCH, false, 2) }
     expect(isStatsExcluded(S, BENCH)).toBe(false)
-    expect(excludedTotals(S)).toEqual({ ids: [], sets: 0, volume: 0, workouts: 0 })
+    expect(excludedTotals(S)).toEqual({ ids: [], sets: 0, setsAll: 0, volume: 0, workouts: 0 })
   })
 })
 
 describe('what the explanation must not miss (B07)', () => {
+  // The row a person reads in History counts every completed set (lib/history.js setsDone), so the
+  // per-row note has to reconcile with that, while the lifetime totals stay work sets only
+  // (lib/lifetime.js). Two counts, one helper.
+  it('counts warm-ups in setsAll, the way the History row does', () => {
+    const warm = { w: 60, r: 5, done: true, phase: 'warmup' }
+    const S = off(base({ workouts: [wo('w', '2026-11-02', [{ id: BENCH, sets: [warm, done(100, 5)] }])] }))
+    const t = excludedTotals(S)
+    expect(t.sets, 'work sets only, as the lifetime totals count them').toBe(1)
+    expect(t.setsAll, 'every completed set, as the History row counts them').toBe(2)
+  })
+
   it('reports the volume of warm-up-only rows when the profile counts warm-ups', () => {
     const warm = { w: 60, r: 5, done: true, phase: 'warmup' }
     const S = off(base({ volumeWarmups: true, workouts: [wo('w', '2026-11-02', [{ id: BENCH, sets: [warm] }])] }))
@@ -109,7 +120,7 @@ describe('what the explanation must not miss (B07)', () => {
   })
   it('is empty for a workout that lost nothing', () => {
     const S = off(base())
-    expect(excludedTotals(S, [wo('x', '2026-11-02', [en(SQUAT, 120)])])).toEqual({ ids: [], sets: 0, volume: 0, workouts: 0 })
+    expect(excludedTotals(S, [wo('x', '2026-11-02', [en(SQUAT, 120)])])).toEqual({ ids: [], sets: 0, setsAll: 0, volume: 0, workouts: 0 })
   })
 })
 

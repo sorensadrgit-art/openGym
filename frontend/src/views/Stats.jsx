@@ -715,7 +715,10 @@ export default function Stats() {
   // every render: the volume it reports also depends on the profile's warm-up and body-weight
   // settings, which a memo keyed on the log alone would miss.
   const excluded = excludedTotals(raw)
-  const leftOutLine = x => [t('Left out of statistics'), ...(x.sets > 0 ? [tn('{0} set', '{0} sets', x.sets)] : []), ...(x.volume > 0 ? [fmtVol(x.volume, S.unit)] : [])].join(' · ')
+  // Two set counts, because the two screens count differently: the lifetime totals are work sets
+  // (lib/lifetime.js), a History row counts every completed set (lib/history.js setsDone). Each line
+  // reconciles with the surface it sits on.
+  const leftOutLine = (x, setsOf = x.sets) => [t('Left out of statistics'), ...(setsOf > 0 ? [tn('{0} set', '{0} sets', setsOf)] : []), ...(x.volume > 0 ? [fmtVol(x.volume, S.unit)] : [])].join(' · ')
   const likeness = likenessOf(S.unit === 'lb' ? lifetime * LB_KG : lifetime)
   // The streak with its best run, freezes and badges (lib/streak.js).
   const streak = streakInfo(S)
@@ -1213,7 +1216,7 @@ export default function Stats() {
         const lost = logged ? excludedTotals(raw, [logged]) : null
         return <Fragment key={w.id}>
           <WorkoutRow w={w} onClick={() => workoutDetailSheet(w)} />
-          {lost && (lost.sets > 0 || lost.volume > 0) && <div className="small dim" data-stats-row-excluded style={{ margin: '2px 0 8px' }}>{leftOutLine(lost)}</div>}
+          {lost && (lost.setsAll > 0 || lost.volume > 0) && <div className="small dim" data-stats-row-excluded style={{ margin: '2px 0 8px' }}>{leftOutLine(lost, lost.setsAll)}</div>}
         </Fragment>
       })}</div>
     </>}

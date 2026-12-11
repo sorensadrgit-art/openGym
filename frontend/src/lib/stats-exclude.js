@@ -79,8 +79,11 @@ export function statsWorkouts(workouts, ids) {
 
 /**
  * What this exclusion left out of `workouts` (the profile's own when not given): the exercises
- * (`ids`), their ticked work sets (`sets`), the volume they carried (`volume`) and how many
- * workouts held one (`workouts`). Warm-ups count only as the totals count them, so this is the
+ * (`ids`), their ticked work sets (`sets`), every completed set including warm-ups (`setsAll`),
+ * the volume they carried (`volume`) and how many workouts held one (`workouts`). Two set counts,
+ * because the two screens count differently: the lifetime totals count work sets only
+ * (lib/lifetime.js), while the row a person reads in History counts every completed set
+ * (lib/history.js setsDone). Warm-ups count in `volume` only as the totals count them, so this is the
  * difference this exclusion makes between the log and what the statistics show — the one read the
  * exercise's own label and the Stats explanation are both drawn from (B11, B07). It is the whole
  * History-to-Stats gap only while no other policy is at work: an entry kept out of progression
@@ -91,7 +94,7 @@ export function excludedTotals(S, workouts) {
   const ids = statsExcludedIds(S)
   const list = Array.isArray(workouts) ? workouts : (S?.workouts || [])
   const seen = new Set()
-  let sets = 0, volume = 0, touched = 0
+  let sets = 0, setsAll = 0, volume = 0, touched = 0
   if (ids && ids.size) {
     for (const w of list) {
       if (!w || typeof w !== 'object') continue
@@ -100,12 +103,16 @@ export function excludedTotals(S, workouts) {
       touched++
       for (const e of left) {
         seen.add(e.id)
-        for (const s of e.sets || []) sets += isWarmupRow(s) ? 0 : doneUnits(s)
+        for (const s of e.sets || []) {
+          const n = doneUnits(s)
+          setsAll += n
+          if (!isWarmupRow(s)) sets += n
+        }
       }
       volume += sessionVolume({ ...w, entries: left }, S)
     }
   }
-  return { ids: [...seen], sets, volume: Math.round(volume * 10) / 10, workouts: touched }
+  return { ids: [...seen], sets, setsAll, volume: Math.round(volume * 10) / 10, workouts: touched }
 }
 
 // One view per copy of S: the readers ask many times per render. A copy changed in place (a test
