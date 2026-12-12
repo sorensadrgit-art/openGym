@@ -230,6 +230,7 @@ against production; none of them changes anything.
 | P11 | The staging entitlement key is not the production key | compare the public JWK thumbprints of the staging and production pairs; they must differ | the two thumbprints |
 | P12 | The staging Stripe keys are test-mode keys | a read of the staging function secret **names** plus one Stripe test-mode API call that proves the mode | the call result |
 | P13 | The staging Worker still refuses to fall back to production | with the staging origins configured, blank them **on the staging Worker only** and confirm a 503; then restore them | the 503 and the restored 200 |
+| P14 | No connected GitHub app can act on a push to `main` while acceptance runs | the Supabase GitHub app and the Render GitHub app are both installed on this repository (inventory 3.6), so read the Supabase project's branching state and the Render services' auto-deploy state and prove both inert | the two read-backs |
 
 P13 is the standing guard test. It is re-run at the start of every acceptance session, and its
 result is recorded next to the session's other evidence.
@@ -484,7 +485,12 @@ acceptance session runs, the following must be read back and recorded:
 | GitHub environment for the staging branch | protected, branch-limited | GitHub API |
 
 If any of these does not hold, a merge to `main` during an acceptance window could
-redeploy production, and the acceptance run's own isolation guarantee is void. The cutover
+redeploy production, and the acceptance run's own isolation guarantee is void. The Supabase and
+Render **GitHub apps are installed on this repository** and file a check suite on every pull
+request (inventory 3.6), so both providers are connected to it. That is why these two read-backs
+are on the list even though neither provider has an API connection available today: a connected
+app that can see every merge is exactly the kind of thing that turns a merge into a production
+deployment. The cutover
 runbook (`docs/deployment/CUTOVER.md`, gate G9 and the P0 check) already prescribes these
 read-backs; this plan adopts them verbatim.
 
@@ -512,7 +518,7 @@ that the owner can authorize them one at a time.
 | A7 | Adding a dedicated staging hostname in DNS | changes production DNS; a new name only, never `ironvane.sorensadr.com` |
 | A8 | Setting a staging GitHub environment with protection rules | changes repository controls |
 | A9 | Switching Render auto-deploy and Blueprint Auto Sync off, or Vercel `autoAssignCustomDomains` off, if they are not already | changes production deployment behaviour |
-| A10 | Disabling Supabase branching and removing the Supabase to Vercel integration's project access, if they are still on | changes an integration that can write to production |
+| A10 | Disabling Supabase branching, removing the Supabase to Vercel integration's project access, and limiting the Supabase GitHub app's access to this repository, if any of that is still on | changes an integration that can write to production, and an integration that can run migrations against the production auth project |
 | A11 | Creating a Coach provider key with a spend cap | creates a paid credential |
 | A12 | **Deleting the unused Cloudflare Pages project `ironvane-preview`** | a cleanup candidate only. **Explicitly excluded from this plan.** |
 | A13 | Any change to the production Supabase project `ironvane`: migrations, auth settings, Edge Function secrets, the Vercel integration | production |
@@ -539,6 +545,10 @@ commit.**
 | S3 | Supabase read access to project `ironvane` | the Supabase CLI logged in as the owner, or a Supabase access token plus the project reference, or a Supabase connector from the marketplace | inventory 10.3; the branching and integration read-back in 8.3; the OAuth client's current redirect list |
 | S4 | Vercel read access to project `opengym` | the Vercel CLI logged in as the owner of that project, or a Vercel connector from the marketplace | inventory 10.4; the `autoAssignCustomDomains` read-back in 8.3 |
 | S5 | The location of the Worker package (the directory holding the IronVane Worker source, `wrangler.toml` and its README) | the owner's word is enough | removes inventory risk R2, and lets the staging Worker be rebuilt from the same source rather than a copy |
+
+The Render and Supabase **GitHub apps** are installed on this repository and file a check suite on
+every pull request (inventory 3.6). That is not a substitute for S2 and S3: an app's presence
+shows the integration is connected, not what it would do to a push to `main`.
 
 ### 10.2 Setup needed to build staging
 

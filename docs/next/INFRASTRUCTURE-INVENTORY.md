@@ -38,6 +38,18 @@ The connected-connector catalogue was enumerated in full (148 tools across 5 pro
 Vercel connector, and no Railway, Render, Supabase or Vercel CLI is installed on this host
 (`railway`, `render`, `supabase`, `vercel`, `wrangler` all resolve to NOT FOUND).
 
+**Two of those four providers are nevertheless connected to this repository, through GitHub apps
+rather than through an API.** Every open pull request carries check suites from the **Render** app
+and from the **Supabase** app (section 3.6). The Supabase check is named "Supabase Preview",
+reports **skipped** on branches that have no preview configuration, and its details URL points at
+the Supabase project's integrations settings page - a URL that also carries the Supabase project
+reference. The reference is deliberately not written into this document, to keep the repository's
+own convention intact.
+
+The Render app's presence means Render can read this repository and see every merge. Whether it
+can *act* on one - a merge deploying the production API - is a setting, not an installation fact,
+and is still unverified (risk R4).
+
 ---
 
 ## 2. Cloudflare
@@ -317,6 +329,25 @@ push to `main` at 2026-12-12T02:55:54Z: `Tests` success, `Windows web acceptance
 the fork guard. One `Tests` run failed on 2026-12-12T03:08:24Z on branch
 `mimo/b14a-finish-workout-export`; it is outside this task's scope and is not investigated here.
 
+### 3.6 GitHub apps installed on this repository
+
+Check suites attached to the pull requests on 2026-12-12, identical on every open pull request
+checked:
+
+| App slug | Present | What it did on the pull request |
+|---|---|---|
+| `github-actions` | yes | the repository's own `Tests` workflow |
+| `render` | yes | no check run of its own; it files a suite against the head commit |
+| `supabase` | yes | check run `Supabase Preview`, conclusion **skipped**, details URL on the project's integrations settings page |
+| `devin-ai-integration` | yes | the automatic review service, reported in `FEATURE-INVENTORY-2026-12-11.md` as having no credits left |
+| `coderabbitai`, `claude`, `cursor`, `factory-droid`, `mcp-use`, `warp-factories`, `freebuff-web`, `indigo-envelopee` | yes | agent workflows, not deploys |
+
+The two that matter for this inventory are **Render** and **Supabase**: both providers have a
+GitHub app installed and connected to this repository even though neither has an API connection
+available here. A **skipped** Supabase preview check means the integration found no preview
+configuration for that branch. It does **not** show that branching is disabled on `main`, and it
+does not show what a push to `main` would do. Both questions are in section 10.
+
 ---
 
 ## 4. Services and responsibilities (repository evidence)
@@ -336,6 +367,12 @@ is the **intended** stack, not a verified live state.
 
 The Supabase project reference is deliberately absent from the repository; it is typed into the
 platform dashboards when the services are created. The repository is public.
+
+That convention holds for the repository, but not for GitHub's own metadata: the Supabase app's
+check-run details URL on every pull request points at
+`https://supabase.com/dashboard/project/<ref>/settings/integrations`, which carries the reference.
+The reference is an identifier, not a credential - the dashboard behind that URL requires the
+owner's login - but it was meant to be non-public.
 
 **Two deployment paths serve the app.** The Cloudflare Worker (the live public surface) proxies to
 Render, and the Vercel frontend (the documented product path) also rewrites to Render. The Worker
@@ -493,6 +530,11 @@ dashboard settings; without Render access there is no way to confirm they hold. 
 merging a change under `api/` redeploys the production API and MCP service, and a merge touching
 `render.yaml` re-applies blueprint defaults (which include no maintenance mode).
 
+The Render GitHub app is installed on this repository and files a check suite on every pull request
+(section 3.6), so Render is connected to the repository and can see every merge. Installation is
+not the same as the ability to deploy, but it removes one possible explanation and raises the
+consequence of the unverified setting.
+
 **R5 - Branch protection requires zero approving reviews.** `main` requires only the
 `tests-ok` check, with `required_approving_review_count: 0`. `CUTOVER.md` describes the
 protection as requiring "an approving review by someone other than the author (admins included)".
@@ -506,6 +548,13 @@ and says nothing in the app depends on the integration. Whether the integration'
 `opengym` was removed and whether branching was disabled could not be checked from here. If it is
 still connected, a push to `main` can run migrations against the production auth project and
 re-sync variables into the production frontend.
+
+The Supabase GitHub app is installed on this repository and its "Supabase Preview" check runs on
+every pull request (section 3.6). The check skips on a branch with no preview configuration, so it
+proves the integration is connected but proves nothing about whether branching is still enabled on
+`main`. `ARCHITECTURE.md`'s prevention list removes the integration's access to the *Vercel
+project*; it does not disconnect the *GitHub* app, so the half of this risk that is about
+migrations running on a push to `main` is still open.
 
 **R7 - Three copies of the same services, one of them holding production data.** Render
 `ironvane-api` plus `ironvane-mcp` serve production; the Cloudflare Worker fronts them; Railway
@@ -571,6 +620,8 @@ login or the connector marketplace.
   connector installed from the marketplace.
 - **Why it matters here:** it is the only way to verify risk R6, and the only way to read the
   Supabase plan's cost.
+  The Supabase GitHub app's presence on the repository (section 3.6) is not a substitute for this
+  access: it shows the integration is connected, not what it would do to a push to `main`.
 
 ### 10.4 Vercel
 
@@ -614,6 +665,7 @@ differences are these, with the evidence.
 | 5 | The Vercel row mentions only a plugin with no connected account | It omits what the repository itself records: `docs/deployment/ROLLBACK.md` names the live production Vercel project `opengym` and the production address `opengym-sage.vercel.app`, and that project's `autoAssignCustomDomains` is the setting that decides whether a merge moves traffic |
 | 6 | The three deploy workflows "do not run on a merge, so merging to `main` publishes nothing" | Correct, and the audit did not explain why. Each of `pages.yml`, `docker-publish.yml` and `mirror.yml` carries `if: github.repository == 'DuarteSantos8/openGym'` - an upstream fork guard - so in this repository they always report "skipped" rather than never being triggered |
 | 7 | (not covered) | The Cloudflare account is in the **Free Website** plan on both zones, and the account subscriptions endpoint returns HTTP 403, so the "no dollar cost is reported here" line holds for Cloudflare but no invoice could be read. GitHub Actions **secrets and variables are empty** in the repository and in all five environments. All five environments have **no protection rules** and no branch policy |
+| 8 | "no plugin in the marketplace, no connected App" for Supabase, and "the project reference is not in the repository" | The project reference is indeed not in the repository, but it **is** discoverable: the Supabase GitHub app's check-run details URL on every pull request points at the Supabase project's integrations page, which carries the reference. The audit's statement was about the repository and is correct; the reference is simply not as private as the repository's convention assumes. The Supabase GitHub app is also installed and connected, which the audit did not record |
 
 ---
 
