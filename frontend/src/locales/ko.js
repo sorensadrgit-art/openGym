@@ -6183,6 +6183,8 @@ export default {
   "Other gear": "기타 장비",
   "Distance already on it": "이미 사용한 거리",
   "Expected life (optional)": "예상 수명 (선택)",
+  "Time already on it": "이미 사용한 시간",
+  "Expected life in hours (optional)": "시간 기준 예상 수명 (선택)",
   "In use since": "사용 시작일",
   "Default for new activities": "새 활동의 기본값",
   "New activities of this sport get it, from the day it is in use.": "이 종목의 새 활동에 사용 시작일부터 자동으로 연결됩니다.",

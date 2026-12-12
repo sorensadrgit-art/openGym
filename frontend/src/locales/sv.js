@@ -6230,6 +6230,8 @@ export default {
   "Other gear": "Annan utrustning",
   "Distance already on it": "Sträcka sedan tidigare",
   "Expected life (optional)": "Förväntad livslängd (valfritt)",
+  "Time already on it": "Tid som redan använts",
+  "Expected life in hours (optional)": "Förväntad livslängd i timmar (valfritt)",
   "In use since": "I bruk sedan",
   "Default for new activities": "Standard för nya aktiviteter",
   "New activities of this sport get it, from the day it is in use.": "Nya aktiviteter i den här sporten får den, från dagen den togs i bruk.",

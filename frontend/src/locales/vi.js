@@ -6149,6 +6149,8 @@ export default {
   "Other gear": "Dụng cụ khác",
   "Distance already on it": "Quãng đường đã có sẵn",
   "Expected life (optional)": "Tuổi thọ dự kiến (không bắt buộc)",
+  "Time already on it": "Thời gian đã sử dụng",
+  "Expected life in hours (optional)": "Tuổi thọ dự kiến theo giờ (không bắt buộc)",
   "In use since": "Dùng từ",
   "Default for new activities": "Mặc định cho hoạt động mới",
   "New activities of this sport get it, from the day it is in use.": "Các hoạt động mới của môn này sẽ dùng nó, kể từ ngày bắt đầu sử dụng.",

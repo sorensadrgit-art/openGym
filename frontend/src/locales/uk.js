@@ -6180,6 +6180,8 @@ export default {
   "Other gear": "Інше спорядження",
   "Distance already on it": "Уже пройдено",
   "Expected life (optional)": "Очікуваний ресурс (необов’язково)",
+  "Time already on it": "Уже відпрацьовано",
+  "Expected life in hours (optional)": "Очікуваний ресурс у годинах (необов’язково)",
   "In use since": "Використовується з",
   "Default for new activities": "Типово для нових активностей",
   "New activities of this sport get it, from the day it is in use.": "Нові активності цього виду спорту отримують його від дня, коли воно почало використовуватися.",
