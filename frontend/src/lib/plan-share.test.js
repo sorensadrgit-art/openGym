@@ -9,6 +9,160 @@ const stateWith = ex => ({
 })
 const roundTrip = ex => parsePlan(JSON.stringify(buildPlanBundle(stateWith(ex), 'Plan'))).routines[0].ex[0]
 
+// B09 (P0): an import must not silently discard routine metadata the file carries. mergePlan
+// rebuilt each routine from a five-field whitelist, so variants — and anything else a newer
+// writer adds — were dropped without a word.
+describe('an import keeps the routine metadata a plan file carries', () => {
+  const withVariants = () => ({
+    opengym_plan: 1, name: 'Plan', unit: 'kg', week: {}, customEx: [],
+    routines: [{
+      id: 'r', name: 'Push', emoji: null,
+      ex: [{ id: '0025', sets: 3, reps: 5, weight: 100 }],
+      variants: [{ id: 'vB', name: 'B', ex: [{ id: '0025', sets: 5, reps: 3, weight: 80 }] }],
+    }],
+  })
+  const target = () => ({ unit: 'kg', routines: [], customEx: [], week: {} })
+
+  it('keeps a routine’s variants', () => {
+    const s = target()
+    mergePlan(s, parsePlan(withVariants(), 'kg'))
+    expect(s.routines[0].variants, 'the variants a file carried are imported').toEqual([
+      { id: 'vB', name: 'B', ex: [{ id: '0025', sets: 5, reps: 3, weight: 80 }] },
+    ])
+  })
+
+  it('remaps an own exercise inside a variant, as it does in the routine itself', () => {
+    const bundle = withVariants()
+    bundle.customEx = [{ id: 'own1', n: 'Tower press' }]
+    bundle.routines[0].ex = [{ id: 'own1', sets: 3, reps: 5, weight: 40 }]
+    bundle.routines[0].variants = [{ id: 'vB', name: 'B', ex: [{ id: 'own1', sets: 5, reps: 3, weight: 30 }] }]
+    const s = target()
+    mergePlan(s, parsePlan(bundle, 'kg'))
+    const own = s.customEx[0].id
+    expect(own).not.toBe('own1')
+    expect(s.routines[0].ex[0].id).toBe(own)
+    expect(s.routines[0].variants[0].ex[0].id, 'the variant follows the same remap').toBe(own)
+  })
+
+  it('says what it could not store, instead of dropping it in silence', () => {
+    const bundle = withVariants()
+    bundle.routines[0].futureField = { anything: true }
+    bundle.routines[0].variants.push({ id: 'vC', name: 'broken', ex: 'not a list' })
+    const parsed = parsePlan(bundle, 'kg')
+    expect(parsed.droppedVariants, 'a variant the file cannot carry is counted at parse').toBe(1)
+    const s = target()
+    const out = mergePlan(s, parsed)
+    expect(out.droppedFields, 'an unknown field is reported').toContain('futureField')
+    expect(s.routines[0].variants).toHaveLength(1)
+  })
+
+  it('counts a variant the importer cannot address, such as the base one', () => {
+    const bundle = withVariants()
+    bundle.routines[0].variants.push({ id: 'base', name: 'A again', ex: [{ id: '0025', sets: 1, reps: 5, weight: 60 }] })
+    const s = target()
+    const out = mergePlan(s, parsePlan(bundle, 'kg'))
+    expect(out.droppedVariants).toBe(1)
+    expect(s.routines[0].variants.map(v => v.id)).toEqual(['vB'])
+  })
+
+  it('an additive import never reuses a routine that carries variants', () => {
+    const s = target()
+    s.routines.push({ id: 'mine', name: 'Push', emoji: null, ex: [{ id: '0025', sets: 3, reps: 5, weight: 100 }] })
+    const before = s.routines.length
+    mergePlan(s, parsePlan(withVariants(), 'kg'), { additive: true })
+    expect(s.routines.length, 'the variant routine is added, not folded into the existing one').toBe(before + 1)
+    expect(s.routines.at(-1).variants).toHaveLength(1)
+  })
+
+  it('keeps a legacy file without variants exactly as it was', () => {
+    const legacy = {
+      opengym_plan: 1, name: 'Legacy', week: {}, customEx: [],
+      routines: [{ id: 'r', name: 'Strength', ex: [{ id: '0025', sets: 3, reps: 5, weight: 60 }] }],
+    }
+    const s = target()
+    const out = mergePlan(s, parsePlan(legacy, 'kg'))
+    expect(s.routines[0].variants).toBeUndefined()
+    expect(out.droppedFields).toEqual([])
+    expect(out.droppedVariants).toBe(0)
+  })
+
+  it('round-trips a routine with variants, including an own exercise only a variant uses', () => {
+    const source = {
+      unit: 'kg', week: {},
+      customEx: [{ id: 'own1', n: 'Tower press', bp: 'chest', eq: 'cable' }],
+      routines: [{
+        id: 'r1', name: 'Push', emoji: null,
+        ex: [{ id: '0025', sets: 3, reps: 5, weight: 100 }],
+        variants: [{ id: 'vB', name: 'B', ex: [{ id: 'own1', sets: 5, reps: 3, weight: 30 }] }],
+      }],
+    }
+    const bundle = buildPlanBundle(source, 'Plan')
+    expect(bundle.routines[0].variants, 'the file carries the variants').toHaveLength(1)
+    expect(bundle.customEx.map(c => c.id), 'an own exercise only a variant uses is carried').toContain('own1')
+    const s = target()
+    mergePlan(s, parsePlan(bundle, 'kg'))
+    const own = s.customEx[0].id
+    expect(s.routines[0].variants).toHaveLength(1)
+    expect(s.routines[0].variants[0].ex[0].id, 'the variant keeps its exercise, remapped').toBe(own)
+    expect(s.routines[0].variants[0].ex[0]).toMatchObject({ sets: 5, reps: 3, weight: 30 })
+  })
+
+  it('converts variant prescriptions if the destination unit changes before merge', () => {
+    const bundle = withVariants()
+    const prescription = { id: '0025', mode: 'reps', sets: 3, reps: 5, weight: 80, tm: 100, inc: 2.5, pyramid: [5, 3, 1], pyramidWeight: [60, 70, 80] }
+    bundle.routines[0].ex = [prescription]
+    bundle.routines[0].variants[0].ex = [{ ...prescription }]
+    for (const input of [bundle, parsePlan(bundle, 'kg')]) {
+      const s = { ...target(), unit: 'lb' }
+      mergePlan(s, input)
+      const r = s.routines[0]
+      expect(r.ex[0].weight).toBeGreaterThan(80)
+      expect(r.variants[0].ex[0]).toMatchObject({
+        weight: r.ex[0].weight, tm: r.ex[0].tm, inc: r.ex[0].inc, pyramidWeight: r.ex[0].pyramidWeight,
+      })
+    }
+  })
+
+  it('leaves a routine without variants exactly as it was', () => {
+    const bundle = withVariants()
+    delete bundle.routines[0].variants
+    const s = target()
+    mergePlan(s, parsePlan(bundle, 'kg'))
+    expect(s.routines[0].variants).toBeUndefined()
+  })
+
+  // A malformed container is not a list of variants: the routine itself is still a valid routine,
+  // so the import must not crash on it — and must say what it could not carry.
+  it.each([
+    ['an object', { id: 'vB', name: 'B', ex: [] }],
+    ['a string', 'vB'],
+    ['a number', 3],
+  ])('imports the valid base routine when variants is %s', (_label, variants) => {
+    const bundle = withVariants()
+    bundle.routines[0].variants = variants
+    const parsed = parsePlan(bundle, 'kg')
+    expect(parsed.routines[0].ex, 'the base routine still arrives').toHaveLength(1)
+    expect(parsed.routines[0].variants, 'the malformed value is not kept').toBeUndefined()
+    expect(parsed.droppedVariants, 'a malformed variants value is reported').toBe(1)
+    const s = target()
+    mergePlan(s, parsed)
+    expect(s.routines[0].ex[0]).toMatchObject({ id: '0025', sets: 3, reps: 5, weight: 100 })
+    expect(s.routines[0].variants).toBeUndefined()
+  })
+
+  it('reads a null variants value as no variants, and reports nothing', () => {
+    const bundle = withVariants()
+    bundle.routines[0].variants = null
+    const parsed = parsePlan(bundle, 'kg')
+    expect(parsed.routines[0].variants).toBeUndefined()
+    expect(parsed.droppedVariants).toBe(0)
+    const s = target()
+    const out = mergePlan(s, parsed)
+    expect(s.routines[0].ex).toHaveLength(1)
+    expect(out.droppedVariants).toBe(0)
+  })
+})
+
 describe('plan-share units', () => {
   it('exports a unit and converts every load prescription at the import boundary', () => {
     const source = {
