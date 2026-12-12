@@ -15,7 +15,7 @@
 // A session's id is the one lib/addon-activity.js gave the same file, so a file imported before
 // N23 is not imported twice.
 import { fingerprint, sportOf } from './addon-activity.js'
-import { sportOfName, LAPS_MAX } from './activities.js'
+import { sportOfName, LAPS_MAX, activityTitle } from './activities.js'
 import { hashId } from './weigh-ins.js'
 
 const R = 6371000
@@ -73,7 +73,8 @@ function gpxSessions(s) {
     let dist = 0, prev = null
     for (const p of points) { if (!p.ll) continue; if (prev) dist += metres(prev, p.ll); prev = p.ll }
     const start = lo(times)
-    out.push({ start, durS: Math.round((hi(times) - start) / 1000), m: dist, hr: summary(points.map(p => p.hr)), sport: gpxSport(tag(head, 'type'), tag(head, 'name')) })
+    const name = tag(head, 'name')
+    out.push({ start, durS: Math.round((hi(times) - start) / 1000), m: dist, hr: summary(points.map(p => p.hr)), sport: gpxSport(tag(head, 'type'), name), name })
   }
   return { out, skipped }
 }
@@ -87,6 +88,14 @@ function lapList(laps, start) {
     ...(l.start != null ? { o: Math.round((l.start - start) / 1000) } : {}), s: Math.round(l.secs),
     ...(l.m > 0 ? { m: Math.round(l.m) } : {}), ...(l.avg > 0 ? { hr: Math.round(l.avg) } : {}), ...(l.kcal > 0 ? { kcal: Math.round(l.kcal) } : {}),
   }))
+}
+
+// The name the activity gives itself, when the writer put one there (some do, some do not). It
+// sits in the activity element, before its laps.
+function tcxName(body) {
+  const head = body.split(/<(?:Lap|Training)\b/i)[0]
+  const m = /<(?:\w+:)?name(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?name>/i.exec(head)
+  return m ? text(m[1]) : null
 }
 
 function tcxSessions(s) {
@@ -110,7 +119,7 @@ function tcxSessions(s) {
       ? { avg: Math.round(timed.reduce((a, l) => a + l.avg * l.secs, 0) / timed.reduce((a, l) => a + l.secs, 0)), ...(laps.some(l => l.max > 0) ? { max: hi(laps.map(l => l.max || 0)) } : {}) }
       : summary(points.map(p => p.hr))
     const kcal = laps.reduce((a, l) => a + l.kcal, 0)
-    out.push({ start, durS: Math.round(durS), m, hr, kcal, laps: lapList(laps, start), sport: TCX_SPORT[String(attr(head, 'Sport') || '').toLowerCase()] || 'other' })
+    out.push({ start, durS: Math.round(durS), m, hr, kcal, laps: lapList(laps, start), sport: TCX_SPORT[String(attr(head, 'Sport') || '').toLowerCase()] || 'other', name: tcxName(body) })
   }
   return { out, skipped }
 }
@@ -125,15 +134,20 @@ export function trackRecords(input, { name = '' } = {}) {
   if (!kind) return { error: 'unrecognised', records: [], skipped: 0, source: null }
   const { out, skipped } = kind === 'gpx' ? gpxSessions(s) : tcxSessions(s)
   const key = fingerprint(s)
-  const title = String(name).replace(/\.(gpx|tcx)$/i, '').slice(0, 80)
-  const records = out.map((x, i) => ({
-    kind: 'session', source: kind, id: 'i' + hashId(i ? `f|${key}|${i}` : `f|${key}`),
-    start: x.start, durS: x.durS, sport: x.sport,
-    ...(x.m > 0 ? { km: Math.round(x.m / 10) / 100 } : {}),
-    ...(x.hr ? { hr: x.hr } : {}),
-    ...(x.kcal > 0 ? { kcal: x.kcal } : {}),
-    ...(x.laps ? { laps: x.laps } : {}),
-    ...(title ? { title } : {}),
-  }))
+  // The title (B13): the name the file gives itself when it has one, the file's name otherwise.
+  // Display text only: trimmed, without control characters, at most TITLE_MAX characters.
+  const fileTitle = activityTitle(String(name).replace(/\.(gpx|tcx)$/i, ''))
+  const records = out.map((x, i) => {
+    const title = activityTitle(x.name) || fileTitle
+    return {
+      kind: 'session', source: kind, id: 'i' + hashId(i ? `f|${key}|${i}` : `f|${key}`),
+      start: x.start, durS: x.durS, sport: x.sport,
+      ...(x.m > 0 ? { km: Math.round(x.m / 10) / 100 } : {}),
+      ...(x.hr ? { hr: x.hr } : {}),
+      ...(x.kcal > 0 ? { kcal: x.kcal } : {}),
+      ...(x.laps ? { laps: x.laps } : {}),
+      ...(title ? { title } : {}),
+    }
+  })
   return { records, skipped, source: kind }
 }
