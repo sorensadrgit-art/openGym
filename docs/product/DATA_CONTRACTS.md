@@ -67,6 +67,8 @@ stateDiagram-v2
 | `visibleOptionalEntries(S, key)` | Mandatory read projection for these collections. Positive tombstones hide retained rows, regardless of later incidental edits. Re-add requires an explicit negative stamp. Never render or total the raw arrays. |
 | `S.modules` | Only explicit choices are saved. Existing entries default on, except existing check-in fallback; `optIn: true` entries default off. No new entries added in EP-01. |
 | Provider metadata | `providerLinks` contains only portable non-secret references. Credentials and live availability are server-owned, never profile authority. |
+| `S.replaceLineage[replacementKey]` | Which workout a replacement replaced: `{ replaces, at }`, one immediate predecessor. Keyed by the replacement so two replacements of one original are two entries. Durable where the workout record is not, so a chain survives a middle record that left the list. Additive: no existing record carries it and no migration is needed. Merged per key, the later claim winning. |
+| `S.replaceConflicts[replacedKey]` | One record per original two devices logged differently: the versions of it, whole, plus the resolution (`kept`, `resolvedAt`). The versions are unioned, never shrunk, so a stale device cannot erase a conflict and a resolved conflict does not come back. Measured in records and in serialized bytes; over the limit the person is told, nothing is deleted. |
 
 Optional record input must be an object with a nonempty safe string id. Nulls, arrays,
 primitives, missing ids and prototype-sensitive ids are ignored. The helper tolerates
