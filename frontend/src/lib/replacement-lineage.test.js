@@ -486,6 +486,15 @@ describe('a workout the person deleted', () => {
     expect(ids(merged.workouts)).toEqual(['C'])
   })
 
+  it('a removal of the same time as the choice does not keep the version out', () => {
+    // The choice and the drop of the round before can carry the same stamp: the choice wins.
+    const after = device([], { C: { replaces: 'A', at: T + 2000 } }, { C: T + 3000 }, T + 3000)
+    after.replaceConflicts = { A: { target: 'A', at: T + 1000, winner: 'C', kept: 'C', resolvedAt: T + 3000,
+      versions: [{ key: 'C', at: T + 2000, workout: session('C', { entries: bench(80, 3), _ts: T + 2000 }) }] } }
+    const merged = mergeStates(after, after)
+    expect(ids(merged.workouts)).toEqual(['C'])
+  })
+
   it('a version edited after the removal is still put back', () => {
     const after = device([], { C: { replaces: 'A', at: T + 1000 } }, { C: T + 2000 }, T + 3000)
     after.replaceConflicts = { A: { target: 'A', at: T + 1000, winner: 'C', kept: null, resolvedAt: null,

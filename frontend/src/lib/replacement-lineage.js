@@ -587,12 +587,13 @@ export function lineagePlan(workouts, lineage, conflicts, deleted) {
       // record holds, so the version goes no further than the record. The record keeps it, so
       // nothing is lost and an explicit choice can still restore it.
       //
-      // A removal that is older than a choice of this version is the drop of the round before
-      // (the version that was not kept leaves a removal stamp as well): the person chose this
-      // version afterwards, and that choice wins.
+      // A removal that is not newer than a choice of this version is the drop of the round
+      // before (the version that was not kept leaves a removal stamp as well): the person chose
+      // this version afterwards, and that choice wins. A removal of the same time as the choice
+      // is the choice too.
       const removed = v ? Number((isMap(deleted) ? deleted : {})[removalKeyOf(v.workout)]) || 0 : 0
       const chosen = res && res.kept === winner ? Number(res.at) || 0 : 0
-      if (v && !(removed > 0 && removed >= v.at && !(chosen > removed))) { byKey.set(winner, v.workout); restored.set(winner, v.workout) }
+      if (v && !(removed > 0 && removed >= v.at && removed > chosen)) { byKey.set(winner, v.workout); restored.set(winner, v.workout) }
     }
   }
   // The conflict records: the ones already there, plus a record for every family whose
