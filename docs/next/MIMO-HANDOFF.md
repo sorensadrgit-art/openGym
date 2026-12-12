@@ -219,6 +219,35 @@ bundle-syntax 8 passed; coach assets and API docs in sync; 24 Playwright tests (
 no Cloudflare credentials or wrangler exist on this host, and the Phase B answer table in
 [OWNER-DECISION-PACKET.md](OWNER-DECISION-PACKET.md) is still empty.
 
+## 6e. Phase B: B11 and B07 (2026-12-11)
+
+The owner answered two Phase B questions and authorized both, B11 first, through one shared
+exclusion policy. Branch `mimo/phase-b11-b07`, stacked on the release-gate branch.
+
+- **B11 KEEP-LOCAL** — `lib/stats-exclude.js` gains `excludedTotals`, the one read of what the
+  statistics left out. The exercise's own history keeps its rep records and its hold, carry and
+  cardio records, each block now labelled `Left out of statistics`; the policy is pinned end to end
+  (`stats-exclude.policy.test.js`, `sheets.excluded-records.test.jsx`), including that no global
+  record, ranking, Coach insight, trainer projection or statistical summary sees it.
+- **B07 KEEP-DIVERGENT** — History is untouched; Stats shows only statistically eligible data and
+  says what it left out: `Left out of statistics · N sets · volume` under the lifetime totals, and
+  the same line beside any Recent workouts row that lost sets or volume to the exclusion.
+
+An independent review of this branch returned **FAIL** with one Major and four Minor findings, all
+fixed with tests that failed first:
+
+| Finding | Fix |
+|---|---|
+| Major — the explanation line was gated on dropped sets, so an excluded exercise with warm-up-only rows (with "Count warm-ups in volume" on) dropped 300 kg and said nothing | The line now shows whenever sets **or** volume were left out, and prints only the parts that apply |
+| Minor — a log the statistics emptied entirely showed no lifetime tile and no explanation | The tile renders when the counted total or the excluded sets or volume is non-zero |
+| Minor — a row that kept some sets but lost others said nothing | The per-row note reads `excludedTotals(raw, [workout])` and appears whenever that workout lost sets or volume |
+| Minor — the memo could go stale when only the warm-up or body-weight settings changed | The read is no longer memoised; it depends on those settings too |
+| Minor — the helper claimed to be the whole History-to-Stats gap | The comment and the test now say "the difference this exclusion makes", since entries kept out of progression are dropped by the counted log without being one of these |
+
+No new locale keys (existing translated strings only), no stored value changed. Browser acceptance
+`frontend/e2e/stats-excluded.e2e.mjs`: 5 scenarios, green in Chromium and WebKit. All other Phase B
+questions and Phase C stay on hold.
+
 ## 7. Next executable task
 
 Nothing is executable without the owner. In order:

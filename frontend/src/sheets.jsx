@@ -1091,7 +1091,7 @@ function StatsOffRow({ ex }) {
   const on = isStatsExcluded(st, ex.id)
   return <div className="sect-b" style={{ margin: '8px 0 18px' }}>
     <Row icon="chart" iconTint="var(--orange)" title={t('Leave out of statistics')}
-      subtitle={t('Its sets stay in History and still move your weights, but charts, totals and records skip them.')}>
+      subtitle={t('Its sets stay in History and still move your weights. Records, rankings and statistics skip them; coaching and trainers still see the work.')}>
       <Switch checked={on} aria-label={t('Leave out of statistics')} onChange={v => update(s => { s.exStatsOff = withStatsOff(s.exStatsOff, ex.id, v) })} />
     </Row>
   </div>
@@ -2002,6 +2002,9 @@ function ExerciseHistory({ exId }) {
   // Records per rep count (gm-live 1.4.5, lib/set-records.js): the heaviest for 1 to 12 reps with
   // its date, and greyed beside it what the best estimated 1RM says is possible for that many.
   const repTable = h.metric === 'weight' ? repRecordTable(st, exId, { as: currentDbLoad(st, exId), formula }) : []
+  // Its own records stay (B11, KEEP-LOCAL); they are only labelled as left out of statistics,
+  // here and beside each records block below.
+  const excluded = isStatsExcluded(raw, exId)
   // The records of a hold, a carry or cardio (R4, lib/motion-records.js): the longest hold, the
   // longest distance and duration and the best pace, each with the day it was first reached.
   const motionList = motionRecordList(st, exId)
@@ -2040,8 +2043,8 @@ function ExerciseHistory({ exId }) {
     {/* A weight for reps to aim at (N3, lib/ex-goals.js), read from the stored state in profile units. */}
     {h.metric === 'weight' && <ExGoalRow S={raw} exId={exId} />}
     {onRel && <div className="small dim">{relTop ? t('Heaviest set as a share of body weight, per workout') : t('Estimated 1RM as a share of body weight, per workout')}</div>}
-    {repTable.length > 0 && <RepRecords rows={repTable} unit={st.unit} assisted={isAssisted(exId)} />}
-    {motionList.length > 0 && <MotionRecords rows={motionList} st={st} cfg={motionCfg} />}
+    {repTable.length > 0 && <RepRecords rows={repTable} unit={st.unit} assisted={isAssisted(exId)} excluded={excluded} />}
+    {motionList.length > 0 && <MotionRecords rows={motionList} st={st} cfg={motionCfg} excluded={excluded} />}
     <FormVideosSection exId={exId} />
     <h4 className="sec">{h.sessions.length < h.total ? t('Last {0} sessions', h.sessions.length) : t('Sessions')}</h4>
     <div className="list">
@@ -2058,11 +2061,12 @@ function ExerciseHistory({ exId }) {
 }
 // The rep-record table of the history sheet. Rows with nothing logged and nothing estimated stay
 // out; "possible" is shown only where it is more than what you have done.
-function RepRecords({ rows, unit, assisted }) {
+function RepRecords({ rows, unit, assisted, excluded }) {
   const shown = rows.filter(r => r.best || r.possible)
   if (!shown.length) return null
   return <>
     <h4 className="sec">{t('Rep records')}</h4>
+    {excluded && <div className="small dim" data-records-excluded>{t('Left out of statistics')}</div>}
     <table className="reptable">
       <thead><tr><th scope="col">{t('Reps')}</th><th scope="col">{t('Best')}</th><th scope="col">{!assisted && t('Possible')}</th></tr></thead>
       <tbody>{shown.map(r => <tr key={r.r}>
@@ -2075,9 +2079,10 @@ function RepRecords({ rows, unit, assisted }) {
   </>
 }
 // The records of a hold, a carry or cardio in the history sheet (R4): what, how much, and when.
-function MotionRecords({ rows, st, cfg }) {
+function MotionRecords({ rows, st, cfg, excluded }) {
   return <>
     <h4 className="sec">{t('Records')}</h4>
+    {excluded && <div className="small dim" data-records-excluded>{t('Left out of statistics')}</div>}
     <table className="reptable motion-recs">
       <tbody>{rows.map(r => <tr key={r.mode + r.kind}>
         <th scope="row">{recordKindLabel(r.kind)}</th>

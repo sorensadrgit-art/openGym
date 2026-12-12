@@ -1,9 +1,10 @@
 import ScreenGlossary from '../components/ScreenGlossary.jsx'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { countedS, trainingS } from '../lib/counted-log.js'
+import { excludedTotals } from '../lib/stats-exclude.js'
 import { dayPhotosOf, serverTakesDayPhotos } from '../lib/day-photos.js'
 import { EXIDX, matchExercise, betterWeight, isAssisted } from '../lib/exercises.js'
 import { lastBW, setLabel, modeOf, effortOf, entriesForExercise, metricEntriesForExercise, metricModeForEntry, bestWeightForEntry, completedRepsOf, workoutDay, workoutAt, lifetimeVolume } from '../lib/history.js'
@@ -709,6 +710,15 @@ export default function Stats() {
   const monthW = month.workouts
   const lifetime = lifetimeVolume(S)
   const totals = useMemo(() => lifetimeTotals(S), [S.workouts]) // eslint-disable-line react-hooks/exhaustive-deps
+  // What the statistics left out of the log (B07): the difference this exclusion makes between
+  // History and these numbers, read from the one policy helper rather than worked out here. Read
+  // every render: the volume it reports also depends on the profile's warm-up and body-weight
+  // settings, which a memo keyed on the log alone would miss.
+  const excluded = excludedTotals(raw)
+  // Two set counts, because the two screens count differently: the lifetime totals are work sets
+  // (lib/lifetime.js), a History row counts every completed set (lib/history.js setsDone). Each line
+  // reconciles with the surface it sits on.
+  const leftOutLine = (x, setsOf = x.sets) => [t('Left out of statistics'), ...(setsOf > 0 ? [tn('{0} set', '{0} sets', setsOf)] : []), ...(x.volume > 0 ? [fmtVol(x.volume, S.unit)] : [])].join(' · ')
   const likeness = likenessOf(S.unit === 'lb' ? lifetime * LB_KG : lifetime)
   // The streak with its best run, freezes and badges (lib/streak.js).
   const streak = streakInfo(S)
@@ -1162,8 +1172,9 @@ export default function Stats() {
       {/* Everything ever lifted (Discord): imports included, warm-ups only when the profile
           counts them (#719). */}
       {/* With the rest of the all-time sums under it (Discord, 10-22), and a size to picture. */}
-      {lifetime > 0 && <div className="tile wide" data-lifetime-volume><SeasonDeco spot="stats-tile" /><div className="l">{t('Lifted in total')}</div><div className="v">{fmtVol(Math.round(lifetime), S.unit)}</div>
+      {(lifetime > 0 || excluded.sets > 0 || excluded.volume > 0) && <div className="tile wide" data-lifetime-volume><SeasonDeco spot="stats-tile" /><div className="l">{t('Lifted in total')}</div><div className="v">{fmtVol(Math.round(lifetime), S.unit)}</div>
         <div className="small muted lifetime-sub" data-lifetime-totals>{[tn('{0} workout', '{0} workouts', totals.workouts), tn('{0} set', '{0} sets', totals.sets), ...(totals.hours >= 1 ? [t('{0} h', fmtNum(Math.round(totals.hours)))] : [])].join(' · ')}</div>
+        {(excluded.sets > 0 || excluded.volume > 0) && <div className="small dim" data-stats-excluded>{leftOutLine(excluded)}</div>}
         {likeness && <div className="small lifetime-like">{likeness}</div>}
       </div>}
     </div>
@@ -1198,7 +1209,16 @@ export default function Stats() {
         <h4 className="sec" style={{ margin: 0 }}>{t('Recent workouts')}</h4>
         <Button size="sm" variant="ghost" trailingIcon="chevronRight" onClick={() => nav('/history')}>{t('All')} {workouts.length}</Button>
       </div>
-      <div className="list">{recent.map(w => <WorkoutRow key={w.id} w={w} onClick={() => workoutDetailSheet(w)} />)}</div>
+      <div className="list">{recent.map(w => {
+        // A workout that lost sets or volume to the exclusion says so beside its row, whatever
+        // it kept: the numbers here differ from History's for that workout.
+        const logged = raw.workouts.find(x => x.id === w.id)
+        const lost = logged ? excludedTotals(raw, [logged]) : null
+        return <Fragment key={w.id}>
+          <WorkoutRow w={w} onClick={() => workoutDetailSheet(w)} />
+          {lost && (lost.setsAll > 0 || lost.volume > 0) && <div className="small dim" data-stats-row-excluded style={{ margin: '2px 0 8px' }}>{leftOutLine(lost, lost.setsAll)}</div>}
+        </Fragment>
+      })}</div>
     </>}
 
     </section>
