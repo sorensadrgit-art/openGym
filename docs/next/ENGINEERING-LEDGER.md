@@ -49,7 +49,6 @@ Nothing in this ledger is marked complete because its code was written.
 | Item | Priority | State | Why |
 |---|---|---|---|
 | B14a `finishWorkoutNow` test-only export | P6 | in progress | branch mimo/b14a-finish-workout-export; the four test files must drive the sheet |
-| B14b `lib/anim-quality.js` and `make-pack-manifests.mjs` | P6 | blocked | needs the owner to confirm store packs are gone for good |
 | B14c "Ended by itself" label | P6 | closed by decision | the label stays: removing it would hide history facts on legacy records |
 | B14d test-only exports | P6 | not started | evaluated per export, no bulk removal; none has been removed |
 | B14e legacy watch files | P7 | blocked | deletion of user data; needs a verified backup and a PURGE or LEAVE answer |
