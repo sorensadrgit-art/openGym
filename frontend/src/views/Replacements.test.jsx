@@ -67,6 +67,32 @@ describe('the circuit result is part of what differs', () => {
   })
 })
 
+describe('circuit details distinguish otherwise equal scores', () => {
+  it.each([
+    [{ ids: ['custom-second'] }, 'First station', 'Second station'],
+    [{ roundTimes: [75] }, 'Round 1 1:00', 'Round 1 1:15'],
+    [{ sec: 100 }, 'Duration 1:30', 'Duration 1:40'],
+  ])('marks the changed detail for %j', (change, first, second) => {
+    const circuit = { mode: 'amrap', ids: ['custom-first'], rounds: 1, extra: 2, roundTimes: [60], sec: 90 }
+    const withCircuit = (id, data) => session(id, { circuits: [data] })
+    mocks.S.customEx = [
+      { id: 'custom-first', n: 'First station' },
+      { id: 'custom-second', n: 'Second station' },
+    ]
+    mocks.S.replaceConflicts.A = {
+      target: 'A', at: T, winner: 'B', kept: null, resolvedAt: null,
+      versions: [
+        { key: 'B', at: T, workout: withCircuit('B', circuit) },
+        { key: 'C', at: T + 1, workout: withCircuit('C', { ...circuit, ...change }) },
+      ],
+    }
+
+    const columns = render().querySelectorAll('.repl-col')
+    expect(columns[0].querySelector('.repl-row.differs .repl-val')?.textContent).toContain(first)
+    expect(columns[1].querySelector('.repl-row.differs .repl-val')?.textContent).toContain(second)
+  })
+})
+
 describe('a superseded choice is offered again', () => {
   it('shows the button instead of the kept label', () => {
     mocks.S = {
@@ -83,6 +109,26 @@ describe('a superseded choice is offered again', () => {
     expect(h.querySelector('.repl-kept')).toBeNull()
     expect(h.textContent).toContain('Keep this version')
   })
+})
+
+it('offers a new choice when the previously kept workout was deleted', () => {
+  mocks.S.replaceLineage = {
+    B: { replaces: 'A', at: T + 1000 },
+    C: { replaces: 'A', at: T + 2000 },
+  }
+  mocks.S.deleted = { workouts: { B: T + 4000 } }
+  mocks.S.replaceConflicts.A = {
+    target: 'A', at: T + 2000, winner: 'B', kept: 'B', resolvedAt: T + 3000,
+    versions: [
+      { key: 'B', at: T + 1000, workout: session('B') },
+      { key: 'C', at: T + 2000, workout: session('C') },
+    ],
+  }
+
+  const h = render()
+  expect(h.querySelector('.repl-done')).toBeNull()
+  expect(h.querySelector('.repl-kept')).toBeNull()
+  expect(h.querySelector('[data-repl-version="B"] button')?.textContent).toBe('Keep this version')
 })
 
 describe('the reconciliation surface', () => {
@@ -107,6 +153,27 @@ describe('the reconciliation surface', () => {
     expect(cols).toHaveLength(2)
     expect(h.textContent).toContain('Exercises')
     expect(h.querySelectorAll('.repl-row.differs').length).toBeGreaterThan(0)
+  })
+
+  it.each([
+    ['logged machine brand', 'Life Fitness', 'Technogym',
+      { brand: 'Life Fitness' }, { brand: 'Technogym' }],
+    ['logged dumbbell load meaning', '20 each', '20 total',
+      { target: { dbLoad: 'each' } }, { target: { dbLoad: 'total' } }],
+  ])('shows and highlights the %s in both choices', (_field, first, second, a, b) => {
+    const workout = (key, fields) => session(key, {
+      entries: [{ id: '0289', sets: [{ w: 20, r: 8, done: true }], ...fields }],
+    })
+    mocks.S.replaceConflicts.A = {
+      target: 'A', at: T, winner: 'B', kept: null, resolvedAt: null,
+      versions: [
+        { key: 'B', at: T, workout: workout('B', a) },
+        { key: 'C', at: T + 1, workout: workout('C', b) },
+      ],
+    }
+    const columns = render().querySelectorAll('.repl-col')
+    expect(columns[0].querySelector('.repl-row.differs .repl-val')?.textContent).toContain(first)
+    expect(columns[1].querySelector('.repl-row.differs .repl-val')?.textContent).toContain(second)
   })
 
   it('keeps the version the person chose, in one atomic call', () => {
@@ -217,6 +284,81 @@ describe('the differences it shows', () => {
     expect(h.textContent).toContain('last set shaky')
     expect(h.textContent).toContain('last set steady')
     expect(h.querySelectorAll('.repl-row.differs').length).toBeGreaterThan(0)
+  })
+
+  it('shows a mode difference even when the saved numbers are identical', () => {
+    const row = { w: 100, r: 5, sec: 30, done: true }
+    const edit = (id, mode) => session(id, {
+      entries: [{ id: '0028', target: { mode: 'time' }, sets: [{ ...row, mode }] }],
+    })
+    mocks.S = record([
+      { key: 'B', at: T + 1000, workout: edit('B', 'reps') },
+      { key: 'C', at: T + 2000, workout: edit('C', 'time') },
+    ])
+    const h = render()
+    expect(h.querySelector('[data-repl-version="B"] .repl-row.differs .repl-val')?.textContent || '').toContain('100×5')
+    expect(h.querySelector('[data-repl-version="C"] .repl-row.differs .repl-val')?.textContent || '').toContain('0:30')
+  })
+
+  it('shows which completed load was a missed attempt', () => {
+    const row = { w: 100, done: true }
+    mocks.S = record([
+      { key: 'B', at: T + 1000, workout: session('B', { entries: [{ id: '0028', sets: [row] }] }) },
+      { key: 'C', at: T + 2000, workout: session('C', { entries: [{ id: '0028', sets: [{ ...row, r: 0 }] }] }) },
+    ])
+    const h = render()
+    const missed = h.querySelector('[data-repl-version="C"] .repl-row.differs .repl-val')
+    expect(missed?.textContent || '').toContain('Missed')
+    expect(h.querySelector('[data-repl-version="B"] .repl-row.differs .repl-val').textContent).not.toContain('Missed')
+  })
+
+  it.each([
+    ['single set', { done: true }, { done: false }, 'Completed', 'Planned'],
+    ['split set', { done: false, sides: { L: { w: 100, r: 5, done: true }, R: { w: 100, r: 5, done: false } } },
+      { done: false, sides: { L: { w: 100, r: 5, done: false }, R: { w: 100, r: 5, done: true } } },
+      'L Completed, R Planned', 'L Planned, R Completed'],
+  ])('highlights differences in completion for a %s', (_kind, first, second, firstLabel, secondLabel) => {
+    const withSet = (id, status) => session(id, {
+      entries: [{ id: '0028', sets: [{ w: 100, r: 5, ...status }] }],
+    })
+    mocks.S = record([
+      { key: 'B', at: T + 1000, workout: withSet('B', first) },
+      { key: 'C', at: T + 2000, workout: withSet('C', second) },
+    ])
+    const h = render()
+    expect(h.querySelector('[data-repl-version="B"] .repl-row.differs .repl-val')?.textContent).toContain(firstLabel)
+    expect(h.querySelector('[data-repl-version="C"] .repl-row.differs .repl-val')?.textContent).toContain(secondLabel)
+  })
+
+  it('shows and highlights the existing failure mark when that is the only difference', () => {
+    const set = { w: 100, r: 5, done: true }
+    mocks.S = record([
+      { key: 'C', at: T + 2000, workout: session('C', { entries: [{ id: '0028', sets: [set] }] }) },
+      { key: 'B', at: T + 1000, workout: session('B', { entries: [{ id: '0028', sets: [{ ...set, failure: true }] }] }) },
+    ])
+    const h = render()
+    const normal = h.querySelector('[data-repl-version="C"] .repl-row.differs .repl-val')
+    const failure = h.querySelector('[data-repl-version="B"] .repl-row.differs .repl-val')
+    expect(normal).not.toBeNull()
+    expect(failure.textContent).toBe(normal.textContent + ' F')
+  })
+
+  it.each([
+    [{ tag: 'red' }, { tag: 'blue' }, 'Red', 'Blue'],
+    [{ tempo: '3-1-X-0' }, { tempo: '1-1-1-0' }, 'Tempo 3-1-X-0', 'Tempo 1-1-1-0'],
+  ])('shows a changed set annotation for %j', (before, after, first, second) => {
+    const withSet = (id, fields) => session(id, {
+      entries: [{ id: '0028', sets: [{ w: 100, r: 5, done: true, ...fields }] }],
+    })
+    mocks.S = record([
+      { key: 'B', at: T + 1000, workout: withSet('B', before) },
+      { key: 'C', at: T + 2000, workout: withSet('C', after) },
+    ])
+    const h = render()
+    const read = id => h.querySelector('[data-repl-version="' + id + '"] .repl-row.differs .repl-val')
+    expect(read('B')).not.toBeNull()
+    expect(read('B').textContent).toContain(first)
+    expect(read('C').textContent).toContain(second)
   })
 
   it('shows the sets as they were logged, the drops of a drop set and all', () => {

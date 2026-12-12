@@ -319,12 +319,43 @@ function addMachineSettings(out, set) {
   if (bands.length) out.bands = bands;
 }
 
-function canonicalSide(side) {
+// Match workout-model.js modeForSet and isMissedAttempt. A legacy row without a rep count
+// is not a miss. Record only the positive case so other workout digests stay stable.
+const setModeToken = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
+function explicitSetMode(row) {
+  const mode = setModeToken(row?.mode);
+  if (['reps', 'time', 'cardio', 'distance'].includes(mode)) return mode;
+  const unit = setModeToken(row?.unit);
+  if (['rep', 'reps', 'repetition', 'repetitions'].includes(unit)) return 'reps';
+  if (['sec', 'secs', 'second', 'seconds'].includes(unit)) return 'time';
+  if (['min', 'mins', 'minute', 'minutes'].includes(unit)) return 'cardio';
+  return null;
+}
+function inferredSetMode(row) {
+  const mode = explicitSetMode(row);
+  if (mode) return mode;
+  if (setModeToken(row?.mode) === 'amrap') return 'reps';
+  if (row?.min != null || row?.speed != null) return 'cardio';
+  if (row?.sec != null || row?.seconds != null || row?.durationSec != null) return 'time';
+  if (row?.m != null && row?.r == null) return 'distance';
+  if (row?.r != null || row?.reps != null || row?.actualReps != null) return 'reps';
+  return null;
+}
+const isWarmupForEffort = set => set.phase == null || set.phase === ''
+  ? set.warmup === true
+  : ['warmup', 'warm-up', 'warm_up'].includes(setModeToken(set.phase));
+const modeForSet = (set, target) => explicitSetMode(set) || inferredSetMode(target) || inferredSetMode(set) || 'reps';
+const isMissedAttempt = (set, target) => set.done === true && !isWarmupForEffort(set)
+  && set.r != null && set.r !== '' && Number(set.r) === 0
+  && modeForSet(set, target) === 'reps';
+
+function canonicalSide(side, target, warmup) {
   if (!isMap(side)) return null;
   const out = {};
   for (const f of SET_NUMBERS) out[f] = Number(side[f]) || 0;
   addMachineSettings(out, side);
   out.done = side.done === true;
+  if (!warmup && isMissedAttempt(side, target)) out.missed = true;
   out.rir = side.rir == null ? null : Number(side.rir);
   out.rpe = side.rpe == null ? null : Number(side.rpe);
   out.note = side.note ? String(side.note) : null;
@@ -344,18 +375,40 @@ const setMediaHashes = set => {
   return [...seen].sort();
 };
 
-function canonicalSet(set) {
+// Match frontend set-tags.js and tempo.js for saved annotations.
+const SET_TAGS = new Set(['red', 'orange', 'yellow', 'green', 'blue', 'purple']);
+function normalizeTempo(raw) {
+  if (raw == null) return null;
+  const text = String(raw).trim();
+  const parts = /^[0-9x]{4}$/i.test(text) ? text.split('') : text.split(/\s*[-/.:,\s]\s*/);
+  if (parts.length !== 4 || !parts.every(part => /^[0-9x]$/i.test(part)) || parts.every(part => part === '0')) return null;
+  return parts.join('-').toUpperCase();
+}
+
+function canonicalSet(set, entry) {
   if (!isMap(set)) return null;
+  const target = entry.target || entry;
   const out = { media: setMediaHashes(set) };
   for (const f of SET_NUMBERS) out[f] = Number(set[f]) || 0;
   addMachineSettings(out, set);
   out.done = set.done === true;
+  if (!(isMap(set.sides) && set.sides.L && set.sides.R) && isMissedAttempt(set, target)) out.missed = true;
+  const mode = modeForSet(set, target);
+  const implied = out.min || out.speed ? 'cardio' : out.sec ? 'time' : out.m && !out.r ? 'distance' : 'reps';
+  if (mode !== implied) out.mode = mode;
   out.rir = set.rir == null ? null : Number(set.rir);
   out.rpe = set.rpe == null ? null : Number(set.rpe);
   out.note = set.note ? String(set.note) : null;
   out.phase = phaseOf(set);
+  if (set.failure === true && !isWarmupForEffort(set)) out.failure = true;
+  if (SET_TAGS.has(set.tag)) out.tag = set.tag;
+  const tempo = normalizeTempo(set.tempo) || normalizeTempo(entry.target?.tempo);
+  if (tempo) out.tempo = tempo;
   out.type = typeOf(set);
-  if (isMap(set.sides)) out.sides = { L: canonicalSide(set.sides.L), R: canonicalSide(set.sides.R) };
+  if (isMap(set.sides)) {
+    const warmup = isWarmupForEffort(set);
+    out.sides = { L: canonicalSide(set.sides.L, target, warmup), R: canonicalSide(set.sides.R, target, warmup) };
+  }
   if (Array.isArray(set.drops)) out.drops = set.drops.map(d => [Number(d?.w) || 0, Number(d?.r) || 0]);
   if (Array.isArray(set.clusters)) out.clusters = set.clusters.map(c => [Number(c?.r) || 0, Number(c?.restSec) || 0]);
   return out;
@@ -380,12 +433,15 @@ const entryDbLoad = entry => dbLoadOf(entry?.target?.dbLoad) || 'as';
 
 function canonicalEntry(entry) {
   if (!isMap(entry)) return null;
+  // Mirror cleanBrand (frontend/src/lib/gym-split.js) and the client's locale-independent key.
+  const brand = typeof entry.brand === 'string' ? entry.brand.replace(/\s+/g, ' ').trim().slice(0, 40).toLowerCase() : '';
   return {
     id: entry.id == null ? null : String(entry.id),
     note: entry.note ? String(entry.note) : null,
+    ...(brand ? { brand } : {}),
     block: isRecoveryBlockEntry(entry) ? 'recovery' : 'work',
     dbLoad: entryDbLoad(entry),
-    sets: list(entry.sets).map(canonicalSet),
+    sets: list(entry.sets).map(set => canonicalSet(set, entry)),
   };
 }
 
@@ -900,21 +956,27 @@ export function lineagePlan(workouts, lineage, conflicts, deleted) {
     let winner = familyWinner(members, pred, claims, res);
     // The chosen version has to be somewhere: in the history, or in the record that holds it.
     // A choice that names a version nobody holds any more cannot empty the history.
-    if (winner != null && !byKey.has(winner) && !latestVersionOf(members, recs, winner)) {
+    let archived = winner != null ? latestVersionOf(members, recs, winner) : null;
+    if (winner != null && !byKey.has(winner) && !archived) {
       winner = familyWinner(members, pred, claims, null);
+      archived = winner != null ? latestVersionOf(members, recs, winner) : null;
     }
     if (winner == null) continue;
     families.push({ root, members, res, winner });
     for (const m of members) if (m !== winner) dropped.add(m);
-    // The chosen version goes back into the history when only the conflict record holds it.
-    if (!byKey.has(winner)) {
-      const v = latestVersionOf(members, recs, winner);
+    // A newer archived edit outranks the live payload for the same winning identity.
+    const live = byKey.get(winner);
+    const v = archived;
+    if (v && (!live || v.at > workoutTimeOf(live))) {
       // A workout the person deleted is not put back: the removal is newer than the version the
       // record holds, so the version goes no further than the record. A removal that is not newer
       // than a choice of this version is the drop of the round before: the choice wins.
-      const removed = v ? Number((isMap(deleted) ? deleted : {})[removalKeyOf(v.workout)]) || 0 : 0;
+      const removed = Number((isMap(deleted) ? deleted : {})[removalKeyOf(v.workout)]) || 0;
       const chosen = res && res.kept === winner ? Number(res.at) || 0 : 0;
-      if (v && !(removed > 0 && removed >= v.at && removed > chosen)) { byKey.set(winner, v.workout); restored.set(winner, v.workout); }
+      if (!(removed > 0 && removed >= v.at && removed > chosen)) {
+        if (!live) byKey.set(winner, v.workout);
+        restored.set(winner, v.workout);
+      }
     }
   }
   const out = {};
@@ -955,7 +1017,7 @@ export function lineagePlan(workouts, lineage, conflicts, deleted) {
   const kept = [];
   for (const w of list(workouts)) {
     const k = workoutKeyOf(w);
-    if (k == null || !dropped.has(k)) kept.push(w);
+    if (k == null || (!dropped.has(k) && !restored.has(k))) kept.push(w);
   }
   for (const w of restored.values()) {
     if (dropped.has(workoutKeyOf(w))) continue;
@@ -1496,7 +1558,9 @@ export function stampPut(cur, next, { overRead = false, stamped = false, now = D
     // client brings a whole copy over (frontend/src/lib/sync-merge.js inUnitOf). A stored copy
     // in another unit would put its weights into this document, and the version the person
     // keeps would come back as 100 lb for the 100 kg it was.
-    const curConflicts = convertConflictUnits(cur.replaceConflicts, unitOf(cur), unitOf(next), cur.exUnit);
+    const curConflicts = next.unitSet?.convert === false
+      ? cur.replaceConflicts
+      : convertConflictUnits(cur.replaceConflicts, unitOf(cur), unitOf(next), cur.exUnit);
     const c = mergeReplaceConflicts(curConflicts, next.replaceConflicts);
     if (c) next.replaceConflicts = c; else delete next.replaceConflicts;
     const before = !stamped && report ? content(next) : null;

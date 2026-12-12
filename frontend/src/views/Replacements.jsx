@@ -19,7 +19,13 @@ import { useStore } from '../store/useStore.js'
 import { t, exerciseNameFor } from '../lib/i18n.js'
 import { EXIDX } from '../lib/exercises.js'
 import { fmtDate, fmtClock, fmtNum } from '../lib/format.js'
+import { fmtClock as fmtCircuitTime } from '../lib/circuit-copy.js'
 import { setLabel } from '../lib/history.js'
+import { entryDbLoad } from '../lib/dumbbells.js'
+import { cleanBrand } from '../lib/gym-split.js'
+import { setTagName, setTagOf } from '../lib/set-tags.js'
+import { tempoOf } from '../lib/tempo.js'
+import { isMissedAttempt, isSideSet, isWarmupRow, modeForSet } from '../lib/workout-model.js'
 import { canonicalWorkout, conflictUsage, choiceStands } from '../lib/replacement-lineage.js'
 import { Button } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
@@ -91,6 +97,8 @@ function exerciseLabel(entry, customEx) {
   return String(own?.n || own?.name || entry.id || '')
 }
 
+const completionLabel = set => t(set.done === true ? 'Completed' : 'Planned')
+
 /** What differs between two versions of one session, in the order a person reads it. */
 export function differenceFields(a, b) {
   const ca = canonicalWorkout(a), cb = canonicalWorkout(b)
@@ -140,12 +148,34 @@ function fieldValue(field, w, ctx) {
     // here too, or the person cannot tell which one is theirs.
     const entries = Array.isArray(w?.entries) ? w.entries : []
     return entries.map(e => {
-      const name = exerciseLabel(e, ctx?.customEx)
+      const name = [exerciseLabel(e, ctx?.customEx), cleanBrand(e?.brand)].filter(Boolean).join(' · ')
       const head = e?.note ? name + ' (' + String(e.note) + ')' : name
+      const loggedLoad = entryDbLoad(e) === 'as' ? null : e.target
       const sets = (Array.isArray(e?.sets) ? e.sets : []).map(s => {
-        const label = setLabel(e?.id, s, null)
+        const target = e.target || e
+        const label = setLabel(e?.id, s, { ...loggedLoad, mode: modeForSet(s, target) })
         if (!label) return ''
-        return s?.note ? label + ' (' + String(s.note) + ')' : label
+        const tag = setTagOf(s)
+        const tempo = tempoOf(e.target, s)
+        const split = isSideSet(s)
+        const completion = split
+          ? ['L', 'R'].map(side => t(side) + ' ' + completionLabel(s.sides[side])).join(', ')
+          : completionLabel(s)
+        let missed = ''
+        if (split) {
+          if (!isWarmupRow(s)) {
+            missed = ['L', 'R'].filter(side => isMissedAttempt(s.sides[side], target)).map(side => t('Missed') + ' ' + t(side)).join(', ')
+          }
+        } else if (isMissedAttempt(s, target)) {
+          missed = t('Missed')
+        }
+        return [
+          completion,
+          s?.note ? label + ' (' + String(s.note) + ')' : label,
+          tag && setTagName(tag.id),
+          tempo && t('Tempo') + ' ' + tempo,
+          missed,
+        ].filter(Boolean).join(' · ')
       }).filter(Boolean)
       return sets.length ? head + ': ' + sets.join(', ') : head
     }).join(' · ')
@@ -153,27 +183,27 @@ function fieldValue(field, w, ctx) {
   if (field === 'note') return c.note || ''
   if (field === 'media') return mediaOf(w).map(m => (mediaKindLabel(m.kind) + ' ' + m.id).trim()).join(', ')
   if (field === 'circuits') {
-    // What the circuit scored, as data: its mode, the rounds done and the reps after them.
-    return (Array.isArray(c.circuits) ? c.circuits : []).map(x => {
-      const parts = []
-      if (x?.mode) parts.push(String(x.mode).toUpperCase())
-      if (Number(x?.rounds) > 0) parts.push(String(x.rounds))
-      if (Number(x?.extra) > 0) parts.push('+' + x.extra)
-      return parts.join(' ')
-    }).filter(Boolean).join(', ')
+    return c.circuits.filter(Boolean).map(x => {
+      const score = [
+        x.mode && String(x.mode).toUpperCase(),
+        x.rounds > 0 && String(x.rounds),
+        x.extra > 0 && '+' + x.extra,
+      ].filter(Boolean).join(' ')
+      const stations = x.ids.map(id => exerciseLabel({ id }, ctx?.customEx)).join(', ')
+      const rounds = x.roundTimes.map((sec, i) => t('Round {0}', i + 1) + ' ' + fmtCircuitTime(sec))
+      const duration = x.sec > 0 && t('Duration') + ' ' + fmtCircuitTime(x.sec)
+      return [score, stations, ...rounds, duration].filter(Boolean).join(' · ')
+    }).filter(Boolean).join(' / ')
   }
   if (field === 'bodyweight') return c.bw == null ? '' : fmtNum(c.bw)
   return ''
 }
 
-function ConflictCard({ rec, resolve, ctx }) {
+function ConflictCard({ rec, resolve, ctx, keptStands = false }) {
   const versions = versionsOf(rec)
   if (versions.length < 2) return null
   const fields = differingFields(versions, ctx)
   const kept = rec.kept ?? null
-  // A choice a later replacement superseded is not what the history holds: it is offered again
-  // rather than shown as kept (review of PR #269).
-  const keptStands = kept != null && choiceStands(ctx?.S, rec.target, kept)
   const day = canonicalWorkout(versions[0].workout)?.d
   return <div className="repl-card" data-repl-target={rec.target}>
     <div className="repl-day">{day ? fmtDate(day) : rec.target}</div>
@@ -210,10 +240,13 @@ export default function Replacements() {
   const ctx = useMemo(() => ({
     profiles: S.equipProfiles || [],
     customEx: S.customEx || [],
-    S,
   }), [S])
-  const open = records.filter(r => r?.kept == null)
-  const done = records.filter(r => r?.kept != null)
+  const open = []
+  const done = []
+  for (const rec of records) {
+    if (rec?.kept != null && choiceStands(S, rec.target, rec.kept)) done.push(rec)
+    else open.push(rec)
+  }
   return <>
     <div className="hdr">
       <button className="iconbtn" data-back="/history" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="chevronLeft" /></button>
@@ -225,7 +258,7 @@ export default function Replacements() {
     {records.length ? <>
       {open.map(r => <ConflictCard key={r.target} rec={r} resolve={resolve} ctx={ctx} />)}
       {done.length > 0 && <div className="repl-done">{t('Kept')}</div>}
-      {done.map(r => <ConflictCard key={r.target} rec={r} resolve={resolve} ctx={ctx} />)}
+      {done.map(r => <ConflictCard key={r.target} rec={r} resolve={resolve} ctx={ctx} keptStands />)}
       <p className="repl-note">{t('The version you did not keep stays here until the records are cleared.')}</p>
     </> : <EmptyState icon="history" text={t('There is nothing to reconcile.')} />}
   </>

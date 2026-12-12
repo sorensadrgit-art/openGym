@@ -83,8 +83,11 @@
 // told when the map is over them; the eviction itself is a later, separately approved step.
 // See docs/next/REPLACEMENT-LINEAGE-RETENTION.md.
 
-import { isRecoveryBlockEntry } from './workout-model.js'
+import { isFailureSet, isMissedAttempt, isRecoveryBlockEntry, isSideSet, isWarmupRow, modeForSet } from './workout-model.js'
+import { setTagOf } from './set-tags.js'
+import { tempoOf } from './tempo.js'
 import { entryDbLoad } from './dumbbells.js'
+import { cleanBrand } from './gym-split.js'
 import { workoutVolume } from './history.js'
 
 const clone = o => JSON.parse(JSON.stringify(o))
@@ -153,12 +156,13 @@ function addMachineSettings(out, set) {
   if (bands.length) out.bands = bands
 }
 
-function canonicalSide(side) {
+function canonicalSide(side, target, warmup) {
   if (!isMap(side)) return null
   const out = {}
   for (const f of SET_NUMBERS) out[f] = Number(side[f]) || 0
   addMachineSettings(out, side)
   out.done = side.done === true
+  if (!warmup && isMissedAttempt(side, target)) out.missed = true
   out.rir = side.rir == null ? null : Number(side.rir)
   out.rpe = side.rpe == null ? null : Number(side.rpe)
   out.note = side.note ? String(side.note) : null
@@ -179,18 +183,32 @@ const setMediaHashes = set => {
   return [...seen].sort()
 }
 
-function canonicalSet(set) {
+function canonicalSet(set, entry) {
   if (!isMap(set)) return null
+  const target = entry.target || entry
   const out = { media: setMediaHashes(set) }
   for (const f of SET_NUMBERS) out[f] = Number(set[f]) || 0
   addMachineSettings(out, set)
   out.done = set.done === true
+  if (!isSideSet(set) && isMissedAttempt(set, target)) out.missed = true
+  const mode = modeForSet(set, target)
+  // Keep the previous digest when the existing canonical numbers already imply the mode.
+  const implied = out.min || out.speed ? 'cardio' : out.sec ? 'time' : out.m && !out.r ? 'distance' : 'reps'
+  if (mode !== implied) out.mode = mode
   out.rir = set.rir == null ? null : Number(set.rir)
   out.rpe = set.rpe == null ? null : Number(set.rpe)
   out.note = set.note ? String(set.note) : null
   out.phase = phaseOf(set)
+  if (isFailureSet(set)) out.failure = true
+  const tag = setTagOf(set)
+  if (tag) out.tag = tag.id
+  const tempo = tempoOf(entry.target, set)
+  if (tempo) out.tempo = tempo
   out.type = typeOf(set)
-  if (isMap(set.sides)) out.sides = { L: canonicalSide(set.sides.L), R: canonicalSide(set.sides.R) }
+  if (isMap(set.sides)) {
+    const warmup = isWarmupRow(set)
+    out.sides = { L: canonicalSide(set.sides.L, target, warmup), R: canonicalSide(set.sides.R, target, warmup) }
+  }
   if (Array.isArray(set.drops)) out.drops = set.drops.map(d => [Number(d?.w) || 0, Number(d?.r) || 0])
   if (Array.isArray(set.clusters)) out.clusters = set.clusters.map(c => [Number(c?.r) || 0, Number(c?.restSec) || 0])
   return out
@@ -198,9 +216,13 @@ function canonicalSet(set) {
 
 function canonicalEntry(entry) {
   if (!isMap(entry)) return null
+  // Brand determines which gym history applies. Case is immaterial, and the digest must agree
+  // across environments independently of their locale.
+  const brand = cleanBrand(entry.brand).toLowerCase()
   return {
     id: entry.id == null ? null : String(entry.id),
     note: entry.note ? String(entry.note) : null,
+    ...(brand ? { brand } : {}),
     // Whether the exercise was prep or recovery (lib/workout-model.js isRecoveryBlockEntry):
     // work in a mobility or a cool-down block counts for no volume, no record and no
     // progression, so the same sets in that block and in the main work are two trainings and
@@ -210,7 +232,7 @@ function canonicalEntry(entry) {
     // one bell in each hand and the volume counts both, "total" is both together and counts
     // once. The same number means two different loads.
     dbLoad: entryDbLoad(entry),
-    sets: list(entry.sets).map(canonicalSet),
+    sets: list(entry.sets).map(set => canonicalSet(set, entry)),
   }
 }
 
@@ -537,10 +559,9 @@ function familyWinner(members, pred, claims, res) {
 }
 
 /** The newest version of one workout the family's records still hold. */
-function latestVersionOf(members, recs, key) {
+function latestVersionOf(records, key) {
   let best = null
-  for (const m of members) {
-    const rec = recs.get(m)
+  for (const rec of records) {
     if (!isMap(rec)) continue
     for (const v of list(rec.versions)) {
       const nv = normalizeVersion(v)
@@ -570,6 +591,11 @@ const insertSorted = (list, w) => {
  * its day and start when it has none.
  */
 const removalKeyOf = w => (w?.id != null ? String(w.id) : `${w?.d}|${w?.start}`)
+
+function removedAfterChoice(v, deleted, chosen) {
+  const removed = Number((isMap(deleted) ? deleted : {})[removalKeyOf(v.workout)]) || 0
+  return removed > 0 && removed >= v.at && removed > chosen
+}
 
 /**
  * What a merge does with the lineage it holds.
@@ -619,16 +645,19 @@ export function lineagePlan(workouts, lineage, conflicts, deleted) {
     // The chosen version has to be somewhere: in the history, or in the record that holds it.
     // A choice that names a version nobody holds any more cannot empty the history, so the
     // rules pick instead and the record keeps saying what the person chose.
-    if (winner != null && !byKey.has(winner) && !latestVersionOf(members, recs, winner)) {
+    const records = members.map(m => recs.get(m))
+    let archived = winner != null ? latestVersionOf(records, winner) : null
+    if (winner != null && !byKey.has(winner) && !archived) {
       winner = familyWinner(members, pred, claims, null)
+      archived = winner != null ? latestVersionOf(records, winner) : null
     }
     if (winner == null) continue
     families.push({ root, members, res, winner })
     for (const m of members) if (m !== winner) dropped.add(m)
-    // The chosen version goes back into the history when the merge had dropped it and only the
-    // conflict record still holds it: the person's choice is what the history shows.
-    if (!byKey.has(winner)) {
-      const v = latestVersionOf(members, recs, winner)
+    // A newer archived edit outranks the live payload for the same winning identity.
+    const live = byKey.get(winner)
+    const v = archived
+    if (v && (!live || v.at > workoutTimeOf(live))) {
       // A workout the person deleted is not put back: the removal is newer than the version the
       // record holds, so the version goes no further than the record. The record keeps it, so
       // nothing is lost and an explicit choice can still restore it.
@@ -637,9 +666,12 @@ export function lineagePlan(workouts, lineage, conflicts, deleted) {
       // before (the version that was not kept leaves a removal stamp as well): the person chose
       // this version afterwards, and that choice wins. A removal of the same time as the choice
       // is the choice too.
-      const removed = v ? Number((isMap(deleted) ? deleted : {})[removalKeyOf(v.workout)]) || 0 : 0
       const chosen = res && res.kept === winner ? Number(res.at) || 0 : 0
-      if (v && !(removed > 0 && removed >= v.at && removed > chosen)) { const w = withVolume(v.workout); byKey.set(winner, w); restored.set(winner, w) }
+      if (!removedAfterChoice(v, deleted, chosen)) {
+        const w = withVolume(v.workout)
+        if (!live) byKey.set(winner, w)
+        restored.set(winner, w)
+      }
     }
   }
   // The conflict records: the ones already there, plus a record for every family whose
@@ -689,7 +721,7 @@ export function lineagePlan(workouts, lineage, conflicts, deleted) {
   const kept = []
   for (const w of list(workouts)) {
     const k = workoutKeyOf(w)
-    if (k == null || !dropped.has(k)) kept.push(w)
+    if (k == null || (!dropped.has(k) && !restored.has(k))) kept.push(w)
   }
   for (const w of restored.values()) {
     if (dropped.has(workoutKeyOf(w))) continue
@@ -716,11 +748,21 @@ export function withVolume(w) {
 
 export function choiceStands(S, target, key) {
   const rec = isMap(S?.replaceConflicts) ? S.replaceConflicts[target] : null
-  if (!rec || rec.kept == null || String(rec.kept) !== String(key)) return false
-  const plan = lineagePlan(S?.workouts, S?.replaceLineage, S?.replaceConflicts, S?.deleted)
-  const out = isMap(plan.conflicts) ? plan.conflicts[target] : null
-  const winner = out?.winner ?? rec.winner ?? null
-  return winner == null || String(winner) === String(key)
+  const chosen = String(key)
+  if (!rec || rec.kept == null || String(rec.kept) !== chosen) return false
+  const deleted = S.deleted?.workouts
+  const plan = lineagePlan(S.workouts, S.replaceLineage, S.replaceConflicts, deleted)
+  const out = plan.conflicts?.[target] ?? rec
+  if (out.winner != null && String(out.winner) !== chosen) return false
+  const planned = plan.workouts.find(w => workoutKeyOf(w) === chosen)
+  if (planned) {
+    const live = list(S.workouts).find(w => workoutKeyOf(w) === chosen)
+    return !live || live === planned
+  }
+
+  // A tombstone keeps an inactive winner out of history until explicitly chosen again.
+  const v = latestVersionOf([out], chosen)
+  return !v || !removedAfterChoice(v, deleted, Number(out.resolvedAt) || 0)
 }
 
 // ---- The retention limits ------------------------------------------------------------------------

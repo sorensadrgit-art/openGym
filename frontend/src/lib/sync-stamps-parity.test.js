@@ -574,6 +574,169 @@ describe('nutrition amount groups merge atomically on client and API', () => {
   })
 })
 
+describe('replacement lineage settles newer archived edits', () => {
+  const workout = (weight, at) => ({
+    id: 'B', d: '2026-12-12', start: 100, end: 200, _ts: at, vol: weight * 5,
+    entries: [{ id: '0028', sets: [{ w: weight, r: 5, done: true }] }],
+  })
+  const lineage = { B: { replaces: 'A', at: 300 } }
+
+  it('uses the newer snapshot for a live winner without losing either edit', async () => {
+    const C = await import('./replacement-lineage.js')
+    const live = workout(100, 300)
+    const archived = workout(120, 400)
+    const records = { A: { target: 'A', at: 400, winner: 'B', kept: 'B', resolvedAt: 350,
+      versions: [{ key: 'B', at: 400, workout: archived }] } }
+    for (const engine of [C, S]) {
+      const plan = engine.lineagePlan([live], lineage, records)
+      expect(plan.workouts).toEqual([archived])
+      expect(plan.conflicts.A.versions.map(v => v.workout)).toEqual([live, archived])
+      const newerLive = workout(130, 450)
+      expect(engine.lineagePlan([newerLive], lineage, records).workouts).toEqual([newerLive])
+    }
+    expect(C.lineagePlan([live], lineage, records)).toEqual(S.lineagePlan([live], lineage, records))
+  })
+})
+
+describe('replacement lineage preserves the effective set mode', () => {
+  const workout = (id, row, target) => ({
+    id, d: '2026-12-12', start: 100, end: 200, _ts: id === 'B' ? 300 : 400,
+    entries: [{ id: '0028', target, sets: [{ w: 100, r: 5, done: true, ...row }] }],
+  })
+  const claims = { B: { replaces: 'A', at: 300 }, C: { replaces: 'A', at: 400 } }
+  it('keeps both equal-numbered versions when their effective modes differ', async () => {
+    const C = await import('./replacement-lineage.js')
+    const reps = workout('B', { mode: 'reps', sec: 30 }, { mode: 'time' })
+    const time = workout('C', { sec: 30 }, { unit: 'seconds' })
+    for (const engine of [C, S]) {
+      expect(engine.materiallyDifferent(reps, time)).toBe(true)
+      expect(engine.lineagePlan([reps, time], claims, {}).conflicts.A.versions.map(v => v.workout)).toEqual([reps, time])
+      expect(engine.materiallyDifferent(time, workout('C', { mode: 'time', sec: 30 }))).toBe(false)
+    }
+    expect(C.canonicalWorkout(reps)).toEqual(S.canonicalWorkout(reps))
+    expect(C.canonicalWorkout(time)).toEqual(S.canonicalWorkout(time))
+  })
+})
+
+describe('replacement lineage preserves recorded misses', () => {
+  const workout = (id, set, target) => ({
+    id, d: '2026-12-12', start: 100, end: 200, _ts: id === 'B' ? 300 : 400,
+    entries: [{ id: '0028', target, sets: [set] }],
+  })
+  const load = { w: 100, done: true }
+  const split = left => ({ w: 100, r: 5, done: true, sides: { L: left, R: { ...load, r: 5 } } })
+  const claims = { B: { replaces: 'A', at: 300 }, C: { replaces: 'A', at: 400 } }
+  it.each([
+    ['full set', load, { ...load, r: 0 }],
+    ['completed side', split(load), split({ ...load, r: 0 })],
+  ])('distinguishes an omitted count from a miss for a %s', async (_name, missing, missed) => {
+    const C = await import('./replacement-lineage.js')
+    const first = workout('B', missing)
+    const second = workout('C', missed)
+    for (const engine of [C, S]) {
+      expect(engine.materiallyDifferent(first, second)).toBe(true)
+      const result = engine.lineagePlan([first, second], claims, {})
+      expect(result.conflicts.A.versions.map(v => v.workout)).toEqual([first, second])
+    }
+    expect(C.canonicalWorkout(first)).toEqual(S.canonicalWorkout(first))
+    expect(C.canonicalWorkout(second)).toEqual(S.canonicalWorkout(second))
+  })
+
+  it('does not record a miss on a side when makeWarmupAt moves its parent into warm-up', async () => {
+    const C = await import('./replacement-lineage.js')
+    const { makeWarmupAt } = await import('./history.js')
+    const warmup = makeWarmupAt([split({ ...load, r: 0 })], 0)[0]
+    const first = workout('B', { ...warmup, sides: { ...warmup.sides, L: load } })
+    const second = workout('C', warmup)
+    expect(second.entries[0].sets[0]).toMatchObject({ phase: 'warmup', sides: { L: { r: 0, done: true } } })
+    for (const engine of [C, S]) {
+      expect(engine.materiallyDifferent(first, second)).toBe(false)
+      expect(engine.lineagePlan([first, second], claims, {}).conflicts).toBeNull()
+    }
+  })
+
+  it.each([
+    ['unticked row', { ...load, done: false }],
+    ['warm-up', { ...load, warmup: true }],
+    ['explicit phase', { ...load, phase: ' WARM_UP ' }],
+    ['timed target', load, { unit: 'seconds' }],
+    ['cardio by result', { ...load, min: 0 }],
+    ['distance target', split(load), { mode: 'distance' }],
+  ])('does not treat a zero on a %s as a miss', async (_name, set, target) => {
+    const C = await import('./replacement-lineage.js')
+    const zero = set.sides ? split({ ...load, r: 0 }) : { ...set, r: 0 }
+    for (const engine of [C, S]) {
+      expect(engine.materiallyDifferent(workout('B', set, target), workout('C', zero, target))).toBe(false)
+    }
+  })
+})
+
+describe('replacement lineage preserves logged failure', () => {
+  const workout = (id, fields = {}) => ({
+    id, d: '2026-12-12', start: 100, end: 200, _ts: id === 'B' ? 300 : 400,
+    entries: [{ id: '0028', sets: [{ w: 100, r: 5, done: true, ...fields }] }],
+  })
+  const claims = { B: { replaces: 'A', at: 300 }, C: { replaces: 'A', at: 400 } }
+  it.each(['frontend', 'API'])('captures a failure-only difference in the %s', async implementation => {
+    const C = await import('./replacement-lineage.js')
+    const engine = implementation === 'frontend' ? C : S
+    const failed = workout('B', { failure: true })
+    const unmarked = workout('C')
+    expect(engine.canonicalWorkout(failed).entries[0].sets[0].failure).toBe(true)
+    expect(engine.materiallyDifferent(failed, unmarked)).toBe(true)
+    const result = engine.lineagePlan([failed, unmarked], claims, {})
+    expect(result.workouts.map(w => w.id)).toEqual(['C'])
+    expect(result.conflicts.A.versions.map(v => v.workout)).toEqual(expect.arrayContaining([failed, unmarked]))
+    expect(result).toEqual(C.lineagePlan([failed, unmarked], claims, {}))
+    expect(engine.canonicalWorkout(failed)).toEqual(C.canonicalWorkout(failed))
+  })
+
+  it('keeps absent, false and ignored warm-up marks equivalent on both sides', async () => {
+    const C = await import('./replacement-lineage.js')
+    for (const engine of [C, S]) {
+      expect(engine.materiallyDifferent(workout('B'), workout('C', { failure: false }))).toBe(false)
+      expect(engine.materiallyDifferent(
+        workout('B', { warmup: true }),
+        workout('C', { warmup: true, failure: true }),
+      )).toBe(false)
+      expect(engine.materiallyDifferent(
+        workout('B', { phase: 'warmup' }),
+        workout('C', { phase: 'warmup', failure: true }),
+      )).toBe(false)
+    }
+  })
+})
+
+describe('replacement lineage preserves authored set annotations', () => {
+  const workout = (id, fields = {}, target) => ({
+    id, d: '2026-12-12', start: 100, end: 200, _ts: id === 'B' ? 300 : 400,
+    entries: [{ id: '0028', target, sets: [{ w: 100, r: 5, done: true, ...fields }] }],
+  })
+  const claims = { B: { replaces: 'A', at: 300 }, C: { replaces: 'A', at: 400 } }
+  it.each([
+    ['tag', workout('B', { tag: 'red' }), workout('C', { tag: 'blue' })],
+    ['tempo override', workout('B', { tempo: '3-1-X-0' }), workout('C', { tempo: '1-1-1-0' })],
+    ['inherited tempo', workout('B', {}, { tempo: '3-1-X-0' }), workout('C', {}, { tempo: '1-1-1-0' })],
+  ])('captures a distinct %s on both sides', async (_name, first, second) => {
+    const C = await import('./replacement-lineage.js')
+    for (const engine of [C, S]) {
+      expect(engine.materiallyDifferent(first, second)).toBe(true)
+      const result = engine.lineagePlan([first, second], claims, {})
+      expect(result.conflicts.A.versions.map(v => v.workout)).toEqual([first, second])
+    }
+    expect(C.canonicalWorkout(first)).toEqual(S.canonicalWorkout(first))
+    expect(C.canonicalWorkout(second)).toEqual(S.canonicalWorkout(second))
+  })
+
+  it('ignores unknown annotations and normalizes equivalent tempos', async () => {
+    const C = await import('./replacement-lineage.js')
+    for (const engine of [C, S]) {
+      expect(engine.materiallyDifferent(workout('B', { tag: 'invalid', tempo: '0-0-0-0' }), workout('C'))).toBe(false)
+      expect(engine.materiallyDifferent(workout('B', { tempo: '3/1/x/0' }), workout('C', {}, { tempo: '3-1-X-0' }))).toBe(false)
+    }
+  })
+})
+
 describe('replacement lineage preserves machine settings and bands', () => {
   const workout = (id, fields) => ({
     id, d: '2026-12-12', start: 100, end: 200, _ts: id === 'B' ? 300 : 400,
@@ -604,5 +767,23 @@ describe('replacement lineage preserves machine settings and bands', () => {
       expect(engine.materiallyDifferent(workout('B', {}), workout('C', { incline: 0, level: 0, bands: [] }))).toBe(false)
       expect(engine.materiallyDifferent(workout('B', { bands: ['b-red', 'b-blue'] }), workout('C', { bands: ['b-blue', 'b-red', 'b-blue'] }))).toBe(false)
     }
+  })
+
+  it('retains distinct logged equipment brands and recognizes equivalent names', async () => {
+    const C = await import('./replacement-lineage.js')
+    const branded = (id, brand) => {
+      const w = workout(id, {})
+      return { ...w, gym: { id: 'gym' }, entries: [{ ...w.entries[0], brand }] }
+    }
+    const life = branded('B', ' Life   Fitness '), techno = branded('C', 'Technogym')
+    for (const engine of [C, S]) {
+      expect(engine.materiallyDifferent(life, techno)).toBe(true)
+      expect(engine.materiallyDifferent(life, branded('C', 'life fitness'))).toBe(false)
+      expect(engine.materiallyDifferent(branded('B', ' '), branded('C', null))).toBe(false)
+      const result = engine.lineagePlan([life, techno], claims, {})
+      expect(result.conflicts.A.versions.map(v => v.key).sort()).toEqual(['B', 'C'])
+    }
+    expect(C.canonicalWorkout(life)).toEqual(S.canonicalWorkout(life))
+    expect(C.lineagePlan([life, techno], claims, {})).toEqual(S.lineagePlan([life, techno], claims, {}))
   })
 })

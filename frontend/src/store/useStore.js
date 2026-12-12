@@ -5,6 +5,7 @@ import { logoutOwed, trackCookieCleanup } from '../lib/cookie-cleanup.js'
 import { localTZ } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import { registerCustom, healCustomEx } from '../lib/exercises.js'
+import { applyExerciseMerges, mergedInto } from '../lib/exercise-merge.js'
 import { syncGymInventory } from '../lib/gym-inventory.js'
 import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
 import { rememberDefaultLang } from '../lib/default-lang.js'
@@ -12,7 +13,7 @@ import { guestAllowed } from '../lib/guest.js'
 import { stateJson } from '../lib/state-json.js'
 import { refillIfComplete } from '../lib/rotation.js'
 import { liftLegacy } from '../lib/sync-legacy.js'
-import { mergeStates, localExtras, stampChange, highestStamp, stampRestore, stampReplace, inUnitOf, keepReset, resetIdsOf, mergeResetIds, entryKey } from '../lib/sync-merge.js'
+import { mergeStates, localExtras, stampChange, highestStamp, stampRestore, stampReplace, inUnitOf, keepReset, resetIdsOf, mergeResetIds, entryKey, repairReplacementLoads } from '../lib/sync-merge.js'
 import { insertChronological } from '../lib/backfill.js'
 import { workoutKeyOf, workoutTimeOf, materiallyDifferent, lineagePlan, choiceStands, withVolume } from '../lib/replacement-lineage.js'
 import { rebuildPrHistory } from '../lib/workout-date.js'
@@ -1583,8 +1584,8 @@ export const useStore = create((set, get) => {
     // (lib/replacement-lineage.js). ONE change does the whole thing, so no device ever sees a
     // moment with two records or with none: the kept version goes back into the history if a
     // merge had dropped it, the other versions are taken out of it, and the lineage keeps only
-    // the claim of the kept version — so a device that still holds another one cannot bring it
-    // back, and the choice reaches the other devices as an ordinary change. Choosing the same
+    // every claim, while the conflict record holds the choice, so another device cannot bring
+    // the superseded version back. The choice syncs as an ordinary change. Choosing the same
     // version again changes nothing.
     resolveReplacementConflict(target, chosenKey) {
       const rec = get().S.replaceConflicts?.[target]
@@ -1619,26 +1620,11 @@ export const useStore = create((set, get) => {
         }
         const kept = versions.filter(v => v?.key === key).sort((a, b) => (Number(b?.at) || 0) - (Number(a?.at) || 0))[0]
         // The kept version is in the history again, if the merge had dropped it.
-        let keptWorkout = (S.workouts || []).find(w => workoutKeyOf(w) === key)
-        if (!keptWorkout) {
-          keptWorkout = withVolume(clone(kept.workout))
-          S.workouts = insertChronological(S.workouts || [], keptWorkout)
+        if (!live.has(key)) {
+          S.workouts = insertChronological(S.workouts || [], withVolume(clone(kept.workout)))
         }
         // The versions that were not kept are out of it.
-        const taken = []
-        if (others.length) S.workouts = (S.workouts || []).filter(w => {
-          const k = workoutKeyOf(w)
-          if (others.includes(k)) { taken.push(w); return false }
-          return true
-        })
-        // The badges of the exercises the versions trained: the version kept can lead now, and a
-        // record whose badge the kept version takes over loses it (lib/workout-date.js
-        // rebuildPrHistory, the rule every other edit of a session follows).
-        const touched = [...new Set([
-          ...versions.flatMap(v => (v?.workout?.entries || []).map(e => e?.id)),
-          ...taken.flatMap(w => (w?.entries || []).map(e => e?.id)),
-        ].filter(id => id != null))]
-        if (touched.length) S.workouts = rebuildPrHistory(S.workouts, touched, keptWorkout)
+        if (others.length) S.workouts = (S.workouts || []).filter(w => !others.includes(workoutKeyOf(w)))
         // The lineage keeps every claim it has. A claim says what was filed, and the choice in
         // the conflict record says which version won: deleting a claim here undid nothing,
         // because the merge joins the claim back from the copy that still holds it, and the
@@ -1650,9 +1636,24 @@ export const useStore = create((set, get) => {
         S.replaceConflicts = { ...(S.replaceConflicts || {}), [target]: { ...rec, kept: key, resolvedAt: at, versions } }
         // The rules settle the family once the record says what was chosen: the chosen version is
         // the only active one, and a replacement that had superseded it leaves the history.
-        const plan = lineagePlan(S.workouts, S.replaceLineage, S.replaceConflicts, S.deleted)
+        const plan = lineagePlan(S.workouts, S.replaceLineage, S.replaceConflicts, S.deleted?.workouts)
         S.workouts = plan.workouts
         if (plan.conflicts) S.replaceConflicts = plan.conflicts
+
+        // Restoring a snapshot follows the same exercise redirects as a cross-device merge.
+        applyExerciseMerges(S)
+        // Rebuild against the settled history. A removed descendant outside the original
+        // conflict record might have held a best that prevented the chosen session from leading.
+        const active = new Set(S.workouts)
+        const discarded = [...live.values()].filter(workout => !active.has(workout))
+        const touched = [...versions.map(v => v?.workout), ...discarded]
+          .flatMap(w => (w?.entries || []).map(e => e?.id))
+          .filter(id => id != null)
+          .map(id => mergedInto(S, id))
+        const keptWorkout = S.workouts.find(w => workoutKeyOf(w) === key)
+        S.workouts = rebuildPrHistory(S.workouts, touched, keptWorkout)
+        for (const v of versions) if (v?.key !== key) discarded.push(v?.workout)
+        repairReplacementLoads(S, discarded)
       }, true, { at })
       return true
     },
