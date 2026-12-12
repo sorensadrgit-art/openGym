@@ -66,6 +66,20 @@ describe('routine links: encode and decode', () => {
     expect(cleanFrom('x'.repeat(80))).toHaveLength(40)
   })
 
+  it('strips personal loads from base and variant slots unless weights are requested', () => {
+    const prescription = { id: BENCH, sets: 3, reps: 5, weight: 80, tm: 100, pyramid: [5, 3, 1], pyramidWeight: [60, 70, 80] }
+    const routine = { ...push, ex: [prescription], variants: [{ id: 'vB', name: 'B', ex: [prescription] }] }
+    for (const weights of [false, true]) {
+      const r = routineLinkBundle(state(), routine, { weights }).routines[0]
+      for (const e of [r.ex[0], r.variants[0].ex[0]]) {
+        expect(e.weight).toBe(weights ? 80 : undefined)
+        expect(e.tm).toBe(weights ? 100 : undefined)
+        if (!weights) expect(e.pyramidWeight).toBeUndefined()
+        expect(e.reps).toBe(5)
+      }
+    }
+  })
+
   it('never carries the rest of the plan: other routines, the week, programmes', () => {
     const other = { id: 'r2', name: 'Legs', ex: [{ id: BENCH, sets: 1, reps: 1 }] }
     const S = state({ routines: [push, other], week: { 1: ['r1'], 3: ['r2'] }, programmes: { p: { id: 'p', name: 'Block' } } })
@@ -195,6 +209,21 @@ describe('routine links: importing', () => {
     expect(r.ex[1]).toMatchObject({ side: true, sg: 'sgA', sgName: 'Arms' })
     expect(r.ex[3]).toMatchObject({ mode: 'time', sec: 45 })
     expect(friend.week).toEqual({})
+  })
+
+  it('keeps and remaps custom slots and backups used only by a variant', async () => {
+    const backup = { id: 'cx2', n: 'Band press', bp: 'chest', eq: 'band', custom: true }
+    const routine = { ...push, ex: [{ id: BENCH, sets: 3, reps: 5 }],
+      variants: [{ id: 'vB', name: 'B', ex: [{ id: custom.id, sets: 2, reps: 8, subs: [backup.id] }] }] }
+    const data = await decoded(state({ customEx: [custom, backup] }), routine)
+    registerCustom([])
+    const friend = { unit: 'kg', routines: [], week: {}, customEx: [] }
+    const id = importRoutineLink(friend, readRoutineBundle(data, 'kg'))
+    const own = friend.customEx.find(c => c.n === custom.n)
+    const sub = friend.customEx.find(c => c.n === backup.n)
+    expect(own).toBeDefined()
+    expect(sub).toBeDefined()
+    expect(friend.routines.find(r => r.id === id).variants[0].ex[0]).toMatchObject({ id: own.id, subs: [sub.id] })
   })
 
   it('reuses a custom exercise the friend already has with that name and body part', async () => {
