@@ -177,8 +177,9 @@ Observed after the #255 merge: the push to `main` started the `Tests`, `Windows 
 and `Publish Docker images` workflows; `Deploy demo to GitHub Pages` and `Mirror to GitLab` were
 skipped. No Render deployment has been recorded since 2026-12-06, but the auto-deploy trigger in
 section 0 means `ironvane-mcp` (and `ironvane-api` for `api/**`) is expected to deploy once checks
-pass. Docker images are published by the workflow named above, which is a further external side
-effect of a merge to `main`.
+pass. The `Publish Docker images` workflow was triggered, but its build job was skipped: the
+job runs only in `DuarteSantos8/openGym`, not this fork (`sorensadrgit-art/openGym`). This run
+is not evidence of image publication; the Render auto-deploy behavior is separate.
 
 Whether those deployments carry the merged code, and whether they behave, has not been verified
 here; that is what the hosted acceptance environment exists for.
