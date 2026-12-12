@@ -22,7 +22,7 @@ export function needsCheck(last, now = Date.now(), { force = false } = {}) {
 
 /**
  * A downloaded file as the readers take it: named by its kind only (".gpx"), so the session keeps
- * the title the file itself gives it, not a name the server made up.
+ * the title the file itself gives it (its own activity name, B13), not a name the server made up.
  */
 export function inboxFile(blob, kind) {
   if (!INBOX_KINDS.includes(kind)) throw new Error('kind')
