@@ -59,10 +59,10 @@ Two consequences.
 production today, because it has nothing to reach. This plan's job is to give it something real to
 reach, **a staging API**, without ever giving it a production one.
 
-**The guard is a safety net, not the isolation.** The isolation is that the staging Worker's
-variables point at a staging API on a different host, with its own data directory. The guard is
-what proves, on every request, that this is still true. Both are needed, and section 5 makes the
-guard a standing check rather than a one-off.
+**The guard is a safety net, not the isolation.** It rejects unconfigured origins; it does not
+recognize or reject a valid production HTTPS origin. Before enabling staging traffic, prove that
+each origin value points at its approved staging service (P6) and that an unconfigured Worker
+returns 503 rather than falling back (P13). These are separate checks.
 
 **The staging Worker is currently a shell**: it serves the static app and nothing else. Twelve of
 the fourteen validation areas are unexercisable against it today (inventory R10).
@@ -222,14 +222,14 @@ against production; none of them changes anything.
 | P3 | No DNS record anywhere points at the staging script | list the records of both zones before and after; the set must be identical, and none may name the staging Worker | the two DNS listings |
 | P4 | The staging Worker has no custom domain and no route | read the account's Worker domains and both zones' Worker routes; the staging script must appear in neither | the two listings |
 | P5 | The staging Worker is running the same source as production | compare the deployed source of both scripts; the route table and the guard must be identical | the two source reads |
-| P6 | The staging Worker is configured against staging origins | read the staging Worker's variable **names** and confirm the three origin values name the staging hosts and not the production ones | the settings read-back |
+| P6 | The staging Worker is configured against staging origins | read back each of the three deployed origin values and compare it with the exact approved HTTPS origin for that binding from the staging service inventory; stop before sending traffic if any value is unknown or does not match | the approved staging destinations and settings read-back, without credentials |
 | P7 | The staging API is on its own data | take a manifest of the staging `/data` before and after a staging write, and a manifest of the production `/data` before and after the same write; the production manifest must be byte-identical and must not list the staging file | the two manifest comparisons |
 | P8 | A write against the production origin cannot reach staging | from a browser, call the staging API with the production origin and with the staging origin; the first must be refused with 403 origin-mismatch | the two responses |
 | P9 | A staging sign-in cannot mint a production session | sign in on staging, then present the staging cookie to the production API; it must be refused (401) | the response |
 | P10 | The production OAuth client is unchanged | read the production Supabase OAuth client's redirect URIs and the Site URL before and after; they must be identical | the two read-backs |
 | P11 | The staging entitlement key is not the production key | compare the public JWK thumbprints of the staging and production pairs; they must differ | the two thumbprints |
 | P12 | The staging Stripe keys are test-mode keys | a read of the staging function secret **names** plus one Stripe test-mode API call that proves the mode | the call result |
-| P13 | The staging Worker still refuses to fall back to production | with the staging origins configured, blank them **on the staging Worker only** and confirm a 503; then restore them | the 503 and the restored 200 |
+| P13 | Unconfigured proxy routes fail closed | blank the origins **on the staging Worker only** and confirm 503 for each proxied route class; restore only the approved staging values, repeat P6, then check staging health | the 503 responses, restored settings read-back, and staging health responses |
 | P14 | No connected GitHub app can act on a push to `main` while acceptance runs | the Supabase GitHub app and the Render GitHub app are both installed on this repository (inventory 3.6), so read the Supabase project's branching state and the Render services' auto-deploy state and prove both inert | the two read-backs |
 
 P13 is the standing guard test. It is re-run at the start of every acceptance session, and its
@@ -315,10 +315,10 @@ request.
 ### 7.3 Workout logging
 
 - **Exercise:** log a workout through the UI on staging. Log a second workout through the API on
-  the same account. Confirm both appear in the account's history after a reload, and confirm the
-  two files exist only in the staging data directory.
-- **Evidence:** the staging manifest before and after (P7), the production manifest before and
-  after (must be identical), and the history screen.
+  the same account. Confirm both appear in the account's history after a reload, and that both
+  workout IDs are present in that account's single staging `state-<uid>.json` document.
+- **Evidence:** the two synthetic workout IDs, the history screen, and the staging and production
+  manifest comparisons (P7). Only the staging manifest changes.
 - **Pass:** both workouts persist in staging; the production manifest is unchanged.
 
 ### 7.4 Text import and reconciliation
@@ -348,28 +348,29 @@ request.
 
 ### 7.6 Coach parity
 
-- **Exercise:** with a staging account that has the Coach enabled, ask the same questions on
-  staging and on production and compare the shape of the answers: the same sections, the same
-  caveats, the same refusal behaviour when a question is out of scope. Confirm the Coach's
-  credential is the staging one and that the production Coach credential is not on the staging
-  disk.
-- **Evidence:** both answer transcripts side by side, the staging provider usage read-back, and a
-  staging disk listing showing the staging credential cache only.
+- **Exercise:** ask the questions with a synthetic staging account only. Compare the sections,
+  caveats and out-of-scope refusals against an approved, already recorded baseline for those
+  prompts. If no suitable baseline exists, produce it from the production revision in a separate
+  isolated environment with synthetic data and non-production credentials. Do not submit Coach
+  jobs to production; enqueueing a job already writes account and usage state.
+- **Evidence:** the staging answers and baseline side by side, plus the staging provider usage and
+  spend-cap read-back without credential values.
 - **Pass:** the answers are equivalent, the staging spend cap is in force, and no production
   credential appears in staging.
-- **Blocked on:** a provider credential with a spend cap, or the fixture provider
-  (`FIXTURE_MODE`). The fixture provider proves the wiring but not the answer quality.
+- **Blocked on:** a suitable baseline and a staging provider credential with a spend cap. The
+  fixture provider (`FIXTURE_MODE`) proves wiring only, not answer quality.
 
 ### 7.7 Equipment tracking
 
-- **Exercise:** create a custom exercise on staging with a photo and a short video. Confirm the
-  files land under the staging uploads directory for that profile only. Confirm the quota
-  (`MEDIA_QUOTA_MB`) and the file-size caps are enforced on staging. Confirm another
-  profile cannot read them.
-- **Evidence:** the staging uploads directory listing for that profile, the quota refusal test,
-  and the cross-profile access attempt.
-- **Pass:** uploads work only on staging, only for the owner, and the production disk shows no
-  new files.
+- **Exercise:** create gear on staging with a known starting distance and expected life. Link an
+  activity and a cardio workout with known distance and duration. Verify the totals and links
+  after reload and sync, then retire the gear and confirm it keeps its history.
+- **Also:** attach a synthetic photo and a short video to separate custom exercises. Confirm the
+  staging upload quota (`MEDIA_QUOTA_MB`), file-size caps, and cross-profile isolation.
+- **Evidence:** gear totals and retirement state before and after sync, plus the staging upload
+  and quota/isolation results.
+- **Pass:** the gear links, totals and retirement persist, uploads are accessible only to their
+  owner on staging, and the production manifest is unchanged.
 
 ### 7.8 Activity goals
 
@@ -422,8 +423,14 @@ request.
 
 ### 7.13 API and MCP compatibility
 
-- **Exercise:** run the API's own contract suite against the staging origin. Then, on the staging
-  MCP service: dynamic client registration (201), `tools/list` on a read-only grant (the
+- **Exercise:** after P6 and P13 pass, send requests only to the approved staging origin; do not
+  follow redirects to other origins. Check that `GET /api/health` returns 200 with `ok: true`,
+  `GET /api/config` reports the staging web origin in `oidc.webOrigin`, and `GET /api/me`
+  returns 401 signed out and 200 with the synthetic staging account's session cookie. Record
+  status and checked fields, not credentials.
+  `api/test/contracts-http.test.js` is loopback CI coverage, not hosted evidence.
+  Then, on the staging MCP service: dynamic client registration (201), `tools/list` on a read-only
+  grant (the
   read tools and no write tool), one read, one write, a write refused on the read-only grant,
   refresh, revoke, then 401. Check the discovery documents name the **staging** origin as issuer
   and staging resource, are `no-store`, and are not cached. Check `POST /mcp`
@@ -512,7 +519,7 @@ that the owner can authorize them one at a time.
 | A1 | Creating the staging Render services (or Railway services) and their disk | creates paid resources and a second writer-capable API |
 | A2 | Creating a staging Supabase project, or enabling Supabase branching on a branch that is not production | changes an identity provider's state |
 | A3 | Registering a new OAuth client, and setting the staging Site URL and Redirect URLs | changes authentication settings |
-| A4 | Setting the staging `APP_ORIGIN` and deploying the Edge Functions to the staging project | changes function configuration |
+| A4 | Applying or verifying schema migrations on staging, setting the staging `APP_ORIGIN`, and deploying the staging Edge Functions | changes staging schema or function configuration |
 | A5 | Creating a Stripe **test-mode** product, prices and webhook endpoint | touches the billing provider |
 | A6 | Setting the staging Worker origins from placeholders to the staging API and MCP addresses | changes a deployed Cloudflare Worker's configuration |
 | A7 | Adding a dedicated staging hostname in DNS | changes production DNS; a new name only, never `ironvane.sorensadr.com` |
@@ -556,7 +563,7 @@ shows the integration is connected, not what it would do to a push to `main`.
 |---|---|---|
 | S6 | A staging API service | a second service of the same image as production, on its own disk, with a distinct name (for example `ironvane-api-staging`) and a distinct disk (for example `ironvane-data-staging`). Its variables: `ORIGIN`, `RP_ID` (staging host), `OIDC_ISSUER` (staging project), `OIDC_CLIENT_ID` (staging client), `ADMIN_UIDS` (staging ids only), `DATA_DIR`, `PORT`, `OIDC_ONLY`, `OIDC_LABEL`, `MCP` (when the MCP transport is enabled) |
 | S7 | A staging MCP service | its own service, variables `MCP_PORT`, `OPENGYM_API_URL` (the **staging** API, over the staging private network), `ORIGIN` (staging host) |
-| S8 | A staging Supabase project or branch | empty user table; OAuth server enabled; authorization path `/#/account`; a new public (PKCE) client whose redirect is the staging API's `/api/oidc/callback`; Site URL and Redirect URLs naming the staging host; the four Edge Functions deployed to it |
+| S8 | A staging Supabase project or branch | empty user table; explicitly verify the staging project reference is not production, then apply pending `supabase/migrations/` in order on staging and read back the migration history and required tables (including `profiles`, `subscriptions` and `entitlements`) before deploying the four Edge Functions there (A4); OAuth server enabled; authorization path `/#/account`; a new public (PKCE) client whose redirect is the staging API's `/api/oidc/callback`; Site URL and Redirect URLs naming the staging host |
 | S9 | A staging entitlement signing key pair | generated with the command in `supabase/README.md`; private half into the staging function secret `ENTITLEMENT_SIGNING_JWK`; public half into the staging build as `VITE_ENTITLEMENT_PUBLIC_JWK`; output never committed |
 | S10 | Stripe test-mode material | a test-mode product with a monthly and a yearly price; their ids in the staging secret `STRIPE_PRICE_IDS`; a staging webhook endpoint on the staging project; a test-mode `STRIPE_WEBHOOK_SECRET` |
 | S11 | A staging build of the frontend | built with `VITE_EDITION=cloud`, `VITE_SUPABASE_URL` (staging project), `VITE_SUPABASE_PUBLISHABLE_KEY` (staging publishable key), `VITE_ENTITLEMENT_PUBLIC_JWK` (staging public key) |
