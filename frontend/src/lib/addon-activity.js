@@ -4,7 +4,7 @@
 // S.workouts). It never uploads the file. Strength sets/reps are not converted here. The file is
 // read by the N23 readers, lib/fit-health.js and lib/track-files.js (no dependency); until N23 it
 // was sports-lib, kept for the parity tests in lib/legacy-activity-preview.js.
-import { readActivity, SPORTS, ACTIVITY_MIN_MAX, ACTIVITY_KM_MAX } from './activities.js'
+import { readActivity, SPORTS, ACTIVITY_MIN_MAX, ACTIVITY_KM_MAX, activityTitle } from './activities.js'
 import { hashId } from './weigh-ins.js'
 import { localDay } from './nutrition/entry.js'
 
@@ -87,6 +87,8 @@ export async function previewActivityFile(file) {
   const distanceM = first.km > 0 ? Math.round(first.km * 1000) : null
   return {
     kind, filename: String(file.name).slice(0, 120),
+    // The title the reader found (B13): the name the file gives itself, else the file's name.
+    title: first.title || '',
     distanceKm: round(distanceM == null ? null : distanceM / 1000, 2),
     durationMinutes: round(first.durS / 60, 1),
     distanceM, durationS: first.durS, startedAt: first.start, sport: SPORTS.includes(first.sport) ? first.sport : 'other',
@@ -110,7 +112,8 @@ export function activityFromPreview(result, { now = new Date(), timeZone = Intl.
     d, sport, min,
     ...(result.distanceM > 0 ? { km: result.distanceM / 1000 } : {}),
     ...(at ? { at } : {}),
-    title: String(result.filename || '').replace(/\.(gpx|tcx|fit)$/i, '').slice(0, 80),
+    // The title (B13): the name the file gives itself when it has one, the file's name otherwise.
+    title: activityTitle(result.title) || activityTitle(String(result.filename || '').replace(/\.(gpx|tcx|fit)$/i, '')),
     ...(result.hr ? { hr: result.hr } : {}),
     ...(result.kcal > 0 ? { kcal: result.kcal } : {}),
     ...(result.laps ? { laps: result.laps } : {}),
