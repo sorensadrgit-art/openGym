@@ -6155,6 +6155,9 @@ export default {
   "Every month": "Jeden Monat",
   "Every year": "Jedes Jahr",
   "All training": "Alles Training",
+  "All activity": "Alle Aktivität",
+  "Workouts and activities": "Workouts und Aktivitäten",
+  "Counts workouts and activities together.": "Zählt Workouts und Aktivitäten zusammen.",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Deine eigene Zahl für einen Monat oder ein Jahr: Trainings, Zeit, Distanz oder Volumen. Sie beginnt mit jedem neuen Monat oder Jahr von vorn.",
   // Programme weeks by sessions done, and repeat a week (R7).
   "Count weeks by": "Wochen zählen nach",
@@ -6285,4 +6288,9 @@ export default {
   "The conflict records are over their limit. Nothing was deleted, but older records may not fit in a sync.": "Die Konflikteinträge haben ihre Grenze überschritten. Es wurde nichts gelöscht, aber ältere Einträge passen vielleicht nicht mehr in eine Synchronisierung.",
   "The version you did not keep stays here until the records are cleared.": "Die Version, die du nicht behalten hast, bleibt hier, bis die Einträge bereinigt werden.",
   "There is nothing to reconcile.": "Es gibt nichts zu klären.",
+  "Any Scheduled Session": "Beliebige geplante Einheit",
+  "Each Scheduled Routine": "Jede geplante Routine",
+  "{0} ×{1} remaining": "{0} ×{1} noch offen",
+  "All scheduled routines completed": "Alle geplanten Routinen sind abgeschlossen",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Einheiten pro Woche: {0}. Eine Woche endet, sobald jede geplante Routine so oft erledigt ist, wie der Plan es verlangt, damit eine ausgelassene Einheit auf dich wartet. Eine Pause hält sie an.",
 }

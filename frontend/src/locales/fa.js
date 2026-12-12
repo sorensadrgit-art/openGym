@@ -6101,6 +6101,9 @@ export default {
   "Every month": "هر ماه",
   "Every year": "هر سال",
   "All training": "همه تمرین‌ها",
+  "All activity": "همه فعالیت‌ها",
+  "Workouts and activities": "تمرین‌ها و فعالیت‌ها",
+  "Counts workouts and activities together.": "تمرین‌ها و فعالیت‌ها را با هم می‌شمارد.",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "عدد خودت برای یک ماه یا یک سال: تمرینات، زمان، مسافت یا حجم تمرین. با هر ماه یا سال تازه از نو شروع می‌شود.",
   // Programme weeks by sessions done, and repeat a week (R7).
   "Count weeks by": "شمارش هفته‌ها بر اساس",
@@ -6231,4 +6234,9 @@ export default {
   "The conflict records are over their limit. Nothing was deleted, but older records may not fit in a sync.": "سوابق تعارض از حد مجاز فراتر رفته‌اند. چیزی حذف نشده است، اما ممکن است سوابق قدیمی‌تر در یک همگام‌سازی جا نشوند.",
   "The version you did not keep stays here until the records are cleared.": "نسخه‌ای که نگه نداشتید تا پاک شدن سوابق اینجا می‌ماند.",
   "There is nothing to reconcile.": "چیزی برای رفع اختلاف نیست.",
+  "Any Scheduled Session": "هر جلسه زمان‌بندی‌شده",
+  "Each Scheduled Routine": "هر روتین زمان‌بندی‌شده",
+  "{0} ×{1} remaining": "{0} ×{1} باقی‌مانده",
+  "All scheduled routines completed": "همه روتین‌های زمان‌بندی‌شده کامل شدند",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "جلسه در هفته: {0}. هفته زمانی تمام می‌شود که هر روتین زمان‌بندی‌شده به همان تعدادی که برنامه می‌خواهد انجام شده باشد، پس جلسه‌ای که از دست بدهید منتظرتان می‌ماند. توقف موقت آن را نگه می‌دارد.",
 }

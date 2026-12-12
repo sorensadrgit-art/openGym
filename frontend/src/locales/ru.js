@@ -6139,6 +6139,9 @@ export default {
   "Every month": "Каждый месяц",
   "Every year": "Каждый год",
   "All training": "Все тренировки",
+  "All activity": "Вся активность",
+  "Workouts and activities": "Тренировки и активность",
+  "Counts workouts and activities together.": "Считает тренировки и активность вместе.",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Ваше собственное число на месяц или год: тренировки, время, дистанция или объём. С каждым новым месяцем или годом счёт начинается заново.",
   // Programme weeks by sessions done, and repeat a week (R7).
   "Count weeks by": "Считать недели по",
@@ -6269,4 +6272,9 @@ export default {
   "The conflict records are over their limit. Nothing was deleted, but older records may not fit in a sync.": "Записи о конфликтах превысили свой предел. Ничего не удалено, но более старые записи могут не поместиться в синхронизацию.",
   "The version you did not keep stays here until the records are cleared.": "Версия, которую вы не оставили, остаётся здесь, пока записи не будут очищены.",
   "There is nothing to reconcile.": "Нечего согласовывать.",
+  "Any Scheduled Session": "Любая запланированная тренировка",
+  "Each Scheduled Routine": "Каждая запланированная программа",
+  "{0} ×{1} remaining": "Осталось {0} ×{1}",
+  "All scheduled routines completed": "Все запланированные программы выполнены",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Тренировок в неделю: {0}. Неделя заканчивается, когда каждая запланированная программа выполнена столько раз, сколько просит расписание, поэтому пропущенная тренировка вас дождётся. Пауза её останавливает.",
 }

@@ -6135,6 +6135,9 @@ export default {
   "Every month": "每月",
   "Every year": "每年",
   "All training": "全部训练",
+  "All activity": "全部活动",
+  "Workouts and activities": "训练和活动",
+  "Counts workouts and activities together.": "训练和活动一起计算。",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "为一个月或一年设定你自己的数字：训练次数、时长、距离或总量。每到新的一个月或一年就重新开始计算。",
   // Programme weeks by sessions done, and repeat a week (R7).
   "Count weeks by": "周数计算方式",
@@ -6265,4 +6268,9 @@ export default {
   "The conflict records are over their limit. Nothing was deleted, but older records may not fit in a sync.": "冲突记录已超出上限。没有删除任何内容，但较早的记录可能无法在一次同步中传输。",
   "The version you did not keep stays here until the records are cleared.": "你未保留的版本会留在这里，直到记录被清理。",
   "There is nothing to reconcile.": "没有需要调和的内容。",
+  "Any Scheduled Session": "任意一次计划训练",
+  "Each Scheduled Routine": "每一个计划训练日",
+  "{0} ×{1} remaining": "还差 {0} ×{1}",
+  "All scheduled routines completed": "所有计划训练日均已完成",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "每周训练次数：{0}。当每个计划训练日都按计划要求的次数完成时，本周才算结束，因此错过的训练会等你。暂停会把它停住。",
 }

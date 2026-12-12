@@ -6135,6 +6135,9 @@ export default {
   "Every month": "Her ay",
   "Every year": "Her yıl",
   "All training": "Tüm antrenmanlar",
+  "All activity": "Tüm aktivite",
+  "Workouts and activities": "Antrenmanlar ve etkinlikler",
+  "Counts workouts and activities together.": "Antrenmanları ve etkinlikleri birlikte sayar.",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Bir ay ya da bir yıl için kendi sayın: antrenman, süre, mesafe ya da hacim. Her yeni ay ya da yılla yeniden başlar.",
   // Programme weeks by sessions done, and repeat a week (R7).
   "Count weeks by": "Haftaları neye göre say",
@@ -6265,4 +6268,9 @@ export default {
   "The conflict records are over their limit. Nothing was deleted, but older records may not fit in a sync.": "Çakışma kayıtları sınırını aştı. Hiçbir şey silinmedi, ancak eski kayıtlar bir eşitlemeye sığmayabilir.",
   "The version you did not keep stays here until the records are cleared.": "Saklamadığın sürüm, kayıtlar temizlenene kadar burada kalır.",
   "There is nothing to reconcile.": "Uzlaştırılacak bir şey yok.",
+  "Any Scheduled Session": "Planlanmış herhangi bir seans",
+  "Each Scheduled Routine": "Planlanmış her rutin",
+  "{0} ×{1} remaining": "{0} ×{1} kaldı",
+  "All scheduled routines completed": "Planlanmış tüm rutinler tamamlandı",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Haftada seans: {0}. Bir hafta, planlanmış her rutin programın istediği kadar yapıldığında biter, bu yüzden kaçırdığın seans seni bekler. Duraklatma onu tutar.",
 }

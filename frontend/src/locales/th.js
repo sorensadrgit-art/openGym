@@ -6146,6 +6146,9 @@ export default {
   "Every month": "ทุกเดือน",
   "Every year": "ทุกปี",
   "All training": "การฝึกทั้งหมด",
+  "All activity": "กิจกรรมทั้งหมด",
+  "Workouts and activities": "การฝึกและกิจกรรม",
+  "Counts workouts and activities together.": "นับการฝึกและกิจกรรมรวมกัน",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "ตัวเลขของคุณเองสำหรับหนึ่งเดือนหรือหนึ่งปี: จำนวนครั้งที่ออกกำลังกาย เวลา ระยะทาง หรือปริมาณงาน เริ่มนับใหม่ทุกเดือนหรือทุกปีใหม่",
   // Programme weeks by sessions done, and repeat a week (R7).
   "Count weeks by": "นับสัปดาห์ตาม",
@@ -6276,4 +6279,9 @@ export default {
   "The conflict records are over their limit. Nothing was deleted, but older records may not fit in a sync.": "บันทึกข้อขัดแย้งเกินขีดจำกัดแล้ว ไม่มีการลบสิ่งใด แต่บันทึกเก่าอาจไม่พอดีในการซิงค์",
   "The version you did not keep stays here until the records are cleared.": "เวอร์ชันที่คุณไม่ได้เก็บจะอยู่ที่นี่จนกว่าบันทึกจะถูกล้าง",
   "There is nothing to reconcile.": "ไม่มีอะไรต้องปรับให้ตรงกัน",
+  "Any Scheduled Session": "เซสชันตามตารางใดก็ได้",
+  "Each Scheduled Routine": "ทุกรูทีนตามตาราง",
+  "{0} ×{1} remaining": "เหลือ {0} ×{1}",
+  "All scheduled routines completed": "ทำครบทุกรูทีนตามตารางแล้ว",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "เซสชันต่อสัปดาห์: {0} สัปดาห์จะจบเมื่อทำครบทุกรูทีนตามตารางตามจำนวนที่ตารางกำหนด เซสชันที่พลาดจึงรอคุณอยู่ การหยุดชั่วคราวจะหยุดไว้",
 }

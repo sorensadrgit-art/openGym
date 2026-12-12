@@ -6075,6 +6075,9 @@ export default {
   "Every month": "Hver måned",
   "Every year": "Hvert år",
   "All training": "Al træning",
+  "All activity": "Al aktivitet",
+  "Workouts and activities": "Træning og aktivitet",
+  "Counts workouts and activities together.": "Tæller træning og aktivitet sammen.",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Dit eget tal for en måned eller et år: pas, tid, distance eller volumen. Det starter forfra med hver ny måned eller hvert nyt år.",
   // Programme weeks by sessions done, and repeat a week (R7).
   "Count weeks by": "Tæl uger efter",
@@ -6205,4 +6208,9 @@ export default {
   "The conflict records are over their limit. Nothing was deleted, but older records may not fit in a sync.": "Konfliktposterne har overskredet deres grænse. Intet er slettet, men ældre poster passer muligvis ikke i en synkronisering.",
   "The version you did not keep stays here until the records are cleared.": "Den version, du ikke beholdt, bliver her, indtil posterne ryddes.",
   "There is nothing to reconcile.": "Der er intet at afklare.",
+  "Any Scheduled Session": "Enhver planlagt træning",
+  "Each Scheduled Routine": "Hver planlagt rutine",
+  "{0} ×{1} remaining": "{0} ×{1} tilbage",
+  "All scheduled routines completed": "Alle planlagte rutiner er gennemført",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Træninger om ugen: {0}. Ugen slutter, når hver planlagt rutine er gennemført så mange gange, som skemaet beder om, så en oversprunget træning venter på dig. En pause holder den.",
 }

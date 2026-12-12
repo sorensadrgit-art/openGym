@@ -4727,5 +4727,10 @@ export const PT_BR_OVERRIDES = {
   "The conflict records are over their limit. Nothing was deleted, but older records may not fit in a sync.": "Os registros de conflito passaram do limite. Nada foi excluído, mas os registros mais antigos podem não caber em uma sincronização.",
   "The version you did not keep stays here until the records are cleared.": "A versão que você não manteve fica aqui até os registros serem limpos.",
   "There is nothing to reconcile.": "Não há nada a reconciliar.",
+  "Any Scheduled Session": "Qualquer sessão agendada",
+  "Each Scheduled Routine": "Cada rotina agendada",
+  "{0} ×{1} remaining": "Faltam {0} ×{1}",
+  "All scheduled routines completed": "Todas as rotinas agendadas concluídas",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Sessões por semana: {0}. Uma semana termina quando cada rotina agendada for feita quantas vezes o plano pedir, por isso a que você perder fica esperando por você. Uma pausa segura a semana.",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }
