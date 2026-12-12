@@ -16,8 +16,7 @@ schema change before the decisions are approved.
 
 ## 1. The short answer
 
-The packet's four recommended defaults are sound in direction. Three of them (Q1, Q2, Q3) need
-one precision each before they can be implemented, and Q4 needs a durable representation of intermediate lineage edges: the active workout list alone cannot recover a removed predecessor. The options are not equivalent without that additional information.
+The packet's recommendations need the following corrections before they can be implemented. Q4 needs a durable representation of intermediate lineage edges: the active workout list alone cannot recover a removed predecessor. The options are not equivalent without that additional information.
 
 Two things in the packet and the design are not how the code behaves today, and both matter
 before anything is built:
@@ -75,8 +74,7 @@ find the filter that makes the defect.
 `mergeStates` that knows about lineage and drops the replaced original whatever its edit stamp
 is. That rule must be applied to both sides of every merge, because the same record can arrive
 from the local copy and from the server copy, and the merge has to give the same answer in both
-directions. The removal stamp for the original stays useful only if the new rule keeps it; the
-stamp alone will not do it.
+directions. The suppression metadata must be derived from both inputs and returned with the merge. A materially different edited original must be preserved as recoverable conflict data rather than silently discarded. The stamp alone will not do it.
 
 ### 3.3 The conflict record the design proposes cannot support "keep the other version"
 
@@ -326,14 +324,12 @@ the drop sorts by the entry's own stamp, target key, and unique stable claimant/
   day and start time, and that key is stable for as long as the record is not edited or moved
   (`frontend/src/lib/workout-date.js:44`).
 - *Offline editing.* A device that was offline accumulates conflicts when it merges, and the
-  cap is applied at that moment. The person sees the newest conflicts first, which is what they
-  need, and the oldest are dropped, which is the loss A accepts.
+  cap is applied at that moment. The person sees conflicts after reconnecting. Prefer eviction of resolved payloads; expose any unresolved overflow without silent loss.
 - *Repeated retries.* The cap must be applied to the merged set, not to each side separately,
   or a retried push would drop different entries each time and the two devices would never
   settle on the same set.
 - *A stale device.* A stale device merges into a profile whose map is already at the cap. The
-  merge adds its own conflicts and the cap drops the oldest, which is the same rule on both
-  sides, so both settle.
+  merge adds conflicts and applies the same deterministic retention and overflow rules on both sides.
 
 ### Q4. Does a replacement of a replacement inherit the lineage?
 
@@ -391,10 +387,7 @@ work: adopting B as a new field later means the merge has to read both `replaces
    inspectable both fail if "keep the other version" restores a partial record. B holds only
    with the whole workout in the conflict record.
 
-3. **Q3 option A loses the oldest conflict data.** That is a real loss and the principles do not
-   excuse it silently. It is acceptable because it is bounded, it mirrors the existing deletion
-   cap, and the packet already states it. It should be stated in the record itself, so a person
-   can see that the oldest conflict was dropped rather than never existed.
+3. **Q3 option A would lose the oldest conflict data.** This is not acceptable silently. Prefer eviction of resolved payloads and retain durable resolution metadata; decide a recoverable, visible overflow policy for unresolved data before implementation.
 
 4. **The design's suppression step conflicts with "prevent duplicate writes and event feedback loops" if it uses a new wall-clock time inside the merge.** The merge is pure today
    (`frontend/src/lib/sync-merge.js:1450` is where the clock enters, and the store calls it),
