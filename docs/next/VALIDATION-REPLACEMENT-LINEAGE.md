@@ -100,10 +100,7 @@ needed). The code surface is not free of change:
 - A new top-level map in the state has to be registered in the client's `OWN_MERGE` set
   (`frontend/src/lib/sync-merge.js:988`) and in the server's copy
   (`api/sync-stamps.js:231`), or the client merge treats it as a whole value: the newer copy's
-  map wins and the older copy's map is dropped (`frontend/src/lib/sync-merge.js:1131`). The
-  server keeps an unknown top-level map on an older app's push, because `keepUnknown` puts back
-  every key the writer left out (`api/sync-stamps.js:717-726`, `api/sync-stamps.js:676-686`),
-  so an old app does not erase it.
+  map wins and the older copy's map is dropped (`frontend/src/lib/sync-merge.js:1131`). The server's `keepUnknown` restores missing top-level keys only for unstamped writers (`api/sync-stamps.js:717-726`, `api/sync-stamps.js:676-686`); it cannot restore entries missing from a present stale map. A pre-lineage stamp-aware client can retain its stale map by document timestamp, then push it and erase newer conflicts. Server-side conflict reconciliation or an equivalent compatibility safeguard is mandatory. Merge conflict records and durable resolution/suppression metadata against the current server document, not by last whole-map write; validate intentional resolutions, retention and retry behavior. Do not promise old-client preservation until the regression passes.
 - The state default has to carry it (`frontend/src/store/useStore.js:108`).
 - The parity test (`frontend/src/lib/sync-stamps-parity.test.js`) compares the two copies of the
   rules, so any rule added on one side has to be added on the other.
@@ -234,9 +231,7 @@ deterministic:
   conflict exists. The conflict record itself has to merge: it is a map with a list under each
   key, so it needs a rule of its own and a registration in `OWN_MERGE` on both sides
   (`frontend/src/lib/sync-merge.js:988`, `api/sync-stamps.js:231`).
-- *An old app.* An old app that does not know the map keeps it (section 3.4) and does not show
-  it. It does not delete it, and it does not act on it. A conflict recorded while an old app is
-  in use stays recorded and is offered when the app is updated.
+- *An old app.* It cannot display or act on conflicts, and preservation is not guaranteed today (section 3.4). An older stamp-aware writer with a stale map must not erase conflicts recorded by a newer device. Require server reconciliation or an equivalent compatibility guard before rollout.
 - *A legacy record.* A record with no id (`frontend/src/lib/sync-merge.js:147`) is compared by
   its content, so it takes part in the comparison like any other. The conflict has to name it by
   the same key the sync uses, its day and start time, or the loser cannot be found again.
@@ -318,8 +313,7 @@ the drop sorts by the entry's own stamp, target key, and unique stable claimant/
 - *Sync algorithm.* The cap is applied after the two sides are merged, the way
   `mergeDeletions` applies it (`frontend/src/lib/sync-merge.js:787`), so both sides reach
   the same set. If it is applied before, two devices can end up with different sets.
-- *An old app.* An old app keeps the map (section 3.4) and does not show it. It cannot make the
-  map grow, so it cannot push the profile past the cap.
+- *An old app.* It cannot act on retention and may upload a stale map (section 3.4). The server must reconcile retained entries and durable resolution metadata before applying deterministic retention, not replace its map with the old writer's value.
 - *A legacy record.* A conflict over a legacy record ages like any other. The target key is the
   day and start time, and that key is stable for as long as the record is not edited or moved
   (`frontend/src/lib/workout-date.js:44`).
@@ -420,6 +414,7 @@ to, so that the owner can see the size of it before approving anything.
 - Preserve complete losing workouts and their referenced media until the retention decision permits removal. Add client/server media walker parity and a server sweep regression where only a conflict holds the reference.
 - Test a replacement chain with a removed intermediate and a stale competing replacement; test cycles, missing legacy identity, remote-only losers, repeated joins and opposite merge directions.
 - Test differences in name and body weight even when exercises are identical, and equal timestamps on multiple claimants for the same target at a retention boundary.
+- Reproduce the pre-lineage stamp-aware client case: stale conflict map, unrelated newer offline edit, newer server conflict, then old-client merge and `stampPut`. Test unstamped writers and omitted/present stale maps, explicit resolution and retry. Require server-side reconciliation or an equivalent verified compatibility safeguard before rollout.
 - Define deterministic concurrent resolution handling and retain sufficient metadata to prevent stale-device resurrection; do not assert these guarantees until executable tests pass.
 - This document remains a design review. It does not authorize schema changes, a migration, or implementation before product decisions are settled.
 
