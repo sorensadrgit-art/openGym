@@ -6152,6 +6152,8 @@ export default {
   "Other gear": "تجهیزات دیگر",
   "Distance already on it": "مسافتی که از قبل داشته",
   "Expected life (optional)": "عمر مورد انتظار (اختیاری)",
+  "Time already on it": "زمان سپری‌شده",
+  "Expected life in hours (optional)": "عمر مورد انتظار بر حسب ساعت (اختیاری)",
   "In use since": "در استفاده از",
   "Default for new activities": "پیش‌فرض برای فعالیت‌های جدید",
   "New activities of this sport get it, from the day it is in use.": "فعالیت‌های جدید این ورزش از روزی که استفاده‌اش شروع شده آن را می‌گیرند.",

@@ -6152,6 +6152,8 @@ export default {
   "Other gear": "Jiné vybavení",
   "Distance already on it": "Dosavadní vzdálenost",
   "Expected life (optional)": "Očekávaná životnost (nepovinné)",
+  "Time already on it": "Dosavadní doba",
+  "Expected life in hours (optional)": "Očekávaná životnost v hodinách (nepovinné)",
   "In use since": "V používání od",
   "Default for new activities": "Výchozí pro nové aktivity",
   "New activities of this sport get it, from the day it is in use.": "Nové aktivity tohoto sportu ho dostanou, ode dne, kdy se začalo používat.",

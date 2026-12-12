@@ -6177,6 +6177,8 @@ export default {
   "Other gear": "Kita įranga",
   "Distance already on it": "Jau nueitas atstumas",
   "Expected life (optional)": "Numatoma tarnavimo trukmė (nebūtina)",
+  "Time already on it": "Jau naudotas laikas",
+  "Expected life in hours (optional)": "Numatoma tarnavimo trukmė valandomis (nebūtina)",
   "In use since": "Naudojama nuo",
   "Default for new activities": "Numatytoji naujoms veikloms",
   "New activities of this sport get it, from the day it is in use.": "Naujos šios sporto šakos veiklos ją gauna nuo dienos, kai ji pradėta naudoti.",

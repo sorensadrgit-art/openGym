@@ -6126,6 +6126,8 @@ export default {
   "Other gear": "Andet udstyr",
   "Distance already on it": "Distance i forvejen",
   "Expected life (optional)": "Forventet levetid (valgfri)",
+  "Time already on it": "Tid brugt i forvejen",
+  "Expected life in hours (optional)": "Forventet levetid i timer (valgfri)",
   "In use since": "I brug siden",
   "Default for new activities": "Standard for nye aktiviteter",
   "New activities of this sport get it, from the day it is in use.": "Nye aktiviteter i denne sport får det, fra den dag det er i brug.",

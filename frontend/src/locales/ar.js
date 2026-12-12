@@ -6241,6 +6241,8 @@ export default {
   "Other gear": "معدات أخرى",
   "Distance already on it": "المسافة المقطوعة سابقًا",
   "Expected life (optional)": "العمر المتوقع (اختياري)",
+  "Time already on it": "الوقت المستغرق مسبقًا",
+  "Expected life in hours (optional)": "العمر المتوقع بالساعات (اختياري)",
   "In use since": "قيد الاستخدام منذ",
   "Default for new activities": "افتراضي للأنشطة الجديدة",
   "New activities of this sport get it, from the day it is in use.": "تحصل عليها الأنشطة الجديدة من هذه الرياضة، بدءًا من يوم استخدامها.",

@@ -6179,6 +6179,8 @@ export default {
   "Other gear": "其他裝備",
   "Distance already on it": "已有里程",
   "Expected life (optional)": "預期壽命（選填）",
+  "Time already on it": "已用時間",
+  "Expected life in hours (optional)": "預期壽命（小時，選填）",
   "In use since": "啟用日期",
   "Default for new activities": "新活動的預設裝備",
   "New activities of this sport get it, from the day it is in use.": "這項運動的新活動會自動連結它，從啟用那天起。",

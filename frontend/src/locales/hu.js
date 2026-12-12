@@ -6189,6 +6189,8 @@ export default {
   "Other gear": "Egyéb felszerelés",
   "Distance already on it": "Eddigi táv",
   "Expected life (optional)": "Várható élettartam (nem kötelező)",
+  "Time already on it": "Már használt idő",
+  "Expected life in hours (optional)": "Várható élettartam órákban (nem kötelező)",
   "In use since": "Használatban ekkortól",
   "Default for new activities": "Alapértelmezett az új tevékenységekhez",
   "New activities of this sport get it, from the day it is in use.": "Ennek a sportnak az új tevékenységei ezt kapják, attól a naptól, hogy használatban van.",

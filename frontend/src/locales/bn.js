@@ -6265,6 +6265,8 @@ export default {
   "Other gear": "অন্যান্য সরঞ্জাম",
   "Distance already on it": "আগে থেকে থাকা দূরত্ব",
   "Expected life (optional)": "প্রত্যাশিত আয়ু (ঐচ্ছিক)",
+  "Time already on it": "আগে থেকে ব্যবহৃত সময়",
+  "Expected life in hours (optional)": "প্রত্যাশিত আয়ু ঘণ্টায় (ঐচ্ছিক)",
   "In use since": "ব্যবহার শুরু",
   "Default for new activities": "নতুন কার্যকলাপের জন্য ডিফল্ট",
   "New activities of this sport get it, from the day it is in use.": "এই খেলার নতুন কার্যকলাপ এটি পাবে, যেদিন থেকে এটি ব্যবহারে আছে।",
