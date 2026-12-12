@@ -529,6 +529,19 @@ describe('two copies in different units', () => {
     expect(m.unit).toBe('lb')
     expect(m.workouts.find(w => w.id === 'w-kg').entries[0].sets[0].w).toBe(convertWeight(70, 'kg', 'lb'))
   })
+
+  // The versions a conflict record holds are whole workouts: a copy in another unit brings them
+  // into the unit of the merge, or the version the person keeps comes back in the wrong one.
+  it('brings the versions a conflict record holds into the unit of the merge', () => {
+    const conflict = (unit, w) => ({ A: { target: 'A', at: 1, winner: 'B', kept: null, resolvedAt: null,
+      versions: [{ key: 'B', at: 1, workout: { id: 'B', entries: [{ id: '0025', sets: [{ w, r: 5, done: true }] }] } }] } })
+    const kgCopy = base({ _ts: 300, replaceConflicts: conflict('kg', 70) })
+    const lbCopy = { ...convertStateUnit(base({ _ts: 200, replaceConflicts: conflict('kg', 70) }), 'lb'), unitSet: { at: 200, convert: true } }
+    for (const m of [mergeStates(kgCopy, lbCopy), mergeStates(lbCopy, kgCopy)]) {
+      expect(m.unit).toBe('lb')
+      expect(m.replaceConflicts.A.versions[0].workout.entries[0].sets[0].w).toBe(convertWeight(70, 'kg', 'lb'))
+    }
+  })
 })
 
 // QA, v1.3.9 (t8): "Reset everything" on one device; another pushed a change of its own, got the
