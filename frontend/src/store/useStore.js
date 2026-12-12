@@ -13,6 +13,8 @@ import { stateJson } from '../lib/state-json.js'
 import { refillIfComplete } from '../lib/rotation.js'
 import { liftLegacy } from '../lib/sync-legacy.js'
 import { mergeStates, localExtras, stampChange, highestStamp, stampRestore, stampReplace, inUnitOf, keepReset, resetIdsOf, mergeResetIds, entryKey } from '../lib/sync-merge.js'
+import { insertChronological } from '../lib/backfill.js'
+import { workoutKeyOf } from '../lib/replacement-lineage.js'
 import { convertStateUnit } from '../lib/units.js'
 import { pendingRefCount, settleMedia, loadPending } from '../lib/media-owed.js'
 import { keptHashes } from '../lib/media-refs.js'
@@ -106,6 +108,12 @@ export const DEF = {
   // schedule into `week` or `rotation` above, so everything that reads those follows it.
   programmes: {}, programme: null,
   exWeights: {}, workouts: [], active: null, customEx: [], gifSize: 'full',
+  // The replacement lineage (lib/replacement-lineage.js): { <replacementKey>: { replaces, at } },
+  // what a workout replaced, so a merge can settle two devices that replaced the same one and
+  // keep an edited original from coming back. The conflict records: { <replacedKey>: { … } },
+  // one per original two devices logged differently, each version whole, so nothing is lost.
+  // Both are additive: a profile that never replaced a workout has neither, and does not need them.
+  replaceLineage: {}, replaceConflicts: {},
   // Stats activity heatmap metric. Profiles without this key continue to open on time.
   heatmapMetric: 'time',
   // Settings → Units → "Count warm-ups in volume" (#719): off keeps volume to work sets.
@@ -1566,6 +1574,40 @@ export const useStore = create((set, get) => {
       let removed = false
       get().update(S => { removed = deleteEditedWorkout(S) })
       return removed
+    },
+    // A session two devices logged differently: the person keeps one of the two versions
+    // (lib/replacement-lineage.js). ONE change does the whole thing, so no device ever sees a
+    // moment with two records or with none: the kept version goes back into the history if a
+    // merge had dropped it, the other versions are taken out of it, and the lineage keeps only
+    // the claim of the kept version — so a device that still holds another one cannot bring it
+    // back, and the choice reaches the other devices as an ordinary change. Choosing the same
+    // version again changes nothing.
+    resolveReplacementConflict(target, chosenKey) {
+      const rec = get().S.replaceConflicts?.[target]
+      if (!rec || !Array.isArray(rec.versions) || !rec.versions.length) return false
+      const key = String(chosenKey)
+      const mine = rec.versions.filter(v => v?.key === key)
+      if (!mine.length) return false
+      if (rec.kept === key) return true
+      const kept = mine.slice().sort((a, b) => (Number(b?.at) || 0) - (Number(a?.at) || 0))[0]
+      const others = [...new Set(rec.versions.map(v => String(v?.key)))].filter(k => k !== key)
+      const now = Date.now()
+      get().update(S => {
+        // The kept version is in the history again, if the merge had dropped it.
+        if (!(S.workouts || []).some(w => workoutKeyOf(w) === key)) {
+          S.workouts = insertChronological(S.workouts || [], clone(kept.workout))
+        }
+        // The versions that were not kept are out of it.
+        if (others.length) S.workouts = (S.workouts || []).filter(w => !others.includes(workoutKeyOf(w)))
+        // The lineage keeps only the kept version's claim of this original: the others are not
+        // replacements of it any more, so a merge does not drop the one that was kept.
+        const lineage = { ...(S.replaceLineage || {}) }
+        for (const k of others) if (lineage[k]?.replaces === target) delete lineage[k]
+        if (key !== target && lineage[key]?.replaces !== target) lineage[key] = { replaces: target, at: Number(kept?.at) || now }
+        S.replaceLineage = lineage
+        S.replaceConflicts = { ...(S.replaceConflicts || {}), [target]: { ...rec, kept: key, resolvedAt: now } }
+      })
+      return true
     },
     // Settings → unit. `convert` walks every stored weight into the new unit (lib/units.js); off,
     // only the label changes. Either way the choice is stamped (`unitSet`), so a merge with a
