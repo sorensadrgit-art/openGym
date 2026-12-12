@@ -48,6 +48,10 @@ Nothing in this ledger is marked complete because its code was written.
 | B13 uploaded activity titles | P2 | #253 | `7c8e70d9` | merged by the owner | frontend 988 files / 11,338 tests, 0 failed before the merge |
 | B09 routine variants in plan files | P0 | #252 | `2d4a76ce` | merged by the owner | head `565c0fb15`: three review findings fixed; `tests-ok` green on the merged head; all four review threads resolved |
 | Engineering ledger and infrastructure audit | P2 | #258 | `15c77cafe` | merged by the owner | docs/next/ENGINEERING-LEDGER.md, docs/next/INFRASTRUCTURE-AUDIT-2026-12-12.md |
+| Cross-tab lineage validation (docs) | P1 | #257 | `e470c5749` | merged by the owner | docs/next/VALIDATION-REPLACEMENT-LINEAGE.md |
+| B08 gear lifespan in hours | P3 | #254 | `4b2c74416` | merged by the owner | head `894d9d0f6`; `tests-ok` green; full frontend 991 files / 11,356 tests, 0 failed; review threads resolved |
+| B10 each scheduled routine | P1 | #256 | `397b92149` | merged by the owner | head `5a6032c1`; `tests-ok` green; the MCP schema finding fixed in `ffd401eab` and its thread resolved |
+| B12 all-activity goal scope | P4 | #255 | `c2a7d288b` | merged by this session | head `4574f29e3`; two review findings fixed test-first (`93e5095af`, `3f2311aa4`); pt-BR fingerprint reconciled to `64b677dd...`; check-locales 25 locales / 6184 keys; full frontend 996 files / 11,408 tests, 0 failed; `tests-ok` green; all threads resolved |
 
 ## 2. Open pull requests
 
@@ -55,10 +59,6 @@ Heads and states are as last observed; re-check before acting on any row.
 
 | Item | Priority | PR | Head | State | Evidence |
 |---|---|---|---|---|---|
-| B08 gear lifespan in hours | P3 | #254 | `894d9d0f6` | implemented, tested, mergeable (CLEAN), merge held on the deployment question | `tests-ok` green; full frontend 991 files / 11,356 tests, 0 failed; review threads resolved |
-| B12 all-activity goal scope | P4 | #255 | `3f2311aa4` | implemented, tested, mergeable (CLEAN), merge held on the deployment question | two review findings fixed test-first (`93e5095af` period-scoped suppression, `3f2311aa4` duration dedup); both threads resolved; full frontend 991 files / 11,374 tests, 0 failed |
-| B10 each scheduled routine | P1 | #256 | `5a6032c1` | implemented, tested, mergeable (CLEAN), merge held on the deployment question | `tests-ok` green; mcp 180 passed with 1 known environment failure; the MCP schema finding fixed in `ffd401eab` and its thread resolved |
-| Cross-tab lineage validation (docs) | P1 | #257 | `6b630e68` | documentation only | docs/next/VALIDATION-REPLACEMENT-LINEAGE.md |
 | Wrangler config and security headers | P3 | #259 | `02fcb228` | not part of this programme | opened outside this session |
 | B14a test-only export removal | P6 | #260 | `c15e963b` | implemented, tested, marked ready | full frontend 984 files / 11,319 tests, 0 failed |
 | Cross-tab lineage implementation | P1 | #261 | `5c3893de8` | implemented, tested, CI green, **13 review threads answered and none resolved** | frontend 991 files / 11,433 tests, 0 failed; api 1,566 tests with the same 16 environment failures re-measured against the pre-work tree; five owner findings and five real reviewer findings fixed, three reviewer findings answered with citations |
@@ -147,8 +147,8 @@ suite; an unverified dependency audit; and language switches that pull three pac
 
 | Question | Owner | Blocks |
 |---|---|---|
-| Merge #254, #255 and #256 given Render auto-deploy on `main` | open | the release sequence |
-| Whether Render auto-deploy may stay on for these merges | open | same |
+| Merge #254, #255 and #256 | resolved: the owner merged #254, #256 and #257; this session merged #255 | nothing |
+| Whether Render auto-deploy stays on | accepted for these merges | future merges touching the build-filter paths |
 | B14d: on-touch or frozen; correcting the ledger numbers | open | B14d removal |
 | B14e: PURGE or LEAVE, and who verifies the backup | open | B14e |
 | B14f: end now, keep, or an announced end date | open | B14f |
@@ -170,8 +170,15 @@ suite; an unverified dependency audit; and language switches that pull three pac
 
 ## 10. Deployment state
 
-Nothing in this programme is production-verified. #252 and #258 are merged; no Render deployment
-has been recorded since 2026-12-06. Because of the auto-deploy trigger described in section 0, a
-merge that touches `api/**`, `mcp/**`, `frontend/src/lib/**`, `api/coach/core/**` or
-`render.yaml` is expected to deploy `ironvane-mcp` (and `ironvane-api` for `api/**`) once
-checks pass. That is why the release sequence is held pending an owner decision.
+The release sequence is integrated: #252, #254, #255, #256 and #257 are on `main` at
+`c2a7d288b`. Nothing in this programme is production-verified.
+
+Observed after the #255 merge: the push to `main` started the `Tests`, `Windows web acceptance`
+and `Publish Docker images` workflows; `Deploy demo to GitHub Pages` and `Mirror to GitLab` were
+skipped. No Render deployment has been recorded since 2026-12-06, but the auto-deploy trigger in
+section 0 means `ironvane-mcp` (and `ironvane-api` for `api/**`) is expected to deploy once checks
+pass. Docker images are published by the workflow named above, which is a further external side
+effect of a merge to `main`.
+
+Whether those deployments carry the merged code, and whether they behave, has not been verified
+here; that is what the hosted acceptance environment exists for.
