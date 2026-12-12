@@ -1,6 +1,6 @@
 # Replacement lineage: the representation, the retention limits, and what is deferred
 
-**Branch:** `mimo/cross-tab-lineage-suppression`. **Base:** `main` at `7c8e70d9`.
+**Branch:** `mimo/cross-tab-lineage-suppression`. **Base:** `main` at `15c77cafe`.
 **Reads with:** the [defect record](DEFECT-CROSS-TAB-REPLACEMENT.md), the
 [design](DESIGN-REPLACEMENT-LINEAGE.md), the
 [decision packet](DECISION-PACKET-REPLACEMENT-LINEAGE.md) and the
@@ -69,6 +69,14 @@ nothing that is not a function of the copies it was given.
    edit no longer brings the replaced session back.
 5. A stale edit that carries meaningful content of its own is **kept as recoverable data** in the
    conflict record, not discarded.
+6. A workout the person **deleted** is not put back by a merge. The merge applies the removals
+   before it plans the suppression, and the restoration of a version out of the record now reads
+   them too: the removal is newer than the version the record holds, so the version goes no
+   further than the record. The record keeps it, so nothing is lost, and an explicit choice
+   still puts a version back into the history. One distinction: the version the person did *not*
+   keep leaves a removal stamp as well, because the choice takes it out of the history. A removal
+   that is not newer than a choice of the same version is the drop of the round before, and the
+   choice wins.
 
 A version is one workout as it was at one time, and its identity carries a digest of what it
 holds, so two versions of one workout that differ in anything that was trained are two versions
@@ -94,6 +102,16 @@ The order of the exercises and of the sets is kept: which exercise came first, a
 of it, is what the person did. Two copies of one session that list the same exercises in a
 different order are different sessions.
 
+A **per-side** set carries its own intensifiers on the side (issue #60): the weight drops of a
+drop set and the bursts of a rest-pause set ride on the side, and the volume of the session
+counts them. They are part of what was trained, so a side is compared on its type, its drops
+and its bursts as well as on its load and its reps.
+
+The versions a conflict record holds are **whole workouts**, and they are stored in the profile's
+unit like any other workout. A switch of the unit converts them with the session they belong
+to, so a snapshot recorded in kg comes back as 176.5 lb and not as 100 lb, and a copy in another
+unit brings its snapshots with it into the unit of the merge.
+
 Two replacements of one original that hold the **same** training produce no conflict record:
 nothing is lost by dropping one of them, and a record would only take room.
 
@@ -110,6 +128,11 @@ version it belongs to, and it stays usable until the records are cleared. The sh
 settle. The two versions side by side, what differs between them marked, and one tap to keep the
 one to keep. It reads the local copy, so it works with no connection; the choice is an ordinary
 change and is owed to the server until it lands.
+
+The surface shows what really differs: the **notes** of an exercise and of a set are shown with
+the exercise and with the set they belong to, because the comparison counts them. Two versions
+that differ only in a note have to read differently here too, or the person cannot tell which
+one is theirs.
 
 The choice is **one atomic logical operation** (`resolveReplacementConflict` in
 `frontend/src/store/useStore.js`):
@@ -203,6 +226,13 @@ decisions; offline editing and reconnection; stale clients and older application
 repeated sync retries; duplicate and out-of-order events; malformed and cyclic lineage; conflict
 retention overflow; large synchronization payloads; import and export round trips; client and
 server parity; and the history, volume and progression integrity of the kept session.
+
+The cases the review of 2026-12-12 asked for, and what answered them: the **versions a conflict
+record holds** moving with the unit of the profile and of the merge; the **per-side drops and
+bursts** of a unilateral set being part of the training; a **workout the person deleted** not
+being put back by a merge, with the record still holding it; the **reset naming the lineage
+claims and the conflict records** it wiped, so a conflict about a session that is gone does not
+come back; and the **notes of an exercise and of a set** being shown on the surface.
 
 The cases the review of 2026-12-11 asked for: the **store action** that records the choice, a
 **stale sync** and the merge in the **opposite direction**, with the chosen version the only
