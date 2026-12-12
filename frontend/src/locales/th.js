@@ -6194,6 +6194,8 @@ export default {
   "Other gear": "อุปกรณ์อื่น",
   "Distance already on it": "ระยะทางที่มีอยู่แล้ว",
   "Expected life (optional)": "อายุการใช้งานที่คาดไว้ (ไม่บังคับ)",
+  "Time already on it": "เวลาที่ใช้ไปแล้ว",
+  "Expected life in hours (optional)": "อายุการใช้งานที่คาดไว้เป็นชั่วโมง (ไม่บังคับ)",
   "In use since": "เริ่มใช้ตั้งแต่",
   "Default for new activities": "ค่าเริ่มต้นสำหรับกิจกรรมใหม่",
   "New activities of this sport get it, from the day it is in use.": "กิจกรรมใหม่ของกีฬานี้จะได้อุปกรณ์นี้ ตั้งแต่วันที่เริ่มใช้",
@@ -6263,4 +6265,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "เซสชันตามตารางใดก็ได้",
+  "Each Scheduled Routine": "ทุกรูทีนตามตาราง",
+  "{0} ×{1} remaining": "เหลือ {0} ×{1}",
+  "All scheduled routines completed": "ทำครบทุกรูทีนตามตารางแล้ว",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "เซสชันต่อสัปดาห์: {0} สัปดาห์จะจบเมื่อทำครบทุกรูทีนตามตารางตามจำนวนที่ตารางกำหนด เซสชันที่พลาดจึงรอคุณอยู่ การหยุดชั่วคราวจะหยุดไว้",
 }

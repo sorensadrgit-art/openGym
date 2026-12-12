@@ -6148,6 +6148,8 @@ export default {
   "Other gear": "Perlengkapan lain",
   "Distance already on it": "Jarak yang sudah ditempuh",
   "Expected life (optional)": "Perkiraan masa pakai (opsional)",
+  "Time already on it": "Waktu yang sudah terpakai",
+  "Expected life in hours (optional)": "Perkiraan masa pakai dalam jam (opsional)",
   "In use since": "Dipakai sejak",
   "Default for new activities": "Bawaan untuk aktivitas baru",
   "New activities of this sport get it, from the day it is in use.": "Aktivitas baru dari olahraga ini memakainya, mulai hari perlengkapan itu dipakai.",
@@ -6217,4 +6219,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "Sesi terjadwal mana pun",
+  "Each Scheduled Routine": "Setiap rutinitas terjadwal",
+  "{0} ×{1} remaining": "{0} ×{1} tersisa",
+  "All scheduled routines completed": "Semua rutinitas terjadwal selesai",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Sesi per minggu: {0}. Satu minggu berakhir setelah setiap rutinitas terjadwal dilakukan sebanyak yang diminta jadwal, jadi sesi yang terlewat menunggu Anda. Jeda menahannya.",
 };
