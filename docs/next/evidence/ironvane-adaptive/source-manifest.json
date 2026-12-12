@@ -1,0 +1,116 @@
+{
+  "baselineCommit": "6750dde06abb44872ad07de51be8197a43890738",
+  "branch": "next/ironvane-universal-adaptive-ux",
+  "algorithm": "SHA-256 of sorted path + NUL + file SHA-256 + newline records",
+  "sourceFingerprint": "e5145521d9e30b6cd5264bef57ce262cf40d15f4c79f32fb3392a5d4ff5cce83",
+  "files": [
+    {
+      "path": "frontend/e2e/a11y.e2e.mjs",
+      "sha256": "ffb9485e22bd23c3f741c3159d2365d70bbb33d88cfd1926673e02fb8fe06f72"
+    },
+    {
+      "path": "frontend/e2e/app-navigator.e2e.mjs",
+      "sha256": "13df782bd5e9ef12c59c6be38c9dd3bbb6ec2f030643a18cbd11a011eb7255d2"
+    },
+    {
+      "path": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "sha256": "1f56079849414200adc5e6b6bff438eef83ac6c39ca7455e9d45f522cbbc88bd"
+    },
+    {
+      "path": "frontend/src/App.jsx",
+      "sha256": "7881986209190b3213eb28b7dd2095519f66c3b68f08ec47395a08d9d468defe"
+    },
+    {
+      "path": "frontend/src/App.swipe-preview.test.jsx",
+      "sha256": "7924fb2f3e765c383c3c54db4cbfb33a46c63790469018c6785a025e87754add"
+    },
+    {
+      "path": "frontend/src/adaptive.css",
+      "sha256": "f0575c6064a5b40767c79fb07964e5f7017b9fd3a5d74990a219b7d23cae26a8"
+    },
+    {
+      "path": "frontend/src/card-dismiss.test.jsx",
+      "sha256": "150b2013ea730ad0b6e8fe4f6c7b26d26bed84b41ed9850eff6dc7f4c2e3e198"
+    },
+    {
+      "path": "frontend/src/components/AppNavigator.css",
+      "sha256": "ce876a002577a91c488e737082a26545d587db3207aebb9f571bdb2760ad174c"
+    },
+    {
+      "path": "frontend/src/components/AppNavigator.jsx",
+      "sha256": "8e02e3217b30cac3909b22b65b70334548e36c8957dfd3eb888c510a8299407a"
+    },
+    {
+      "path": "frontend/src/components/AppNavigator.test.jsx",
+      "sha256": "ff8f0310eb9b3a78fcea1f53dc608936a00a57916f0d4011d947b152f36bcd46"
+    },
+    {
+      "path": "frontend/src/components/CardHead.accessible-name.test.jsx",
+      "sha256": "fc897123c2feea34ae0ae56388973cb78a3e9784c819e8053896a20ae981ef63"
+    },
+    {
+      "path": "frontend/src/components/CardHead.jsx",
+      "sha256": "a512eefbeebc809b460b785204b0e544bc4ed04ee893777cf04c0d9d22ca1141"
+    },
+    {
+      "path": "frontend/src/components/RouteLoading.jsx",
+      "sha256": "ae555c5f21935a230d522971f2834e244bdd50f917ecc5a71f8aa9cc57c7806f"
+    },
+    {
+      "path": "frontend/src/components/TabBar.css",
+      "sha256": "2e2a96925a552267bdcf0d249aa48824a72b267174092218d01030dad7c258da"
+    },
+    {
+      "path": "frontend/src/components/TabBar.jsx",
+      "sha256": "b7b462520448c94c5512fa59a114043c4dc6a253607ee0fff26771a8b0bc0d97"
+    },
+    {
+      "path": "frontend/src/index.css",
+      "sha256": "e5e5b43eb62f58719bd901ebb14d694d58fd1eb7b74c2c603c60f5b6bf19e58a"
+    },
+    {
+      "path": "frontend/src/lib/app-navigation.js",
+      "sha256": "a95929fe653cfa81097ee0830b7e30c6a3e5064aefe20ef9f25e930f81c9f905"
+    },
+    {
+      "path": "frontend/src/lib/app-navigation.test.js",
+      "sha256": "349a34516b55b6634942c857369697be68f9c44cc63d9b368632e9d1aed93ccc"
+    },
+    {
+      "path": "frontend/src/lib/lazy-view.jsx",
+      "sha256": "f5571fab8d98855cbc6a120c775bdbea91a71c6c89bfef74c2f16895f4a84ed8"
+    },
+    {
+      "path": "frontend/src/lib/lazy-view.test.jsx",
+      "sha256": "6c98ae09e50eb6c4e2eb9373cf1d286f543dc090e29425da44b43a6c57e15871"
+    },
+    {
+      "path": "frontend/src/main.jsx",
+      "sha256": "fdb702035ca324b545897ad240534fe7a08de8379fefc419fadf3f3673092f7c"
+    },
+    {
+      "path": "frontend/src/views/Addons.jsx",
+      "sha256": "b24881f73f69742a4c607f8a4c02bd36617ab2bf937461b51628e5aeb434c6c9"
+    },
+    {
+      "path": "frontend/src/views/AppHelp.jsx",
+      "sha256": "b88307bfb72dfb1b0d29b02ecf226d8ed47375e368394d1695cb8d854b93ffc6"
+    },
+    {
+      "path": "frontend/src/views/Home.jsx",
+      "sha256": "c92948050b16d415b02c29cfd7e0c9cb7b0301d00169551fb18eb93b96f711fa"
+    },
+    {
+      "path": "frontend/src/views/Library.jsx",
+      "sha256": "83c665b831eb0a80dd955f2219510e10a236ad81964603afa01d3b3a7b30d764"
+    },
+    {
+      "path": "frontend/src/views/Library.layout.test.jsx",
+      "sha256": "2c41c62e554342014d7831f03aae42660efc0021a760b073db6afcc61db8ba24"
+    },
+    {
+      "path": "frontend/src/views/Plan.jsx",
+      "sha256": "fcdbb874b6447d5be6f8a28325c4c8f17afe7ef00815907c1615f2386408dba8"
+    }
+  ]
+}

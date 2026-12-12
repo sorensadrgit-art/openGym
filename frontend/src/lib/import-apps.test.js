@@ -363,6 +363,108 @@ describe('JEFIT CSV', () => {
   })
 })
 
+/* ------------------------------------------------------------------- Flex ---- */
+// Flex (github.com/brandonp2412/Flex, MIT): Settings → Export data → Graphs writes graphs.csv,
+// lib/data_portability/graph_csv.dart exportGraphCsv. One header, one record per row, told apart
+// by recordType; times are Dart's toIso8601String of a local time, so they carry no zone.
+const FLEX_HEAD = ['format', 'recordType', 'id', 'exerciseId', 'workoutId', 'name', 'kind', 'displayUnit', 'category', 'image',
+  'defaultRestDurationMs', 'notes', 'graphMetric', 'graphPeriod', 'graphLimit', 'graphTimeBasedXAxis', 'archived', 'timestamp',
+  'reps', 'loadKg', 'durationMs', 'distanceMetres', 'incline', 'bodyWeightKg', 'photo', 'planId', 'startedAt', 'endedAt']
+const flexRow = (type, f, format = 'flex_graphs_v2') => FLEX_HEAD.map((h, i) => (i === 0 ? format : i === 1 ? type : f[h] ?? ''))
+  .map(v => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v))).join(',')
+const flexCsv = (...rows) => [FLEX_HEAD.join(','), ...rows].join('\n')
+const FLEX = flexCsv(
+  flexRow('exercise', { id: 1, name: 'Bench Press', kind: 'strength', displayUnit: 'kg', category: 'Chest', archived: false }),
+  flexRow('exercise', { id: 2, name: 'Plank', kind: 'strength', displayUnit: 'kg', archived: false }),
+  flexRow('exercise', { id: 3, name: 'Running', kind: 'cardio', displayUnit: 'km', archived: false }),
+  flexRow('exercise', { id: 4, name: 'My Odd Lift, v2', kind: 'strength', displayUnit: 'lb', archived: false }),
+  flexRow('workout', { id: 10, planId: 1, startedAt: '2026-11-03T18:00:00.000', endedAt: '2026-11-03T19:05:00.000' }),
+  flexRow('exerciseSet', { id: 100, exerciseId: 1, workoutId: 10, timestamp: '2026-11-03T18:05:00.000', reps: 5, loadKg: 80, notes: 'felt good' }),
+  flexRow('exerciseSet', { id: 101, exerciseId: 1, workoutId: 10, timestamp: '2026-11-03T18:09:00.000', reps: 5, loadKg: 82.5 }),
+  flexRow('exerciseSet', { id: 102, exerciseId: 2, workoutId: 10, timestamp: '2026-11-03T18:20:00.000', durationMs: 60000, loadKg: 0 }),
+  flexRow('exerciseSet', { id: 103, exerciseId: 4, workoutId: 10, timestamp: '2026-11-03T18:30:00.000', reps: 8, loadKg: 20.412 }),
+  // A run logged on its own, with no workout around it: the day is its workout.
+  flexRow('exerciseSet', { id: 104, exerciseId: 3, timestamp: '2026-11-05T07:30:00.123456', durationMs: 1800000, distanceMetres: 5000, incline: 1 }),
+  flexRow('bodyWeight', { id: 7, timestamp: '2026-11-03T07:00:00.000', bodyWeightKg: 81.2 }),
+)
+
+describe('Flex graphs CSV', () => {
+  it('reads the workouts, their sets and their times', () => {
+    const p = inTz('Europe/Zurich', () => parseImportFile(FLEX, { unit: 'kg' }))
+    expect(p.source).toBe('Flex')
+    expect(p.workouts).toHaveLength(2)
+    const [a, b] = p.workouts
+    expect(a.d).toBe('2026-11-03')
+    expect(hhmm(a.start)).toBe('18:00')
+    expect(a.end - a.start).toBe(65 * 60000)
+    const bench = entry(a, matchExercise('Bench Press'))
+    expect(bench.sets.map(s => [s.w, s.r])).toEqual([[80, 5], [82.5, 5]])
+    expect(entry(a, matchExercise('Plank')).sets[0].sec).toBe(60)
+    expect(b.d).toBe('2026-11-05')
+    // Cardio is kept as minutes and speed: 5 km in 30 min.
+    expect(b.entries[0].sets[0]).toMatchObject({ min: 30, speed: 10, incline: 1 })
+    expect(p.sets).toBe(5)
+  })
+
+  it('keeps the set notes, a name with a comma, and kilograms as kilograms', () => {
+    const p = parseImportFile(FLEX, { unit: 'kg' })
+    const a = p.workouts[0]
+    expect(entry(a, matchExercise('Bench Press')).note).toBe('felt good')
+    expect(p.unmatchedNames).toContain('My Odd Lift, v2')
+    expect(p.fileUnit).toBe('kg')
+  })
+
+  it('converts to pounds for a profile in pounds', () => {
+    const p = parseImportFile(FLEX, { unit: 'lb' })
+    expect(entry(p.workouts[0], matchExercise('Bench Press')).sets[0].w).toBeCloseTo(176.4, 1)
+  })
+
+  it('keeps a strength hold a hold even when its name says nothing, and cardio cardio', () => {
+    const p = parseImportFile(flexCsv(
+      flexRow('exercise', { id: 1, name: 'Zork hold', kind: 'strength', displayUnit: 'kg' }),
+      flexRow('exercise', { id: 2, name: 'Zork machine', kind: 'cardio', displayUnit: 'km' }),
+      flexRow('exerciseSet', { id: 1, exerciseId: 1, timestamp: '2026-11-03T18:05:00.000', durationMs: 45000 }),
+      flexRow('exerciseSet', { id: 2, exerciseId: 2, timestamp: '2026-11-03T18:10:00.000', durationMs: 600000 }),
+    ), { unit: 'kg' })
+    const [hold, cardio] = p.workouts[0].entries
+    expect(hold.sets[0].sec).toBe(45)
+    expect(hold.sets[0].min).toBeUndefined()
+    expect(cardio.sets[0].min).toBe(10)
+    expect(p.customEx.map(c => c.bp)).toEqual(['upper legs', 'cardio'])
+  })
+
+  it('keeps a cardio exercise cardio when its name matches a catalogue exercise that is not', () => {
+    // "Swimming" matches a catalogue exercise that is not cardio; Flex says it is.
+    const p = parseImportFile(flexCsv(
+      flexRow('exercise', { id: 1, name: 'Swimming', kind: 'cardio', displayUnit: 'km' }),
+      flexRow('exerciseSet', { id: 1, exerciseId: 1, timestamp: '2026-11-03T18:05:00.000', durationMs: 1200000 }),
+    ), { unit: 'kg' })
+    const set = p.workouts[0].entries[0].sets[0]
+    expect(set.min).toBe(20)
+    expect(set.sec).toBeUndefined()
+  })
+
+  it('reads the earlier Flexify tag the same way', () => {
+    const old = FLEX.replace(/flex_graphs_v2/g, 'flexify_graphs_v2')
+    expect(parseImportFile(old, { unit: 'kg' }).workouts).toHaveLength(2)
+  })
+
+  it('skips a set whose exercise is not in the file, and says so', () => {
+    const p = parseImportFile(flexCsv(
+      flexRow('exercise', { id: 1, name: 'Bench Press', kind: 'strength', displayUnit: 'kg' }),
+      flexRow('exerciseSet', { id: 1, exerciseId: 1, timestamp: '2026-11-03T18:05:00.000', reps: 5, loadKg: 80 }),
+      flexRow('exerciseSet', { id: 2, exerciseId: 99, timestamp: '2026-11-03T18:06:00.000', reps: 5, loadKg: 80 }),
+    ), { unit: 'kg' })
+    expect(p.sets).toBe(1)
+    expect(p.skipped).toBe(1)
+  })
+
+  it('fails clearly on a format tag it does not know', () => {
+    const v3 = FLEX.replace(/flex_graphs_v2/g, 'flex_graphs_v3')
+    expect(parseImportFile(v3)).toEqual({ error: 'format', app: 'Flex' })
+  })
+})
+
 /* ---------------------------------------------------------------- the rest ---- */
 describe('telling files apart', () => {
   it('leaves the CSVs it already read to the existing reader', () => {

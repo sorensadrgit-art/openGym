@@ -239,3 +239,17 @@ describe('don’t count this session for progression', () => {
     expect(menuItem(openMenu(), 'Don’t count for progression')).toBeUndefined()
   })
 })
+
+describe('an exercise left out of statistics (R10)', () => {
+  it('says so on its card, as its history does, and changes nothing else', () => {
+    renderWorkout([entry(BENCH, 'main', 80)])
+    expect(container.querySelector('.stats-off')).toBeNull()
+    act(() => useStore.getState().update(s => { s.exStatsOff = { [BENCH]: { off: true, _ts: 1 } } }))
+    const shown = container.querySelector('.stats-off')
+    expect(shown?.textContent).toContain('Left out of statistics')
+    // not the progression marker: the next weight is built as always
+    expect(container.querySelector('.noprog:not(.stats-off)')).toBeNull()
+    act(() => useStore.getState().update(s => { s.exStatsOff = { [BENCH]: { off: false, _ts: 2 } } }))
+    expect(container.querySelector('.stats-off')).toBeNull()
+  })
+})

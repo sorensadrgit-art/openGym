@@ -48,6 +48,10 @@ describe('convertStateUnit', () => {
     expect(S.unit).toBe('kg')                       // the input is not mutated
     expect(S.workouts[0].entries[0].sets[0].w).toBe(80)
   })
+  it('converts the weight a programme RPE target suggests (N1) with the session', () => {
+    const state = { ...S, active: { id: 'a', entries: [{ id: '0025', plan: { kind: 'programme', prog: { week: 1, weeks: 3, rpe: 8, rpeW: 95 } }, sets: [] }] } }
+    expect(convertStateUnit(state, 'lb').active.entries[0].plan.prog).toEqual({ week: 1, weeks: 3, rpe: 8, rpeW: 209.5 })
+  })
   it('is a no-op for the unit already in use', () => {
     expect(convertStateUnit(S, 'kg')).toBe(S)
   })

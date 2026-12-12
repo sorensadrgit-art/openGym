@@ -173,7 +173,7 @@ describe.skipIf(!HAVE_API)('MCP over HTTP with scoped tokens', () => {
     const { token } = await makeToken(A, { workouts: 'view' })
     const client = await connect(token)
     const names = (await client.listTools()).tools.map(t => t.name).sort()
-    expect(names).toEqual(['estimate_1rm', 'get_recovery', 'get_training_summary', 'get_workout', 'list_workouts', 'muscle_balance', 'search_exercises'])
+    expect(names).toEqual(['estimate_1rm', 'get_recovery', 'get_training_summary', 'get_workout', 'list_gear', 'list_workouts', 'muscle_balance', 'search_exercises'])
     const w = await call(client, 'list_workouts')
     expect(JSON.stringify(w)).toContain('Ana day')
     expect(JSON.stringify(w)).not.toContain('Bo day')
@@ -190,7 +190,7 @@ describe.skipIf(!HAVE_API)('MCP over HTTP with scoped tokens', () => {
       const plans = await call(client, 'list_routines')
       expect(plans.routines.map(r => r.name)).toEqual(['Ana push'])
       const names = (await client.listTools()).tools.map(t => t.name).sort()
-      expect(names).toEqual(['get_programme', 'get_routine', 'get_week_plan', 'list_routines', 'preview_session', 'search_exercises'])
+      expect(names).toEqual(['draft_plan', 'get_programme', 'get_routine', 'get_week_plan', 'list_routines', 'preview_session', 'search_exercises'])
 
       const workoutsBefore = [stored(A).workouts, stored(B).workouts]
       const denied = await client.callTool({

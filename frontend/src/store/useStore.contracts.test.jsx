@@ -67,3 +67,16 @@ for (const key of ['nutritionEntries', 'importedActivities', 'providerLinks']) t
     expect(visibleOptionalEntries(saved, key)).toEqual([])
   } finally { vi.clearAllTimers(); vi.useRealTimers(); api.mockReset() }
 })
+
+import { loadLocalVitals, saveLocalVitals } from '../lib/health-import.js'
+test('reset clears this profile\'s device-only vitals and leaves another profile\'s alone', async () => {
+  localStorage.setItem('gym_owner', 'other')
+  saveLocalVitals({ '2026-11-01': { steps: 900 } })
+  localStorage.removeItem('gym_owner')
+  saveLocalVitals({ '2026-11-02': { steps: 4000 } })
+  useStore.setState({ S: { ...structuredClone(DEF), vitalsLocal: true }, user: null, ready: true })
+  await useStore.getState().resetEverything()
+  expect(loadLocalVitals()).toEqual({})
+  localStorage.setItem('gym_owner', 'other')
+  expect(loadLocalVitals()).toEqual({ '2026-11-01': { steps: 900 } })
+})

@@ -15,6 +15,8 @@ export function hashPlan(plan) {
     routines: (plan?.routines || []).map(r => [r.id, r.name, r.prog, (r.ex || []).map(e =>
       [e.id, e.mode, e.sets, e.reps, e.sec, e.min, e.speed, e.weight, e.prog, e.inc,
         e.repsMin, e.repsMax, e.bodyweight, e.side, e.sg].join(':')
+      // Only when set, so a plan without a sum-of-reps total keeps the fingerprint it had before.
+      + (e.sumReps > 0 ? ':s' + e.sumReps : '')
     )]),
     // `plan` is a canonicalPlan output, so each day is already a routine-id list. `{1:['r1']}`
     // → "1=r1", byte-identical to the pre-upgrade fingerprint; `{3:['r2','r3']}` → "3=r2+r3".

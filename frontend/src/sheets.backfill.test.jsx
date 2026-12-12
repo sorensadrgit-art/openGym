@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
-import { logPastWorkoutSheet } from './sheets.jsx'
+import { logPastWorkoutSheet, finishWorkoutNow } from './sheets.jsx'
 import { todayISO } from './lib/format.js'
 import { pickDate } from './components/DateField.test-util.js'
 
@@ -108,6 +108,50 @@ describe('log a past workout', () => {
     expect(A.backfill).toEqual({ durationMin: 60, replaceId: null })
   })
 
+  it.each([
+    ['2026-01-08', 102.5, undefined],
+    ['2026-01-22', 90, { days: 21, factor: 0.9 }],
+  ])('uses the selected date %s for layoff when starting a planned backfill', (iso, weight, layoff) => {
+    const cfg = { id: '0025', mode: 'reps', sets: 3, reps: 5, weight: 100, inc: 2.5, prog: 'linear', layoff: { gapDays: 10 } }
+    const routine = { id: 'strength', name: 'Strength', ex: [cfg] }
+    const logged = { id: 'jan1', d: '2026-01-01', start: 1, end: 2, routineIds: [routine.id], entries: [{ id: cfg.id, rid: routine.id, target: cfg, sets: Array.from({ length: 3 }, () => ({ w: 100, r: 5, done: true })) }] }
+    const later = { ...logged, id: 'later', d: '2026-02-01', entries: [{ ...logged.entries[0], sets: Array.from({ length: 3 }, () => ({ w: 150, r: 5, done: true })) }] }
+    useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, routines: [routine], workouts: [logged, later] } }))
+    logPastWorkoutSheet({ iso, routineIds: [routine.id] })
+    const host = mountTopSheet()
+    act(() => { button(host, 'Continue').click() })
+    const A = useStore.getState().S.active
+    expect(A.d).toBe(iso)
+    expect(A.entries[0].plan.layoff).toEqual(layoff)
+    expect(A.entries[0].sets.filter(s => !s.warmup && s.phase !== 'warmup').map(s => s.w)).toEqual(Array(3).fill(weight))
+  })
+
+  it('consumes a one-time coach target when finishing a backfilled workout', () => {
+    const iso = '2026-01-08'
+    const cfg = { id: '0025', mode: 'reps', sets: 2, reps: 5, weight: 60, prog: 'off' }
+    const routine = { id: 'r-once', name: 'Once', ex: [cfg] }
+    const target = { rid: routine.id, d: iso, unit: 'kg', ex: [{ id: cfg.id, rows: [{ w: 35, r: 8 }] }], _ts: 1 }
+    useStore.setState(s => ({ S: { ...s.S, active: null, workouts: [], routines: [routine], startFrom: 'plan', sessionTargets: { once: target } } }))
+    logPastWorkoutSheet({ iso, routineIds: [routine.id] })
+    const host = mountTopSheet()
+    act(() => { button(host, 'Continue').click() })
+    expect(useStore.getState().S.active.entries[0].sessionTarget?.id).toBe('once')
+    expect(useStore.getState().S.active.entries[0].sets.map(s => [s.w, s.r])).toEqual([[35, 8]])
+    act(() => useStore.setState(s => ({ S: { ...s.S, active: { ...s.S.active, entries: s.S.active.entries.map(e => ({ ...e, sets: e.sets.map(row => ({ ...row, done: true })) })) } } })))
+    act(() => finishWorkoutNow())
+    const saved = useStore.getState().S.workouts.find(w => w.d === iso)
+    expect(saved).toBeTruthy()
+    expect(useStore.getState().S.sessionTargets.once.used).toBe(saved.id)
+    logPastWorkoutSheet({ iso, routineIds: [routine.id] })
+    const secondHost = mountTopSheet()
+    act(() => { button(secondHost, 'Continue').click() })
+    const prompt = mountTopSheet()
+    act(() => { button(prompt, 'Add as second workout').click() })
+    const second = useStore.getState().S.active.entries[0]
+    expect(second.sessionTarget).toBeFalsy()
+    expect(second.sets.map(s => [s.w, s.r])).toEqual([[60, 5], [60, 5]])
+  })
+
   // The same keystroke clamp as the saved workout's duration: a 60 emptied to type 45 read 145.
   it('lets the duration be emptied and retyped, and never starts a session of no length', () => {
     logPastWorkoutSheet()
@@ -156,5 +200,96 @@ describe('log a past workout', () => {
       act(() => { button(host, 'Continue').click() })
       expect(useStore.getState().S.active.d).toBe('2026-08-20')
     }
+  })
+
+  // R5: the text read back (components/LogFromText.jsx, lib/log-text.js) opens as the usual
+  // backfilled session, every set ticked; only Finish saves it, as any logged past workout.
+  describe('from text', () => {
+    const typeText = (el, value) => act(() => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(el, value)
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const fromText = (iso, text) => {
+      logPastWorkoutSheet()
+      const host = mountTopSheet()
+      pickDate(host.querySelector('[data-datefield]'), iso)
+      act(() => { button(host, 'Log from text').click() })
+      const sheet = mountTopSheet()
+      expect(sheet.querySelector('h3').textContent).toBe('Log from text')
+      typeText(sheet.querySelector('textarea'), text)
+      act(() => { button(sheet, 'Continue').click() })
+      return sheet
+    }
+
+    it('opens what was read on the workout screen, dated as picked, and saves nothing until Finish', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {} } }))
+      fromText('2020-01-02', 'Leg day\n\nSquat 140x5x3\nfelt heavy\nBench 80x8, 80x7\nnonsense here 3x\n\nGood one.')
+      expect(useUI.getState().sheets).toHaveLength(0)
+      const A = useStore.getState().S.active
+      expect(A).toMatchObject({ d: '2020-01-02', name: 'Leg day', note: 'Good one.', routineIds: [], backfill: { durationMin: 60, replaceId: null } })
+      expect(A.entries.map(e => e.id)).toEqual(['0043', '0025'])
+      expect(A.entries[0]).toMatchObject({ note: 'felt heavy', sets: [{ w: 140, r: 5, done: true }, { w: 140, r: 5, done: true }, { w: 140, r: 5, done: true }] })
+      expect(useStore.getState().S.workouts.map(w => w.id)).toEqual(['old'])
+      act(() => finishWorkoutNow())
+      const saved = useStore.getState().S.workouts.find(w => w.d === '2020-01-02')
+      expect(saved).toMatchObject({ name: 'Leg day', note: 'Good one.' })
+      expect(saved.entries.map(e => [e.id, e.sets.length])).toEqual([['0043', 3], ['0025', 2]])
+      expect(useStore.getState().S.active).toBeNull()
+    })
+
+    it('names no new record for an exercise left out of statistics (R10) in the summary', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {}, workouts: [], exStatsOff: { '0043': { off: true, _ts: 1 } } } }))
+      fromText('2020-01-02', 'Squat 140x5x3\nBench 80x8')
+      act(() => finishWorkoutNow())
+      const summary = mountTopSheet()
+      const prs = [...summary.querySelectorAll('.accent')].map(el => el.textContent).filter(x => x.includes('New PR'))
+      expect(prs).toHaveLength(1)
+      expect(prs[0].toLowerCase()).toContain('bench')
+    })
+
+    // A03: a day written in the text is the day the workout is logged on once the preview
+    // confirms it, and the same-day question is asked about that day, not the picked one.
+    it('logs on the day the text names, once the preview confirms it', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {} } }))
+      fromText('2020-01-02', '2020-03-04\n\nSquat 140x5x3')
+      const A = useStore.getState().S.active
+      expect(A.d).toBe('2020-03-04')
+      expect(new Date(A.start).getHours()).toBe(18)
+      expect(useStore.getState().S.workouts.map(w => w.id)).toEqual(['old'])
+    })
+
+    it('asks about the day the text names when that day already has a workout', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {}, workouts: [{ id: 'other', d: '2020-03-04', start: 1, end: 2, name: 'Other', entries: [], prs: [] }] } }))
+      fromText('2020-01-02', '2020-03-04\n\nSquat 140x5x3')
+      const prompt = mountTopSheet()
+      expect(prompt.textContent).toContain('There is already a workout on that day.')
+      act(() => { button(prompt, 'Add as second workout').click() })
+      expect(useStore.getState().S.active.d).toBe('2020-03-04')
+    })
+
+    // Review finding on PR #245: a day the text names is only known once it is read, so it is
+    // checked before the preview closes; a refused day must not throw away what was pasted.
+    it('keeps the pasted text when the day it names is refused', () => {
+      useStore.setState(s => ({ S: { ...s.S, unit: 'kg', exWeights: {}, customEx: [], exAliases: {} } }))
+      logPastWorkoutSheet()
+      const host = mountTopSheet()
+      pickDate(host.querySelector('[data-datefield]'), '2020-01-02')
+      act(() => { type(host.querySelector('input[type=time]'), '23:30') })
+      act(() => { button(host, 'Log from text').click() })
+      const sheet = mountTopSheet()
+      typeText(sheet.querySelector('textarea'), '2026-08-26\n\nSquat 100x5')
+      act(() => { button(sheet, 'Continue').click() })
+      expect(useStore.getState().S.active).toBeNull()
+      expect(sheet.querySelector('textarea').value).toContain('Squat 100x5')
+      expect(useUI.getState().sheets.length).toBeGreaterThan(0)
+    })
+
+    it('asks about a day that already has a workout first, as Continue does', () => {
+      fromText(todayISO(), 'Squat 100x5')
+      const prompt = mountTopSheet()
+      expect(prompt.textContent).toContain('There is already a workout on that day.')
+      act(() => { button(prompt, 'Add as second workout').click() })
+      expect(useStore.getState().S.active.entries.map(e => e.id)).toEqual(['0043'])
+    })
   })
 })

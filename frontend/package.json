@@ -19,7 +19,6 @@
   "license": "AGPL-3.0-or-later",
   "dependencies": {
     "@mediapipe/tasks-vision": "1.2.3",
-    "@sports-alliance/sports-lib": "^23.12.0",
     "echarts": "^6.1.0",
     "jsqr": "^1.4.0",
     "lean-qr": "^2.7.4",
@@ -33,9 +32,11 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",
+    "@sports-alliance/sports-lib": "^23.12.0",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^4.1.12",
     "fast-check": "^4.10.2",
+    "fit-file-parser": "^6.2.7",
     "happy-dom": "^21.0.4",
     "linkedom": "^0.18.13",
     "vite": "^8.3.4",

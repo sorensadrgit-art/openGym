@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { DEF, useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { isoOf } from '../lib/format.js'
+import { isoOf, fmtDate } from '../lib/format.js'
+import { weightRate, weightTrend, goalDate } from '../lib/bodyweight.js'
 import WeightRate, { rateGoalSheet } from './WeightRate.jsx'
 
 const mounted = []
@@ -90,5 +91,17 @@ describe('weekly rate on the body-weight card', () => {
     type(sheet.querySelector('input[aria-label="Within ±"]'), '0.25')
     act(() => button(sheet, 'Save').click())
     expect(useStore.getState().S.rateGoal).toEqual({ dir: 'hold', by: '%', lo: 0, hi: 0.25 })
+  })
+
+  it('says when the goal arrives at this rate (N2)', () => {
+    install({ targetW: 80 })
+    const when = goalDate(weightRate(cut), weightTrend(cut).at(-1).trend, 80)
+    expect(when).toBeTruthy()
+    expect(render(<Card />).querySelector('.bw-rate').textContent).toContain('At this rate, goal by ' + fmtDate(when))
+  })
+
+  it('gives no goal date when the trend moves away from the goal', () => {
+    install({ targetW: 90 })
+    expect(render(<Card />).querySelector('.bw-rate').textContent).not.toContain('At this rate')
   })
 })

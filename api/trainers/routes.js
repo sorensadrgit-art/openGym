@@ -10,7 +10,9 @@ import { currentConsent, consentCurrent } from '../consent.js';
 const text = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f‪-‮⁦-⁩]/g, '').trim().slice(0, n) : '');
 const idOf = v => (typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : null);
 
-export function trainerRoutes({ json, readBody, readSession, requireAdmin, userById, isAdmin, audit, addressOf, org, perms, log, budgets, codeGuard, on, origin, notify, nutrition }) {
+export function trainerRoutes({ json, readBody, readSession, requireAdmin, userById, isAdmin, audit, addressOf, org, perms, log, budgets, codeGuard, on, origin, appUrl = origin, notify, nutrition }) {
+  // `origin` names this server (the export says where it came from); `appUrl` is the app's own
+  // address, BASE_PATH included (server.js WEB_APP), for a link someone opens.
   // Everything below runs only with TRAINERS on and a session; refusals the store throws are the caller's to read.
   const guard = (budget, fn) => async (req, res) => {
     if (!on()) return json(res, 404, { error: 'trainers are off on this server', code: 'trainers-off' });
@@ -249,7 +251,7 @@ export function trainerRoutes({ json, readBody, readSession, requireAdmin, userB
       if (!may.ok) return json(res, 403, { error: 'you cannot invite members here', code: may.reason });
       const { code, row } = org.createCode({ ownerId: user.id, gymId, maxUses: +body.maxUses || 1, days: +body.days || 7 });
       audit(req, 'trainer.code', { user, msg: gymId ? org.gym(gymId)?.name : 'free' });
-      json(res, 200, { id: row.id, code, link: `${origin}/#/settings/trainer?code=${encodeURIComponent(code)}`, expires: row.expires, maxUses: row.maxUses, gymId });
+      json(res, 200, { id: row.id, code, link: `${appUrl}/#/settings/trainer?code=${encodeURIComponent(code)}`, expires: row.expires, maxUses: row.maxUses, gymId });
     }),
 
     'POST /api/trainer/codes/revoke': guard('trainer.answer', async (req, res, user) => {

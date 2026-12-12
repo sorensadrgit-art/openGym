@@ -11,6 +11,9 @@
     "hands"
   ],
   "category": "calisthenics",
+  "needs": [
+    "dip bars"
+  ],
   "description": "Dip with a leaning body angle that loads the shoulders and triceps hard.",
   "instructions": [
     "Support yourself on parallel bars with straight arms.",

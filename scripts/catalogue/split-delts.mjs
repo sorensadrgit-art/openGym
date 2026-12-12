@@ -54,7 +54,7 @@ const GENERIC_SECONDARY = new Set(['shoulders', 'deltoids'])
 
 /** One exercise with its shoulder and back named precisely. A copy; the input is left alone. */
 export function splitExercise(e) {
-  if (!e || typeof e !== 'object' || e.variantOf) return e
+  if (!e || typeof e !== 'object' || e.variantOf || e.replacedBy) return e
   const out = JSON.parse(JSON.stringify(e))
   const n = out.name || ''
   let main = null
@@ -119,7 +119,7 @@ function splitMap(m, name, main) {
 /** What is still generic in one exercise: a list of reasons, empty when it is done. */
 export function leftToSplit(e) {
   const out = []
-  if (!e || e.variantOf) return out
+  if (!e || e.variantOf || e.replacedBy) return out
   if (e.target === 'delts') out.push('target "delts"')
   for (const m of e.secondaryMuscles || []) if (GENERIC_SECONDARY.has(m) || m === 'rear deltoids') out.push(`secondary "${m}"`)
   const mm = e.muscleMap || {}

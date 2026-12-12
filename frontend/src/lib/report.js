@@ -19,6 +19,7 @@ import { weighInAt } from './bodyweight.js'
 import { isoOf, todayISO, weekKey, weekStartOf } from './format.js'
 import { activityTotals } from './activities.js'
 import { nutritionSummary } from './sister-nutrition.js'
+import { statsS } from './stats-exclude.js'
 
 const DAY = 86400000
 
@@ -216,6 +217,9 @@ function longestDayRun(workouts) {
  * (lib/activities.js: runs, matches) are always counted, as `R.activities`.
  */
 export function reportData(S, { range = '4w', from, to, today = todayISO(), nutrition = null } = {}) {
+  // An exercise left out of statistics and records (R10, lib/stats-exclude.js) is left out of the
+  // report and the recap; its workouts still count.
+  S = statsS(S)
   const r = reportRange(range, { from, to, today })
   const ws = weekStartOf(S)
   const workouts = inRange(S, r)

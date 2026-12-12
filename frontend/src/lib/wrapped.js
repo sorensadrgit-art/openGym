@@ -14,12 +14,14 @@
 // UNITS: every weight in a profile is in its unit (S.unit). Totals are reported in it; the fun
 // comparisons work in kg underneath, so a lb profile gets the same blue whales.
 import { workoutDay, workoutDuration, sessionVolume, doneUnits } from './history.js'
-import { isWarmupRow } from './workout-model.js'
+import { isWarmupRow, isRecoveryBlockEntry } from './workout-model.js'
 import { isAssisted, isCardio } from './exercises.js'
 import { MUSCLES, loadOfWorkouts } from './muscles.js'
 import { isoOf, weekKey, weekStartOf, weekOrder } from './format.js'
 import { LB_KG } from './units.js'
 import { isOn } from './modules.js'
+import { DAYPARTS, daypartOf, startHourOf } from './time-of-day.js'
+import { statsS, statsWorkouts, statsExcludedIds } from './stats-exclude.js'
 
 export const SEASON_FROM = [12, 1]   // Dec 1, local
 export const SEASON_TO = [1, 31]     // to the end of Jan 31: the year just gone stays up a while
@@ -130,18 +132,14 @@ export function notificationPlan(S, now = new Date(), { granted = false } = {}) 
 
 // A set's weight as logged (the heavier side of a per-side set, as its row shows it).
 const setWeight = s => Number(s?.w) || 0
-const workSets = e => (Array.isArray(e?.sets) ? e.sets : []).filter(s => !isWarmupRow(s) && doneUnits(s) > 0)
+// A mobility or cool-down block (N19) is no training set, as a warm-up is none: not in the totals,
+// the top exercise, a record's load or what was new.
+const workSets = e => (Array.isArray(e?.sets) && !isRecoveryBlockEntry(e) ? e.sets : []).filter(s => !isWarmupRow(s) && doneUnits(s) > 0)
 const entryName = e => (typeof e?.exercise?.n === 'string' ? e.exercise.n : typeof e?.ex?.n === 'string' ? e.ex.n : null)
 
-/** Morning 5–11, midday 11–14, afternoon 14–17, evening 17–21, night 21–5. */
-export const DAYPARTS = ['morning', 'midday', 'afternoon', 'evening', 'night']
-export function daypartOf(hour) {
-  if (hour >= 5 && hour < 11) return 'morning'
-  if (hour >= 11 && hour < 14) return 'midday'
-  if (hour >= 14 && hour < 17) return 'afternoon'
-  if (hour >= 17 && hour < 21) return 'evening'
-  return 'night'
-}
+// The parts of the day (morning 5–11, midday 11–14, afternoon 14–17, evening 17–21, night 21–5)
+// live in lib/time-of-day.js, which Stats' "When you train" card shares.
+export { DAYPARTS, daypartOf }
 
 const LEGS = ['quadriceps', 'hamstring', 'gluteal', 'calves', 'adductors']
 const UPPER = ['chest', 'front-delts', 'side-delts', 'rear-delts', 'biceps', 'triceps', 'trapezius', 'lats', 'upper-back', 'forearm']
@@ -156,12 +154,15 @@ const UPPER = ['chest', 'front-delts', 'side-delts', 'rear-delts', 'biceps', 'tr
  *   best month     more workouts, then more volume, then the earlier month
  */
 export function yearStats(S, year) {
+  // An exercise left out of statistics and records (R10, lib/stats-exclude.js) is left out of the
+  // year's numbers; its workouts still count.
+  S = statsS(S)
   const ws = workoutsOfYear(S, year)
   if (!ws.length) return null
   const unit = S?.unit === 'lb' ? 'lb' : 'kg'
   const wkStart = weekStartOf(S)
 
-  let ms = 0, timed = 0, volume = 0, sets = 0, prs = 0
+  let ms = 0, timed = 0, clocked = 0, volume = 0, sets = 0, prs = 0
   const days = new Set()
   const perEx = new Map()            // id -> { sets, vol, name }
   const byWeekday = Array(7).fill(0)
@@ -183,7 +184,12 @@ export function yearStats(S, year) {
     if (dur >= MIN_SESSION_MS && Number.isFinite(Number(w.start))) {
       ms += dur
       timed++
-      const h = new Date(Number(w.start)).getHours()
+    }
+    // The hour only from a real start (lib/time-of-day.js startHourOf, the Stats card's rule): an
+    // import's made-up 18:00 (noClock) still brings its length above, not a time of day.
+    const h = startHourOf(w)
+    if (h !== null) {
+      clocked++
       byPart[daypartOf(h)]++
       if (h >= 4 && h < 9) early++
       if (h >= 20 || h < 4) late++
@@ -237,7 +243,7 @@ export function yearStats(S, year) {
     workouts: ws.length,
     days: days.size,
     perWeek: ws.length / weeksIn(year, ws),
-    ms, timed, avgMs: timed ? ms / timed : 0,
+    ms, timed, clocked, avgMs: timed ? ms / timed : 0,
     volume, volumeKg: unit === 'lb' ? volume * LB_KG : volume,
     sets,
     streak: longestStreak(ws, wkStart),
@@ -252,7 +258,7 @@ export function yearStats(S, year) {
     bestMonth: bestMonth == null ? null : { month: bestMonth, n: months[bestMonth].n, vol: months[bestMonth].vol },
     months: months.map(m => m.n),
     body: bodyChange(S, year),
-    shares: { legs: share(LEGS), upper: share(UPPER), cardio: sets ? cardioSets / sets : 0, early: timed ? early / timed : 0, late: timed ? late / timed : 0, weekend: weekend / ws.length },
+    shares: { legs: share(LEGS), upper: share(UPPER), cardio: sets ? cardioSets / sets : 0, early: clocked ? early / clocked : 0, late: clocked ? late / clocked : 0, weekend: weekend / ws.length },
     first: workoutDay(ws[0]),
   }
 }
@@ -287,7 +293,9 @@ export function longestStreak(ws, wkStart) {
  * records but never picked: "+10 kg" on an assisted pull-up would read the wrong way round.
  * null when the year set no record.
  */
-export function biggestPr(S, year, ws = workoutsOfYear(S, year)) {
+export function biggestPr(S, year, ws) {
+  S = statsS(S)
+  ws = statsWorkouts(ws || workoutsOfYear(S, year), statsExcludedIds(S))
   const recorded = new Map() // id -> { w, d }
   for (const w of ws) {
     for (const id of Array.isArray(w.prs) ? w.prs : []) {
@@ -372,8 +380,10 @@ export const PERSONALITIES = ['early', 'night', 'legs', 'streak', 'records', 'we
 export function personalityOf(st) {
   if (!st) return 'steady'
   const enough = st.timed >= 5
-  if (enough && st.shares.early >= 0.4) return 'early'
-  if (enough && st.shares.late >= 0.4) return 'night'
+  // The clock is read from real starts only (`clocked`; a year read before it was kept has `timed`).
+  const enoughClock = (st.clocked ?? st.timed) >= 5
+  if (enoughClock && st.shares.early >= 0.4) return 'early'
+  if (enoughClock && st.shares.late >= 0.4) return 'night'
   if (st.shares.legs >= 0.35 && LEGS.includes(st.topMuscle?.id)) return 'legs'
   if (st.streak.weeks >= 12) return 'streak'
   if (st.prs >= 20) return 'records'

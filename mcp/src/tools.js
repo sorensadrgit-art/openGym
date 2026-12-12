@@ -19,11 +19,17 @@ import {
   bestSetOf, best1RM, e1rmSeries, DEFAULT_FORMULA, REP_CAP
 } from '../../frontend/src/lib/onerm.js'
 import { loadOfWorkouts, rankOf, levelsOf } from '../../frontend/src/lib/muscles.js'
-import { policyFor, profileRule } from '../../frontend/src/lib/progression.js'
+import { policyFor, profileRule, maxRpeOf } from '../../frontend/src/lib/progression.js'
+import { layoffGapOf } from '../../frontend/src/lib/layoff.js'
 import { buildSessionEntries, startsFromLast } from '../../frontend/src/lib/session-start.js'
-import { programmesOf, programmeStatus, programmeRoutineIds } from '../../frontend/src/lib/programmes.js'
+import { programmesOf, programmeStatus, programmeRoutineIds, advanceOf } from '../../frontend/src/lib/programmes.js'
 import { readingsOf, dailyModeOf } from '../../frontend/src/lib/weigh-ins.js'
 import { setVideosOf, setVideoCount } from '../../frontend/src/lib/set-videos.js'
+// An exercise left out of statistics and records (R10): the app's own rule, read the same way.
+import { statsS, statsPrs, isStatsExcluded } from '../../frontend/src/lib/stats-exclude.js'
+// Shoes and kit (R13): the app's own sums.
+import { gearSummary } from '../../frontend/src/lib/gear-totals.js'
+import { distUnitOf } from '../../frontend/src/lib/distance.js'
 
 /* ---------- helpers ---------- */
 
@@ -88,7 +94,9 @@ export function entryView(e, S, speedUnit = speedUnitOf(S)) {
     })),
     // How many of its sets have a form video (frontend lib/set-videos.js) — the count only. The
     // videos themselves, their files and their refs never reach a client of this server.
-    ...(formVideos(e) ? { form_videos: formVideos(e) } : {})
+    ...(formVideos(e) ? { form_videos: formVideos(e) } : {}),
+    // Left out of statistics and records (R10): the sets are the log and stay; the app marks it so.
+    ...(isStatsExcluded(S, e.id) ? { left_out_of_statistics: true } : {})
   }
 }
 const formVideos = e => (Array.isArray(e?.sets) ? e.sets.reduce((n, s) => n + setVideosOf(s).length, 0) : 0)
@@ -191,6 +199,10 @@ export const getRoutine = {
           weight: cfg.weight != null ? cfg.weight : undefined,
           increment: cfg.inc != null ? cfg.inc : undefined,
           deload_factor: cfg.deloadFactor != null ? cfg.deloadFactor : undefined,
+          // Lighter after a break (frontend lib/layoff.js): the gap in days, absent when off.
+          layoff_gap_days: mode === 'reps' ? layoffGapOf(cfg) ?? undefined : undefined,
+          // The RPE ceiling (frontend progression.js maxRpeOf), always as RPE; absent when off.
+          max_rpe: maxRpeOf(cfg) ?? undefined,
           // The exercise's own rest (issue #10). Absent means it inherits the global rest
           // timer; a superset rests once, taking the longest its members ask for.
           rest_sec: cfg.restSec > 0 ? cfg.restSec : undefined,
@@ -321,7 +333,8 @@ export const listWorkouts = {
         volume: workoutVolume(w),
         duration_ms: w.end && w.start ? (w.end - w.start) : null,
         duration: w.end && w.start ? friendlyDuration(w.end - w.start) : null,
-        prs: (w.prs || []).length,
+        // The PRs the app counts (R10): an exercise left out of statistics sets none.
+        prs: statsPrs(S, w).length,
         bodyweight_at_workout: w.bw || null,
         // The gym (equipment profile) it was done at, since 1.4.4; null before, or with no gyms.
         gym: gymOf(w)
@@ -384,7 +397,7 @@ export const getWorkout = {
       sets_done: setsDone(w),
       sets_planned: setUnitsTotal(w.entries),
       duration: w.end && w.start ? friendlyDuration(w.end - w.start) : null,
-      prs: (w.prs || []).map(id => {
+      prs: statsPrs(S, w).map(id => {
         const ex = exerciseOf(id, S)
         return ex.missing ? id : ex.n
       }),
@@ -461,7 +474,9 @@ export const estimate1rm = {
       const unknown = !!ex.missing && !trainedAtAll
       // w/r (not weight/reps) matches pr_table and entry-view — every set in the API surface uses the same couple.
       return {
-        exercise: { id: exercise_id, name: ex.n, body_part: ex.bp || null, ...(unknown ? { unknown: true } : {}) },
+        // Asked for by id, it answers from the exercise's own history (as its history sheet does), and
+        // says when the lifter left it out of statistics and records (R10): the PR table skips it.
+        exercise: { id: exercise_id, name: ex.n, body_part: ex.bp || null, ...(unknown ? { unknown: true } : {}), ...(isStatsExcluded(S, exercise_id) ? { left_out_of_statistics: true } : {}) },
         formula: f,
         formula_note: `Estimates use the ${f} formula. Cap at ${REP_CAP} reps applies; r=1 is treated as the measurement, not an estimate.`,
         best: best ? { est: best.est, w: best.w, r: best.r, date: best.d } : null,
@@ -477,7 +492,7 @@ export const estimate1rm = {
     return {
       formula: f,
       formula_note: `Estimates use the ${f} formula. Cap at ${REP_CAP} reps applies; r=1 is treated as the measurement, not an estimate.`,
-      pr_table: prTable(S, f)
+      pr_table: prTable(statsS(S), f)
     }
   }
 }
@@ -501,7 +516,9 @@ export const muscleBalance = {
     const cutoff = period === 'week' ? midnightDaysBack(6)
       : period === 'month' ? midnightDaysBack(29)
         : Number.NEGATIVE_INFINITY
-    const workouts = (S.workouts || []).filter(w => workoutAt(w) >= cutoff)
+    // An exercise left out of statistics (R10) leaves the muscle picture, as on the Stats map; its
+    // workout stays, emptied, so workouts_in_period still counts it.
+    const workouts = (statsS(S).workouts || []).filter(w => workoutAt(w) >= cutoff)
     // loadOf() resolves each entry through EXIDX, which holds the catalogue only, so a
     // custom exercise's sets score zero here. Attaching the custom itself lets loadOf's own
     // `historical` branch resolve it. Only a *found* custom: exOr's miss placeholder carries
@@ -602,7 +619,7 @@ export const previewSession = {
     // The same builder the app starts a session with (sheets.jsx beginWorkout → session-start.js):
     // prescription, step, progression-off targets, deload routines and warm-up ramps all come from
     // there, so the preview cannot drift from what the screen shows.
-    const built = withCustomsIndexed(S, () => buildSessionEntries(S, r))
+    const built = withCustomsIndexed(S, () => buildSessionEntries(S, r, { day: iso }))
     const exercises = (r.ex || []).map((cfg, i) => {
       const ex = exerciseOf(cfg.id, S)
       const mode = modeOf({ ...cfg, id: cfg.id })
@@ -639,6 +656,10 @@ export const previewSession = {
           row_reps: Array.isArray(plan.rowReps) ? plan.rowReps : undefined,
           sec: plan.sec != null ? plan.sec : undefined,
           why: plan.why ? fmt(plan.why[0], plan.why.slice(1)) : null,
+          // Started lighter after a break (frontend lib/layoff.js): days away and the share kept.
+          layoff: plan.layoff ? { days: plan.layoff.days, factor: plan.layoff.factor } : undefined,
+          // Held by the RPE ceiling: the hardest set last time and the cap, both as RPE.
+          rpe_cap: plan.rpeCap ? { rpe: plan.rpeCap.rpe, cap: plan.rpeCap.cap } : undefined,
           // This week's target of a running programme, when it speaks to this exercise.
           programme: plan.prog ? { week: plan.prog.week, weeks: plan.prog.weeks, pct_1rm: plan.prog.pct, target_rpe: plan.prog.rpe, deload: plan.prog.deload === true } : undefined
         },
@@ -713,7 +734,7 @@ export const previewSession = {
 /** get_programme — the programmes saved, and where the running one stands (#159). */
 export const getProgramme = {
   name: 'get_programme',
-  description: 'Show the user\'s programmes: routines run as a block of 1 to 16 calendar weeks, each week with optional targets (a %1RM per exercise, an RPE per exercise or for the whole week, a deload week). `running` is the one in progress, or null: its current week (1-based) of how many, whether it is paused or done, and this week\'s targets. While one runs, its schedule IS the user\'s weekday plan or rotation (get_week_plan shows it), and preview_session already opens sessions at its targets. `programmes` lists every saved one with its schedule and weeks. Targets are keyed by exercise id, or by "routineId:exerciseId" for one routine only.',
+  description: 'Show the user\'s programmes: routines run as a block of 1 to 16 weeks, each week with optional targets (a %1RM per exercise, an RPE per exercise or for the whole week, a deload week). A programme\'s `advance` says how its weeks move on: `calendar` (each calendar week, the default) or `sessions` (a week ends once the sessions it asks for are done, on any days, so a missed session waits). `running` is the one in progress, or null: its current week (1-based) of how many, whether it is paused or done, this week\'s targets, and by sessions how many of this week\'s are done (`sessions_done` of `sessions_per_week`). While one runs, its schedule IS the user\'s weekday plan or rotation (get_week_plan shows it), and preview_session already opens sessions at its targets. `programmes` lists every saved one with its schedule and weeks. Targets are keyed by exercise id, or by "routineId:exerciseId" for one routine only.',
   schema: {},
   handler: () => {
     const S = getState()
@@ -736,9 +757,12 @@ export const getProgramme = {
         paused: st.paused, done: st.done, round: st.cycle, started_on: st.run.startedOn,
         extra_pct_1rm: Number(st.run.bump) || 0,
         this_week: st.current ? weekOut(st.current) : null,
+        advance: st.advance,
+        ...(st.sessions ? { sessions_done: st.sessions.done, sessions_per_week: st.sessions.of } : {}),
+        ...(st.again ? { repeats_next_week: true } : {}),
       } : null,
       programmes: programmesOf(S).map(p => ({
-        id: p.id, name: p.name, weeks: p.weeks.length,
+        id: p.id, name: p.name, weeks: p.weeks.length, advance: advanceOf(p),
         schedule: p.sequence
           ? { kind: 'rotation', sequence: p.sequence.map(id => (id === 'rest' ? 'rest' : nameOf(id))) }
           : { kind: 'weekdays', days: Object.fromEntries(Object.entries(p.days || {}).map(([d, ids]) => [DAY_NAMES[d], ids.map(nameOf).filter(Boolean)])) },
@@ -794,8 +818,31 @@ export const searchExercises = {
   }
 }
 
+/** list_gear: shoes and kit with how far and how long each has gone (R13). */
+export const listGear = {
+  name: 'list_gear',
+  description: 'List the user\'s shoes and kit (running shoes, a bike, other gear) with how far and how long each has gone: the distance it already had when added (`starting_km`) plus every activity and workout linked to it, in km whatever the profile shows (`profile_distance_unit` says km or mi), the time of those sessions in minutes, and the expected life the user set themselves (`expected_life_km`, null when none). There is no verdict about wear: report the two numbers and leave the judgement to the user. `default_for` is the sport whose new activities get this gear; retired gear keeps its totals and is listed unless include_retired is false. In-use gear comes first, newest first.',
+  schema: {
+    include_retired: z.boolean().optional().describe('List retired gear too (default true).')
+  },
+  handler: ({ include_retired = true }) => {
+    const S = getState()
+    if (!S) return noState()
+    const rows = gearSummary(S).filter(g => include_retired || !g.retired)
+    return {
+      distance_unit: 'km',
+      profile_distance_unit: distUnitOf(S),
+      gear: rows.map(g => ({
+        id: g.id, name: g.name, kind: g.kind,
+        distance_km: g.km, time_min: g.min, sessions: g.n, starting_km: g.startKm || 0,
+        expected_life_km: g.lifeKm || null, in_use_since: g.from || null, default_for: g.sport || null, retired: !!g.retired
+      }))
+    }
+  }
+}
+
 export const TOOLS = [
-  listRoutines, getRoutine, previewSession, getWeekPlan, listWorkouts, getWorkout, getBodyweight, estimate1rm, muscleBalance, getProgramme, searchExercises
+  listRoutines, getRoutine, previewSession, getWeekPlan, listWorkouts, getWorkout, getBodyweight, estimate1rm, muscleBalance, getProgramme, searchExercises, listGear
 ]
 
 function noState() {

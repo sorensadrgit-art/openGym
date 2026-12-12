@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { csvField, workoutsCSV, workoutRows, bodyCSV, WORKOUT_COLUMNS } from './export-csv.js'
+import { csvField, workoutsCSV, workoutRows, bodyCSV, WORKOUT_COLUMNS, ACTIVITY_COLUMNS, activityRows, activitiesCSV, csvCounts } from './export-csv.js'
 import { parseCSV, parseWorkoutCSV, parseBodyweight, parseImport, mergeImport } from './import-csv.js'
 
 // Local times, the way the app stores a workout's start and end.
@@ -239,10 +239,10 @@ describe('a note on one set (v1.4.5)', () => {
     ] }] }
     const rows = workoutRows(S)
     const col = name => WORKOUT_COLUMNS.indexOf(name)
-    expect(WORKOUT_COLUMNS.at(-4)).toBe('set_note')
-    expect(WORKOUT_COLUMNS.at(-3)).toBe('tempo')
-    expect(WORKOUT_COLUMNS.at(-2)).toBe('bands')
-    expect(WORKOUT_COLUMNS.at(-1)).toBe('set_color')
+    expect(WORKOUT_COLUMNS.at(-5)).toBe('set_note')
+    expect(WORKOUT_COLUMNS.at(-4)).toBe('tempo')
+    expect(WORKOUT_COLUMNS.at(-3)).toBe('bands')
+    expect(WORKOUT_COLUMNS.at(-2)).toBe('set_color')
     expect(rows.map(r => [r[col('note')], r[col('set_note')]])).toEqual([['all good', ''], ['', 'grip slipped']])
   })
 })
@@ -266,5 +266,117 @@ describe('the cardio resistance level', () => {
     const csv = 'Date,Exercise,Distance (km),Duration (min),Resistance Level\n2026-11-05,Stationary Bike,10,20,45\n'
     const set = parseWorkoutCSV(csv, { unit: 'kg' }).workouts[0]?.entries[0]?.sets[0]
     expect(set?.level).toBe(30)
+  })
+})
+
+describe('the gear a workout was done in (R13)', () => {
+  const S = () => ({
+    unit: 'kg',
+    gear: { g1: { name: 'Pegasus, "41"', kind: 'shoes', _ts: 1 }, g2: { _ts: 2 } },
+    workouts: [
+      { id: 'w1', d: '2026-11-05', start: at('2026-11-05', 7), end: at('2026-11-05', 8), name: 'Run day', gear: 'g1', entries: [
+        { id: '3666', sets: [{ min: 20, speed: 10, done: true }] },
+        { id: '0043', sets: [{ w: 100, r: 5, done: true }, { w: 100, r: 5, done: true }] },
+      ] },
+      { id: 'w2', d: '2026-11-06', start: at('2026-11-06', 7), end: at('2026-11-06', 8), name: 'Gone shoes', gear: 'g2', entries: [{ id: '0043', sets: [{ w: 100, r: 5, done: true }] }] },
+      { id: 'w3', d: '2026-11-07', start: at('2026-11-07', 7), end: at('2026-11-07', 8), name: 'No gear', entries: [{ id: '0043', sets: [{ w: 100, r: 5, done: true }] }] },
+    ],
+  })
+  const col = name => WORKOUT_COLUMNS.indexOf(name)
+
+  it('is a column of its own after every earlier one, so the order importers know stays put', () => {
+    expect(WORKOUT_COLUMNS.at(-1)).toBe('gear')
+    expect(WORKOUT_COLUMNS.slice(0, -1)).toEqual(['date', 'start_time', 'end_time', 'workout', 'workout_note', 'exercise', 'exercise_id', 'body_part',
+      'superset_id', 'set', 'set_type', 'side', 'weight', 'unit', 'reps', 'rpe', 'rir', 'distance_km',
+      'seconds', 'incline', 'resistance_level', 'note', 'set_note', 'tempo', 'bands', 'set_color'])
+  })
+
+  it('names the gear on every row of the workout; removed gear and no gear leave it blank', () => {
+    const rows = workoutRows(S())
+    expect(rows.every(r => r.length === WORKOUT_COLUMNS.length)).toBe(true)
+    expect(rows.map(r => [r[col('workout')], r[col('gear')]])).toEqual([
+      ['Run day', 'Pegasus, "41"'], ['Run day', 'Pegasus, "41"'], ['Run day', 'Pegasus, "41"'], ['Gone shoes', ''], ['No gear', ''],
+    ])
+    const back = parseCSV(workoutsCSV(S()))
+    expect(back[1][col('gear')]).toBe('Pegasus, "41"')
+  })
+
+  it('our own importer reads the file as before and leaves the column alone', () => {
+    const parsed = parseWorkoutCSV(workoutsCSV(S()), { unit: 'kg' })
+    expect(parsed.error).toBeUndefined()
+    expect(parsed.workouts.map(w => w.name)).toEqual(['Run day', 'Gone shoes', 'No gear'])
+    expect(parsed.workouts[0].entries.map(e => e.id)).toEqual(['3666', '0043'])
+    expect(parsed.workouts[0].entries[1].sets).toHaveLength(2)
+    expect(parsed.workouts.some(w => 'gear' in w)).toBe(false)
+    // A file from before the column reads the same.
+    const old = workoutsCSV({ ...S(), gear: {} }).split('\r\n').map(l => l.replace(/,(gear)?$/, '')).join('\r\n')
+    expect(parseCSV(old)[0].at(-1)).toBe('set_color')
+    expect(parseWorkoutCSV(old, { unit: 'kg' }).workouts.map(w => w.entries.length)).toEqual([2, 1, 1])
+  })
+})
+
+describe('the activities CSV', () => {
+  const S = () => ({
+    unit: 'lb',
+    speedUnit: 'mph',
+    gear: { g1: { name: 'Pegasus, "41"', kind: 'shoes', _ts: 1 }, g2: { _ts: 2 } },
+    activities: {
+      a1: { d: '2026-11-06', sport: 'run', min: 42, km: 8.13, at: at('2026-11-06', 7, 30), title: 'Lake loop', hr: { avg: 151, max: 178 }, kcal: 610, gear: 'g1', note: 'Windy', src: 'manual', _ts: 1 },
+      a2: { d: '2026-11-02', sport: 'football', min: 90, src: 'manual', _ts: 1 },
+      a3: { d: '2026-11-06', sport: 'ride', min: 60, km: 25, at: at('2026-11-06', 17), gear: 'g2', src: 'import', _ts: 1 },
+      gone: { _ts: 5 },
+    },
+  })
+
+  it('has a fixed header that says the distance is in kilometres', () => {
+    expect(ACTIVITY_COLUMNS).toEqual(['date', 'start_time', 'sport', 'title', 'duration_min', 'distance_km', 'avg_hr', 'max_hr', 'kcal', 'gear', 'note'])
+    expect(parseCSV(activitiesCSV({}))).toEqual([ACTIVITY_COLUMNS])
+  })
+
+  it('writes one row per activity, oldest first, in kilometres whatever the profile shows', () => {
+    expect(activityRows(S())).toEqual([
+      ['2026-11-02', '', 'Football', '', '90', '', '', '', '', '', ''],
+      ['2026-11-06', '2026-11-06 07:30', 'Run', 'Lake loop', '42', '8.13', '151', '178', '610', 'Pegasus, "41"', 'Windy'],
+      // a link to gear removed since names nothing
+      ['2026-11-06', '2026-11-06 17:00', 'Ride', '', '60', '25', '', '', '', '', ''],
+    ])
+    const text = activitiesCSV(S())
+    expect(text.charCodeAt(0)).toBe(0xfeff)
+    expect(parseCSV(text)[2][9]).toBe('Pegasus, "41"')
+  })
+
+  it('keeps to the days asked for, and counts them', () => {
+    expect(activityRows(S(), { from: '2026-11-03', to: '2026-11-30' }).map(r => r[2])).toEqual(['Run', 'Ride'])
+    expect(csvCounts(S()).activities).toBe(3)
+    expect(csvCounts(S(), { from: '2026-11-01', to: '2026-11-05' }).activities).toBe(1)
+  })
+})
+
+describe('a workout whose clock is made up (noClock)', () => {
+  // A date-only import keeps a stand-in 18:00 start so its length has somewhere to go
+  // (lib/import-csv.js). Written out as 18:00, the round trip would turn it into a real start.
+  const S = () => ({
+    unit: 'kg',
+    workouts: [
+      { id: 'w1', d: '2026-11-02', start: at('2026-11-02', 18), end: at('2026-11-02', 19, 2), noClock: true, name: 'Push', entries: [{ id: '0025', sets: [{ w: 60, r: 8, done: true }] }] },
+      { id: 'w2', d: '2026-11-03', start: at('2026-11-03', 18), end: at('2026-11-03', 18, 45), name: 'Real 18:00', entries: [{ id: '0043', sets: [{ w: 100, r: 5, done: true }] }] },
+    ],
+  })
+  const col = name => WORKOUT_COLUMNS.indexOf(name)
+
+  it('writes the day alone as its start, and the real end', () => {
+    const rows = workoutRows(S())
+    expect(rows[0][col('start_time')]).toBe('2026-11-02')
+    expect(rows[0][col('end_time')]).toBe('2026-11-02 19:02')
+    expect(rows[1][col('start_time')]).toBe('2026-11-03 18:00')
+  })
+
+  it('comes back from our own importer still marked, with its length', () => {
+    const [push, real] = parseWorkoutCSV(workoutsCSV(S()), { unit: 'kg' }).workouts
+    expect(push.noClock).toBe(true)
+    expect(push.start).toBe(at('2026-11-02', 18))
+    expect((push.end - push.start) / 60000).toBe(62)
+    expect('noClock' in real).toBe(false)
+    expect(real.start).toBe(at('2026-11-03', 18))
   })
 })

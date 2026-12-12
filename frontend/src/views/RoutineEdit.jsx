@@ -1,6 +1,6 @@
 import { isFavRoutine, toggleFavRoutine } from '../lib/routine-favs.js'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { exOr } from '../lib/exercises.js'
@@ -18,10 +18,11 @@ import { circuitLine, modeName, MODE_HINT } from '../lib/circuit-copy.js'
 import { fmtRest } from '../lib/duration.js'
 import Icon from '../components/Icon.jsx'
 import { glyphOf } from '../lib/glyphs.js'
-import { Button, Row, SelectRow, Switch } from '../components/ui.jsx'
+import { Button, Row, Segmented, SelectRow, Switch } from '../components/ui.jsx'
 import { shareRoutineSheet } from '../components/RoutineShare.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
 import { RoutineFolderRow } from '../components/RoutineFolder.jsx'
+import { intervalComposerSheet } from '../components/IntervalComposer.jsx'
 import { workoutControls } from '../lib/workout-controls.js'
 import { copyRoutine, deleteRoutine, replaceSlotExercise } from '../lib/routines.js'
 import { markEntryUndone } from '../lib/sync-merge.js'
@@ -31,6 +32,9 @@ import BodyMap from '../components/BodyMap.jsx'
 import RoutineWeeklySets from '../components/RoutineWeeklySets.jsx'
 import { loadOfRoutine, rankOf, MUSCLE_NAME } from '../lib/muscles.js'
 import { viewTarget, exUnitOf } from '../lib/ex-unit.js'
+import { BASE_VARIANT, MAX_VARIANTS, addVariant, removeVariant, routineAs, variantsOf, nextVariant } from '../lib/routine-variants.js'
+import { blockOf } from '../lib/workout-model.js'
+import { blockRuns, setUnitBlock, BLOCK_NAME, BLOCK_ICON } from '../lib/routine-blocks.js'
 
 export const ROUTINE_LONG_PRESS_MS = 380
 export const ROUTINE_DRAG_SLOP = 8
@@ -334,37 +338,46 @@ function useRoutineReorder(routineIdentity, exercises, onDrop) {
  * puts the list back as it was, superset links included (a partner left alone loses its link,
  * cleanupSg). Once something else changed them, the exercise goes back in at its old place.
  */
-export function removeRoutineExercise(routineId, i) {
+// `vid`: the variant whose exercises it is (lib/routine-variants.js), A by default. A variant's
+// exercises are synced as the routine's `variants` field, A's as its `ex`.
+const exListOf = (routine, vid) => {
+  const view = routineAs(routine, vid)
+  return view && (vid === BASE_VARIANT || view !== routine) ? view.ex : null
+}
+const fieldOf = vid => (vid === BASE_VARIANT ? 'ex' : 'variants')
+export function removeRoutineExercise(routineId, i, vid = BASE_VARIANT) {
   const st = useStore.getState()
   const routine = st.S.routines.find(x => x.id === routineId)
-  const slot = routine?.ex?.[i]
+  const list = exListOf(routine, vid)
+  const slot = list?.[i]
   if (!slot) return false
-  const before = structuredClone(routine.ex)
-  const base = Number(routine._f?.ex) || 0
+  const before = structuredClone(list)
+  const base = Number(routine._f?.[fieldOf(vid)]) || 0
   st.update(s => {
-    const ex = s.routines.find(x => x.id === routineId)?.ex
+    const ex = exListOf(s.routines.find(x => x.id === routineId), vid)
     if (!ex) return
     ex.splice(i, 1); cleanupSg(ex)
   })
   const now = useStore.getState().S.routines.find(x => x.id === routineId)
-  const after = JSON.stringify(now?.ex)
-  const del = Number(now?._f?.ex) || 0
+  const after = JSON.stringify(exListOf(now, vid))
+  const del = Number(now?._f?.[fieldOf(vid)]) || 0
   useUI.getState().toast(t('“{0}” left the routine.', exerciseNameText(exOr(slot.id))),
-    { action: t('Undo'), onAction: () => undoRemoveRoutineExercise({ routineId, i, before, after, base, del }) })
+    { action: t('Undo'), onAction: () => undoRemoveRoutineExercise({ routineId, i, before, after, base, del, vid }) })
   return true
 }
-export function undoRemoveRoutineExercise({ routineId, i, before, after, base, del }) {
-  if (!useStore.getState().S.routines.some(x => x.id === routineId)) {
+export function undoRemoveRoutineExercise({ routineId, i, before, after, base, del, vid = BASE_VARIANT }) {
+  if (!exListOf(useStore.getState().S.routines.find(x => x.id === routineId), vid)) {
     useUI.getState().toast(t('Too late, that one’s gone'))
     return false
   }
   useStore.getState().update(s => {
     const routine = s.routines.find(x => x.id === routineId)
+    const ex = exListOf(routine, vid)
     // Put back exactly, so a change another device made to these exercises before it saw the
     // removal still wins (lib/sync-merge.js, "Undo").
-    if (JSON.stringify(routine.ex) === after) { routine.ex = structuredClone(before); if (del) markEntryUndone(routine, 'ex', base, del); return }
-    routine.ex.splice(Math.min(i, routine.ex.length), 0, structuredClone(before[i]))
-    cleanupSg(routine.ex)
+    if (JSON.stringify(ex) === after) { ex.splice(0, ex.length, ...structuredClone(before)); if (del) markEntryUndone(routine, fieldOf(vid), base, del); return }
+    ex.splice(Math.min(i, ex.length), 0, structuredClone(before[i]))
+    cleanupSg(ex)
   })
   return true
 }
@@ -375,9 +388,19 @@ export default function RoutineEdit() {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
-  const r = S.routines.find(x => x.id === id)
-  useEffect(() => { if (!r) nav('/plan') }, [!!r])
-  const edit = fn => update(s => { fn(s.routines.find(x => x.id === id).ex) })
+  const stored = S.routines.find(x => x.id === id)
+  useEffect(() => { if (!stored) nav('/plan') }, [!!stored])
+  // The variant shown (lib/routine-variants.js): A, the routine's own exercises, unless another is
+  // picked. Everything below edits the exercises of the one shown; a variant removed on another
+  // device falls back to A.
+  const [shown, setShown] = useState(BASE_VARIANT)
+  const variants = variantsOf(stored)
+  const vid = variants.some(v => v.id === shown) ? shown : BASE_VARIANT
+  // One object per stored routine and variant: B's view is built anew otherwise, and the reorder
+  // hook below reads a new routine as a reason to drop the gesture it is in (lifting a row renders).
+  const r = useMemo(() => routineAs(stored, vid), [stored, vid])
+  const exOf = routine => exListOf(routine, vid)
+  const edit = fn => update(s => { const ex = exOf(s.routines.find(x => x.id === id)); if (ex) fn(ex) })
   const reorder = useRoutineReorder(r, r?.ex || [], (sourceIndex, targetSlot) => {
     edit(exercises => { reorderRoutineUnit(exercises, sourceIndex, targetSlot) })
   })
@@ -411,7 +434,7 @@ export default function RoutineEdit() {
       // The slot and the history as they are now, not as this render saw them: a sync can land
       // while the picker is open, and the new exercise's weight comes from its own sessions.
       const live = useStore.getState().S
-      const slot = live.routines.find(x => x.id === id)?.ex[i]
+      const slot = exOf(live.routines.find(x => x.id === id))?.[i]
       if (!slot || slot.id !== openedOn) { picker.close(); return }
       // "+" on the exercise that is already in the slot: nothing to replace, and no toast that
       // says something was.
@@ -440,11 +463,14 @@ export default function RoutineEdit() {
       edit(x => x.push({ id: ex.id, ...pickedExerciseConfig(ex.id, undefined, useStore.getState().S) }))
       toast(t('“{0}” added to {1}', exerciseNameText(ex), r.name))
     } else {
-      exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }) }), null, r, null, null, undefined, { backups: true })
+      // Added straight into a mobility or cool-down block (N19): it goes to that part of the list.
+      exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }); if (blockOf(cfg)) setUnitBlock(x, x.length - 1, blockOf(cfg)) }), null, r, null, null, undefined, { backups: true })
     }
   })
 
   const units = supersetUnits(r.ex)
+  // Mobility, Main work and Cool-down over each run of the list, once the routine has a block (N19).
+  const parts = blockRuns(r.ex)
   // A group is a superset of two or more, or a circuit of any size (a one-exercise EMOM).
   const grouped = u => u.length > 1 || !!circuitOf(r.ex, u)
   const unitFirst = new Set(units.filter(grouped).map(u => u[0]))
@@ -481,19 +507,59 @@ export default function RoutineEdit() {
     // A run/walk program with nothing in it yet starts with a run.
     if (!r.ex.length && v === 'runwalk') edit(ex => { ex.push({ id: '0685', ...pickedExerciseConfig('0685', undefined, useStore.getState().S) }) })
     else if (!r.ex.length) { toast(t('Add an exercise first, then pick how it runs.')); return }
-    const sg = useStore.getState().S.routines.find(x => x.id === id)?.ex.find(e => e.sg)?.sg || ('sg' + uid())
+    const sg = exOf(useStore.getState().S.routines.find(x => x.id === id))?.find(e => e.sg)?.sg || ('sg' + uid())
     const cfg = defaultCircuit(v)
     edit(ex => { if (routineType === 'regular') rememberRegular(ex); for (const e of ex) e.sg = sg })
-    saveGroup(sg, { ...supersetMeta(useStore.getState().S.routines.find(x => x.id === id).ex, units[0] || [0]), circuit: cfg })
+    saveGroup(sg, { ...supersetMeta(exOf(useStore.getState().S.routines.find(x => x.id === id)), units[0] || [0]), circuit: cfg })
     // Straight to its numbers, which is what anyone picking a type wants to set next.
-    const ex2 = useStore.getState().S.routines.find(x => x.id === id).ex
+    const ex2 = exOf(useStore.getState().S.routines.find(x => x.id === id))
     supersetSheet({ ...supersetMeta(ex2, ex2.map((_, k) => k)), circuit: circuitOf(ex2, ex2.map((_, k) => k)) }, meta => saveGroup(sg, meta), { single: ex2.length < 2 })
   }
+  // Compose for me (O14, components/IntervalComposer.jsx): an interval session dealt from the kinds
+  // picked, in place of what the routine holds. A routine already on the clock keeps its circuit,
+  // name and rest; an empty one starts as intervals.
+  const canCompose = !r.ex.length || ['circuit', 'amrap', 'emom', 'intervals'].includes(routineType)
+  // An EMOM runs `count` intervals, one station each: more stations than that would never come up.
+  const composeMax = routineType === 'emom' && allCircuit?.count ? allCircuit.count : undefined
+  const compose = () => intervalComposerSheet(ids => {
+    const apply = () => {
+      const st = useStore.getState().S
+      const cur = exOf(st.routines.find(x => x.id === id))
+      const curUnits = supersetUnits(cur)
+      const was = cur.length && curUnits.length === 1 ? circuitOf(cur, curUnits[0]) : null
+      const cfg = was && !was.program ? was : defaultCircuit('intervals')
+      const meta = cur.length ? supersetMeta(cur, curUnits[0]) : {}
+      const sg = cur.find(e => e.sg)?.sg || ('sg' + uid())
+      // Each new exercise's own sets are remembered first, so Regular later gives them back
+      // instead of keeping the clock's rounds as sets.
+      const fresh = rememberRegular(ids.map(i => ({ id: i, ...pickedExerciseConfig(i, undefined, st) })))
+      for (const e of fresh) e.sg = sg
+      edit(ex => { ex.splice(0, ex.length, ...fresh) })
+      saveGroup(sg, { ...meta, circuit: cfg })
+      toast(t('Session composed.'))
+    }
+    if (exOf(useStore.getState().S.routines.find(x => x.id === id))?.length) {
+      confirmSheet({ title: t('Replace the exercises?'), message: t('The composed session takes the place of the exercises in this routine.'), confirmText: t('Replace'), onConfirm: apply })
+    } else apply()
+  }, { max: composeMax })
   const typeName = v => (v === 'regular' ? t('Regular') : modeName(v === 'runwalk' ? { program: 'runwalk' } : { mode: v }))
   const inSS = new Set(units.filter(grouped).flat())
   const profile = activeProfile(S)
   const missingCount = profile ? r.ex.filter(e => !exAvailable(S, exOr(e.id))).length : 0
   const swipe = workoutControls(S).swipeSets
+  // Variants (#1022): a new one starts as a copy of the exercises shown, and is shown at once.
+  const canAddVariant = variants.length < MAX_VARIANTS
+  const addOneVariant = () => {
+    let made = null
+    update(s => { made = addVariant(s.routines.find(x => x.id === id), vid) })
+    if (made) setShown(made)
+  }
+  const shownVariant = variants.find(v => v.id === vid) || variants[0]
+  const removeShownVariant = () => confirmSheet({
+    title: t('Remove variant {0}?', shownVariant.name), message: t('Its exercises go with it. Your workout history is kept.'), confirmText: t('Remove'), danger: true,
+    onConfirm: () => { update(s => { removeVariant(s.routines.find(x => x.id === id), vid) }); setShown(BASE_VARIANT) },
+  })
+  const upNext = variants.length > 1 ? variants.find(v => v.id === nextVariant(S, stored)) : null
 
   return <div className="narrow">
     <div className="hdr">
@@ -519,6 +585,7 @@ export default function RoutineEdit() {
       {/* How the routine runs (lib/circuit.js): set by set, or on the clock as one circuit. */}
       <SelectRow icon="stopwatch" title={t('Routine type')} sheetTitle={t('Routine type')} value={routineType} onChange={pickRoutineType}
         options={['regular', 'circuit', 'amrap', 'emom', 'intervals', 'runwalk'].map(v => ({ value: v, label: typeName(v), subtitle: t(v === 'regular' ? 'Set by set, at your own pace. Supersets welcome.' : MODE_HINT[v]) }))} />
+      {canCompose && <Row icon="shuffle" title={t('Compose for me')} subtitle={t('Legs, upper body, core and cardio, dealt out in turn.')} accessory="chevron" onClick={compose} />}
       {/* Two controls that read alike and are not (issue #294). Progression picks how this
           routine's own targets move, and "No automatic progression" keeps them where they are.
           This switch decides whether the routine's workouts count at all: a deload routine's
@@ -546,6 +613,20 @@ export default function RoutineEdit() {
       </div>
     </div>}
 
+    {/* Variants (#1022, lib/routine-variants.js): A is the routine's own exercises, B and on take
+        turns with it, one per session. The switcher picks which one the list below edits. */}
+    {variants.length > 1 && <div className="re-variants" style={{ marginBottom: 16 }}>
+      <div className="row between plan-sec-h">
+        <h4 className="sec" id="re-variants-h">{t('Variants')}</h4>
+        {canAddVariant && <Button size="sm" variant="tinted" icon="plus" onClick={addOneVariant}>{t('Add a variant')}</Button>}
+      </div>
+      <Segmented ariaLabelledby="re-variants-h" value={vid} onChange={setShown} options={variants.map(v => ({ value: v.id, label: v.name }))} />
+      <div className="row between small dim" style={{ margin: '6px 2px 0', gap: 8, alignItems: 'center' }}>
+        <span>{t('Variants take turns each time you train the routine.')}{upNext ? ' ' + t('Up next') + ': ' + upNext.name : ''}</span>
+        {vid !== BASE_VARIANT && <Button size="sm" variant="ghost" onClick={removeShownVariant}>{t('Remove variant')}</Button>}
+      </div>
+    </div>}
+
     {/* "Add exercise" heads the list (v1.3.11): with it under the last exercise, a long routine
         had to be scrolled to the bottom before anything could be added. */}
     <div className="row between plan-sec-h routine-ex-h">
@@ -563,7 +644,7 @@ export default function RoutineEdit() {
       const leavesUp = inSS.has(i) && !linkedPrev
       const leavesDown = inSS.has(i) && r.ex[i + 1]?.sg !== e.sg
       const isDragging = reorder.drag && i >= reorder.drag.first && i <= reorder.drag.last
-      const removeHere = () => removeRoutineExercise(id, i)
+      const removeHere = () => removeRoutineExercise(id, i, vid)
       // What the row's buttons are called (P4): the exercise, with its place in the routine when
       // the same exercise is in it twice, so no two rows share a "Move up".
       const rowName = r.ex.filter(x => x.id === e.id).length > 1 ? `${i + 1}. ${exerciseNameText(ex)}` : exerciseNameText(ex)
@@ -573,7 +654,13 @@ export default function RoutineEdit() {
       // (.tap-main, card dismiss pass), with the rail's buttons above it, so pressing Move up
       // neither opens the sheet nor fills the row. The long press treats it as the row
       // (data-row-open, useRoutineReorder).
-      const openEx = () => exConfigSheet(ex, e, cfg => edit(x => { x[i] = { id: x[i].id, sg: x[i].sg, ...(x[i].sg ? { sgName: x[i].sgName, sgRest: x[i].sgRest, ...(x[i].sgCircuit ? { sgCircuit: x[i].sgCircuit } : {}) } : {}), ...cfg }; cleanupSg(x) }), removeHere, r, null, () => replace(i), undefined, { backups: true })
+      // A new part of the session (N19) takes its superset along and moves to that part of the list.
+      const openEx = () => exConfigSheet(ex, e, cfg => edit(x => {
+        const was = blockOf(x[i])
+        x[i] = { id: x[i].id, sg: x[i].sg, ...(x[i].sg ? { sgName: x[i].sgName, sgRest: x[i].sgRest, ...(x[i].sgCircuit ? { sgCircuit: x[i].sgCircuit } : {}) } : {}), ...cfg }
+        cleanupSg(x)
+        if (blockOf(cfg) !== was) setUnitBlock(x, i, blockOf(cfg))
+      }), removeHere, r, null, () => replace(i), undefined, { backups: true })
       const item = <div className={'item tap-host' + (inSS.has(i) ? ' in-ss' : '')}>
           {/* Shown on pointer devices only (index.css .routine-grip); the Move buttons and the
               long press stay the way in for a keyboard and a finger. */}
@@ -596,6 +683,7 @@ export default function RoutineEdit() {
       return <div key={i} data-routine-row data-ex-index={i} data-tour={i === 0 ? 'routine-ex' : undefined}
         className={'routine-drag-row' + (isDragging ? ' is-dragging' : '')}
         style={isDragging ? { transform: `translate3d(0, ${reorder.drag.deltaY}px, 0)` } : undefined}>
+        {parts.has(i) && <div className="block-h" role="heading" aria-level={3}><Icon name={BLOCK_ICON[parts.get(i)]} />{t(BLOCK_NAME[parts.get(i)])}</div>}
         {unitFirst.has(i) && (() => {
           const meta = supersetMeta(r.ex, unitOf.get(i))
           return <button type="button" className="ss-label ss-label-btn" onClick={() => editSuperset(i)} title={t('Name and rest of this superset')}>
@@ -642,13 +730,17 @@ export default function RoutineEdit() {
         Delete on its own below it, a red row that says what it removes. */}
     <div className="sect-b re-acts">
       <button type="button" className="lrow tap" onClick={() => {
-        const copy = copyRoutine(r, t('Copy'))
+        const copy = copyRoutine(stored, t('Copy'))
         update(s => { s.routines.push(copy) })
         nav('/plan/r/' + copy.id)
       }}><Icon name="copy" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Copy routine')}</span></span></button>
       {/* A link a friend taps to add this routine to their own openGym (components/RoutineShare.jsx). */}
-      <button type="button" className="lrow tap" disabled={!r.ex.length} onClick={() => shareRoutineSheet(r)}><Icon name="share" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Share with a friend')}</span></span></button>
-      <button type="button" className="lrow tap" disabled={!r.ex.length} onClick={printRoutine}><Icon name="download" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Print / Save as PDF')}</span></span></button>
+      {/* A first variant (#1022): a copy of these exercises to change, trained every other time. */}
+      {variants.length === 1 && <button type="button" className="lrow tap" disabled={!r.ex.length} onClick={addOneVariant}><Icon name="shuffle" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Add a variant')}</span>
+        <span className="lrow-s">{t('Variants take turns each time you train the routine.')}</span></span></button>}
+      {/* A plan link and the printout carry the routine's own exercises, variant A. */}
+      <button type="button" className="lrow tap" disabled={!stored.ex.length} onClick={() => shareRoutineSheet(stored)}><Icon name="share" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Share with a friend')}</span></span></button>
+      <button type="button" className="lrow tap" disabled={!stored.ex.length} onClick={printRoutine}><Icon name="download" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Print / Save as PDF')}</span></span></button>
     </div>
     <div className="sect-b re-acts re-danger">
       <button type="button" className="lrow tap danger" onClick={() => confirmSheet({

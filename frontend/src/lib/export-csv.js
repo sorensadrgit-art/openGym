@@ -16,17 +16,21 @@ import { tempoOf } from './tempo.js'
 import { EXIDX } from './exercises.js'
 import { capWords } from './format.js'
 import { MEASUREMENT_FIELDS, builtinCsvColumn, customCsvColumn, customDisplayValue } from './measurements.js'
-import { hasCompletedWork, isWarmupRow, isFailureSet, isSideSet, dropsOf } from './workout-model.js'
+import { hasCompletedWork, isWarmupRow, isFailureSet, isSideSet, dropsOf, isRecoveryBlockEntry } from './workout-model.js'
 import { bandsCell, bandsOf } from './bands.js'
 import { workoutDay } from './history.js'
 import { setNoteOf } from './set-notes.js'
 import { setTagCell } from './set-tags.js'
 import { hasLevel } from './incline.js'
+import { gearOf, gearIdOf } from './gear.js'
+import { activitiesOf, SPORT_LABEL } from './activities.js'
 
 export const WORKOUT_COLUMNS = [
   'date', 'start_time', 'end_time', 'workout', 'workout_note', 'exercise', 'exercise_id', 'body_part',
   'superset_id', 'set', 'set_type', 'side', 'weight', 'unit', 'reps', 'rpe', 'rir', 'distance_km',
   'seconds', 'incline', 'resistance_level', 'note', 'set_note', 'tempo', 'bands', 'set_color',
+  // New columns go on the end: another app's importer that reads by position keeps working.
+  'gear',
 ]
 
 /** One CSV field, RFC 4180: quoted when it holds a comma, a quote or a line break. */
@@ -92,11 +96,19 @@ function exerciseFor(S, id) {
 export function workoutRows(S, { from = null, to = null } = {}) {
   const unit = S.unit === 'lb' ? 'lb' : 'kg'
   const rows = []
+  // The shoes or kit a workout was linked to (R13, lib/gear.js), by name on each of its rows, as
+  // the workout's name is; a link to gear removed since names nothing. Our importer leaves it.
+  const gearName = new Map(gearOf(S).map(g => [g.id, g.name]))
   for (const w of workoutsIn(S, from, to)) {
     const day = workoutDay(w)
+    const gear = gearName.get(gearIdOf(w.gear)) || ''
     // Superset tags are random ids; in a spreadsheet 1, 2, 3 per workout reads better and says the same.
     const groups = new Map()
-    const head = [day, stamp(w.start), w.end > w.start ? stamp(w.end) : '', w.name || '', w.note || '']
+    // A date-only import's start is a stand-in 18:00 (noClock, lib/import-csv.js): written as the
+    // day alone, so a spreadsheet shows no made-up time and our importer marks it again on the way
+    // back. The end stays, so the length still comes back.
+    const startCell = w.noClock === true ? stamp(w.start).slice(0, 10) : stamp(w.start)
+    const head = [day, startCell, w.end > w.start ? stamp(w.end) : '', w.name || '', w.note || '']
     for (const e of w.entries || []) {
       const { ex, name } = exerciseFor(S, e.id)
       if (e.sg && !groups.has(e.sg)) groups.set(e.sg, groups.size + 1)
@@ -108,12 +120,15 @@ export function workoutRows(S, { from = null, to = null } = {}) {
       // The bands a set was done with (lib/bands.js), by name: "Red + Yellow"; blank without any.
       // The set's colour tag (lib/set-tags.js) on every row of that set, drops and sides too.
       let tagNow = ''
-      const push = (cells, setNote = '', tempo = '', bands = '') => { rows.push([...head, ...exCells, ...cells, noteLeft, setNote, tempo, bands, tagNow]); noteLeft = '' }
+      const push = (cells, setNote = '', tempo = '', bands = '') => { rows.push([...head, ...exCells, ...cells, noteLeft, setNote, tempo, bands, tagNow, gear]); noteLeft = '' }
       const cardio = s => !(s.r > 0) && (s.min > 0 || s.speed > 0)
+      // A mobility or cool-down block's sets (N19) go out as warm-ups: the one set type every
+      // importer (ours, Strong, Hevy) keeps out of volume and records, which is what they are here.
+      const prep = isRecoveryBlockEntry(e)
       for (const s of e.sets || []) {
         if (!hasCompletedWork(s)) continue
         no++
-        const type = isWarmupRow(s) ? 'warmup' : isFailureSet(s) ? 'failure' : 'normal'
+        const type = prep || isWarmupRow(s) ? 'warmup' : isFailureSet(s) ? 'failure' : 'normal'
         let setNote = setNoteOf(s)
         tagNow = setTagCell(s)
         if (cardio(s)) {
@@ -186,7 +201,32 @@ export function bodyCSV(S, { from = null, to = null } = {}) {
   return csvText(header, rows)
 }
 
-/** What each file would hold, for the line under its button: workouts and sets, weigh-ins and measurements. */
+export const ACTIVITY_COLUMNS = ['date', 'start_time', 'sport', 'title', 'duration_min', 'distance_km', 'avg_hr', 'max_hr', 'kcal', 'gear', 'note']
+
+/** Activities whose day falls inside [from, to], oldest first, by start within a day. */
+const activitiesIn = (S, from, to) => activitiesOf(S)
+  .filter(a => (!from || a.d >= from) && (!to || a.d <= to))
+  .sort((a, b) => (a.d === b.d ? (a.at || 0) - (b.at || 0) : a.d < b.d ? -1 : 1))
+
+/**
+ * Activities (runs, rides, a football match: lib/activities.js), one row per session, a third file
+ * beside the workouts and the body one. The sport by its English name, as exercises are; the
+ * distance always in kilometres, the way it is stored, whatever unit the profile shows (the
+ * header says so); heart rate in bpm, energy in kcal, the gear by name (a link to gear removed
+ * since names nothing). A session typed in without a time has a blank start.
+ */
+export function activityRows(S, { from = null, to = null } = {}) {
+  const gearName = new Map(gearOf(S).map(g => [g.id, g.name]))
+  return activitiesIn(S, from, to).map(a => [
+    a.d, a.at ? stamp(a.at) : '', SPORT_LABEL[a.sport] || SPORT_LABEL.other, a.title || '', n(a.min),
+    a.km ? n(a.km) : '', a.hr?.avg ? n(a.hr.avg) : '', a.hr?.max ? n(a.hr.max) : '', a.kcal ? n(a.kcal) : '',
+    gearName.get(gearIdOf(a.gear)) || '', a.note || '',
+  ])
+}
+
+export const activitiesCSV = (S, range) => csvText(ACTIVITY_COLUMNS, activityRows(S, range))
+
+/** What each file would hold, for the line under its button: workouts and sets, weigh-ins and measurements, activities. */
 export function csvCounts(S, range) {
   const from = range?.from, to = range?.to
   const inside = d => d && (!from || d >= from) && (!to || d <= to)
@@ -195,5 +235,6 @@ export function csvCounts(S, range) {
     sets: workoutRows(S, range).length,
     weighIns: (S.bodyweight || []).filter(b => inside(b?.d) && b.w > 0).reduce((sum, b) => sum + Math.max(1, readingsOf(b).length), 0),
     measurements: (S.measurements || []).filter(m => inside(m?.d)).length,
+    activities: activitiesIn(S, from, to).length,
   }
 }

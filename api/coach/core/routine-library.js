@@ -84,9 +84,17 @@ export function normalizeIndex(raw) {
   return { entries };
 }
 
+/* An entry that leaves `equipment` out: the catalogue equipment of its exercises, plus the
+   accessories they need, so a plan with pull-ups or dips is not taken for body weight only. */
 function equipmentOf(sessions) {
   const eq = new Set();
-  sessions.forEach(s => s.exercises.forEach(x => { const q = LIB_BY_ID.get(x.id)?.eq; if (q && q !== 'body weight') eq.add(q); }));
+  sessions.forEach(s => s.exercises.forEach(x => {
+    const e = LIB_BY_ID.get(x.id);
+    if (e?.eq && e.eq !== 'body weight') eq.add(e.eq);
+    // An adjustable bench is a bench in an index, as the routines site writes it
+    // (scripts/routines/lib.mjs equipmentWords).
+    for (const a of e?.acc || []) eq.add(a === 'adjustable bench' ? 'bench' : a);
+  }));
   return [...eq].sort();
 }
 

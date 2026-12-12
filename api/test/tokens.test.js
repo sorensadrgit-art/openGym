@@ -38,6 +38,20 @@ test('scopes are capped and a token that sees nothing is refused', () => {
   assert.throws(() => createToken(db, user(), { scopes: { workouts: 'view' } }), e => e.code === 'too-many');
 });
 
+// The upload address (inbox-routes.js, ADR 0017) is a token that sees nothing: it only drops
+// files into its own profile's inbox. Its kind is the one exception to "nothing granted", and it
+// grants nothing even if scopes are sent for it.
+test('an upload address token holds no scope; no other token may hold none', () => {
+  const db = {};
+  const { row } = createToken(db, user(), { name: 'Upload', scopes: { workouts: 'apply' }, days: 0, kind: 'inbox' });
+  assert.equal(row.kind, 'inbox');
+  assert.deepEqual(row.scopes, { workouts: 'off', plans: 'off', bodyweight: 'off', measurements: 'off', notes: 'off' });
+  assert.equal(listTokens(db, user())[0].kind, 'inbox');
+  assert.deepEqual(scopedState({ workouts: [1], unit: 'kg' }, row.scopes), {});
+  assert.throws(() => createToken({}, user(), { scopes: {}, kind: 'calendar' }), e => e.code === 'nothing-granted');
+  assert.throws(() => createToken({}, user(), { scopes: {}, kind: 'other' }), e => e.code === 'nothing-granted');
+});
+
 test('findToken: right token only, and every way a token ends', () => {
   const users = [user(), user({ id: 'u2', name: 'Bo' })];
   const db = {};
@@ -108,6 +122,24 @@ test('scopedState: a category reads its keys, settings ride along, the never lis
   for (const k of ['dayPhotos', 'avatar', 'coach', 'active']) assert.equal(k in all, false, k);
   assert.deepEqual(scopedState(S, {}), {}, 'a token that holds nothing reads nothing, settings included');
   assert.deepEqual(readCategories({ workouts: 'view', plans: 'apply', notes: 'off' }), ['workouts', 'plans']);
+});
+
+test('scopedState: shoes and kit (gear, R13) go with the workout history, never with a plans-only token', () => {
+  const S = { ...doc(), gear: { g1: { name: 'Pegasus', kind: 'shoes', _ts: 1 } } };
+  assert.equal('gear' in scopedState(S, { plans: 'apply', bodyweight: 'view' }), false);
+  assert.deepEqual(scopedState(S, { workouts: 'view' }).gear, S.gear);
+  assert.throws(() => mergeScoped(S, { gear: {} }, { plans: 'apply' }), e => e.code === 'scope');
+  assert.throws(() => mergeScoped(S, { gear: {} }, { workouts: 'view' }), e => e.code === 'scope');
+  const { next, touched } = mergeScoped(S, { gear: { ...S.gear, g2: { name: 'Bike', kind: 'bike', _ts: 2 } } }, { workouts: 'apply' });
+  assert.equal(next.gear.g2.name, 'Bike');
+  assert.deepEqual(touched, ['workouts']);
+});
+
+test('scopedState: the activity level (N16) is a body fact like height', () => {
+  const S = { ...doc(), activityLevel: 'moderate' };
+  assert.equal('activityLevel' in scopedState(S, { plans: 'view' }), false);
+  assert.equal(scopedState(S, { bodyweight: 'view' }).activityLevel, 'moderate');
+  assert.equal(scopedState(S, { measurements: 'view' }).activityLevel, 'moderate');
 });
 
 test('scopedState: own sounds never, body facts only with body weight or measurements (v1.4.5)', () => {

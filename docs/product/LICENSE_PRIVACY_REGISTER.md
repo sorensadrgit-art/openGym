@@ -10,7 +10,7 @@ This is a research/checklist starting point, **not a legal clearance**. Review t
 | Motion | React interface animation | MIT; test version compatibility and bundle impact |
 | Apache ECharts | Charts | Apache 2.0; no patient claims; accessibility fallback |
 | Open Food Facts | Food product data | Code AGPL, database ODbL, contents DbCL, images CC-BY-SA; honor API access and user-agent policies; never infer image rights from API results |
-| sports-lib | FIT/TCX/GPX parser | AGPL library; handle attribution, app AGPL compatibility, and untrusted file parsing |
+| sports-lib, fit-file-parser | FIT/TCX/GPX parsers | Out of the app since N23 (hand-written readers replace them); kept as dev dependencies for parity tests and the FIT exercise-name generator only, never bundled |
 | NutriTrace | Optional diary sidecar | AGPL; API permission & host controls; evaluate maintenance/backup and client sync semantics |
 | Mealie | Optional recipe sidecar | AGPL; API scopes and user ownership; recipe photographs and imported third-party content may have separate rights |
 | Liftosaur | Advanced progression engine inspiration/adapter | AGPL; no assumed drop-in SDK; Liftoscript execution needs sandbox/evaluator review |

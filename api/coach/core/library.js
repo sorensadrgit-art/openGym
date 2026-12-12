@@ -5,7 +5,7 @@
  * It is an ES module rather than JSON on purpose: bare node needs createRequire for JSON, Vite
  * needs an import attribute, and this file has to load under both without either knowing.
  */
-import { EXERCISES, TIER_STARTS } from './library-data.js';
+import { EXERCISES, TIER_STARTS, ACCESSORIES as ACCESSORY_LIST } from './library-data.js';
 
 export const LIBRARY = EXERCISES;
 export const LIB_BY_ID = new Map(LIBRARY.map(e => [e.id, e]));
@@ -39,13 +39,43 @@ export const libraryName = id => LIB_BY_ID.get(id)?.n || null;
 /* Whether the person's equipment covers a catalogue exercise. Body weight is never gated, the
    same rule the app's own equipment profiles follow (frontend lib/equipment.js), and an id the
    catalogue does not hold (one of their own exercises) is theirs to judge, not ours. No
-   equipment stated means the whole catalogue. */
+   equipment stated means the whole catalogue.
+   `accessories` is the kit the equipment value never names (a bench, a pull-up bar, dip bars),
+   as gymAccessories reads it off the app's profile: with a list, an exercise that needs one it
+   lacks is out, whatever the equipment says (a chin-up is body weight and still needs the bar).
+   Without one (null, no profile filtering) nothing is gated on it: the Coach's own equipment
+   answer has no accessory chips, so it cannot say "no bar". */
 const ALWAYS_AVAILABLE = 'body weight';
-export function equipmentAllows(equipment, id) {
+export function equipmentAllows(equipment, id, accessories = null) {
+  const e = LIB_BY_ID.get(id);
+  if (Array.isArray(accessories) && e?.acc && !e.acc.every(a => accessories.includes(a))) return false;
   const wanted = (equipment || []).map(x => String(x).toLowerCase());
   if (!wanted.length) return true;
-  const eq = (LIB_BY_ID.get(id)?.eq || '').toLowerCase();
+  const eq = (e?.eq || '').toLowerCase();
   return !eq || eq === ALWAYS_AVAILABLE || wanted.includes(eq);
+}
+
+/* The accessories the app's equipment profile has, while the app filters by it; null otherwise.
+   A copy of frontend lib/equipment.js profileEquipment's migration for profiles saved before an
+   accessory existed (ACC_V): all of them before version 1, the adjustable bench with a bench
+   before 3, the dip bars with a bar or gym kit before 4. frontend/src/lib/
+   coach-accessories-parity.test.js holds the two together: change them together. */
+export const ACCESSORIES = ACCESSORY_LIST;
+const ACC_V = 4;
+const DIP_KIT = ['pull-up bar', 'barbell', 'cable', 'leverage machine', 'smith machine'];
+export function gymAccessories(S) {
+  if (!S?.equipFilterOn || !Array.isArray(S.equipProfiles)) return null;
+  const prof = S.equipProfiles.find(p => p && p.id === S.activeEquipId);
+  if (!prof) return null;
+  const have = Array.isArray(prof.equipment) ? prof.equipment.filter(k => typeof k === 'string') : [];
+  const v = prof.accV || 0;
+  const add = [];
+  if (prof.accV !== ACC_V) {
+    if (v < 1) add.push(...ACCESSORIES);
+    if (v < 3 && (have.includes('bench') || add.includes('bench'))) add.push('adjustable bench');
+    if (v < 4 && DIP_KIT.some(k => have.includes(k))) add.push('dip bars');
+  }
+  return [...new Set([...have, ...add])].filter(a => ACCESSORIES.includes(a));
 }
 
 /* The machines the gym has (#923, frontend lib/machine-kinds.js): an equipment profile may list
@@ -81,7 +111,7 @@ export function benchNeedOf(id) {
   if (!e || !e.n || SELF_CONTAINED.has(e.eq)) return null;
   const n = String(e.n).toLowerCase();
   if (/\bincline\b|\bdecline\b/.test(n) && !NO_TILT_BENCH.test(n)) return 'adjustable';
-  return /\bbench\b/.test(n) ? 'flat' : null;
+  return /\bbench(es)?\b/.test(n) ? 'flat' : null;
 }
 export function benchKind(S) {
   const prof = S?.equipFilterOn && Array.isArray(S.equipProfiles) ? S.equipProfiles.find(p => p && p.id === S.activeEquipId) : null;
@@ -232,7 +262,8 @@ export function librarySlice(S, equipment, { keep = [], max = MAX_LIBRARY, focus
   const noDumbbells = ownsNoDumbbells(S);
   const machines = gymMachines(S);
   const bench = benchKind(S);
-  const filtered = (wanted.length ? LIBRARY.filter(e => equipmentAllows(wanted, e.id)) : LIBRARY)
+  const accessories = gymAccessories(S);
+  const filtered = (wanted.length || accessories ? LIBRARY.filter(e => equipmentAllows(wanted, e.id, accessories)) : LIBRARY)
     .filter(e => (!noDumbbells || !isDumbbellLift(e.id)) && machineAllows(machines, e.id) && benchAllows(bench, e.id));
   const equipped = equipmentFree ? filtered.filter(e => needsNoEquipment(e.id)) : filtered.length ? filtered : LIBRARY;
   // Same reasoning as the equipment fallback: a filter that removed everything is not a filter
@@ -292,7 +323,8 @@ export function swapSlice(S, equipment, exId, { keep = [], max = 36 } = {}) {
   const noDumbbells = ownsNoDumbbells(S);
   const machines = gymMachines(S);
   const bench = benchKind(S);
-  const fits = e => equipmentAllows(wanted, e.id) && !(noDumbbells && isDumbbellLift(e.id)) && machineAllows(machines, e.id) && benchAllows(bench, e.id) && !isStretch(e) && e.id !== exId;
+  const accessories = gymAccessories(S);
+  const fits = e => equipmentAllows(wanted, e.id, accessories) && !(noDumbbells && isDumbbellLift(e.id)) && machineAllows(machines, e.id) && benchAllows(bench, e.id) && !isStretch(e) && e.id !== exId;
   const out = [];
   const taken = new Set();
   const add = e => { if (e && !taken.has(e.id) && out.length < max) { taken.add(e.id); out.push(e); } };

@@ -36,7 +36,7 @@
  *     is the exception: the edit may have taken away the set the kept weight came from, so it
  *     is the best of the merged history and of the editing copy's own, and the other copy's
  *     can no longer bring a corrected typo back. exNotes, barWeights: key union
- *   - balanceOverrides, loadKind, plates, dbLoad, dumbbells, stackWeights, exUnit, dayNotes, dayPhotos, foodLog: key union; of a key both
+ *   - balanceOverrides, loadKind, plates, dbLoad, dumbbells, stackWeights, stacks, exUnit, dayNotes, dayPhotos, foodLog, exGoals, vitals, periodGoals, exStatsOff, gear: key union; of a key both
  *     have, the entry set last by its own `_ts`, a clear included (mergeStampedMap), the newer
  *     copy's on a tie. For plates and dumbbells the key is the unit, so the inventory of one unit
  *     is kept whole, as last edited; for dayNotes the key is the date, so each day's note is its own
@@ -77,12 +77,12 @@
  */
 import { beatsWeight } from './exercises.js'
 import { bestWeightForEntry } from './history.js'
-import { convertStateUnit, convertBodyWeight } from './units.js'
+import { convertStateUnit } from './units.js'
 import { sanitizeAccent } from './accent.js'
 import { readDayNote as readNote } from './day-notes.js'
 import { mergeAdvent } from './advent.js'
 import { mergeChallenges } from './challenges.js'
-import { mergeDay, dailyModeOf, settleAll } from './weigh-ins.js'
+import { mergeDay, dailyModeOf, settleAll, readingsOf, settleDay, absorbLegacyEdit, putReading } from './weigh-ins.js'
 import { applyExerciseMerges } from './exercise-merge.js'
 
 const clone = o => JSON.parse(JSON.stringify(o))
@@ -93,8 +93,12 @@ const list = v => (Array.isArray(v) ? v : [])
 // foodLog is the food diary (lib/nutrition-diary.js), one entry per food eaten.
 // recoverySessions is a sauna or an ice bath (lib/recovery-sessions.js), one entry per session;
 // gymNotes a note pinned at one gym, journalFolders a saved journal filter (lib/journal.js),
-// activities a run or a football match (lib/activities.js), one entry per session.
-export const STAMPED_MAPS = ['balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'stackWeights', 'exUnit', 'dayNotes', 'dayPhotos', 'exMerged', 'exGym', 'sessionTargets', 'exMedia', 'recoverySessions', 'gymNotes', 'journalFolders', 'dayForm', 'activities', 'foodLog']
+// activities a run or a football match (lib/activities.js), one entry per session; vitals one day
+// of a watch's resting heart rate, HRV, sleep and steps (lib/health-records.js); stacks one named
+// weight stack shared by several exercises (lib/dumbbells.js, N22); periodGoals one goal of your own
+// for a month or a year (lib/period-goals.js, R3); exStatsOff an exercise left out of statistics
+// and records (lib/stats-exclude.js, R10); gear one pair of shoes or piece of kit (lib/gear.js, R13).
+export const STAMPED_MAPS = ['balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'stackWeights', 'stacks', 'exUnit', 'dayNotes', 'dayPhotos', 'exMerged', 'exGym', 'sessionTargets', 'exMedia', 'recoverySessions', 'gymNotes', 'journalFolders', 'dayForm', 'activities', 'foodLog', 'exGoals', 'vitals', 'periodGoals', 'exStatsOff', 'gear']
 
 /** The copy with the later `_ts`; on a tie the first argument (callers pass local first). */
 export const newerOf = (a, b) => ((b?._ts || 0) > (a?._ts || 0) ? b : a)
@@ -627,6 +631,81 @@ const capStamps = m => {
   return m
 }
 
+// A reading removed with its whole day, in `deleted.bodyweight`: `day#id`, which no day is ever
+// named. The day's own stamp turns into an add-back when the day is logged again; this one stays,
+// until the reading itself comes back (docs/dev/WEIGH_IN_ADOPTION.md).
+const readingKey = (d, id) => `${d}#${id}`
+const pos = v => Math.max(0, Number(v) || 0)
+
+/**
+ * `days` without the readings `deleted` says went with their day and were not edited since.
+ * The record stays in `deleted` alone, where Undo and a restored backup can reverse it. Returns
+ * new days; a day left without a reading is dropped.
+ */
+export function dropRemovedReadings(days, deleted, mode = 'first') {
+  const m = deleted?.bodyweight
+  if (!isMap(m)) return list(days)
+  const removed = (d, r) => { const at = pos(m[readingKey(d, r?.id)]); return at > 0 && at >= (Number(r?.t) || 0) }
+  return list(days).map(e => {
+    if (!isMap(e) || !Array.isArray(e.ins) || !e.ins.some(r => removed(e.d, r))) return e
+    // An edit by an older app is taken in first: the day's mirror may name a reading that goes,
+    // and must not be read as such an edit once it is gone.
+    const day = absorbLegacyEdit(clone(e), mode)
+    day.ins = day.ins.filter(r => !removed(day.d, r))
+    return settleDay(day, mode, { absorb: false })
+  }).filter(e => e != null)
+}
+
+/**
+ * A guest copy's weigh-ins taken into an account at sign-in, by the rules in
+ * docs/dev/WEIGH_IN_ADOPTION.md: reading by reading, never day against day. `guest` is in the
+ * account's unit already. Returns the account's days with what was added, the dates that
+ * changed (what the sign-in question counts), and the add-back stamps for dates the account had
+ * removed whole and that came back.
+ */
+export function adoptWeighIns(account, guest) {
+  const mode = dailyModeOf(account)
+  const S = { bwDaily: account?.bwDaily, bodyweight: clone(list(account?.bodyweight).filter(e => e && e.d != null)) }
+  const del = isMap(account?.deleted?.bodyweight) ? account.deleted.bodyweight : {}
+  const recorded = new Set(Object.keys(del).filter(k => k.includes('#')).map(k => k.slice(0, k.indexOf('#'))))
+  const had = new Set(S.bodyweight.map(e => e.d))
+  const changed = new Set()
+  for (const e0 of list(guest?.bodyweight)) {
+    if (!isMap(e0) || e0.d == null) continue
+    const d = e0.d
+    const dayAt = pos(del[d])
+    const i = S.bodyweight.findIndex(b => b.d === d)
+    const mine = i >= 0 ? S.bodyweight[i] : null
+    // Two days from before readings existed: the rule they always had (mergeDay), and a change
+    // only when the weight is another.
+    if (!Array.isArray(e0.ins) && !(mine && Array.isArray(mine.ins))) {
+      if (!mine) {
+        if (dayAt > 0 && dayAt >= (Number(e0.t) || 0)) continue
+        if (!(Number(e0.w) > 0)) continue
+        S.bodyweight.push(clone(e0)); changed.add(d)
+      } else if (mergeDay(mine, e0, mode) === e0) {
+        if (Number(e0.w) !== Number(mine.w)) changed.add(d)
+        S.bodyweight[i] = clone(e0)
+      }
+      continue
+    }
+    // A date the account removed whole before per-reading records existed: the guest day comes
+    // in only if it was touched after that.
+    if (!mine && dayAt > 0 && !recorded.has(d) && dayAt >= (Number(e0.t) || 0)) continue
+    const e = absorbLegacyEdit(clone(e0), dailyModeOf(guest))
+    for (const r of readingsOf(e)) {
+      const cur = S.bodyweight.find(b => b.d === d)
+      const gone = Math.max(pos(cur?.gone?.[r.id]), pos(del[readingKey(d, r.id)]))
+      if (gone > 0 && gone >= (Number(r.t) || 0)) continue
+      if (putReading(S, d, r, mode)) changed.add(d)
+    }
+  }
+  S.bodyweight.sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0))
+  const back = {}
+  for (const d of changed) if (!had.has(d) && pos(del[d]) > 0) back[d] = -(pos(del[d]) + 1)
+  return { bodyweight: S.bodyweight, changed, back }
+}
+
 /**
  * Records in `next.deleted` every entry `prev` had and `next` no longer has, at `now`, and marks
  * as added back (`-now`) any entry `next` brought in again whose removal was on record (and any
@@ -648,7 +727,17 @@ export function stampDeletions(prev, next, now = Date.now()) {
       const k = String(key(x))
       // Never stamped before the entry's own time: a removal is always after what it removed,
       // whatever this device's clock says (stampChange).
-      if (!have.has(k)) { m[k] = Math.max(now, time(x) + 1); changed = true }
+      if (!have.has(k)) {
+        m[k] = Math.max(now, time(x) + 1); changed = true
+        // The readings went with their day, and so did the ones removed from it before.
+        if (f === 'bodyweight' && Array.isArray(x.ins)) {
+          for (const r of readingsOf(x)) m[readingKey(k, r.id)] = m[k]
+          for (const [id, at] of Object.entries(isMap(x.gone) ? x.gone : {})) {
+            const rk = readingKey(k, id)
+            if (pos(at) > 0 && !(Math.abs(Number(m[rk]) || 0) >= pos(at))) m[rk] = pos(at)
+          }
+        }
+      }
     }
     // Added back: only a key this change brought in, not every key the copy merely still holds.
     // A copy keeps an entry whose removal it has on record when that entry was edited after the
@@ -660,6 +749,19 @@ export function stampDeletions(prev, next, now = Date.now()) {
     for (const k of have) {
       if (had.has(k)) continue
       if (k in m ? m[k] > 0 : f === 'favEx') { m[k] = -now; changed = true }
+    }
+    // A reading back on its date (Undo, logged again under its id, imported again), whether the
+    // day is new or was there: its own record is reversed too.
+    if (f === 'bodyweight' && Object.keys(m).some(k => k.includes('#'))) {
+      const was = new Map(before.filter(x => x != null).map(x => [String(key(x)), new Set(readingsOf(x).map(r => r.id))]))
+      for (const x of after) {
+        if (x == null || !Array.isArray(x.ins)) continue
+        const k = String(key(x)), old = was.get(k)
+        for (const r of readingsOf(x)) {
+          const rk = readingKey(k, r.id)
+          if (m[rk] > 0 && !(old && old.has(r.id))) { m[rk] = -now; changed = true }
+        }
+      }
     }
     if (changed) { del[f] = capStamps(m); touched = true }
   }
@@ -887,7 +989,7 @@ const OWN_MERGE = new Set([
   ...OPTIONAL_COLLECTIONS,
   '_ts', '_rev', '_wid', '_wids', '_unstamped', '_prior', 'active', 'unit', 'unitSet', 'resetAt', 'resetIds', 'deleted', 'edited', 'undone', 'routineOrder',
   'workouts', 'routines', 'customEx', 'equipProfiles', 'gymCards', 'bodyweight', 'measurements', 'favEx',
-  'exWeights', 'balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'stackWeights', 'exUnit', 'dayNotes', 'dayPhotos', 'exMerged', 'exGym', 'sessionTargets', 'exMedia', 'recoverySessions', 'gymNotes', 'journalFolders', 'dayForm', 'activities', 'foodLog',
+  'exWeights', 'balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'stackWeights', 'stacks', 'exUnit', 'dayNotes', 'dayPhotos', 'exMerged', 'exGym', 'sessionTargets', 'exMedia', 'recoverySessions', 'gymNotes', 'journalFolders', 'dayForm', 'activities', 'foodLog', 'exGoals', 'vitals', 'periodGoals', 'exStatsOff', 'gear',
 ])
 // Stamped per key instead of whole: one day of the plan, one exercise's note or bar, one programme
 // (lib/programmes.js; the running one, `programme`, is a plain setting).
@@ -995,7 +1097,7 @@ function applyEdits(out, n, o) {
 // `prefer` names the side whose settings, plan and per-exercise config win regardless of `_ts`:
 // on sign-in the server's profile is the truth and the device only contributes the entries it
 // logged while signed out. Without it the newer copy decides, as for a conflict between devices.
-export function mergeStates(a0, b0, { prefer } = {}) {
+export function mergeStates(a0, b0, { prefer, adopt = false } = {}) {
   if (!a0) return b0 ? clone(b0) : b0
   if (!b0) return clone(a0)
   let a = a0, b = b0
@@ -1099,7 +1201,11 @@ export function mergeStates(a0, b0, { prefer } = {}) {
       })
     }
   }
-  out.bodyweight = mergeBodyweight(n.bodyweight, o.bodyweight, dailyModeOf(out)).map(clone)
+  // `adopt`: the other copy is a guest's, taken into the account at sign-in, reading by reading
+  // (adoptWeighIns). Not with `prefer` alone, which a backup merged into the profile uses too:
+  // there both copies are the account's, and both copies' removals hold.
+  const adopted = prefer && adopt ? adoptWeighIns(n, o) : null
+  out.bodyweight = adopted ? adopted.bodyweight : mergeBodyweight(n.bodyweight, o.bodyweight, dailyModeOf(out)).map(clone)
   // A day's body measurements are one check-in, kept and merged the way a weigh-in is.
   if (list(n.measurements).length || list(o.measurements).length) out.measurements = mergeBodyweight(n.measurements, o.measurements).map(clone)
   if (list(n.favEx).length || list(o.favEx).length) out.favEx = [...new Set([...list(n.favEx), ...list(o.favEx)])]
@@ -1109,7 +1215,11 @@ export function mergeStates(a0, b0, { prefer } = {}) {
   // With `prefer` only the preferred side's removals count: a guest's are about the guest's own
   // entries, and keyed by day (weigh-ins) or exercise (favourites) they also named the account's
   // weigh-in of that day and its favourite, which the guest never had.
-  const deleted = prefer ? mergeDeletions(prefer === 'a' ? a.deleted : b.deleted, null) : mergeDeletions(a.deleted, b.deleted)
+  let deleted = prefer ? mergeDeletions(prefer === 'a' ? a.deleted : b.deleted, null) : mergeDeletions(a.deleted, b.deleted)
+  if (adopted && Object.keys(adopted.back).length) {
+    deleted = { ...(deleted || {}), bodyweight: { ...(deleted?.bodyweight || {}), ...adopted.back } }
+  }
+  if (!adopted) out.bodyweight = dropRemovedReadings(out.bodyweight, deleted, dailyModeOf(out))
   for (const w of applyDeletions(out, deleted)) {
     const k = String(workoutKey(w))
     const by = [n, o].filter(S => Number(S.deleted?.workouts?.[k]) > 0).map(S => S.exWeights)
@@ -1225,6 +1335,11 @@ export function stampRestore(next, others = [], now = Date.now()) {
       if (x == null) continue
       const k = String(key(x))
       if (Number(m[k]) > 0) m[k] = -now
+      // And each reading the backup holds that went with its day (stampDeletions).
+      if (f === 'bodyweight') for (const r of readingsOf(x)) {
+        const rk = readingKey(k, r.id)
+        if (Number(m[rk]) > 0) m[rk] = -now
+      }
     }
   }
   for (const key of OPTIONAL_COLLECTIONS) {
@@ -1442,17 +1557,25 @@ export function stampEntries(prev = [], next = [], now = Date.now()) { return st
 // made on the phone on a day the profile already had one was dropped without the question ever
 // being asked. Weights are compared in the server's unit.
 export function localExtras(local, server) {
+  // An entry the profile removed after it was last edited is not this device's to add: "Add them"
+  // merges, and the merge drops it again (applyDeletions). Counted, it was offered as "logged
+  // while signed out" (a workout deleted on another device, then a sign-out and sign-in here) and
+  // sync waited on a question whose yes added nothing.
+  const removed = (f, x) => {
+    const m = server?.deleted?.[f]
+    const at = isMap(m) ? Number(m[String(DEL_LISTS[f](x))]) || 0 : 0
+    return at > 0 && at >= (DEL_TIME[f] || (() => 0))(x)
+  }
   const have = new Set(list(server?.workouts).map(workoutKey))
-  const days = new Map(list(server?.bodyweight).filter(e => e && e.d != null).map(e => [e.d, e]))
   const ex = new Set(list(server?.customEx).map(e => e?.id))
   const from = unitOf(local), to = unitOf(server)
-  const differs = (mine, theirs) =>
-    (Number(mine.t) || 0) > (Number(theirs.t) || 0) && Number(convertBodyWeight(mine.w, from, to)) !== Number(theirs.w)
+  // Weigh-ins: the dates adding would change, from the function that does the adding.
+  const weighIns = adoptWeighIns(server, inUnitOf({ unit: from, bwDaily: local?.bwDaily, bodyweight: list(local?.bodyweight) }, server || { unit: to })).changed.size
   // Routines, and the rest of what a device sets up (plan days, exercise notes, gym cards,
   // equipment profiles), count too: a guest who only built a plan was never asked, and signing in
   // dropped it. Present only when there are any.
   const ids = f => new Set(list(server?.[f]).map(x => x?.id))
-  const routines = list(local?.routines).filter(r => r && r.id != null && !ids('routines').has(r.id)).length
+  const routines = list(local?.routines).filter(r => r && r.id != null && !ids('routines').has(r.id) && !removed('routines', r)).length
   // Adoption offers visible guest foods only; retained deletion evidence is still profile data.
   const nutritionEntries = visibleOptionalEntries(local, 'nutritionEntries').filter(e => !ids('nutritionEntries').has(e.id)).length
   const serverWaterIds = ids('hydrationEntries')
@@ -1465,9 +1588,9 @@ export function localExtras(local, server) {
     Object.entries(isMap(local?.dayNotes) ? local.dayNotes : {}).filter(([k, v]) => readNote(v) && !readNote(server?.dayNotes?.[k])).length +
     keysNew('week') + keysNew('dayPlan') + keysNew('exNotes') + keysNew('exAliases') + keysNew('exShownName') + keysNew('programmes')
   return {
-    workouts: list(local?.workouts).filter(w => !have.has(workoutKey(w))).length,
-    bodyweight: list(local?.bodyweight).filter(e => e && e.d != null && (!days.has(e.d) || differs(e, days.get(e.d)))).length,
-    customEx: list(local?.customEx).filter(e => e && !ex.has(e.id)).length,
+    workouts: list(local?.workouts).filter(w => !have.has(workoutKey(w)) && !removed('workouts', w)).length,
+    bodyweight: weighIns,
+    customEx: list(local?.customEx).filter(e => e && !ex.has(e.id) && !removed('customEx', e)).length,
     ...(routines ? { routines } : {}),
     ...(nutritionEntries ? { nutritionEntries } : {}),
     ...(hydrationEntries ? { hydrationEntries } : {}),

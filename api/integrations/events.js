@@ -4,7 +4,8 @@
  * place events come from, whichever device logged them.
  *
  *   workout.finished  a workout id the old document did not have
- *   workout.pr        the same workout, when it set records (w.prs, the app's own judgement)
+ *   workout.pr        the same workout, when it set records (w.prs, the app's own judgement), not
+ *                     counting an exercise left out of statistics and records (R10)
  *   weighin.logged    a body-weight entry the old document did not have, or whose weight changed
  *
  * Only what is recent counts (RECENT_MS, by the entry's own time): a backup restored over the
@@ -12,6 +13,7 @@
  * app brings in hundreds of "new" workouts that are not news. The hub also skips anything older
  * than the connection itself. Pure, so the tests can feed it documents. */
 import { libraryName } from '../coach/core/library.js';
+import { isStatsExcluded } from '../coach/core/context.js';
 
 export const EVENTS = ['workout.finished', 'workout.pr', 'weighin.logged'];
 export const RECENT_MS = 7 * 86400_000;
@@ -21,6 +23,9 @@ export const PAYLOAD_VERSION = 1;
 const list = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && !Array.isArray(x)) : []);
 const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : null);
+// The records a workout saved (w.prs), without an exercise the profile leaves out of statistics and
+// records (R10, frontend lib/stats-exclude.js): no record event or line for one of those.
+const recordsOf = (w, doc) => (Array.isArray(w.prs) ? w.prs : []).filter(id => !isStatsExcluded(doc, id));
 const dayMs = d => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d) ? Date.parse(d.slice(0, 10) + 'T12:00:00Z') : NaN);
 
 /** When a workout happened, as best the document says: its end, its start, or its day. */
@@ -38,7 +43,7 @@ export function detectEvents(prev, next, { now = Date.now() } = {}) {
     const at = workoutTime(w);
     if (!at || now - at > RECENT_MS || at - now > 86400_000) continue;
     out.push({ type: 'workout.finished', entity: String(w.id).slice(0, 80), at, data: w });
-    if (Array.isArray(w.prs) && w.prs.length) out.push({ type: 'workout.pr', entity: String(w.id).slice(0, 80), at, data: w });
+    if (recordsOf(w, next).length) out.push({ type: 'workout.pr', entity: String(w.id).slice(0, 80), at, data: w });
   }
   const old = new Map(list(prev?.bodyweight).map(b => [String(b.d), num(b.w)]));
   for (const b of list(next?.bodyweight)) {
@@ -110,7 +115,7 @@ export function workoutPayload(w, doc) {
     bodyweight: num(w.bw),
     totals: { exercises: exercises.length, sets, reps, volume: Math.round(volume * 10) / 10 },
     exercises,
-    records: (Array.isArray(w.prs) ? w.prs : []).slice(0, MAX_EXERCISES).map(id => ({ id: String(id).slice(0, 40), name: exerciseName(id, doc) })),
+    records: recordsOf(w, doc).slice(0, MAX_EXERCISES).map(id => ({ id: String(id).slice(0, 40), name: exerciseName(id, doc) })),
     ...(text(w.note, NOTE_MAX) ? { note: text(w.note, NOTE_MAX) } : {}),
   };
 }

@@ -1,5 +1,5 @@
 import { isAssisted } from './exercises.js'
-import { isSideSet } from './workout-model.js'
+import { isSideSet, isRecoveryBlockEntry } from './workout-model.js'
 import { entriesForExercise, metricRowsForEntry, workoutAt } from './history.js'
 import { currentDbLoad, entryDbLoad, workoutAs } from './dumbbells.js'
 // Estimated one-rep max (issue #18, extended issue #155).
@@ -54,6 +54,21 @@ const RIR_PCT = [
   100, 95.5, 92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9,
   71.7, 69.5, 67.5, 65.5, 63.6,
 ]
+
+/**
+ * The same table read the other way (N1): the share of the 1RM, in percent, that `reps` at a target
+ * `rpe` comes to. Reps plus reps in reserve (10 − RPE) is how many the weight allows to failure; a
+ * half point sits halfway between its two whole neighbours. Null outside 1 to 15 reps to failure,
+ * or for an RPE outside 1 to 10.
+ */
+export function rpePct(reps, rpe) {
+  const r = Number(reps), p = Number(rpe)
+  if (rpe == null || !Number.isFinite(r) || !Number.isFinite(p) || r < 1 || p < 1 || p > 10) return null
+  const toFail = r + 10 - p
+  if (toFail < 1 || toFail > RIR_PCT.length) return null
+  const lo = Math.floor(toFail), hi = Math.ceil(toFail)
+  return lo === hi ? RIR_PCT[lo - 1] : RIR_PCT[lo - 1] + (RIR_PCT[hi - 1] - RIR_PCT[lo - 1]) * (toFail - lo)
+}
 
 function rirEstimate(w, effectiveReps) {
   const idx = Math.min(Math.max(Math.round(effectiveReps) - 1, 0), RIR_PCT.length - 1)
@@ -141,6 +156,8 @@ export function bestSetOf(entry, formula = DEFAULT_FORMULA) {
   // so Epley on it would rise as you got weaker and call that a record (issue #232). These
   // exercises stay out of the estimate, the curve and the strength list entirely.
   if (entry?.target?.assisted === true || isAssisted(entry) || isAssisted(entry?.id)) return null
+  // A mobility or cool-down block (N19) is prep and recovery: no estimate, as a warm-up gives none.
+  if (isRecoveryBlockEntry(entry)) return null
   let best = null
   metricRowsForEntry(entry, 'reps').forEach(s => {
     const sets = isSideSet(s)

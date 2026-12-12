@@ -201,3 +201,21 @@ test('an unreadable nutrition export still gets the file error before confirmati
   await vi.waitFor(() => expect(host.textContent).toContain('Could not read this OpenNutriTracker export.'))
   expect(host.textContent).not.toContain('Try a smaller export.')
 })
+
+test("the person's own targets sit beside the day's totals, plainly, and only once set (R8, D20)", async () => {
+  const oats = createEntry({ label: 'Oats', day: localDay(), meal: 'breakfast', energyKcal: 1640, proteinG: 60 })
+  useStore.setState({ S: { ...useStore.getState().S, nutritionEntries: [oats] } })
+  await render(<Nutrition />)
+  const values = () => [...host.querySelectorAll('.nutrition-summary .metric-v')].map(el => el.textContent)
+  expect(values().slice(0, 2)).toEqual(['1,640', '60'])
+  expect(values().some(v => v.includes('/'))).toBe(false)
+  await input('foodTarget-energyKcal', '2200')
+  await input('foodTarget-proteinG', '150')
+  await click('Save targets')
+  expect(values().slice(0, 2)).toEqual(['1,640 / 2,200', '60 / 150'])
+  expect(values().slice(2).some(v => v.includes('/'))).toBe(false)
+  // No verdict and no colour: nothing styled, no up/down delta, no percent.
+  const summary = host.querySelector('.nutrition-summary')
+  expect(summary.querySelector('[style], .metric-d, .up, .down')).toBeNull()
+  expect(summary.textContent).not.toContain('%')
+})

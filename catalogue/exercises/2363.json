@@ -9,6 +9,9 @@
     "front delts"
   ],
   "category": "calisthenics",
+  "needs": [
+    "dip bars"
+  ],
   "description": "A wide-grip dip on high parallel bars, leaning forward. Targets the chest and shoulders.",
   "instructions": [
     "Position yourself on the parallel bars with your arms fully extended and your body suspended in the air.",

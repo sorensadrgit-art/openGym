@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
-import { exerciseHistory, HISTORY_SESSIONS, bestSetFor } from './exercise-history.js'
+import { exerciseHistory, HISTORY_SESSIONS, bestSetFor, bestSetIn } from './exercise-history.js'
 import { EXDB } from './exercises-data.js'
 import { estimate1RM, e1rmSeries } from './onerm.js'
-import { lastEntryFor } from './history.js'
+import { lastEntryFor, setLabel } from './history.js'
 import { nextPrescription } from './progression.js'
 
 const DAY = 86400000
@@ -17,6 +17,46 @@ const work = (w, r, done = true) => ({ w, r, done })
 const warm = (w, r) => ({ w, r, done: true, phase: 'warmup' })
 
 describe('exerciseHistory', () => {
+  it('takes the history mode from main work when the latest session has the exercise only in a block', () => {
+    const S = { workouts: [
+      { id: 'w0', d: iso(0), start: T0, entries: [{ id: 'bench', target: { mode: 'reps' }, sets: [work(80, 8)] }] },
+      { id: 'w1', d: iso(1), start: T0 + DAY, entries: [{ id: 'bench', block: 'cooldown', target: { mode: 'time', block: 'cooldown' }, sets: [{ sec: 30, done: true }] }] },
+    ] }
+    const h = exerciseHistory(S, 'bench')
+    expect(h.mode).toBe('reps')
+    expect(h.best).toBe(80)
+    expect(h.points.map(p => p.y)).toEqual([80])
+    // The cool-down session is still listed.
+    expect(h.sessions.length).toBe(2)
+  })
+
+  it('keeps the main work mode when a later cool-down block logs the exercise in another mode', () => {
+    const S = { workouts: [{ id: 'w0', d: iso(0), start: T0, entries: [
+      { id: 'bench', target: { mode: 'reps' }, sets: [work(80, 8)] },
+      { id: 'bench', block: 'cooldown', target: { mode: 'time', block: 'cooldown' }, sets: [{ sec: 30, done: true }] },
+    ] }] }
+    const h = exerciseHistory(S, 'bench')
+    expect(h.mode).toBe('reps')
+    expect(h.best).toBe(80)
+    expect(h.points.map(p => p.y)).toEqual([80])
+    expect(h.sessions[0].volume).toBe(640)
+  })
+
+  it('reads only the main work when a session has the exercise in main work and a recovery block too', () => {
+    // N19: the same lift done heavy as main work and light in a cool-down. The cool-down sets are
+    // no best, no point on the curve and no volume, even sharing the session with main work.
+    const S = { workouts: [{ id: 'w0', d: iso(0), start: T0, entries: [
+      { id: 'bench', target: { mode: 'reps' }, sets: [work(60, 5)] },
+      { id: 'bench', block: 'cooldown', target: { mode: 'reps', block: 'cooldown' }, sets: [work(100, 1), work(20, 30)] },
+    ] }] }
+    const h = exerciseHistory(S, 'bench')
+    expect(h.best).toBe(60)
+    expect(h.points.map(p => p.y)).toEqual([60])
+    expect(h.sessions[0].sets).toEqual([work(60, 5)])
+    expect(h.sessions[0].volume).toBe(300)
+    expect(h.sessions[0].block).toBeUndefined()
+  })
+
   it('puts Best and PR on the least help on an assistance machine', () => {
     const id = EXDB.find(e => e.eq === 'leverage machine' && /assist/i.test(e.n)).id
     const S = { workouts: [60, 50, 40].map((w, i) => ({ id: 'a' + i, d: iso(i), start: T0 + i * DAY,
@@ -235,5 +275,59 @@ describe('bestSetFor', () => {
     expect(bestSetFor(S, id, 'reps').set).toMatchObject({ w: 20, r: 8 })
     expect(bestSetFor({ workouts: [] }, 'bench', 'reps')).toBeNull()
     expect(bestSetFor({}, 'bench')).toBeNull()
+  })
+})
+
+// R6: a folded exercise card says "4 sets · 100×5", the best set done today. The same "best" the
+// Best set line holds today's rows against (bestSetFor), read over one entry instead of the log.
+describe('bestSetIn', () => {
+  const entry = (sets, target = { mode: 'reps' }, extra = {}) => ({ id: 'bench', target, sets, ...extra })
+
+  it('is the heaviest done work set, the most reps of equally heavy ones, the first one reached', () => {
+    const sets = [warm(120, 1), work(100, 5), work(100, 6), work(110, 3, false), work(90, 12), work(100, 6)]
+    expect(bestSetIn(entry(sets))).toBe(sets[2])
+  })
+
+  it('leaves out a missed attempt, whatever it weighed, and a back-off set loses to the top set', () => {
+    expect(bestSetIn(entry([work(100, 5), work(120, 0), work(80, 10)]))).toEqual(work(100, 5))
+    expect(bestSetIn(entry([work(120, 0)]))).toBeNull()
+  })
+
+  it('gives nothing when nothing is done yet, or only warm-ups are', () => {
+    expect(bestSetIn(entry([work(100, 5, false)]))).toBeNull()
+    expect(bestSetIn(entry([warm(60, 5)]))).toBeNull()
+    expect(bestSetIn(entry([]))).toBeNull()
+    expect(bestSetIn(null)).toBeNull()
+  })
+
+  it('takes the longest hold, the longest cardio and the most reps of a body-weight lift', () => {
+    const plank = { id: 'plank', target: { mode: 'time' }, sets: [{ sec: 60, done: true }, { sec: 90, done: true }, { sec: 75, done: true }] }
+    expect(bestSetIn(plank)).toMatchObject({ sec: 90 })
+    const run = { id: 'run', target: { mode: 'cardio' }, sets: [{ min: 20, speed: 10, done: true }, { min: 30, speed: 9, done: true }] }
+    expect(bestSetIn(run)).toMatchObject({ min: 30 })
+    const pull = { id: 'pullup', target: { mode: 'reps', bodyweight: true }, sets: [work(0, 8), work(0, 10), work(0, 9)] }
+    expect(bestSetIn(pull)).toMatchObject({ r: 10 })
+    // added weight beats more reps, as it does on the Best set line
+    expect(bestSetIn({ ...pull, sets: [work(0, 12), work(10, 6)] })).toMatchObject({ w: 10, r: 6 })
+  })
+
+  it('takes the least help on an assistance machine', () => {
+    const id = EXDB.find(e => e.eq === 'leverage machine' && /assist/i.test(e.n)).id
+    expect(bestSetIn({ id, target: { mode: 'reps' }, sets: [work(30, 8), work(20, 8), work(25, 10)] })).toMatchObject({ w: 20, r: 8 })
+  })
+
+  it('reads a per-side set and a dumbbell pair the way the card writes them', () => {
+    const side = { w: 15, r: 15, done: true, sides: { L: { w: 15, r: 8, done: true }, R: { w: 15, r: 7, done: true } } }
+    const uni = { id: 'lunge', target: { mode: 'reps', side: true }, sets: [
+      { w: 12, r: 16, done: true, sides: { L: { w: 12, r: 8, done: true }, R: { w: 12, r: 8, done: true } } }, side] }
+    const best = bestSetIn(uni)
+    expect(best).toBe(side)
+    expect(setLabel(uni.id, best, uni.target)).toContain('L 15×8 · R 15×7')
+    const db = entry([work(20, 8), work(22, 6)], { mode: 'reps', dbLoad: 'each' })
+    expect(setLabel(db.id, bestSetIn(db), db.target)).toContain('22 each × 6')
+  })
+
+  it('gives no best set for a mobility or cool-down block (N19), as the Best set line does not', () => {
+    expect(bestSetIn(entry([work(20, 10)], { mode: 'reps', block: 'cooldown' }, { block: 'cooldown' }))).toBeNull()
   })
 })

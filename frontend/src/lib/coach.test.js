@@ -96,6 +96,21 @@ describe('plan fingerprint', () => {
     }
   })
 
+  it('moves for a sum-of-reps total, and a plan with none keeps the fingerprint it had (N9)', () => {
+    const S = state()
+    const a = state(); a.routines[0].ex[2] = { ...a.routines[0].ex[2], prog: 'sum', sumReps: 36 }
+    const b = state(); b.routines[0].ex[2] = { ...b.routines[0].ex[2], prog: 'sum', sumReps: 40 }
+    expect(planHash(a)).not.toBe(planHash(b))
+    expect(planHash(a)).toBe(serverHashPlan(serverPayload.canonicalPlan(a)))
+    expect(canonicalPlan(a)).toEqual(serverPayload.canonicalPlan(a))
+    // A plan without one hashes as it did before the field existed, so no proposal turns stale
+    // on the upgrade: the canonical shape without the key gives the same fingerprint.
+    const old = canonicalPlan(S)
+    for (const r of old.routines) for (const e of r.ex) delete e.sumReps
+    expect(hashPlan(old)).toBe(planHash(S))
+    expect(serverHashPlan(old)).toBe(serverHashPlan(serverPayload.canonicalPlan(S)))
+  })
+
   it('agrees with the server, field for field', () => {
     const withFlags = state()
     withFlags.routines[0].ex[0] = { ...withFlags.routines[0].ex[0], repsMin: 8, repsMax: 20, bodyweight: true }
@@ -209,6 +224,20 @@ describe('applying changes', () => {
     expect(apply(S, proposal([change({ type: 'inc', before: null, after: 5 })]), ['c1']).routines[0].ex[0].inc).toBe(5)
     expect(apply(S, proposal([change({ type: 'exercise-prog', before: 'linear', after: 'double' })]), ['c1']).routines[0].ex[0].prog).toBe('double')
     expect(apply(S, proposal([change({ type: 'routine-prog', target: { routineId: 'r1' }, before: 'linear', after: 'greyskull' })]), ['c1']).routines[0].prog).toBe('greyskull')
+  })
+
+  it('carries the GZCLP stage schemes the Coach validated onto an added exercise and routine (N14)', () => {
+    const T2 = [{ sets: 3, reps: 10 }, { sets: 3, reps: 8 }, { sets: 3, reps: 6 }]
+    const added = apply(state(), proposal([change({
+      type: 'add-exercise', target: { routineId: 'r1' }, before: null,
+      after: { id: '0002', sets: 3, reps: 10, mode: 'reps', prog: 'stages', stages: T2 }
+    })]), ['c1'])
+    expect(added.routines[0].ex.find(e => e.id === '0002').stages).toEqual(T2)
+    const routine = apply(state(), proposal([change({
+      type: 'add-routine', target: {}, before: null,
+      after: { name: 'T2 day', prog: 'stages', ex: [{ id: '0002', sets: 3, reps: 10, mode: 'reps', stages: T2 }] }
+    })]), ['c1'])
+    expect(routine.routines.at(-1).ex[0].stages).toEqual(T2)
   })
 
   it('adds an exercise at the position asked for', () => {

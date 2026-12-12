@@ -103,3 +103,68 @@ export function rateStatus(rate, goal) {
   if (c.dir === 'lose') return r < c.min ? 'fast' : 'slow'
   return r > c.max ? 'fast' : 'slow'
 }
+
+// ---- Trend line and goal date (round 2, N2) --------------------------------------------------
+// The weight under the day-to-day noise: each weigh-in pulls the line a tenth of the way towards
+// itself per day since the last one, so a salty dinner barely moves it and a week of lower
+// readings does. Where weigh-ins stop for over two weeks the line starts again rather than
+// drawing a slope through months nobody measured.
+export const TREND_ALPHA = 0.1
+export const TREND_GAP_DAYS = 14
+const dayMs = iso => new Date(iso + 'T12:00:00').getTime()
+
+/**
+ * The trend through every weigh-in, oldest first: [{ d, w, trend, seg }], `seg` counting the
+ * stretches between long gaps from 0. The stored order is not relied on, and an entry with no
+ * day or no weight is skipped.
+ */
+export function weightTrend(bodyweight, { alpha = TREND_ALPHA, gapDays = TREND_GAP_DAYS } = {}) {
+  const pts = (Array.isArray(bodyweight) ? bodyweight : [])
+    .filter(b => b?.d && Number(b.w) > 0)
+    .slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0))
+  const out = []
+  let seg = 0
+  for (const b of pts) {
+    const w = Number(b.w), prev = out[out.length - 1]
+    const days = prev ? Math.round((dayMs(b.d) - dayMs(prev.d)) / DAY) : 0
+    if (prev && days > gapDays) seg++
+    const trend = !prev || days > gapDays ? w : prev.trend + (1 - (1 - alpha) ** Math.max(days, 1)) * (w - prev.trend)
+    out.push({ d: b.d, w, trend, seg })
+  }
+  return out
+}
+
+/**
+ * The trend for a chart of `shown` weigh-ins (a window of `bodyweight`): computed over the whole
+ * history, so the line has settled by the window's first day, then cut to the shown days.
+ * `segs` is LineChart's `trend` (one list of { t, y } per stretch between long gaps, `t` where
+ * the chart puts that day's dot); `byDay` maps each shown day to its trend value.
+ */
+export function trendLines(bodyweight, shown) {
+  const tr = new Map(weightTrend(bodyweight).map(p => [p.d, p]))
+  const segs = [], byDay = new Map()
+  let seg = null, cur = []
+  for (const b of (Array.isArray(shown) ? shown : []).slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0))) {
+    const p = tr.get(b?.d)
+    if (!p || byDay.has(p.d)) continue
+    if (seg !== null && p.seg !== seg) { segs.push(cur); cur = [] }
+    seg = p.seg
+    cur.push({ t: weighInAt(b), y: p.trend })
+    byDay.set(p.d, p.trend)
+  }
+  if (cur.length) segs.push(cur)
+  return { segs, byDay }
+}
+
+/**
+ * The day the trend reaches `target` at the weekly rate (weightRate), as an iso date. Null
+ * without a rate or a target, once it is reached, when the rate moves away from it or is flat,
+ * and when it is more than `maxWeeks` away: a projection that far out says nothing.
+ */
+export function goalDate(rate, from, target, { now = Date.now(), maxWeeks = 104 } = {}) {
+  const goal = Number(target), cur = Number(from)
+  if (!rate?.enough || !(goal > 0) || !(cur > 0) || Math.abs(goal - cur) < 0.05) return null
+  const weeks = (goal - cur) / rate.perWeek
+  if (!Number.isFinite(weeks) || weeks <= 0 || weeks > maxWeeks) return null
+  return isoOf(new Date(now + weeks * 7 * DAY))
+}

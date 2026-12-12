@@ -1,6 +1,8 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DEMO } from './lib/demo.js'
 import { useDailyWebdav } from './lib/use-daily-webdav.js'
+import { useActivityInbox } from './lib/use-activity-inbox.js'
+import { inboxOn } from './lib/activity-inbox.js'
 import { hideBoot } from './lib/boot.js'
 import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation, useNavigationType } from 'react-router-dom'
 import { keepConnect, takeConnect } from './lib/connect-resume.js'
@@ -30,8 +32,10 @@ import { isOn } from './lib/modules.js'
 import { useTour } from './lib/tour.js'
 import { useTourOffer } from './lib/tour-offer.js'
 import { exitWorkoutEdit } from './sheets.jsx'
-import { BrandMark } from './components/BrandLogo.jsx'
+import BrandLogo, { BrandMark } from './components/BrandLogo.jsx'
 import TabBar from './components/TabBar.jsx'
+import AppNavigator from './components/AppNavigator.jsx'
+import RouteLoading from './components/RouteLoading.jsx'
 import { startOrPreview, startPickerSheet } from './components/StartSheets.jsx'
 import ScrollTopButton from './components/ScrollTopButton.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -151,6 +155,9 @@ function Shell() {
   useEffect(() => { setVibrate(S.vibrate !== false) }, [S.vibrate])
   // Backup to WebDAV (#582): this device's daily copy, when one is set up (lib/webdav-run.js).
   useDailyWebdav(ready && !DEMO)
+  // The upload address (R14): files another app sent to the server come in while signed in.
+  const serverConfig = useStore(s => s.config)
+  useActivityInbox(ready && inboxOn(serverConfig, user, DEMO))
   // A circuit's clock that was running before a reload carries on from where it is now.
   useEffect(() => { if (!ready) return; wireCircuit(); restoreCircuit() }, [ready])
   // Back from "Sign in with OpenRouter" on the admin card (lib/openrouter-signin.js): the code in
@@ -403,7 +410,7 @@ function Shell() {
       <Route path="/workout" element={<Workout />} />
       <Route path="/stats" element={<Stats />} />
       <Route path="/history" element={<History />} />
-      <Route path="/library" element={<Library />} />
+      <Route path="/library" element={<Library searchRequest={l.state?.librarySearch} />} />
       <Route path="/muscles" element={<Muscles />} />
       {isOn(S, 'community') && <Route path="/community" element={<Community />} />}
       <Route path="/structural-balance" element={<StructuralBalance />} />
@@ -414,7 +421,7 @@ function Shell() {
       {isOn(S, 'body') && <Route path="/progress-photos" element={<ProgressPhotos />} />}
       {isOn(S, 'body') && <Route path="/measurements" element={<Measurements />} />}
       {isOn(S, 'nutrition') && <Route path="/nutrition" element={<Nutrition />} />}
-      <Route path="/addons" element={<Suspense fallback={null}><Addons /></Suspense>} />
+      <Route path="/addons" element={<Suspense fallback={<RouteLoading />}><Addons /></Suspense>} />
       {/* The MCP connector's consent screen (api/oauth.js): an assistant sent the browser here. */}
       <Route path="/connect/:id" element={<Connect />} />
       {/* Use your subscription: openGym as a connector in Claude, ChatGPT or Gemini (sub-connect-146). */}
@@ -438,6 +445,8 @@ function Shell() {
     </Routes>
   ))
   const showPreview = !!preview && preview !== loc.pathname && authed
+  const hasToolbar = path => authed && !tour && path !== '/coach' &&
+    !(path === '/workout' && S.active) && path !== '/start' && !path.startsWith('/connect/')
 
   return (
     <>
@@ -447,8 +456,9 @@ function Shell() {
           lands it simply stays: same key, same parent, so React keeps it instead of mounting
           the route again. */}
       <div id="app">
+        {(hasToolbar(loc.pathname) || (showPreview && hasToolbar(preview))) && <AppToolbar measureOnly={!hasToolbar(loc.pathname)} />}
         <Page key={loc.pathname} loc={loc} render={view} motion={pageMotion(pathRef.current, loc.pathname, navType)} />
-        {showPreview && <Page key={preview} loc={previewLoc(preview)} render={view} under scrollY={scrollPositions.get(preview) || 0} />}
+        {showPreview && <Page key={preview} loc={previewLoc(preview)} render={view} under toolbar={hasToolbar(preview)} scrollY={scrollPositions.get(preview) || 0} />}
       </div>
       {/* Outside #app: the view's fade-in animates a transform, and a fixed element inside it
           would ride along with the page for the length of it. Decides for itself when to show —
@@ -475,13 +485,41 @@ function Shell() {
 // The location the page underneath renders with: the entry it will be, when history knows it.
 const previewLoc = pathname => ({ pathname, search: '', hash: '', state: null, key: keyBefore(pathname) || 'back-preview' })
 
+/* Keep the fixed back-preview at the same document origin as the page it becomes. The toolbar
+   can grow with text size or translation, and its margin changes at workspace breakpoints. */
+function AppToolbar({ measureOnly = false }) {
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    const app = el?.parentElement
+    if (!app) return
+    const measure = () => {
+      const css = getComputedStyle(el)
+      const space = el.getBoundingClientRect().height + (parseFloat(css.marginTop) || 0) + (parseFloat(css.marginBottom) || 0)
+      app.style.setProperty('--iv-toolbar-space', `${space}px`)
+    }
+    measure()
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
+    observer?.observe(el)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', measure)
+      app.style.removeProperty('--iv-toolbar-space')
+    }
+  }, [measureOnly])
+  return <div ref={ref} className={'iv-app-toolbar' + (measureOnly ? ' is-measuring' : '')} inert={measureOnly || undefined} aria-hidden={measureOnly || undefined}>
+    <BrandLogo size={18} className="iv-toolbar-brand" /><AppNavigator measureOnly={measureOnly} />
+  </div>
+}
+
 /* One route's page. `under`: the page an edge swipe back is about to return to, drawn beneath
    the current one (index.css .page.under): fixed, at the scroll position it was left at, inert
    and hidden from assistive tech, so nothing in it can be tapped, focused or read out while it
    only shows. When the swipe lands it becomes the page in place (same element, same state, no
    second mount, no fade): the styles the gesture painted on it go, and App puts the window back
    at that scroll position in the same frame. */
-function Page({ loc, render, under = false, scrollY = 0, motion = 'fade' }) {
+function Page({ loc, render, under = false, toolbar = false, scrollY = 0, motion = 'fade' }) {
   const ref = useRef(null)
   const wasUnder = useRef(under)
   const arrival = useRef(motion)
@@ -492,8 +530,8 @@ function Page({ loc, render, under = false, scrollY = 0, motion = 'fade' }) {
     if (el) { el.style.transform = ''; el.style.transition = ''; el.style.visibility = '' }
   }, [under])
   return <div ref={ref} className={'page' + (under ? ' under' : wasUnder.current ? '' : arrival.current === 'push' ? ' vpush' : arrival.current === 'pop' ? ' vpop' : ' vfade')}
-    data-path={loc.pathname} data-promoted={promoted ? '' : undefined}
-    aria-hidden={under || undefined} inert={under || undefined}>
+    data-path={loc.pathname} data-promoted={promoted ? '' : undefined} data-toolbar={under && toolbar ? '' : undefined}
+    role={under ? undefined : 'main'} aria-hidden={under || undefined} inert={under || undefined}>
     <div className="page-in" style={under && scrollY ? { transform: `translateY(${-scrollY}px)` } : undefined}>
       <ErrorBoundary>{render(loc)}</ErrorBoundary>
     </div>

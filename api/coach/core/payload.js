@@ -11,10 +11,13 @@
  * and appearance settings, and every other profile's everything.
  */
 import { glyphStr } from './glyphs.js';
-import { LIBRARY, LIB_BY_ID, libraryHas, libraryName, needsNoEquipment, librarySlice, swapSlice, isStretch, MAX_LIBRARY, ownsNoDumbbells, gymMachines } from './library.js';
-import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, nutritionOf, rotationOf } from './context.js';
+import { LIBRARY, LIB_BY_ID, libraryHas, libraryName, needsNoEquipment, librarySlice, swapSlice, isStretch, MAX_LIBRARY, ownsNoDumbbells, gymMachines, gymAccessories } from './library.js';
+import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, nutritionOf, rotationOf, isStatsExcluded } from './context.js';
 import { shareOf } from './categories.js';
 import { asksForBodyweight, asksForBodyweightOnly, cleanHits } from './routine-library.js';
+import { draftForCoach } from './coach-draft.js';
+import { programmeWeek } from './programme-week.js';
+import { STAGE_SCHEMES } from './validate.js';
 
 export const CONTRACT = 1;
 // Bounds from FR-22. A review reads a training block, not a training career: more history
@@ -86,7 +89,7 @@ const weekday = d => (typeof d === 'number' ? d : typeof d === 'string' && /^\d$
 // any id an import or an older build ever wrote, and no room for a paragraph.
 export const ID_MAX = 64;
 // The progression engine's policies (frontend/src/lib/progression.js POLICIES, validate.js).
-const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'density', 'ladder', 'time'];
+const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'wave', 'density', 'ladder', 'sum', 'stages', 'time', 'distance'];
 const ident = v => (typeof v === 'string' ? v.slice(0, ID_MAX) : typeof v === 'number' && Number.isFinite(v) ? v : null);
 const policy = v => (POLICIES.includes(v) ? v : null);
 // A finite number, or a number written as a short string (the app writes numbers, but a
@@ -97,6 +100,9 @@ const num = v => ((typeof v === 'number' && Number.isFinite(v)) || (typeof v ===
 // A date is the ISO day every screen writes; anything else is not a date.
 const day = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
 const list = v => (Array.isArray(v) ? v : []);
+// The PRs of a session the app still shows: one of an exercise left out of statistics and records
+// (R10, frontend lib/stats-exclude.js statsPrs) is not one. The sets stay; they are the log.
+const prCount = (S, w) => list(w.prs).filter(id => !isStatsExcluded(S, id)).length;
 // The equipment of the profile the app is filtering by, or nothing when filtering is off.
 function activeEquipment(S) {
   if (!S.equipFilterOn) return [];
@@ -162,6 +168,32 @@ export const isWarmupSet = s => {
   if (ph) return ph === 'warmup' || ph === 'warm-up' || ph === 'warm_up';
   return s?.warmup === true;
 };
+// Mirror of frontend/src/lib/workout-model.js isMissedAttempt (N15), for a row read without its
+// plan: a done work set logged at exactly 0 reps was tried, not lifted, so it is no weight the
+// athlete has handled. A timed hold or a cardio row carries no reps on purpose and is no miss.
+// Pinned by api/test/payload-parity.test.js.
+const SET_MODES = ['reps', 'time', 'cardio', 'distance'];
+const tokenOf = v => (typeof v === 'string' ? v.trim().toLowerCase() : '');
+function setMode(s) {
+  const m = tokenOf(s.mode);
+  if (SET_MODES.includes(m)) return m;
+  const u = tokenOf(s.unit);
+  if (['rep', 'reps', 'repetition', 'repetitions'].includes(u)) return 'reps';
+  if (['sec', 'secs', 'second', 'seconds'].includes(u)) return 'time';
+  if (['min', 'mins', 'minute', 'minutes'].includes(u)) return 'cardio';
+  if (m === 'amrap') return 'reps';
+  if (s.min != null || s.speed != null) return 'cardio';
+  if (s.sec != null || s.seconds != null || s.durationSec != null) return 'time';
+  return 'reps';
+}
+export const isMissedSet = s => !!s && typeof s === 'object' && s.done === true && !isWarmupSet(s)
+  && s.r != null && s.r !== '' && Number(s.r) === 0 && setMode(s) === 'reps';
+// Mirror of frontend/src/lib/workout-model.js blockOf and isRecoveryBlockEntry (N19): a routine
+// slot's optional mobility or cool-down block. Work done in one is prep and recovery, kept out of
+// the stall count, the bests, the volume and the coverage the way a warm-up row is.
+export const ROUTINE_BLOCKS = ['mobility', 'cooldown'];
+export const blockOf = x => (x && ROUTINE_BLOCKS.includes(x.block) ? x.block : null);
+export const isRecoveryBlockEntry = en => !!(blockOf(en) || blockOf(en?.target));
 function readSession(entry, fallback) {
   const target = (entry && entry.target) || fallback || {};
   const ex = LIB_BY_ID.get(entry?.id);
@@ -193,7 +225,19 @@ function readSession(entry, fallback) {
   // Set count is the dimension bodyweight work grows once reps hit their ceiling (upstream
   // #33), so it travels alongside the reps rather than being inferred from them downstream.
   const done = logged.filter(s => s.done).length;
+  // Sum of reps (frontend progression.js sumTargetOf and stallCount): the plan's rule decides,
+  // and under it a session is a hit when its reps add up to the total, whatever each set did.
+  if (fallback?.prog === 'sum') {
+    const aim = sumTargetOf(fallback);
+    return { mode, bw, goal, count: done, ok: reps.reduce((a, r) => a + r, 0) >= aim };
+  }
   return { mode, bw, goal, count: done, ok: goal > 0 && enough && reps.length > 0 && reps.every((r, k) => r >= (rowGoals ? rowGoals[k] ?? goal : goal)) };
+}
+// The total a sum-of-reps rule aims at: frontend/src/lib/progression.js sumTargetOf, copied.
+function sumTargetOf(cfg) {
+  const n = Math.round(Number(cfg?.sumReps));
+  if (Number.isFinite(n) && n > 0) return n;
+  return Math.max(1, Math.max(1, Math.round(cfg?.sets) || 1) * Math.max(0, Math.round(cfg?.reps) || 0));
 }
 /** Consecutive misses counting back from the most recent session. */
 export function stallCount(sessions) {
@@ -203,6 +247,14 @@ export function stallCount(sessions) {
 }
 
 /* ---------- plan cleaning (mirrors plan-share.js cleanEx) ---------- */
+// A slot's own stage schemes (frontend lib/progression.js stageSettingsOf): 2 to 5 of { sets
+// 1-10, reps 1-30 }, left out when they are the T1 default every stages slot runs without a list.
+const okStage = s => !!s && Number.isInteger(s.sets) && s.sets >= 1 && s.sets <= 10 && Number.isInteger(s.reps) && s.reps >= 1 && s.reps <= 30;
+function ownStages(list) {
+  if (!Array.isArray(list) || list.length < 2 || list.length > 5 || !list.every(okStage)) return null;
+  const out = list.map(s => ({ sets: s.sets, reps: s.reps }));
+  return JSON.stringify(out) === JSON.stringify(STAGE_SCHEMES.t1) ? null : out;
+}
 function cleanEx(e) {
   const o = { id: ident(e.id), name: LIB_BY_ID.get(e.id)?.n || null, sets: num(e.sets) };
   const mode = modeOf(e, LIB_BY_ID.get(e.id));
@@ -219,12 +271,21 @@ function cleanEx(e) {
   put('repsMax', e.repsMax);
   // Triple progression's set ceiling: `sets` is where its cycle starts, `setsMax` where it ends.
   put('setsMax', e.setsMax);
+  // The total a sum-of-reps rule aims at.
+  put('sumReps', e.sumReps);
+  // The wave's training max.
+  put('tm', e.tm);
+  // The stages rule's own schemes (N14), as plan-share.js writes them: a clean list that is not
+  // T1, the app's default. Without it the Coach saw a 3 × 10 slot and could not say what follows.
+  if (mode === 'reps' && e.prog === 'stages') { const own = ownStages(e.stages); if (own) o.stages = own; }
   // Written out only when they disagree with the catalogue, matching plan-share.js — an
   // absent flag has always meant "whatever the exercise says", and still does.
   if (e.bodyweight != null) o.bodyweight = !!e.bodyweight;
   if (e.side) o.side = true;
   // A superset tag is an id the app mints (sg-0-1, hs + uid()), so it is bounded like one.
   if (e.sg) o.sg = ident(e.sg);
+  // Its part of the session (N19): a mobility or cool-down block, only when it is in one.
+  if (blockOf(e)) o.block = blockOf(e);
   // The plan's own note on the exercise and its backups (#1003), so a review or a revision
   // keeps what the person (or an earlier plan) wrote instead of starting it over.
   if (typeof e.note === 'string' && e.note.trim()) o.note = text(e.note.trim(), EX_NOTE_MAX);
@@ -282,6 +343,10 @@ function programmeWeekOut(w) {
 export function programmesOut(S, now) {
   const all = S?.programmes && typeof S.programmes === 'object' && !Array.isArray(S.programmes) ? Object.values(S.programmes) : [];
   const run = S?.programme && typeof S.programme === 'object' ? S.programme : null;
+  // Where the running one stands, the week the app shows (core/programme-week.js, a copy of the
+  // app's programmeStatus): on the payload's own date, the one meta.today carries (the device's
+  // local date when the request sent one, see deviceDate).
+  const st = run ? programmeWeek(S, iso(new Date(Number.isFinite(now) ? now : Date.now()))) : null;
   return all.filter(p => p && typeof p === 'object' && typeof p.id === 'string' && p.id)
     .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))
     .slice(0, MAX_PROGRAMMES)
@@ -290,16 +355,23 @@ export function programmesOut(S, now) {
       const running = run && run.id === p.id && typeof run.startedOn === 'string';
       return {
         id: ident(p.id), name: text(String(p.name ?? ''), NAME_MAX), weeks: weeks.length ? weeks : [{}],
-        ...(running ? { running: { startedOn: day(run.startedOn), week: runWeek(run, now, weeks.length || 1), ...(typeof run.pausedOn === 'string' ? { paused: true } : {}) } } : {})
+        // Its weeks move on by sessions done rather than by the calendar (R7); absent for the calendar.
+        ...(p.advance === 'sessions' ? { advance: 'sessions' } : {}),
+        ...(running ? { running: runningOut(run, st, weeks.length || 1) } : {})
       };
     });
 }
-// The week of the block a running programme is in today, by whole weeks since it started (the
-// app counts calendar weeks from the profile's week start; a week either way is close enough here).
-function runWeek(run, now, weeks) {
-  const start = Date.parse(String(run.startedOn).slice(0, 10) + 'T12:00:00Z');
-  if (!Number.isFinite(start)) return 1;
-  return Math.min(weeks, Math.max(1, Math.floor(((Number.isFinite(now) ? now : Date.now()) - start) / (7 * 86400000)) + 1));
+function runningOut(run, st, weeks) {
+  if (!st) return { startedOn: day(run.startedOn), week: 1, ...(typeof run.pausedOn === 'string' ? { paused: true } : {}) };
+  return {
+    startedOn: day(run.startedOn), week: Math.min(st.week, weeks),
+    ...(st.paused ? { paused: true } : {}),
+    ...(st.done ? { done: true } : {}),
+    // By sessions: how many of this week's are done, of how many it asks for.
+    ...(st.sessions ? { sessions: { done: st.sessions.done, of: st.sessions.of } } : {}),
+    // By the calendar: this week runs once more next week.
+    ...(st.again ? { again: true } : {})
+  };
 }
 /**
  * The plan reduced to exactly the fields that decide whether it has *changed* — mode-aware,
@@ -326,11 +398,15 @@ export function canonicalPlan(S) {
           speed: mode === 'cardio' ? (e.speed || 0) : 0,
           weight: mode === 'cardio' ? 0 : (e.weight || 0),
           prog: e.prog || '', inc: e.inc || 0, repsMin: e.repsMin || 0, repsMax: e.repsMax || 0,
+          // The total a sum-of-reps rule aims at (N9): changing it changes what counts as a success.
+          sumReps: e.sumReps > 0 ? e.sumReps : 0,
           // Resolved rather than copied: the fingerprint has to change when a plan starts
           // disagreeing with the catalogue, and `bodyweight: undefined` and an exercise the
           // dataset already calls bodyweight are the same plan and must hash the same.
           bodyweight: isBw(e, exOf(e.id)), side: isPerSide(e),
-          sg: e.sg || ''
+          sg: e.sg || '',
+          // Only when set, so a plan without blocks fingerprints exactly as it did before them.
+          ...(blockOf(e) ? { block: blockOf(e) } : {})
         };
       })
     })),
@@ -341,7 +417,8 @@ export function canonicalPlan(S) {
   };
 }
 
-// `now` dates a running programme's week (the job's clock, so a payload is the same whenever it is built).
+// `now` dates a running programme's week (the payload's clock: the device's day when the request
+// carried one, so the Coach is told the week the app shows).
 export function cleanPlan(S, now) {
   // Names are typed by the person, so they are cut like the profile's text. The icon is held to
   // what the validator lets a plan carry (an icon key or a legacy emoji, core/glyphs.js): it is
@@ -371,6 +448,22 @@ const effortOf = S => {
 /* ---------- window + aggregates ---------- */
 const iso = d => d.toISOString().slice(0, 10);
 
+/* The person's own day. The app counts a programme's weeks, this month's challenges and the food
+ * diary's days by the device's local date (frontend lib/programmes.js programmeStatus), so each
+ * Coach request carries that date (`date`, YYYY-MM-DD) and the payload is dated by it. It is the
+ * client's word, so it is used only when it is a real calendar date within DEVICE_DATE_DAYS of
+ * the server's own UTC date: every timezone is within a day of UTC, and a day more allows for a
+ * clock a little off near midnight. Anything else, or nothing (an older app, a scheduled review
+ * with no app behind it), is null and the server's date stands. */
+export const DEVICE_DATE_DAYS = 2;
+export function deviceDate(v, clock = Date.now()) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  const t = Date.parse(v + 'T12:00:00Z');
+  if (!Number.isFinite(t) || iso(new Date(t)) !== v) return null;
+  const server = Date.parse(iso(new Date(clock)) + 'T12:00:00Z');
+  return Math.abs(t - server) <= DEVICE_DATE_DAYS * 86400000 ? v : null;
+}
+
 // `since` is the last review's time: epoch ms (how lib/coach.js stores it) or an ISO string.
 export function sinceDay(at) {
   if (at == null || at === '') return null;
@@ -378,9 +471,9 @@ export function sinceDay(at) {
   return Number.isFinite(t) ? iso(new Date(t)) : null;
 }
 
-export function reviewWindow(S, since) {
+export function reviewWindow(S, since, now = Date.now()) {
   const all = (S.workouts || []).filter(w => w && w.d);
-  const cutoffDate = new Date(); cutoffDate.setDate(cutoffDate.getDate() - MAX_WEEKS * 7);
+  const cutoffDate = new Date(now); cutoffDate.setDate(cutoffDate.getDate() - MAX_WEEKS * 7);
   const cutoff = iso(cutoffDate);
   const recent = all.filter(w => w.d >= cutoff);
   const day = sinceDay(since);
@@ -395,7 +488,7 @@ function aggregates(S, workouts) {
   const planCfg = new Map();
   (S.routines || []).forEach(r => (r.ex || []).forEach(e => planCfg.set(e.id, e)));
   (S.workouts || []).forEach(w => (w.entries || []).forEach(en => {
-    if (!en.sets?.some(s => s.done)) return;
+    if (!en.sets?.some(s => s.done) || isRecoveryBlockEntry(en)) return;
     if (!byEx.has(en.id)) byEx.set(en.id, []);
     byEx.get(en.id).push(readSession(en, planCfg.get(en.id)));
   }));
@@ -416,6 +509,7 @@ function aggregates(S, workouts) {
   // Muscle coverage in the window, by body part — the "not trained" gap the Stats screen shows.
   const hit = {};
   workouts.forEach(w => (w.entries || []).forEach(en => {
+    if (isRecoveryBlockEntry(en)) return;
     const work = (en.sets || []).filter(s => s.done && !isWarmupSet(s));
     if (!work.length) return;
     const bp = LIB_BY_ID.get(en.id)?.bp;
@@ -479,12 +573,12 @@ const targetOf = en => (en.target && typeof en.target === 'object'
   : null);
 
 /** One older workout as a summary: what was done, the top set, whether targets were hit. */
-function compactWorkout(w) {
+function compactWorkout(w, S) {
   return {
     d: day(w.d),
     name: word(w.name, NAME_MAX),
     minutes: w.end && w.start ? Math.round((w.end - w.start) / 60000) : null,
-    prs: list(w.prs).length,
+    prs: prCount(S, w),
     compact: true,
     entries: entriesOf(w).map(en => {
       const sets = setsOf(en).filter(s => !isWarmupSet(s)).map(cleanSet);
@@ -498,6 +592,8 @@ function compactWorkout(w) {
         id: ident(en.id),
         name: libraryName(en.id),
         done: done.length + '/' + sets.length,
+        // Done in a mobility or cool-down block (N19): prep and recovery, not a training result.
+        ...(isRecoveryBlockEntry(en) ? { block: blockOf(en) || blockOf(en.target) } : {}),
         ...(target ? { target: fmtSet({ w: target.weight, r: target.reps, sec: target.sec }) } : {}),
         ...(top ? { top: fmtSet(top) } : {})
       };
@@ -506,17 +602,18 @@ function compactWorkout(w) {
 }
 
 /** One workout, reduced to what a coach reads. */
-function cleanWorkout(w) {
+function cleanWorkout(w, S) {
   return {
     d: day(w.d),
     name: word(w.name, NAME_MAX),
     minutes: w.end && w.start ? Math.round((w.end - w.start) / 60000) : null,
     ...(w.rating ? { rating: typeof w.rating === 'number' ? w.rating : text(String(w.rating), 20) } : {}),
     ...(w.note ? { note: String(w.note).slice(0, NOTE_MAX) } : {}),
-    prs: list(w.prs).length,
+    prs: prCount(S, w),
     entries: entriesOf(w).map(en => ({
       id: ident(en.id),
       name: libraryName(en.id),
+      ...(isRecoveryBlockEntry(en) ? { block: blockOf(en) || blockOf(en.target) } : {}),
       target: targetOf(en),
       // A set's own note rides along like the workout's note above (the app's set menu → Note).
       sets: setsOf(en).slice(0, MAX_SETS_PER_ENTRY).map(s => {
@@ -535,10 +632,10 @@ const MAX_SETS_PER_ENTRY = 30;
 const MAX_ENTRIES_TODAY = 40;
 
 /** The session running on the phone as the question is asked, bounded like a logged one. */
-function cleanToday(a) {
+function cleanToday(a, S) {
   if (!a || typeof a !== 'object' || !Array.isArray(a.entries)) return null;
   const w = { ...a, entries: a.entries.filter(en => en && typeof en === 'object').slice(0, MAX_ENTRIES_TODAY), end: null };
-  const out = cleanWorkout(w);
+  const out = cleanWorkout(w, S);
   out.minutes = num(a.minutes) ?? null;
   return out;
 }
@@ -583,7 +680,7 @@ export function workoutMeta(S, workoutId) {
   if (!w) return null;
   let vol = 0;
   let sets = 0;
-  (w.entries || []).forEach(en => (en.sets || []).forEach(s => {
+  (w.entries || []).filter(en => !isRecoveryBlockEntry(en)).forEach(en => (en.sets || []).forEach(s => {
     if (!s.done || isWarmupSet(s)) return;
     sets++;
     vol += (s.w || 0) * (s.r || 0);
@@ -592,7 +689,7 @@ export function workoutMeta(S, workoutId) {
     id: w.id || null, d: w.d, name: w.name || null,
     minutes: w.end && w.start ? Math.round((w.end - w.start) / 60000) : null,
     vol: Number.isFinite(w.vol) ? Math.round(w.vol) : Math.round(vol),
-    sets, prs: (w.prs || []).length
+    sets, prs: prCount(S, w)
   };
 }
 
@@ -616,8 +713,13 @@ export function build(S, opts = {}) {
   if (typeof opts.handle !== 'string' || !opts.handle) throw new Error('payload.build: opts.handle is required');
   const coach = S.coach || {};
   const profile = opts.intake || coach.profile || null;
-  // The one clock the payload reads, so a test can pin it.
-  const now = Number.isFinite(opts.now) ? opts.now : Date.now();
+  // The one clock the payload reads, so a test can pin it. Its day is the person's own when the
+  // request carried a believable one (deviceDate): the programme week, this month and the diary's
+  // days then match what the app shows. Every reader of `now` below counts whole days, so noon
+  // UTC of that day stands for it.
+  const clock = Number.isFinite(opts.now) ? opts.now : Date.now();
+  const date = deviceDate(opts.date, clock);
+  const now = date ? Date.parse(date + 'T12:00:00Z') : clock;
   const p = {
     coach_contract: CONTRACT,
     task: TASKS.includes(opts.kind) ? opts.kind : 'create',
@@ -673,6 +775,10 @@ export function build(S, opts = {}) {
   // and in the validator: a leg extension the gym does not have is not proposed.
   const machines = gymMachines(S);
   if (machines) p.machines = machines;
+  // The bench, the bar and the dip bars the profile has (or lacks), held the same way: the
+  // Coach's own equipment answer has no word for them.
+  const accessories = gymAccessories(S);
+  if (accessories) p.accessories = accessories;
   if (ownsNoDumbbells(S)) {
     p.noDumbbells = true;
     if (p.coachProfile) p.coachProfile.equipment = p.coachProfile.equipment.filter(e => e.toLowerCase() !== 'dumbbell');
@@ -697,8 +803,8 @@ export function build(S, opts = {}) {
       const all = (S.workouts || []).filter(x => x && x.d);
       const idx = all.indexOf(w);
       const previous = all.slice(0, idx).filter(x => x.name && x.name === w.name).slice(-3);
-      p.session = { id: ident(w.id) || null, ...cleanWorkout(w) };
-      p.previous = previous.map(cleanWorkout);
+      p.session = { id: ident(w.id) || null, ...cleanWorkout(w, S) };
+      p.previous = previous.map(x => cleanWorkout(x, S));
       const inSession = new Set(entriesOf(w).map(en => ident(en.id)));
       const agg = aggregates(S, [w]);
       p.aggregates = { ...agg, exercises: agg.exercises.filter(e => inSession.has(e.id)) };
@@ -723,10 +829,10 @@ export function build(S, opts = {}) {
     p.window = {
       from: day(workouts[0]?.d),
       to: day(workouts[workouts.length - 1]?.d),
-      workouts: workouts.map((w, i) => (i >= detailFrom ? cleanWorkout(w) : compactWorkout(w)))
+      workouts: workouts.map((w, i) => (i >= detailFrom ? cleanWorkout(w, S) : compactWorkout(w, S)))
     };
     p.aggregates = aggregates(S, workouts);
-    const today = cleanToday(opts.today);
+    const today = cleanToday(opts.today, S);
     if (today) p.today = today;
     // Four weeks of weigh-ins, typed in or synced from Apple Health / Health Connect (they land in
     // the same S.bodyweight). Without them "what do I weigh?" got "I don't know your weight" while
@@ -750,7 +856,7 @@ export function build(S, opts = {}) {
     // can name exactly which one), the last few sessions for the usual loads, and candidates
     // like the exercise asked about (same muscle first) to swap to. The server never holds the
     // running session; the phone sends it, bounded here like a logged one.
-    const today = cleanToday(opts.today);
+    const today = cleanToday(opts.today, S);
     if (today) today.entries = today.entries.map((en, i) => ({ i, ...en }));
     p.today = today;
     const at = Number.isInteger(opts.focus?.entry) ? opts.focus.entry : -1;
@@ -761,17 +867,17 @@ export function build(S, opts = {}) {
     } : null;
     if (opts.note) p.userNote = String(opts.note).slice(0, MAX_NOTE_CHARS);
     const recent = (S.workouts || []).filter(w => w && w.d).slice(-ADAPT_RECENT);
-    p.window = { workouts: recent.map(compactWorkout) };
+    p.window = { workouts: recent.map(w => compactWorkout(w, S)) };
     p.library = swapSlice(S, p.coachProfile?.equipment?.length ? p.coachProfile.equipment : (p.gym?.equipment || []), entry?.id, {
       keep: (today?.entries || []).map(en => en.id), max: 36
     });
   } else if (opts.kind === 'review') {
-    const workouts = reviewWindow(S, coach.lastReview?.at);
+    const workouts = reviewWindow(S, coach.lastReview?.at, now);
     const detailFrom = Math.max(0, workouts.length - FULL_DETAIL_SESSIONS);
     p.window = {
       from: day(workouts[0]?.d),
       to: day(workouts[workouts.length - 1]?.d),
-      workouts: workouts.map((w, i) => (i >= detailFrom ? cleanWorkout(w) : compactWorkout(w)))
+      workouts: workouts.map((w, i) => (i >= detailFrom ? cleanWorkout(w, S) : compactWorkout(w, S)))
     };
     p.aggregates = aggregates(S, workouts);
     p.bodyweight = { goal: num(S.targetW) ?? null, ...dailyOf(S), series: weighIns(S, p.window.from, null) };
@@ -782,12 +888,20 @@ export function build(S, opts = {}) {
     // profile names get the bigger share (#829: "more core" offered four ab exercises).
     p.library = librarySlice(S, p.coachProfile?.equipment, { keep: trainedIds(S, workouts), max: 60, fresh: REVIEW_FRESH, focus: focusTexts(p.coachProfile, opts.note) });
   } else {
-    p.library = librarySlice(S, p.coachProfile?.equipment, { keep: trainedIds(S, S.workouts || []), focus: focusTexts(p.coachProfile, opts.refine), equipmentFree: asksForBodyweightOnly(opts.refine) });
+    // A fresh plan starts from the plan generator's draft (create.md, "The draft"): not a revision
+    // of a proposal, and not a body-weight-only ask, which the draft's kit would break. Its
+    // exercises are pinned in the library slice, so the Coach may keep them and the validator
+    // reads them as offered. Design: docs/superpowers/specs/2026-12-08-plan-generator-coach-design.md.
+    const bodyweightOnly = asksForBodyweightOnly(opts.refine);
+    const draft = p.coachProfile && !(opts.refine && opts.previous) && !bodyweightOnly ? draftForCoach(S, p.coachProfile) : null;
+    if (draft) p.draft = draft;
+    const draftIds = draft ? draft.plan.routines.flatMap(r => r.ex.map(e => e.id)) : [];
+    p.library = librarySlice(S, p.coachProfile?.equipment, { keep: [...draftIds, ...trainedIds(S, S.workouts || [])], focus: focusTexts(p.coachProfile, opts.refine), equipmentFree: bodyweightOnly });
     // Creation for a returning user: what they have actually handled, so proposed baselines
     // start from evidence rather than optimism (B2/FR-20).
     const best = {};
-    (S.workouts || []).forEach(w => (w.entries || []).forEach(en => en.sets?.forEach(s => {
-      if (s.done && s.w > 0 && !isWarmupSet(s)) best[en.id] = Math.max(best[en.id] || 0, s.w);
+    (S.workouts || []).forEach(w => (w.entries || []).forEach(en => !isRecoveryBlockEntry(en) && en.sets?.forEach(s => {
+      if (s.done && s.w > 0 && !isWarmupSet(s) && !isMissedSet(s)) best[en.id] = Math.max(best[en.id] || 0, s.w);
     })));
     if (Object.keys(best).length) {
       p.history = {

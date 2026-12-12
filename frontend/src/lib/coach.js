@@ -113,6 +113,8 @@ export function canonicalPlan(S) {
           speed: mode === 'cardio' ? (e.speed || 0) : 0,
           weight: mode === 'cardio' ? 0 : (e.weight || 0),
           prog: e.prog || '', inc: e.inc || 0, repsMin: e.repsMin || 0, repsMax: e.repsMax || 0,
+          // The total a sum-of-reps rule aims at (N9): changing it changes what counts as a success.
+          sumReps: e.sumReps > 0 ? e.sumReps : 0,
           bodyweight: isBw(e), side: isPerSide(e),
           sg: e.sg || ''
         }
@@ -132,6 +134,8 @@ export function hashPlan(plan) {
     routines: (plan?.routines || []).map(r => [r.id, r.name, r.prog, (r.ex || []).map(e =>
       [e.id, e.mode, e.sets, e.reps, e.sec, e.min, e.speed, e.weight, e.prog, e.inc,
         e.repsMin, e.repsMax, e.bodyweight, e.side, e.sg].join(':')
+      // Only when set, so a plan without a sum-of-reps total keeps the fingerprint it had before.
+      + (e.sumReps > 0 ? ':s' + e.sumReps : '')
     )]),
     // `plan` is a canonicalPlan output, so each day is already an array. `{1:['r1']}` → "1=r1",
     // byte-identical to the pre-upgrade fingerprint; `{3:['r2','r3']}` → "3=r2+r3". Weekday
@@ -489,6 +493,10 @@ function useInRotation(s, ids, name) {
 
 /* ============================ applying a change-set ============================ */
 
+// The stage schemes the Coach validator kept (api/coach/core/validate.js stageFields): copied as
+// plain sets and reps, the shape progression.js stagesOf reads.
+const coachStages = list => list.map(s => ({ sets: s.sets, reps: s.reps }))
+
 // One implementation per allowed type. The object is the closed list on this side of the
 // wire: a type with no entry here cannot be applied, whatever the server let through.
 const CHANGE_APPLY = {
@@ -505,6 +513,9 @@ const CHANGE_APPLY = {
     if (Number.isInteger(a.repsMin)) e.repsMin = a.repsMin
     if (Number.isInteger(a.repsMax)) e.repsMax = a.repsMax
     if (Number.isInteger(a.setsMax)) e.setsMax = a.setsMax   // triple progression's set ceiling
+    if (Number.isInteger(a.sumReps)) e.sumReps = a.sumReps   // sum of reps' total
+    if (a.tm > 0) e.tm = a.tm   // the wave's training max
+    if (Array.isArray(a.stages)) e.stages = coachStages(a.stages)   // GZCLP stage schemes (N14)
     // Only when the Coach disagreed with the catalogue: an absent flag has always meant
     // "whatever the exercise says", and writing one out would freeze today's dataset into
     // the plan.
@@ -588,6 +599,9 @@ const CHANGE_APPLY = {
           : e.mode === 'time' ? { sec: e.sec || 45 } : { reps: e.reps || 10 }),
         ...(Number.isInteger(e.repsMax) ? { repsMax: e.repsMax } : {}),
         ...(Number.isInteger(e.setsMax) ? { setsMax: e.setsMax } : {}),
+        ...(Number.isInteger(e.sumReps) ? { sumReps: e.sumReps } : {}),
+        ...(e.tm > 0 ? { tm: e.tm } : {}),
+        ...(Array.isArray(e.stages) ? { stages: coachStages(e.stages) } : {}),
         ...(e.bodyweight != null ? { bodyweight: !!e.bodyweight } : {}),
         ...(e.side ? { side: true } : {})
       }))

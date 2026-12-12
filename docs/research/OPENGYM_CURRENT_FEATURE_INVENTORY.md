@@ -1,5 +1,7 @@
 # openGym: current feature inventory (stage 1 of the feature-discovery audit)
 
+> This is the 2026-12-06 snapshot, written before rounds 1 to 3 were built. The current map is [docs/CAPABILITIES.md](../CAPABILITIES.md).
+
 Research only. No application code was changed to write this.
 
 | | |
@@ -108,7 +110,7 @@ the state document plus its sync stamp and merge rule, not a SQL migration.
 | Back-off sets, pyramids, drop sets, rest-pause, cluster sets | IMPLEMENTED | `lib/backoff.js`, `lib/pyramid.js`, `lib/per-set.js`, `lib/workout-model.js` |
 | Structural Balance ratios (Poliquin, Thibaudeau, ATG) | IMPLEMENTED | `lib/structuralBalance.js`, `views/StructuralBalance.jsx` |
 | Strength level / relative strength | IMPLEMENTED | `lib/strength-level.js`, `lib/relative-strength.js` |
-| Wave / percentage progression (5/3/1 style) | PARTIAL | programmes give %1RM per week; no 5/3/1 rule with AMRAP top set and training max (ROADMAP #70, #153) |
+| Wave / percentage progression (5/3/1 style) | IMPLEMENTED (Phase 3, O12) | `wave` policy in `lib/progression.js` (`wavePrescription`): sets at % of a training max, weeks in turn, training max up one step when the closing week's last set makes its reps; programmes still give %1RM per week (ROADMAP #70, #153) |
 | AMRAP as a set type inside straight sets | PARTIAL | Greyskull's last set to failure, "to failure" sets, AMRAP circuits (`lib/circuit.js`); no general AMRAP set with rep-range target (ROADMAP #154) |
 | Auto-regulation on RPE/RIR (load adjusts from logged effort) | MISSING (planned) | no `autoreg` code; RIR feeds 1RM and fatigue only. ROADMAP #120 |
 | Plateau detection as a user-facing insight across exercises | PARTIAL | stalls are counted per exercise inside progression; Coach review reads history; no standalone plateau view |
@@ -161,7 +163,7 @@ the state document plus its sync stamp and merge rule, not a SQL migration.
 | Capability | Status | Evidence |
 |---|---|---|
 | Job kinds: plan/create, review, debrief, ask, adapt (mid-workout) | IMPLEMENTED | `api/coach/jobs.js`, `api/coach/core/pipeline.js`, `lib/coach-adapt.js`; `api/coach/prompts/create.md` constrains model-backed weekly plans by days, session time, equipment, limitations and working weights; `CoachChat.jsx` previews and imports them. A separate deterministic constraint solver is a proposed addition, not a missing create-plan flow. |
-| Providers: Anthropic, OpenAI, Gemini, OpenRouter, OpenAI-compatible/Ollama, Azure; CLI adapters | IMPLEMENTED, UNVERIFIED with real providers in hosted QA | `api/coach/core/providers.js`, `api/coach/adapters/*`, `api/test/adapters*.test.js` |
+| Providers: Anthropic, OpenAI, Gemini, OpenRouter, OpenAI-compatible (Ollama, Azure and other compatible hosts); CLI adapters | IMPLEMENTED, UNVERIFIED with real providers in hosted QA | `api/coach/core/providers.js`, `api/coach/adapters/*`, `api/test/adapters*.test.js` |
 | Output validated against schemas; plan validator shared with the app | IMPLEMENTED | `api/coach/core/schemas.js`, `validate.js`, `api/test/coach-schemas.test.js` |
 | Deterministic logic kept separate (app computes, Coach proposes, user approves) | IMPLEMENTED | `lib/coach-adapt.js`, preview/approve in `components/CoachActions.jsx` |
 | Consent, budgets, quota guidance | IMPLEMENTED | `components/CoachConsentSheet.jsx`, `api/budgets.js`, `api/consent.js` |
@@ -175,7 +177,7 @@ the state document plus its sync stamp and merge rule, not a SQL migration.
 | Read tools: `list_routines`, `get_routine`, `get_week_plan`, `list_workouts`, `get_workout`, `get_bodyweight`, `muscle_balance`, `preview_session`, `get_programme`, `search_exercises` (+ `estimate_1rm`) | IMPLEMENTED | `mcp/src/tools.js` |
 | Write tools: `log_workout`, `create_routine`, `update_routine`, `delete_routine` (via the api, dry run first) | IMPLEMENTED | `mcp/src/write-tools.js`, `routine-tools.js` |
 | Weigh-ins, goal, progression, programmes, recovery, summary tools | IN REVIEW | PR 203, not merged |
-| Imports: Strong, Hevy (CSV and API), FitNotes, GymMane, JEFIT, Fitbod, Liftosaur (incl. Liftoscript), Liftoff | IMPLEMENTED | `lib/import-csv.js`, `lib/import-apps.js`, `lib/import-hevy.js`, `lib/liftoscript-parity.js` |
+| Imports: Strong, Hevy (CSV and API), FitNotes, GymMane, JEFIT, Fitbod, Liftosaur (incl. Liftoscript), Liftoff, Garmin `.fit` strength sets (O9) and Flex `graphs.csv` (O8), each awaiting a real sample file | IMPLEMENTED | `lib/import-csv.js`, `lib/import-apps.js`, `lib/import-hevy.js`, `lib/liftoscript-parity.js`, `lib/import-fit.js` |
 | Activity import GPX/TCX/FIT; FIT export | IMPLEMENTED | `lib/addon-activity.js`, `lib/fit-export.js` |
 | Export JSON backup, CSV; WebDAV backup; calendar feed; Strava; signed webhooks | IMPLEMENTED | `lib/export-csv.js`, `lib/webdav.js`, `api/integrations/*`, `docs/INTEGRATIONS.md` |
 | Health Connect / Apple Health live read-write, watch apps, native-app endpoints, animation packs | REMOVED (owner) | PRs 191 to 194; `docs/next/NEXT-STEPS.md` §0 |

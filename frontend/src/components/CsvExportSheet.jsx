@@ -1,13 +1,15 @@
 // "Export as spreadsheet (CSV)" (#647): pick a stretch of days, then the workouts (one row per
-// set) or body weight and measurements (one row per day) as a CSV file (lib/export-csv.js). The
-// phone hands the file to the share sheet, the browser downloads it, the same way the JSON backup goes.
+// set), body weight and measurements (one row per day) or, for a profile that has any, the
+// activities (one row per run, ride or match) as a CSV file (lib/export-csv.js). The phone hands
+// the file to the share sheet, the browser downloads it, the same way the JSON backup goes.
 import { useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, tn } from '../lib/i18n.js'
 import { todayISO, fmtDate } from '../lib/format.js'
 import { reportRange } from '../lib/report.js'
-import { workoutsCSV, bodyCSV, csvCounts } from '../lib/export-csv.js'
+import { workoutsCSV, bodyCSV, activitiesCSV, csvCounts } from '../lib/export-csv.js'
+import { activitiesOf } from '../lib/activities.js'
 import { Button, Segmented, Row } from './ui.jsx'
 import DateField from './DateField.jsx'
 
@@ -28,10 +30,12 @@ export function CsvExportSheet({ close }) {
   // "All" is no range at all, so a first workout from years ago is in without picking a date.
   const r = range === 'all' ? { from: null, to: null } : reportRange(range, { from, to, today })
   const counts = csvCounts(S, r)
+  // Only a profile with activities at all is offered their file; a range without any still shows it.
+  const hasActivities = activitiesOf(S).length > 0
   const save = async (kind) => {
     const st = useStore.getState().S
-    const text = kind === 'body' ? bodyCSV(st, r) : workoutsCSV(st, r)
-    const name = 'opengym-' + (kind === 'body' ? 'body' : 'workouts') + '-' + today + '.csv'
+    const text = kind === 'body' ? bodyCSV(st, r) : kind === 'activities' ? activitiesCSV(st, r) : workoutsCSV(st, r)
+    const name = 'opengym-' + kind + '-' + today + '.csv'
     close()
     try { await saveCSV(text, name); toast?.(t('CSV exported')) } catch (e) { /* share sheet dismissed */ }
   }
@@ -64,6 +68,12 @@ export function CsvExportSheet({ close }) {
     <div className="small dim" style={{ margin: '4px 2px 0' }} data-csv-count="body">
       {tn('{0} weigh-in', '{0} weigh-ins', counts.weighIns) + (counts.measurements ? ' · ' + tn('{0} measurement', '{0} measurements', counts.measurements) : '')}
     </div>
+    {hasActivities && <>
+      <Button icon="share" onClick={() => save('activities')} style={{ marginTop: 12 }}>{t('Activities (CSV)')}</Button>
+      <div className="small dim" style={{ margin: '4px 2px 0' }} data-csv-count="activities">
+        {tn('{0} activity', '{0} activities', counts.activities)}
+      </div>
+    </>}
   </>
 }
 

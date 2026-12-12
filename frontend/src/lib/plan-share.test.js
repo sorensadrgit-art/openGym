@@ -100,6 +100,39 @@ describe('what survives a shared plan', () => {
     expect('deloadFactor' in roundTrip({ deloadFactor: 0.9 })).toBe(false)
   })
 
+  it('carries the RPE ceiling only when on and in range', () => {
+    expect(roundTrip({ maxRpe: 8.5 }).maxRpe).toBe(8.5)
+    expect('maxRpe' in roundTrip({ maxRpe: 12 })).toBe(false)
+    expect('maxRpe' in roundTrip({})).toBe(false)
+  })
+
+  it('carries the wave: the training max, the deload week and weeks of your own', () => {
+    expect(roundTrip({ prog: 'wave', tm: 110, wave: { deload: true } })).toMatchObject({ prog: 'wave', tm: 110, wave: { deload: true } })
+    const weeks = [{ pct: [70, 80], reps: [5, 3] }]
+    expect(roundTrip({ wave: { weeks } }).wave).toEqual({ weeks })
+    expect('wave' in roundTrip({ wave: { weeks: 'x' } })).toBe(false)
+    expect('tm' in roundTrip({ tm: 0 })).toBe(false)
+  })
+
+  it('carries a slot’s own stages (N14), and nothing for the default ones', () => {
+    const t2 = [{ sets: 3, reps: 10 }, { sets: 3, reps: 8 }, { sets: 3, reps: 6 }]
+    expect(roundTrip({ prog: 'stages', stages: t2 })).toMatchObject({ prog: 'stages', stages: t2 })
+    expect('stages' in roundTrip({ prog: 'stages', stages: [{ sets: 5, reps: 3 }, { sets: 6, reps: 2 }, { sets: 10, reps: 1 }] })).toBe(false)
+    expect('stages' in roundTrip({ stages: 'x' })).toBe(false)
+  })
+
+  it('converts the training max with the unit', () => {
+    const source = { unit: 'kg', week: {}, customEx: [], routines: [{ id: 'r', name: 'S', ex: [{ id: '0025', sets: 3, reps: 5, weight: 60, prog: 'wave', tm: 100 }] }] }
+    expect(parsePlan(buildPlanBundle(source, 'S'), 'lb').routines[0].ex[0].tm).toBe(220.5)
+  })
+
+  it('carries the layoff reduction only when on, with its gap in range', () => {
+    expect(roundTrip({ layoff: { gapDays: 14 } }).layoff).toEqual({ gapDays: 14 })
+    expect(roundTrip({ layoff: { gapDays: 900 } }).layoff).toEqual({ gapDays: 60 })
+    expect('layoff' in roundTrip({})).toBe(false)
+    expect('layoff' in roundTrip({ layoff: null })).toBe(false)
+  })
+
   it('carries progression exclusion on a routine through export and merge', () => {
     const source = stateWith({})
     source.routines[0].excludeFromProgression = true
@@ -352,11 +385,108 @@ describe('custom exercises in a shared plan', () => {
 
   it('still reuses a custom the recipient already has under the same name and body part', () => {
     const parsed = parsePlan(JSON.stringify(buildPlanBundle(source, 'Plan')))
-    const mine = { id: 'mine', n: 'qa landmine row', bp: 'back', eq: 'landmine', custom: true }
+    const mine = { id: 'mine', n: 'qa landmine row', bp: 'back', custom: true }
     const target = { routines: [], week: {}, customEx: [mine] }
     mergePlan(target, parsed)
     expect(target.customEx).toEqual([mine])
     expect(target.routines[0].ex[0].id).toBe('mine')
+  })
+})
+
+// N20 (#199): a plan carries the whole definition of the exercises of your own it uses, backups
+// included, and an import recreates them: reused when the friend has the same one (same name and
+// definition), a new one with a number when the name is taken by a different exercise, and never a
+// change to anything the friend already has.
+describe('custom exercises travel whole and are matched by definition (N20)', () => {
+  const photo = { kind: 'image', hash: 'b'.repeat(64), mime: 'image/webp', size: 10, width: 4, height: 3, at: 1 }
+  const press = {
+    id: 'cPress', n: 'Tower press', bp: 'chest', eq: 'cable', tg: 'chest', primaries: ['chest'], secondaries: ['triceps'], sm: ['triceps'],
+    muscleGroups: ['chest', 'triceps'], mv: 2, desc: 'Handles at chest height', aliases: ['TP'], kit: ['Cable tower'],
+    media: photo, custom: true, _ts: 5,
+  }
+  const hold = { id: 'cHold', n: 'Towel hang', bp: 'lower arms', eq: 'body weight', tg: 'forearm', primaries: ['forearm'], mv: 2, hd: true, custom: true }
+  const source = {
+    unit: 'kg', week: {}, customEx: [press, hold],
+    routines: [{ id: 'r', name: 'Push', ex: [{ id: '0025', sets: 3, reps: 5, subs: ['0047', 'cPress'] }, { id: 'cHold', sets: 3, mode: 'time', sec: 30 }] }],
+  }
+
+  it('exports the kit, the hold flag and an exercise used only as a backup, never the photo', () => {
+    const bundle = buildPlanBundle(source, 'Plan')
+    expect(bundle.opengym_plan).toBe(1)
+    expect(bundle.routines[0].ex[0].subs).toEqual(['0047', 'cPress'])
+    const byId = Object.fromEntries(bundle.customEx.map(c => [c.id, c]))
+    expect(byId.cPress).toEqual({
+      id: 'cPress', n: 'Tower press', bp: 'chest', aliases: ['TP'], desc: 'Handles at chest height', eq: 'cable', kit: ['Cable tower'],
+      tg: 'chest', primaries: ['chest'], secondaries: ['triceps'], muscleGroups: ['chest', 'triceps'], mv: 2,
+    })
+    expect(byId.cHold).toMatchObject({ id: 'cHold', hd: true })
+    expect(JSON.stringify(bundle)).not.toContain('b'.repeat(64))
+    expect(JSON.stringify(bundle)).not.toContain('media')
+  })
+
+  it('recreates them with fresh ids and points the slot and its backups at them', () => {
+    const target = { unit: 'kg', routines: [], week: {}, customEx: [] }
+    mergePlan(target, parsePlan(JSON.stringify(buildPlanBundle(source, 'Plan'))))
+    expect(target.customEx).toHaveLength(2)
+    const p = target.customEx.find(c => c.n === 'Tower press')
+    const h = target.customEx.find(c => c.n === 'Towel hang')
+    expect(p.id).not.toBe('cPress')
+    expect(p).toMatchObject({ kit: ['Cable tower'], eq: 'cable', primaries: ['chest'], sm: ['triceps'], custom: true })
+    expect(p.media).toBeUndefined()
+    expect(h).toMatchObject({ hd: true, custom: true })
+    const [slot, timed] = target.routines[0].ex
+    expect(slot.subs).toEqual(['0047', p.id])
+    expect(timed.id).toBe(h.id)
+  })
+
+  it('reuses the friend\'s own exercise with the same name and definition, untouched', () => {
+    const mine = { id: 'mine', n: 'tower press', bp: 'chest', eq: 'cable', tg: 'chest', primaries: ['chest'], secondaries: ['triceps'], sm: ['triceps'], kit: ['cable tower'], mv: 2, desc: 'My own words', custom: true, _ts: 1 }
+    const before = JSON.parse(JSON.stringify(mine))
+    const target = { unit: 'kg', routines: [], week: {}, customEx: [mine] }
+    mergePlan(target, parsePlan(JSON.stringify(buildPlanBundle(source, 'Plan'))))
+    expect(target.customEx[0]).toEqual(before)
+    expect(target.customEx.filter(c => c.n.toLowerCase() === 'tower press')).toHaveLength(1)
+    expect(target.routines[0].ex[0].subs).toEqual(['0047', 'mine'])
+  })
+
+  it('adds a different exercise under a taken name with a number, never over the friend\'s', () => {
+    const mine = { id: 'mine', n: 'Tower press', bp: 'chest', eq: 'leverage machine', tg: 'chest', primaries: ['chest'], mv: 2, custom: true, _ts: 1 }
+    const before = JSON.parse(JSON.stringify(mine))
+    const target = { unit: 'kg', routines: [], week: {}, customEx: [mine] }
+    mergePlan(target, parsePlan(JSON.stringify(buildPlanBundle(source, 'Plan'))))
+    expect(target.customEx[0]).toEqual(before)
+    const added = target.customEx.find(c => c.id !== 'mine' && c.eq === 'cable')
+    expect(added.n).toBe('Tower press 2')
+    expect(target.routines[0].ex[0].subs).toEqual(['0047', added.id])
+    // A second import of the same plan finds the copy it made and adds nothing more.
+    mergePlan(target, parsePlan(JSON.stringify(buildPlanBundle(source, 'Plan'))))
+    expect(target.customEx.filter(c => /^tower press/i.test(c.n))).toHaveLength(2)
+  })
+
+  it('two different exercises of the same name in one file both arrive, each under its own name', () => {
+    const other = { ...press, id: 'cPress2', eq: 'dumbbell', kit: [] }
+    const file = buildPlanBundle({ ...source, customEx: [press, other, hold], routines: [{ id: 'r', name: 'R', ex: [{ id: 'cPress', sets: 3, reps: 8 }, { id: 'cPress2', sets: 3, reps: 8 }] }] }, 'Plan')
+    const target = { unit: 'kg', routines: [], week: {}, customEx: [] }
+    mergePlan(target, parsePlan(JSON.stringify(file)))
+    expect(target.customEx.map(c => c.n)).toEqual(['Tower press', 'Tower press 2'])
+    const [a, b] = target.routines[0].ex
+    expect(a.id).not.toBe(b.id)
+  })
+
+  it('an older file (only a name and a body part) still matches the friend\'s exercise of that name', () => {
+    const legacy = { opengym_plan: 1, routines: [{ id: 'r', name: 'R', ex: [{ id: 'x', sets: 3, reps: 5 }] }], customEx: [{ id: 'x', n: 'Tower Press', bp: 'chest' }] }
+    const mine = { ...press, id: 'mine' }
+    const target = { unit: 'kg', routines: [], week: {}, customEx: [mine] }
+    mergePlan(target, parsePlan(legacy))
+    expect(target.customEx).toHaveLength(1)
+    expect(target.routines[0].ex[0].id).toBe('mine')
+  })
+
+  it('a backup the file does not define, or a broken one, is left out, never kept dangling', () => {
+    const file = buildPlanBundle(source, 'Plan')
+    file.routines[0].ex[0].subs = ['0047', 'cPress', 'cGone', 7]
+    const parsed = parsePlan(JSON.stringify(file))
+    expect(parsed.routines[0].ex[0].subs).toEqual(['0047', 'cPress'])
   })
 })
 
@@ -411,5 +541,13 @@ describe('distance work in a shared plan (night QA 146)', () => {
     expect(carry[0]).toMatchObject({ id: '2133', sets: 3, mode: 'distance', m: 40, weight: 24 })
     expect(carry[1]).toMatchObject({ id: '0025', sets: 3, mode: 'distance', m: 30, weight: 40 })
     expect(carry[1].reps).toBeUndefined()
+  })
+
+  // N18: a carry planned in yards with the "Add distance" rule arrives the same.
+  it('a carry in yards keeps its unit, its rule and its step', () => {
+    const [carry] = parsePlan(JSON.stringify(buildPlanBundle({ routines: [{ id: 'r1', name: 'Carry', ex: [
+      { id: '2133', sets: 3, mode: 'distance', m: 18.288, mUnit: 'yd', weight: 24, prog: 'distance', inc: 9.144 },
+    ] }], week: {}, customEx: [] }, 'Plan'))).routines[0].ex
+    expect(carry).toMatchObject({ mode: 'distance', m: 18.288, mUnit: 'yd', prog: 'distance', inc: 9.144 })
   })
 })

@@ -29,7 +29,7 @@ afterEach(() => { act(() => root.unmount()); host.remove() })
 const food = (patch = {}) => createEntry({ label: 'Oats', day: localDay(), meal: 'breakfast', energyKcal: 228, proteinG: 8, ...patch })
 const mountWith = (extra = {}) => {
   useStore.setState(s => ({
-    S: { ...s.S, routines: [], workouts: [], bodyweight: [], dayPlan: {}, week: {}, active: null, homeMuscleSets: false, ...extra },
+    S: { ...s.S, routines: [], workouts: [], bodyweight: [], dayPlan: {}, week: {}, active: null, homeMuscleSets: false, foodTargetKcal: undefined, foodTargetProteinG: undefined, ...extra },
     user: null,
   }))
   act(() => root.render(<Home />))
@@ -97,6 +97,17 @@ describe('Home nutrition Today card', () => {
     mountWith({ modules: { nutrition: true }, nutritionEntries: [food(), food({ label: 'Tea', energyKcal: null }), food({ label: 'Water', energyKcal: null })] })
     const notes = [...card().querySelectorAll('.metric')].map(m => m.querySelector('.muted.small')?.textContent ?? null)
     expect(notes).toEqual(['2 entries unknown', null])
+  })
+
+  it("puts the person's own energy and protein targets beside today's totals, only when set (R8)", () => {
+    mountWith({ modules: { nutrition: true }, nutritionEntries: [food()], foodTargetKcal: 2200, foodTargetCarbsG: 250 })
+    expect([...card().querySelectorAll('.metric-v')].map(el => el.textContent)).toEqual(['228 / 2,200', '8'])
+    expect(card().querySelector('.nutrition-today [style], .nutrition-today .metric-d')).toBeNull()
+  })
+
+  it('keeps an unknown total unknown beside a target', () => {
+    mountWith({ modules: { nutrition: true }, nutritionEntries: [food({ energyKcal: null })], foodTargetKcal: 2200 })
+    expect([...card().querySelectorAll('.metric-v')].map(el => el.textContent)).toEqual(['– / 2,200', '8'])
   })
 
   it('counts an entry it cannot read as unknown for every nutrient', () => {

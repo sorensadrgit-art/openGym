@@ -9,6 +9,7 @@
 // Imported only by sheets.jsx and views/Workout.jsx; imports session-start.js (which pulls in
 // history.js + progression.js). Nothing in that chain imports this file, so there is no cycle.
 import { buildSessionEntries } from './session-start.js'
+import { routineAs, sessionVariants } from './routine-variants.js'
 
 /**
  * Build a session's entries from an ordered list of routine ids.
@@ -16,19 +17,30 @@ import { buildSessionEntries } from './session-start.js'
  * - concatenates each routine's entries in list order
  * - stamps `entry.rid` = that routine's id on every entry
  *
- * Returns `{ entries, routineIds, routines }` — `routineIds` / `routines` are the resolved,
- * de-duplicated list, so a caller stores exactly what was built.
+ * - `day`: the session's date when it is not today (a backfill builds before `S.active` exists),
+ *   so a layoff is measured to that day (progression.js withLayoff)
+ *
+ * - `variants`: `{ [routineId]: variantId }` picked for a routine with variants; the rest train
+ *   the variant up next (lib/routine-variants.js)
+ *
+ * Returns `{ entries, routineIds, routines, variants }` — `routineIds` / `routines` are the resolved,
+ * de-duplicated list (each routine as the variant it trains), so a caller stores exactly what was
+ * built; `variants` goes on the session as it is.
  */
-export function buildCombinedEntries(st, routineIds) {
+export function buildCombinedEntries(st, routineIds, { day, variants: picked } = {}) {
   const seen = new Set()
-  const routines = [].concat(routineIds ?? [])
+  const stored = [].concat(routineIds ?? [])
     .filter(id => id && !seen.has(id) && seen.add(id))
     .map(id => (st.routines || []).find(r => r.id === id))
     .filter(Boolean)
+  // A routine with variants (lib/routine-variants.js) trains the one picked, else the one up next.
+  // `variants` is what the session stores: the routines that train one other than A.
+  const variants = sessionVariants(st, stored.map(r => r.id), picked)
+  const routines = stored.map(r => routineAs(r, variants[r.id]))
   const entries = routines.flatMap(r =>
-    buildSessionEntries(st, r).map(e => ({ ...e, rid: r.id }))
+    buildSessionEntries(st, r, { day }).map(e => ({ ...e, rid: r.id }))
   )
-  return { entries, routineIds: routines.map(r => r.id), routines }
+  return { entries, routineIds: routines.map(r => r.id), routines, variants }
 }
 
 /**

@@ -79,6 +79,24 @@ describe('guest training after import — owner contract 2026-11-27', () => {
     expect(useStore.getState().S.activities).toEqual(guestActivities)
   })
 
+  it('restores a guest whose only data is imported vitals after sign-in and sign-out (N23)', async () => {
+    doc = { ...clone(DEF), _ts: 70 }
+    rev = 2
+    serve()
+    useStore.getState().setGuest(true)
+    useStore.getState().update(s => { s.vitals = { '2026-11-10': { rhr: 52, sleepMin: 431, src: 'fit', _ts: 60 } } }, false)
+    const guestVitals = clone(useStore.getState().S.vitals)
+
+    signIn('acct-a', 'A')
+    await useStore.getState().adoptProfile(async () => false)
+    expect(api.mock.calls.filter(([, o]) => o?.method === 'PUT')).toHaveLength(0)
+
+    await useStore.getState().signOut({ force: true })
+    useStore.getState().setGuest(true)
+    await reload()
+    expect(useStore.getState().S.vitals).toEqual(guestVitals)
+  })
+
   it('keeps a guest activity removal across sign-in and sign-out so re-import cannot revive it', async () => {
     doc = { ...clone(DEF), _ts: 70 }
     rev = 2

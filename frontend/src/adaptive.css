@@ -1,0 +1,107 @@
+/* IronVane universal workspace. Theme/type/control tokens remain in index.css; this sheet
+   composes the existing components without changing their state or input contracts. */
+#app{max-width:var(--iv-content-max);padding-inline:var(--iv-gutter)}
+#app .narrow{width:100%;max-width:var(--iv-reading-max);margin-inline:auto}
+#app .iv-library,#app .iv-stats,#app .narrow.iv-plan{max-width:var(--iv-workspace-max);margin-inline:auto}
+#app .addons-page{max-width:var(--iv-workspace-max)}
+#app .narrow.iv-home{max-width:var(--iv-reading-max)}
+#app .page,#app .page-in,#app .narrow{min-width:0}
+/* A live page and its fixed back-preview own the same first-child margins. Without this,
+   headings collapse against the toolbar only in normal flow and jump when promoted. */
+#app>.page{display:flow-root}
+#app>.page.under[data-toolbar]{top:var(--iv-toolbar-space,0px)}
+
+.iv-app-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:var(--iv-control-min);max-width:var(--iv-workspace-max);margin:0 auto 8px}
+.iv-app-toolbar>*{min-width:0}
+.iv-app-toolbar.is-measuring{position:fixed;top:0;left:var(--iv-gutter);
+  width:calc(100% - 2 * var(--iv-gutter));visibility:hidden;pointer-events:none}
+.iv-toolbar-brand{flex:none}
+.iv-route-loading{max-width:var(--iv-reading-max);min-height:240px;margin-inline:auto;padding-block:28px}
+.iv-route-loading-label{margin-bottom:20px;color:var(--label-2);font-size:var(--fs-callout)}
+.iv-route-loading .skel-line{height:20px}
+.iv-home-training{border:var(--hair) solid var(--sep-op)}
+.iv-home-training .today-row{min-height:72px}
+
+/* The app already has a deliberate grid/list preference for exercises. Widen the grid's cards
+   without changing that choice or making workout/picker rows share the layout. */
+#app .iv-library .list.ex-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:var(--iv-grid-gap)}
+.iv-library .iv-lib-row{min-width:0}
+
+@media (min-width:640px){
+  :root{--iv-gutter:24px;--iv-grid-gap:20px}
+  .iv-app-toolbar{margin-bottom:12px}
+}
+
+@media (min-width:1000px){
+  body:has(#tabbar){--iv-nav-offset:var(--iv-sidebar-width)}
+  #app{padding-top:calc(var(--sat) + var(--conn) + 24px)}
+  .iv-app-toolbar{justify-content:flex-end;margin-bottom:4px}
+  .iv-app-toolbar.is-measuring{width:calc(100% - var(--iv-sidebar-width) - 2 * var(--iv-gutter))}
+  .iv-toolbar-brand{display:none}
+  body #tabbar{background:var(--bg-el);backdrop-filter:none;-webkit-backdrop-filter:none}
+  body #tabbar button{transition:background-color var(--fast) var(--ease),color var(--fast) var(--ease)}
+  body #tabbar button.on{box-shadow:inset 3px 0 0 var(--acc-ink)}
+  [dir="rtl"] body #tabbar button.on{box-shadow:inset -3px 0 0 var(--acc-ink)}
+
+  /* Center persistent actions in the usable workspace, including RTL and the compact rail.
+     A running workout has no sidebar, so the same expression naturally returns to 50%. */
+  body .iv-lib-primary{left:calc(50% + var(--iv-nav-offset) / 2);right:auto;
+    bottom:calc(24px + var(--sab));width:min(calc(100% - var(--iv-nav-offset) - 2 * var(--iv-gutter)),640px)}
+  [dir="rtl"] body .iv-lib-primary{left:calc(50% - var(--iv-nav-offset) / 2)}
+  body #timer{left:calc(50% + var(--iv-nav-offset) / 2);bottom:calc(24px + var(--sab))}
+  [dir="rtl"] body #timer{left:calc(50% - var(--iv-nav-offset) / 2)}
+  body.no-tabbar #timer{left:50%}
+  body.resting .iv-lib-primary,body.resting:has(#timer.auto) .iv-lib-primary{
+    bottom:calc(40px + var(--sab) + var(--rest-bar-height))}
+}
+
+/* A tablet/compact laptop gets the same five destinations in a narrower labelled rail. Keep
+   text visible; icon-only navigation would make discovery harder on these screens. */
+@media (min-width:1000px) and (max-width:1239.98px){
+  :root{--iv-sidebar-width:112px}
+  body #tabbar{padding-inline:8px;gap:6px}
+  body #tabbar .tabbar-brand{margin-bottom:8px}
+  body #tabbar .ironvane-lockup-name{display:none}
+  body #tabbar button{flex-direction:column;justify-content:center;gap:4px;min-height:68px;
+    padding:8px 4px;font-size:var(--fs-caption);text-align:center}
+  body #tabbar button.start-picker{min-height:44px;margin-top:0;flex-direction:row;gap:4px}
+  body #tabbar button.start-picker>span{font-size:var(--fs-caption2)}
+  body #tabbar button.start .cir{width:32px;height:32px}
+}
+
+@media (min-width:1240px){
+  :root{--iv-gutter:32px}
+  #app .narrow.iv-home{max-width:var(--iv-content-max);display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--iv-grid-gap);align-items:start}
+  #app .narrow.iv-home>*{min-width:0;margin-block:0}
+  #app .narrow.iv-home>.hdr{grid-column:1/-1;padding-block:8px 4px}
+  #app .narrow.iv-home>.tr-notice{grid-column:1/-1}
+  .iv-home .card .card-head-title{overflow-wrap:anywhere}
+  .iv-home-training .week{margin-block:12px}
+  .iv-plan-workspace{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+    gap:var(--iv-grid-gap);align-items:start;margin-top:16px}
+  .iv-plan-workspace>*{min-width:0}
+  #app .iv-stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.34fr);
+    gap:var(--iv-grid-gap);align-items:start}
+  #app .iv-stats>*{grid-column:1/-1;min-width:0}
+  #app .iv-stats>#stats-lifts{grid-column:1}
+  #app .iv-stats>.iv-stats-month{grid-column:2;margin:0}
+  #app .iv-stats>.iv-stats-month .iv-stats-month-grid{grid-template-columns:minmax(0,1fr)}
+  #app .iv-stats>.iv-stats-primary,#app .iv-stats>.stats-shortcuts{margin-block:0}
+}
+
+@media (min-width:2200px){
+  :root{--iv-content-max:1600px;--iv-workspace-max:1280px;--iv-grid-gap:24px;--iv-gutter:40px}
+  #app .narrow.iv-home{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app .narrow.iv-home>.iv-home-training{grid-column:span 2}
+}
+
+/* Hover is an enhancement for precise pointers. Touch gets the existing immediate press state. */
+@media (hover:hover) and (pointer:fine){
+  body #tabbar button:not(.on):hover{background:var(--surface)}
+}
+@media (prefers-reduced-motion:reduce){
+  body #tabbar button,.iv-route-loading .skel-line{transition:none!important;animation:none!important}
+}
+.reduce-motion .iv-route-loading .skel-line{animation:none}

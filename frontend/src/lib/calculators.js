@@ -94,13 +94,42 @@ export function wilks(total, bw, sex = 'male') {
   return round2(num(total) * 500 / d)
 }
 
-// IPF GL points (IPF, 2020): total × 100 / (A − B·e^(−C·bw)), classic (raw) three-lift
-// coefficients. The IPF also publishes equipped and bench-only sets; raw full power is the common case.
-const GL = { male: [1199.72839, 1025.18162, 0.00921], female: [610.32796, 1045.59282, 0.03048] }
-export function ipfGl(total, bw, sex = 'male') {
+// Wilks 2020 (Wilks Formula 2, released by Powerlifting Australia in 2020; the coefficients as
+// the IPF's 2020 report on scoring formulas prints them): total x 600 over a fifth-degree
+// polynomial, rebalanced between men and women and towards the extreme classes. Clamped to the
+// body weights Powerlifting Australia tables it for (men 40-200 kg, women 40-150 kg).
+const WILKS2 = {
+  male: [47.4617885411949, 8.47206137941125, 0.073694103462609, -0.00139583381094385, 0.00000707665973070743, -0.0000000120804336482315],
+  female: [-125.425539779509, 13.7121941940668, -0.0330725063103405, -0.0010504000506583, 0.00000938773881462799, -0.000000023334613884954],
+}
+const WILKS2_BW = { male: [40, 200], female: [40, 150] }
+export function wilks2020(total, bw, sex = 'male') {
   if (!ok(total) || !ok(bw)) return null
-  const [A, B, C] = GL[sex === 'female' ? 'female' : 'male']
-  return round2(num(total) * 100 / (A - B * Math.exp(-C * num(bw))))
+  const k = sex === 'female' ? 'female' : 'male'
+  const x = Math.min(Math.max(num(bw), WILKS2_BW[k][0]), WILKS2_BW[k][1])
+  const d = WILKS2[k].reduce((s, c, i) => s + c * x ** i, 0)
+  return round2(num(total) * 600 / d)
+}
+
+// IPF GL points (IPF GL Coefficients, in force from 1 May 2020): result x 100 / (A - B·e^(-C·bw)),
+// with A, B and C from the IPF's table for each of its eight events: classic (raw) or equipped,
+// three-lift or bench press only, men and women. The IPF rounds the coefficient to six decimals
+// before multiplying, so the points match its score sheets. `bench`: the result is a bench press.
+const GL = {
+  male: {
+    classic: [1199.72839, 1025.18162, 0.00921], equipped: [1236.25115, 1449.21864, 0.01644],
+    classicBench: [320.98041, 281.40258, 0.01008], equippedBench: [381.22073, 733.79378, 0.02398],
+  },
+  female: {
+    classic: [610.32796, 1045.59282, 0.03048], equipped: [758.63878, 949.31382, 0.02435],
+    classicBench: [142.40398, 442.52671, 0.04724], equippedBench: [221.82209, 357.00377, 0.02937],
+  },
+}
+export function ipfGl(total, bw, sex = 'male', { equipped = false, bench = false } = {}) {
+  if (!ok(total) || !ok(bw)) return null
+  const [A, B, C] = GL[sex === 'female' ? 'female' : 'male'][(equipped ? 'equipped' : 'classic') + (bench ? 'Bench' : '')]
+  const coef = Math.round(100 / (A - B * Math.exp(-C * num(bw))) * 1e6) / 1e6
+  return round2(num(total) * coef)
 }
 
 // ── Body ───────────────────────────────────────────────────────────────────────

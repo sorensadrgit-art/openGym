@@ -8,6 +8,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isExercise } from './entries.mjs'
 
 const list = s => s.split(',').map(x => x.trim()).filter(Boolean)
 
@@ -22,9 +23,10 @@ export const SECONDARY = list('front delts, side delts, rear delts, shoulders, d
 export const CATEGORIES = list('strength, stretching, mobility, plyometrics, cardio, olympic, calisthenics, pilates, yoga, combat, isometric, rehab')
 export const MUSCLES = list('trapezius, front-delts, side-delts, rear-delts, deltoids, chest, lats, upper-back, serratus, biceps, triceps, forearm, abs, obliques, lower-back, gluteal, quadriceps, hamstring, adductors, hip-flexors, calves, tibialis')
 // Kit the equipment field cannot name because the exercise's own equipment is something else: a
-// dumbbell fly also needs a bench, an inverted row a bar. The app's profile checklist has these
-// two (frontend/src/lib/equipment.js ACCESSORIES), and reads most of them off the name.
-export const NEEDS = list('bench, pull-up bar')
+// dumbbell fly also needs a bench, an inverted row a bar, a chest dip the dip bars. The app's
+// profile checklist has these (frontend/src/lib/equipment.js ACCESSORIES), and reads the bench
+// and the bar mostly off the name; the dip bars only from here.
+export const NEEDS = list('bench, pull-up bar, dip bars')
 // The machine an exercise is done on (#923), for the four equipment values that are machines. An
 // equipment profile can then say "leg press yes, leg extension no". One kind per exercise: the
 // machine you need to do it, so a 45° sled leg press and a lever leg press are both "leg-press",
@@ -33,11 +35,22 @@ export const NEEDS = list('bench, pull-up bar')
 // The app's cards (frontend/src/lib/machine-kinds.js) hold the same list, a test compares them.
 export const MACHINE_EQUIPMENT = list('leverage machine, sled machine, smith machine, assisted')
 export const MACHINE_KINDS = list('leg-press, hack-squat, squat-machine, belt-squat, leg-extension, leg-curl, calf-raise, hip-thrust, hip-abduction, glute-machine, chest-press, pec-deck, shoulder-press, lateral-raise, triceps-machine, lat-pulldown, seated-row, t-bar-row, biceps-curl, back-extension, smith, assisted-pullup, ab-machine, push-sled, cardio, pilates, other, none')
+// An exercise's training level and movement pattern (O6), for the few the name rules in
+// seed-level.mjs cannot place. The app's lists (frontend/src/lib/experience.js LEVELS,
+// frontend/src/content/exercise-guides.js PATTERNS) hold the same words, a test compares them.
+export const LEVELS = list('beginner, intermediate, advanced')
+export const PATTERNS = list('squat, lunge, hinge, push-h, push-v, pull-h, pull-v, core, isolation')
+// Where an exercise's text came from (O10). "exercisedb": the exercises openGym shipped up to
+// v1.3, whose names, muscles and steps came from ExerciseDB v1 under MIT (NOTICE.md). "opengym":
+// written for openGym. The v1.3 ids are on record, so the CLI and the build check the mark against
+// them: improving an old exercise's text keeps its mark, its name and muscles still came from there.
+export const TEXT_SOURCES = list('exercisedb, opengym')
+export const CLASSIC_IDS = new Set(JSON.parse(fs.readFileSync(new URL('../../frontend/src/lib/catalogue-v13-ids.json', import.meta.url), 'utf8')))
 export const LANGS = list('ar, bn, cs, da, de, es, fa, fr, hi, hu, it, ko, pl, pt, pt-BR, ru, sv, th, tr, uk, zh, zh-TW')
-const KEYS = ['id', 'name', 'bodyPart', 'equipment', 'machineKind', 'target', 'secondaryMuscles', 'category', 'hold', 'track', 'needs', 'description', 'instructions', 'muscleMap', 'femaleVariant', 'maleVariant', 'variantOf', 'textSource']
+const KEYS = ['id', 'name', 'bodyPart', 'equipment', 'machineKind', 'target', 'secondaryMuscles', 'category', 'level', 'pattern', 'hold', 'track', 'needs', 'description', 'instructions', 'muscleMap', 'femaleVariant', 'maleVariant', 'variantOf', 'replacedBy', 'textSource']
 const I18N_KEYS = ['name', 'description', 'instructions']
 
-export function validateCatalogue(dir) {
+export function validateCatalogue(dir, { classic } = {}) {
   const problems = []
   const exercises = []
   const exDir = path.join(dir, 'exercises')
@@ -51,7 +64,11 @@ export function validateCatalogue(dir) {
     if (e.id !== f.slice(0, -5)) say(file, `"id" must be "${f.slice(0, -5)}"`)
     for (const k of Object.keys(e)) if (!KEYS.includes(k)) say(file, `unknown field "${k}"`)
     exercises.push(e)
-    if (e.variantOf) continue // a drawing of another exercise: no text of its own
+    // A retired exercise (O11) is only a pointer: its id keeps resolving to the replacement.
+    if (e.replacedBy != null && Object.keys(e).some(k => k !== 'id' && k !== 'replacedBy')) say(file, 'a retired exercise holds only "id" and "replacedBy"')
+    if (e.variantOf != null && (e.level != null || e.pattern != null)) say(file, "a drawing takes its exercise's level and pattern, set them there")
+    if (e.variantOf != null && e.textSource != null) say(file, 'a drawing has no text of its own, so no "textSource"')
+    if (!isExercise(e)) continue // a drawing of another exercise, or a retired one: no text of its own
     if (!isText(e.name) || e.name !== e.name.toLowerCase()) say(file, '"name" must be lowercase text without surrounding spaces')
     if (!BODY_PARTS.includes(e.bodyPart)) say(file, `"bodyPart" must be one of: ${BODY_PARTS.join(', ')}`)
     if (!EQUIPMENT.includes(e.equipment)) say(file, `"equipment" must be one of: ${EQUIPMENT.join(', ')}`)
@@ -63,6 +80,9 @@ export function validateCatalogue(dir) {
     if (!Array.isArray(e.secondaryMuscles) || e.secondaryMuscles.some(m => !SECONDARY.includes(m)))
       say(file, `"secondaryMuscles" must be a list of: ${SECONDARY.join(', ')}`)
     if (e.category != null && !CATEGORIES.includes(e.category)) say(file, `"category" must be one of: ${CATEGORIES.join(', ')}`)
+    if ((e.level == null) !== (e.pattern == null)) say(file, '"level" and "pattern" go together: set both or neither')
+    if (e.level != null && !LEVELS.includes(e.level)) say(file, `"level" must be one of: ${LEVELS.join(', ')}`)
+    if (e.pattern != null && !PATTERNS.includes(e.pattern)) say(file, `"pattern" must be one of: ${PATTERNS.join(', ')}`)
     if (e.hold != null && e.hold !== true) say(file, '"hold" is true (an exercise only ever held, logged by time) or left out')
     // Carries, sleds and sprints planned in metres (Reddit, #1011/#1012): the app starts them by distance.
     if (e.track != null && e.track !== 'distance') say(file, '"track" is "distance" (a carry, a sled or a sprint, logged in metres) or left out')
@@ -71,6 +91,10 @@ export function validateCatalogue(dir) {
       say(file, `"needs" is a list of: ${NEEDS.join(', ')} (kit the name does not mention), or left out`)
     if (typeof e.description !== 'string') say(file, '"description" must be text (may be empty)')
     if (!Array.isArray(e.instructions) || e.instructions.some(s => !isText(s))) say(file, '"instructions" must be a list of steps (text)')
+    if (!TEXT_SOURCES.includes(e.textSource)) say(file, `"textSource" must be one of: ${TEXT_SOURCES.join(', ')}`)
+    else if (classic && classic.has(e.id) !== (e.textSource === 'exercisedb')) say(file, classic.has(e.id)
+      ? 'shipped before v1.4.0, its name and muscles come from ExerciseDB: "textSource" is "exercisedb"'
+      : 'not in the v1.3 catalogue, so its text is openGym\'s: "textSource" is "opengym"')
     if (e.textSource !== 'exercisedb') {
       // Text written for openGym follows the app's copy rules; the imported text is left as it came.
       const texts = [e.name, e.description, ...(e.instructions || [])]
@@ -94,10 +118,12 @@ export function validateCatalogue(dir) {
     if (e.femaleVariant && fem?.variantOf !== e.id && fem?.maleVariant !== e.id) say(file, `"femaleVariant" ${e.femaleVariant} must be an entry with "variantOf": "${e.id}" or "maleVariant": "${e.id}"`)
     if (e.maleVariant && ids.get(e.maleVariant)?.femaleVariant !== e.id) say(file, `"maleVariant" ${e.maleVariant} must name this entry as its "femaleVariant"`)
     if (e.variantOf && ids.get(e.variantOf)?.femaleVariant !== e.id) say(file, `"variantOf" ${e.variantOf} must name this entry as its "femaleVariant"`)
+    // The replacement is an exercise of its own: not this one, not a drawing, not retired itself.
+    if (e.replacedBy != null && (e.replacedBy === e.id || !isExercise(ids.get(e.replacedBy)))) say(file, `"replacedBy" ${e.replacedBy} is not an exercise of its own`)
   }
   const seen = new Map()
   for (const e of exercises) {
-    if (e.variantOf || typeof e.name !== 'string') continue
+    if (!isExercise(e) || typeof e.name !== 'string') continue
     if (seen.has(e.name) && e.textSource !== 'exercisedb') say(`catalogue/exercises/${e.id}.json`, `name "${e.name}" is already used by ${seen.get(e.name)}`)
     else seen.set(e.name, e.id)
   }
@@ -112,7 +138,7 @@ export function validateCatalogue(dir) {
     try { rows = JSON.parse(fs.readFileSync(path.join(i18nDir, f), 'utf8')) } catch (err) { say(file, 'not valid JSON: ' + err.message); continue }
     for (const [id, r] of Object.entries(rows)) {
       const ex = ids.get(id)
-      if (!ex || ex.variantOf) { say(file, `"${id}" is not an exercise id`); continue }
+      if (!isExercise(ex)) { say(file, `"${id}" is not an exercise id`); continue }
       for (const k of Object.keys(r)) if (!I18N_KEYS.includes(k)) say(file, `"${id}": unknown field "${k}" (use ${I18N_KEYS.join(', ')})`)
       if (r.name != null && !isText(r.name)) say(file, `"${id}".name must be text`)
       if (r.description != null && typeof r.description !== 'string') say(file, `"${id}".description must be text`)
@@ -125,7 +151,7 @@ export function validateCatalogue(dir) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../catalogue')
-  const { exercises, problems } = validateCatalogue(dir)
+  const { exercises, problems } = validateCatalogue(dir, { classic: CLASSIC_IDS })
   if (problems.length) { console.error(problems.join('\n')); console.error(`\n${problems.length} problem(s)`); process.exit(1) }
   console.log(`catalogue OK: ${exercises.length} entries`)
 }

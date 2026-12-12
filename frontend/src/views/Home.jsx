@@ -5,10 +5,12 @@ import { useStore } from '../store/useStore.js'
 import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, lastBW, setsDoneActive } from '../lib/history.js'
 import { streakInfo } from '../lib/streak.js'
 import { StreakFlame, StreakMeta, StreakParty } from '../components/Streak.jsx'
+import Anniversary from '../components/Anniversary.jsx'
+import FavLifts from '../components/FavLifts.jsx'
 import { StreakRuleWelcome } from '../components/StreakRule.jsx'
 import { fmtNum, fmtDate, todayISO, isoOf, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
 import { t, tn, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet } from '../sheets.jsx'
+import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, workoutDetailSheet, exerciseHistorySheet } from '../sheets.jsx'
 import { startOrPreview, startPickerSheet } from '../components/StartSheets.jsx'
 import { daySessionsStatus } from '../lib/day-sessions.js'
 import { deriveSessionName } from '../lib/session-merge.js'
@@ -31,8 +33,10 @@ import { experienceOf } from '../lib/experience.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { dayNoteOf } from '../lib/day-notes.js'
-import { weighInAt } from '../lib/bodyweight.js'
+import { weighInAt, trendLines } from '../lib/bodyweight.js'
 import WeightRate from '../components/WeightRate.jsx'
+import WeighInsights from '../components/WeighInsights.jsx'
+import { unusualReadings } from '../lib/weigh-insights.js'
 import { programmeChip } from '../lib/programmes.js'
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import { WrappedHomeCard } from '../components/WrappedEntry.jsx'
@@ -45,6 +49,7 @@ import { isOn } from '../lib/modules.js'
 import { dailyTotals, diaryDays } from '../lib/nutrition/diary.js'
 import { localDay } from '../lib/nutrition/entry.js'
 import { formatNutrition } from '../lib/nutrition/format.js'
+import { targetsOf, withTarget } from '../lib/nutrition/targets.js'
 
 // FE-5: the beginner-path reminder's dismissal is local to this device (like the tour and the
 // live-widget switch), never synced: it is a hint about this screen, not a fact about the profile.
@@ -61,7 +66,9 @@ function NutritionHomeCard({ S, nav }) {
   const totals = hasFood ? dailyTotals(S, day) : null
   // A nutrient no entry recorded is unknown, not zero: '–' when none recorded it, and the diary's
   // own "{0} entries unknown" note when only some did (DiarySummary.jsx).
-  const metric = (label, { value, unknown }) => <MetricCard label={label} value={unknown >= count ? null : formatNutrition(value)}>
+  // The person's own target (R8), when set, sits beside the total as plain numbers, never a verdict.
+  const targets = targetsOf(S)
+  const metric = (label, { value, unknown }, target) => <MetricCard label={label} value={target ? withTarget(unknown >= count ? '–' : formatNutrition(value), target) : unknown >= count ? null : formatNutrition(value)}>
     {unknown > 0 && unknown < count && <span className="muted small">{tn('{0} entry unknown', '{0} entries unknown', unknown)}</span>}
   </MetricCard>
   return <div className="card tap-host nutrition-card">
@@ -72,8 +79,8 @@ function NutritionHomeCard({ S, nav }) {
         : <Button size="sm" icon="plus" onClick={() => nav('/nutrition')}>{t('Log food')}</Button>} />
     {hasFood
       ? <div className="nutrition-today">
-          {metric(t('Energy (kcal)'), totals.energyKcal)}
-          {metric(t('Protein (g)'), totals.proteinG)}
+          {metric(t('Energy (kcal)'), totals.energyKcal, targets.energyKcal)}
+          {metric(t('Protein (g)'), totals.proteinG, targets.proteinG)}
         </div>
       : <div className="muted small card-head-indent">{t('No food logged for this day.')}</div>}
   </div>
@@ -167,7 +174,16 @@ export default function Home() {
   const streak = useMemo(() => streakInfo(S, todayKey), [S.workouts, S.weekStart, S.streakRule, S.recoverySessions, S.recoveryStreak, S.activities, S.activityStreak, todayKey]) // eslint-disable-line react-hooks/exhaustive-deps
   // Settings → Modules (lib/modules.js): what a module switched off hides here.
   const on = id => isOn(S, id)
-  const bwPoints = S.bodyweight.slice(-30).map(b => ({ t: weighInAt(b), y: b.w, d: b.d }))
+  // The smoothed trend under the weigh-ins (N2), its value in each dot's tooltip.
+  const bwShown = S.bodyweight.slice(-30)
+  const bwTrend = trendLines(S.bodyweight, bwShown)
+  // Its tooltip also says when a weigh-in looks unusual (N17, lib/weigh-insights.js).
+  const bwOdd = useMemo(() => new Set(unusualReadings(S.bodyweight).map(x => x.d)), [S.bodyweight])
+  const bwNote = d => {
+    const note = [bwTrend.byDay.has(d) ? t('trend {0}', fmtNum(Math.round(bwTrend.byDay.get(d) * 10) / 10)) : '', bwOdd.has(d) ? t('Unusual') : ''].filter(Boolean).join(' · ')
+    return note ? { note } : {}
+  }
+  const bwPoints = bwShown.map(b => ({ t: weighInAt(b), y: b.w, d: b.d, ...bwNote(b.d) }))
 
   // today's session shown right under the week strip
   const onToday = () => { if (S.active) nav('/workout'); else if (todayRoutines.length) startOrPreview(effectiveRoutineIds(S, todayISO())); else dayOverrideSheet(todayISO()) }
@@ -181,7 +197,6 @@ export default function Home() {
   const splitDay = apartSessions.length > 1
 
   return <div className="narrow iv-home">
-    {isOn(S, 'nutrition') && <NutritionHomeCard S={S} nav={nav} />}
     <div className="hdr">
       <SeasonDeco spot="header-bats" />
       {/* The page's own name, as the tab bar and the sidebar call it: the brand is already in the
@@ -191,9 +206,9 @@ export default function Home() {
     </div>
     <TrainerNotice />
 
-    <div className="card">
+    <div className="card iv-home-training">
       {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}
-      {progChip && <button type="button" className="chip ichip prog-chip" onClick={() => nav('/plan/programmes')}><Icon name="calendar" /><span>{progChip}</span></button>}
+      {progChip && <button type="button" className="chip ichip prog-chip nocap" onClick={() => nav('/plan/programmes')}><Icon name="calendar" /><span>{progChip}</span></button>}
       {/* A coach week runs by order, not by weekday, so its progress row stands in for the
           seven dots (components/QueueRow.jsx). The today row below stays as it is: the queue's
           next session reaches it through effectiveRoutineIds like any planned routine. */}
@@ -278,6 +293,8 @@ export default function Home() {
       <SeasonDeco spot="home-hero" />
     </div>
 
+    {isOn(S, 'nutrition') && <NutritionHomeCard S={S} nav={nav} />}
+
     {/* A profile with no plan yet meets the way to get one first, before anything else on Home (EP22). */}
     {!S.routines.length && !S.active && (
       <div className="card">
@@ -305,9 +322,6 @@ export default function Home() {
     )}
 
     <AskCoach level={experienceOf(S)} />
-
-    {/* Ironvane: tap your photo or the drawn body where you want to get stronger (Settings → Modules). */}
-    {on('bodyfocus') && <BodyFocus />}
 
     {/* Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home. */}
     <RecapHomeCard S={S} />
@@ -345,6 +359,9 @@ export default function Home() {
         first visit already has the welcome card to read (release pass). */}
     {on('motivation') && S.streakRuleAsk === true && !S.streakRule && S.workouts.length > 0 && <StreakRuleWelcome />}
 
+    {/* The starred lifts with their best and goal (N5, components/FavLifts.jsx); its switch is in Settings → On Home. */}
+    <FavLifts S={S} onOpen={id => exerciseHistorySheet(id)} />
+
     {on('body') && S.showWeightCard !== false && <div className="card iv-home-body">
       {/* one trailing action, Log; the goal lives with the goal line and the weigh-ins below (P2) */}
       <CardHead icon="scale" tint="var(--teal)" title={t('Body weight')} className="bw-head"
@@ -362,9 +379,11 @@ export default function Home() {
             <span>{t('Goal')} {fmtNum(S.targetW)} {S.unit} · {Math.abs(S.targetW - bw.w) < 0.05 ? t('reached!') : t(S.targetW > bw.w ? '{0} to gain' : '{0} to lose', fmtNum(Math.abs(S.targetW - bw.w)) + ' ' + S.unit)}</span>
           </div>
         )}
-        <div className="chart" style={{ marginTop: 8 }}><LineChart points={bwPoints} h={130} unit={S.unit} goal={S.targetW} /></div>
+        <div className="chart" style={{ marginTop: 8 }}><LineChart points={bwPoints} h={130} unit={S.unit} goal={S.targetW} trend={bwTrend.segs} /></div>
         {/* the weekly rate and, with one set, how it sits in its corridor (#759) */}
         <WeightRate S={S} />
+        {/* the weekday pattern and the unusual weigh-ins of the last month (N17) */}
+        <WeighInsights S={S} onOpen={weighInsSheet} />
         {/* every weigh-in, week by week with its average (Discord 'Weight') */}
         <div className="row between" style={{ marginTop: 4 }}>
           <Button size="sm" variant="ghost" icon="target" className="bw-goal" style={S.targetW ? { color: 'var(--gold-ink)' } : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
@@ -389,6 +408,8 @@ export default function Home() {
         action={<Icon name="calendar" className="chev" style={{ fontSize: 'var(--fs-title3)' }} />} />
       {(streak.best > 0 || streak.freezes > 0) && <div className="muted small card-head-indent streak-meta-line"><StreakMeta info={streak} /></div>}
       <StreakParty S={S} info={streak} tally={tally} />
+      {/* A moment from a year or more ago this week (N6, lib/anniversaries.js), opening that workout. */}
+      <Anniversary S={S} onOpen={w => workoutDetailSheet(w)} />
       {/* Settings → Look & Home → Weekly sets on Home (lib/muscle-targets.js): the muscle with
           the most room this week, one tap from the Stats card. */}
       {/* Straight to the logged-week muscle card under More, not Planned or Exercise progress. */}
@@ -396,5 +417,9 @@ export default function Home() {
     </div>
       // Motivation off: no streak card, but the weekly sets line it carried keeps a card of its own.
       : S.homeMuscleSets === true && <div className="card wsets-solo"><WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?focus=weekly-muscle')} /></div>}
+
+    {/* Exploration follows today's training and its feedback. The same optional picker and
+        personal photo controls remain available, without pushing the dashboard below the fold. */}
+    {on('bodyfocus') && <BodyFocus />}
   </div>
 }

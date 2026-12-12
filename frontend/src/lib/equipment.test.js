@@ -1,5 +1,6 @@
 import { describe, expect, test, it } from 'vitest'
 import { activeProfile, exAvailable, eqAvailable, profileEquipment, newProfile, ACC_V, ALL_EQUIPMENT, ACCESSORIES, accessoriesOf } from './equipment.js'
+import { benchNeedOf } from '../../../api/coach/core/library.js'
 import { EXIDX } from './exercises.js'
 
 // QA 1.3.11: an imported custom exercise is stored with eq "custom", which no profile can tick, so
@@ -75,6 +76,32 @@ describe('bench and pull-up bar', () => {
     expect(accessoriesOf({ eq: 'dumbbell' })).toEqual([])
   })
 
+  test('a neck drill, a knee stretch or a band hung off the barbell needs no bar', () => {
+    for (const id of ['3149', '5062', '5063', '4509', '1935', '3184', '3186']) {
+      expect(accessoriesOf(EXIDX[id]), EXIDX[id].n).toEqual([])
+      expect(exAvailable(profile(EXIDX[id].eq === 'body weight' ? [] : [EXIDX[id].eq]), EXIDX[id]), EXIDX[id].n).toBe(true)
+    }
+    // The bench is still read off the name.
+    expect(accessoriesOf(EXIDX['3185'])).toEqual(['bench'])
+    // Work between two chairs uses a broomstick across them, as the rows between chairs do.
+    for (const id of ['3486', '3487', '3550']) {
+      expect(accessoriesOf(EXIDX[id]), EXIDX[id].n).toEqual([])
+      expect(exAvailable(profile([]), EXIDX[id]), EXIDX[id].n).toBe(true)
+    }
+    // A dip on a dip-pull-up cage needs the dip bars, not the pull-up bar.
+    expect(accessoriesOf(EXIDX['1430'])).toEqual(['dip bars'])
+    expect(exAvailable(profile(['dip bars']), EXIDX['1430'])).toBe(true)
+    // A leg curl kneeling on a pulldown station needs the cable and its seat, not a bar.
+    expect(EXIDX['2400'].eq).toBe('cable')
+    expect(accessoriesOf(EXIDX['2400'])).toEqual(['bench'])
+    expect(exAvailable(profile(['bench']), EXIDX['2400'])).toBe(false)
+    expect(exAvailable(profile(['cable', 'bench']), EXIDX['2400'])).toBe(true)
+    // Pull-ups on a dip cage still need the bar.
+    for (const id of ['1865', '1866', '2986', '2987']) expect(accessoriesOf(EXIDX[id]), EXIDX[id].n).toEqual(['pull-up bar'])
+    // Real bar work keeps its bar, a stretch included.
+    for (const id of ['0652', '1326', '0472', '5055', '0466']) expect(accessoriesOf(EXIDX[id]), EXIDX[id].n).toContain('pull-up bar')
+  })
+
   test('machines with their own bench or bar are left alone', () => {
     expect(accessoriesOf(ex('lever incline chest press', 'leverage machine'))).toEqual([])
     expect(accessoriesOf(ex('assisted pull-up', 'assisted'))).toEqual([])
@@ -134,8 +161,39 @@ describe('kit the name does not mention (catalogue "needs")', () => {
     }
   })
 
+  // Skin the cat, the levers and the hangs are tagged plain body weight and their names say no
+  // "hanging"; a bare-floor profile was offered them (sorensadrgit-art/openGym PR 226 review).
+  test('moves done hanging from a bar need a pull-up bar', () => {
+    for (const id of ['3304', '3296', '3297', '1357', '0807', '4770']) {
+      expect(accessoriesOf(EXIDX[id])).toEqual(['pull-up bar'])
+      expect(exAvailable(profile([]), EXIDX[id])).toBe(false)
+      expect(exAvailable(profile(['pull-up bar']), EXIDX[id])).toBe(true)
+    }
+  })
+
+  // Rings and suspension straps are one catalogue value, "suspension trainer" (as on ring rollout
+  // and every "suspender" row); the suspended row and ring dips were filed as body weight.
+  test('suspension and ring moves need the suspension trainer', () => {
+    for (const id of ['0808', '0806', '0805', '0809', '0498', '0677', '3314']) {
+      expect(EXIDX[id].eq).toBe('suspension trainer')
+      expect(exAvailable(profile([]), EXIDX[id])).toBe(false)
+      expect(exAvailable(profile(['suspension trainer']), EXIDX[id])).toBe(true)
+    }
+  })
+
   test('a floor pullover stays benchless', () => {
     expect(accessoriesOf(EXIDX['4318'])).toEqual([])
+  })
+
+  // A hip thrust is a bridge with the upper back on a bench; a bare-floor profile was offered it.
+  test('a hip thrust needs a bench, a glute bridge and a kneeling thrust do not', () => {
+    for (const id of ['2072', '2071', '4742', '1060']) {
+      expect(accessoriesOf(EXIDX[id])).toContain('bench')
+    }
+    expect(exAvailable(profile([]), EXIDX['2072'])).toBe(false)
+    expect(exAvailable(profile(['bench']), EXIDX['2072'])).toBe(true)
+    expect(exAvailable(profile([]), EXIDX['2471'])).toBe(true)
+    expect(exAvailable(profile([]), EXIDX['4669'])).toBe(true)
   })
 })
 
@@ -156,5 +214,69 @@ describe('massage ball and foam roller', () => {
 
   test('a version 1 profile does not get the bench back', () => {
     expect(profileEquipment({ equipment: ['dumbbell'], accV: 1 })).toEqual(['dumbbell'])
+  })
+})
+
+// Dips on parallel bars were plain body weight with no kit to gate them, so a bare-floor profile
+// was offered chest dips (follow-up to sorensadrgit-art/openGym PR 227). "dip bars" is the
+// accessory: a dip station, a power tower's handles, the parallel bars in a park.
+describe('dip bars', () => {
+  const profile = equipment => ({ equipFilterOn: true, activeEquipId: 'p', equipProfiles: [{ id: 'p', name: 'P', equipment, accV: ACC_V }] })
+
+  test('is on the checklist with the other accessories', () => {
+    expect(ACCESSORIES).toContain('dip bars')
+    expect(ALL_EQUIPMENT).toContain('dip bars')
+  })
+
+  test('dips on bars need them, bench and chair dips do not', () => {
+    for (const id of ['0251', '1442', '3288', '8143', '1767', '4205']) {
+      expect(accessoriesOf(EXIDX[id]), id).toContain('dip bars')
+      expect(exAvailable(profile([]), EXIDX[id]), id).toBe(false)
+    }
+    expect(exAvailable(profile(['dip bars']), EXIDX['0251'])).toBe(true)
+    expect(exAvailable(profile(['dip bars']), EXIDX['4205'])).toBe(false)
+    expect(exAvailable(profile(['dip bars', 'band']), EXIDX['4205'])).toBe(true)
+    for (const id of ['0814', '0129', '3387', '1399']) expect(accessoriesOf(EXIDX[id]), id).not.toContain('dip bars')
+    expect(exAvailable(profile([]), EXIDX['0814'])).toBe(true)
+  })
+
+  // "Between benches" is two benches: the plural was missed, so these reached bench-less profiles.
+  test('moves done between benches need a bench, in the app and the Coach', () => {
+    for (const id of ['0813', '3401', '3904', '3916', '2431']) {
+      expect(accessoriesOf(EXIDX[id]), id).toContain('bench')
+      expect(benchNeedOf(id), id).toBe('flat')
+    }
+    expect(exAvailable(profile([]), EXIDX['0813'])).toBe(false)
+    expect(exAvailable(profile(['bench']), EXIDX['0813'])).toBe(true)
+    expect(accessoriesOf(EXIDX['0814'])).toEqual([])
+  })
+
+  // The session builder's old "dips need a pull-up bar" name rule also kept out pull-ups done on a
+  // dip cage. With the rule gone, those need their bar tagged in the catalogue.
+  test('pull-ups on a dip cage still need a pull-up bar', () => {
+    for (const id of ['1865', '1866']) {
+      expect(accessoriesOf(EXIDX[id]), id).toEqual(['pull-up bar'])
+      expect(exAvailable(profile([]), EXIDX[id]), id).toBe(false)
+      expect(exAvailable(profile(['pull-up bar']), EXIDX[id]), id).toBe(true)
+    }
+    for (const id of ['2986', '2987']) {
+      expect(exAvailable(profile(['weighted']), EXIDX[id]), id).toBe(false)
+      expect(exAvailable(profile(['weighted', 'pull-up bar']), EXIDX[id]), id).toBe(true)
+    }
+  })
+
+  // A profile saved before dip bars were on the list: one with a pull-up bar or gym kit almost
+  // always has somewhere to dip (a power tower, a dip station) and keeps its dips until it is saved
+  // again; a bare floor, a hotel room or a dumbbell rack does not.
+  test('an older profile with a bar or gym kit keeps its dips until saved again', () => {
+    for (const equipment of [['pull-up bar'], ['barbell'], ['leverage machine'], ['cable'], ['smith machine']]) {
+      expect(profileEquipment({ equipment, accV: 3 }), equipment[0]).toContain('dip bars')
+    }
+    for (const equipment of [[], ['dumbbell', 'bench'], ['band']]) {
+      expect(profileEquipment({ equipment, accV: 3 })).not.toContain('dip bars')
+    }
+    expect(profileEquipment({ equipment: ['dumbbell'] })).toContain('dip bars')
+    expect(profileEquipment({ equipment: ['pull-up bar'], accV: ACC_V })).not.toContain('dip bars')
+    expect(ACC_V).toBe(4)
   })
 })

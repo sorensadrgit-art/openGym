@@ -8,6 +8,7 @@ import { clampIncline, INCLINE_MAX, INCLINE_STEP, clampLevel, LEVEL_MAX, cardioC
 import { exerciseNameClass, exerciseNameFor, t } from '../lib/i18n.js'
 import { fmtDate, fmtNum, fmtPlate, exerciseNameText } from '../lib/format.js'
 import { EFFORT, effortOf, modeOf } from '../lib/history.js'
+import { mUnitOf, toLen, fromLen } from '../lib/distance.js'
 import { lastEntryFor, pinnedNoteFor, setsRepsOf } from '../lib/history.js'
 import { effortColor, rirOf } from '../lib/effort.js'
 import { progressionGuidance } from '../lib/progression-copy.js'
@@ -92,7 +93,9 @@ function Prescription({ entry, setIdx, unit, fallbackRest, children }) {
     : ''
   // An exercise on 'No timer' (restOff) shows no rest, whatever the default is.
   const rest = target.restOff === true ? '' : target.restSec > 0 ? `Rest ${target.restSec}s` : fallbackRest > 0 ? `Rest ${fallbackRest}s` : ''
-  const badges = [reps && `${reps} Reps`, load, rpe, rest, target.tempo].filter(Boolean)
+  // The last set of an AMRAP slot is "5+": at least the target, then as many as you can (N7).
+  const plus = reps && isFailureSet(entry.sets?.[setIdx]) ? '+' : ''
+  const badges = [reps && `${reps}${plus} Reps`, load, rpe, rest, target.tempo].filter(Boolean)
 
   return <div className="focus-prescription">
     <span className="focus-badge focus-progress">{setIdx + 1}/{entry.sets.length}</span>
@@ -372,8 +375,12 @@ export default function FocusView({
             <strong>{t('{0}s hold', set.sec || entry.target?.sec || 45)}</strong>
             <Button icon="play" aria-label={t('Start set')} disabled={readOnly || busy}
               onClick={() => onStartTimed(setIdx, onProgress)}>{t('Start')}</Button>
-          </div> : mode === 'distance' ? <Stepper label={t('Metres')} ariaLabel="metres" value={set.m || 0} step={5} decimal={false} disabled={readOnly}
-            onChange={value => onField(setIdx, 'm', value)} />
+          </div> : mode === 'distance' ? (mUnitOf(entry.target) === 'yd'
+            // Typed and stepped in yards when the exercise says so (N18), kept in metres.
+            ? <Stepper label={t('Yards')} ariaLabel="yards" value={toLen(set.m || 0, 'yd')} step={5} decimal={false} disabled={readOnly}
+              onChange={value => onField(setIdx, 'm', fromLen(value, 'yd'))} />
+            : <Stepper label={t('Metres')} ariaLabel="metres" value={set.m || 0} step={5} decimal={false} disabled={readOnly}
+              onChange={value => onField(setIdx, 'm', value)} />)
             : <Stepper label={t('Reps')} ariaLabel="reps" value={set.r || 0} step={1} decimal={false} disabled={readOnly}
             onChange={value => onField(setIdx, 'r', value)} />}</>}
         </>}

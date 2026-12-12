@@ -10,6 +10,9 @@
     "forearms"
   ],
   "category": "calisthenics",
+  "needs": [
+    "pull-up bar"
+  ],
   "description": "A hanging leg raise performed on stall bars.",
   "instructions": [
     "Hang on a stall bar with arms straight.",

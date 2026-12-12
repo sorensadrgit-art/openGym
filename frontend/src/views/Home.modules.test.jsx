@@ -7,13 +7,13 @@ import { createRoot } from 'react-dom/client'
 import { useStore } from '../store/useStore.js'
 import { presetModules } from '../lib/modules.js'
 import Home from './Home.jsx'
-import { todayISO } from '../lib/format.js'
+import { todayISO, isoOf } from '../lib/format.js'
 
 const mocks = vi.hoisted(() => ({ nav: vi.fn() }))
 vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.nav }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
-  calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '', weighInsSheet: vi.fn(),
+  calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '', weighInsSheet: vi.fn(), workoutDetailSheet: vi.fn(), exerciseHistorySheet: vi.fn(),
 }))
 
 let host, root
@@ -107,5 +107,35 @@ describe('Home follows the modules', () => {
     expect(link).toBeTruthy()
     act(() => link.click())
     expect(mocks.nav).toHaveBeenCalledWith('/stats?focus=weekly-muscle')
+  })
+})
+
+// N6: the anniversary line rides on the streak card, so it goes with Motivation.
+describe('anniversary on Home', () => {
+  const yearAgo = () => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setFullYear(d.getFullYear() - 1); return isoOf(d) }
+  const withFirst = () => ({ workouts: [{ id: 'w0', d: yearAgo(), start: Date.now() - 365 * 864e5, entries: [{ id: '0025', sets: [{ w: 20, r: 8, done: true }] }] }] })
+  it('sits in the streak card', () => {
+    mountWith({}, withFirst())
+    expect(host.querySelector('.streak-card .anniv-line').textContent).toContain('A year ago: your first workout')
+  })
+  it('goes with Motivation', () => {
+    mountWith({ motivation: false }, withFirst())
+    expect(host.querySelector('.anniv-line')).toBeNull()
+  })
+})
+
+
+// N5: the favourite lifts card, for anyone with a starred lift logged; Settings can put it away.
+describe('favourite lifts on Home', () => {
+  it('lists a starred lift that has been logged', () => {
+    mountWith({}, { favEx: ['0025'] })
+    expect(heads()).toContain('Favourite lifts')
+    expect(host.querySelectorAll('.fav-lifts .fav-lift')).toHaveLength(1)
+  })
+  it('stays away with no favourites, or with its switch off', () => {
+    mountWith({}, { favEx: [] })
+    expect(host.querySelector('.fav-lifts')).toBeNull()
+    mountWith({}, { favEx: ['0025'], homeFavLifts: false })
+    expect(host.querySelector('.fav-lifts')).toBeNull()
   })
 })

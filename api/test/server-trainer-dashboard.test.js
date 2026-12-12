@@ -232,6 +232,14 @@ test('a suggestion of a connection that ended lapses; "changed since" asks befor
   assert.equal((await call('u_lea', 'POST', '/api/sharing/inbox/answer', { id: sug.id, accept: true })).status, 410);
 });
 
+test('under BASE_PATH the gym join link opens the app below the prefix', async t => {
+  const h = await start(t, { BASE_PATH: '/gym/' });
+  const { call } = h;
+  const { gym } = await connected(h, { metrics: 'view' });
+  const gc = (await call('u_lena', 'POST', '/api/gym/code', { gymId: gym.id })).body;
+  assert.equal(gc.link, `http://localhost:8080/gym/#/settings/trainer?code=${encodeURIComponent(gc.code)}`);
+});
+
 test('gym join code, and a trainer leaving: stay connected privately', async t => {
   const h = await start(t);
   const { call } = h;

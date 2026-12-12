@@ -11,6 +11,9 @@
     "grip muscles"
   ],
   "category": "calisthenics",
+  "needs": [
+    "dip bars"
+  ],
   "description": "Hanging from parallel bars, you shrug your shoulder blades up and down. It builds the traps and shoulder control.",
   "instructions": [
     "Grip the parallel bars and hang in an inverted position with arms straight.",

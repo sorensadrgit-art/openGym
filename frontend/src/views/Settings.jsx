@@ -14,7 +14,7 @@ import { startTour, TUTORIALS, TUTORIAL_COPY, tutorialDone } from '../lib/tour.j
 import { ACCENTS, ACCENT_NAMES, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, fmtPlate } from '../lib/format.js'
 import { inventoryFor, ownsPlates } from '../lib/plates.js'
 import { BAR_TYPES, ownBarDefault } from '../lib/bar.js'
-import { dumbbellsOf, ownsNoDumbbells } from '../lib/dumbbells.js'
+import { dumbbellsOf, ownsNoDumbbells, namedStacksOf } from '../lib/dumbbells.js'
 import { activeProfile as activeEquipment, benchKindOf, withBench, profileEquipment, ACC_V } from '../lib/equipment.js'
 import { effortOf } from '../lib/history.js'
 import NewExDefaultsSheet, { newExLine } from '../components/NewExDefaultsSheet.jsx'
@@ -39,6 +39,7 @@ import { STYLE_COPY, cueStyleOf } from '../lib/voice-styles.js'
 import AppHelp from './AppHelp.jsx'
 import VoiceSettings from '../components/VoiceSettings.jsx'
 import { bandsSheet } from '../components/Bands.jsx'
+import { gearSheet, gearRowSubtitle } from '../components/Gear.jsx'
 import { bandsOf } from '../lib/bands.js'
 import { sampleCue } from '../lib/spoken-cues.js'
 import { muscleTargetsSheet } from '../components/WeeklySets.jsx'
@@ -60,7 +61,7 @@ import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } f
 import { forgetBodyFocus } from '../lib/body-photo.js'
 import { coachAvailable, hasConsent } from '../lib/coach.js'
 import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration } from '../lib/duration.js'
-import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, barDefaultsSheet, menuSheet } from '../sheets.jsx'
+import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, barDefaultsSheet, sharedStacksSheet, menuSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { durationSheet } from '../components/DurationWheel.jsx'
 import { showsConnection, showsLocalLine } from '../components/SyncBanner.jsx'
@@ -1015,6 +1016,11 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
           subtitle={t('Show the body weight card on Home.')}>
           <Switch checked={S.showWeightCard !== false} onChange={v => update(s => { s.showWeightCard = v })} />
         </Row>}
+        {/* The starred lifts with their best estimated 1RM and goal (N5, components/FavLifts.jsx). */}
+        <Row icon="starFill" iconTint="var(--yellow)" title={t('Favourite lifts')}
+          subtitle={t('Your starred lifts on Home, with their best and any goal.')}>
+          <Switch aria-label={t('Favourite lifts')} checked={S.homeFavLifts !== false} onChange={v => update(s => { s.homeFavLifts = v })} />
+        </Row>
         {/* A small card when a muscle is still recovering or has been left out a while
             (lib/recovery-hint.js). One at a time, and it can be put away for the day. */}
         {on('health') && <Row icon="figureStrength" iconTint="var(--green)" title={t('Recovery tips')}
@@ -1123,7 +1129,7 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
       </Section>
       <input ref={fileRef} type="file" accept=".json,.zip,application/json,application/zip" style={{ display: 'none' }} onChange={doImport} />
       {/* Reset after reading so picking the same file twice still fires onChange. */}
-      <input ref={importRef} type="file" accept=".csv,.xml,.json,text/csv,text/xml,application/json" style={{ display: 'none' }}
+      <input ref={importRef} type="file" accept=".csv,.xml,.json,.fit,text/csv,text/xml,application/json" style={{ display: 'none' }}
         onChange={ev => { const f = ev.target.files[0]; if (f) importFromApp(f); ev.target.value = '' }} />
     </>,
 
@@ -1737,6 +1743,9 @@ function EquipmentCard({ S, update }) {
     <Row icon="plate" iconTint="var(--orange)" title={t('Plates')} subtitle={plateSummary} accessory="chevron" onClick={() => plateInventorySheet()} />
     <Row icon="dumbbell" iconTint="var(--teal)" title={t('Dumbbells')} subtitle={dumbbellSummary} accessory="chevron" onClick={() => dumbbellInventorySheet()} />
     <Row icon="barbell" iconTint="var(--blue)" title={t('Your bars')} subtitle={barSummary} accessory="chevron" onClick={() => barDefaultsSheet()} />
+    {/* Shared stacks (N22, lib/dumbbells.js): one cable tower set up once for several exercises. */}
+    <Row icon="list" iconTint="var(--green)" title={t('Shared stacks')} accessory="chevron" onClick={() => sharedStacksSheet()}
+      subtitle={namedStacksOf(S).map(n => n.name).filter(Boolean).join(' · ') || t('One stack for several exercises, like a cable tower.')} />
     {/* Resistance bands (lib/bands.js, Reddit): your own, lightest first, picked per set. */}
     <Row icon="kettlebell" iconTint="var(--pink)" title={t('Resistance bands')} accessory="chevron" onClick={() => bandsSheet()}
       subtitle={bandsOf(S).length ? bandsOf(S).map(b => b.name).join(' · ') : t('None yet. Add yours to log a set by its colour.')} />
@@ -1762,6 +1771,10 @@ function EquipmentCard({ S, update }) {
     <Row icon="plus" iconTint="var(--acc)" title={t('Add equipment profile')} accessory="chevron" onClick={() => equipmentProfileSheet(null)} />
   </Section>
   {!profiles.length && <p className="sect-f">{t('Train in more than one place? Add a profile for each gym and each keeps its own plates, dumbbells and bars.')}</p>}
+  {/* Shoes and kit (R13, components/Gear.jsx): not per gym, so a section of its own. */}
+  <Section>
+    <Row icon="figureRun" iconTint="var(--blue)" title={t('Shoes and gear')} subtitle={gearRowSubtitle(S)} accessory="chevron" onClick={() => gearSheet()} />
+  </Section>
   </>
 }
 
@@ -1774,9 +1787,14 @@ function EquipmentCard({ S, update }) {
    first and, once the server holds it, the server is asked to drop every file that state no
    longer refers to (POST /api/media/sweep) — asked before the push landed, it would still see the
    old state and keep everything, which is the safe side. Then this device keeps only the files a
-   stash refers to: another account's changes kept here are not this reset's to delete. */
+   stash refers to: another account's changes kept here are not this reset's to delete.
+   The files waiting at the upload address (R14) go as well, at once: brought in after the reset,
+   they would put back runs the person just wiped. The address itself stays. If this request
+   fails (offline), every later check deletes files older than the reset instead
+   (lib/activity-inbox-run.js). */
 async function clearMediaAfterReset(signedIn) {
   const st = useStore.getState()
+  if (signedIn && st.config?.activity_uploads) await api('/api/inbox/clear', { method: 'POST', body: '{}' }).catch(() => {})
   if (signedIn && typeof st.pushState === 'function') {
     await st.pushState()
     const now = useStore.getState()

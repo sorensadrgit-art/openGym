@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "6750dde06abb44872ad07de51be8197a43890738",
+  "sourceFingerprint": "e5145521d9e30b6cd5264bef57ce262cf40d15f4c79f32fb3392a5d4ff5cce83",
+  "runtime": {
+    "node": "24.22.3",
+    "npm": "11.21.3"
+  },
+  "frontend": {
+    "command": "npm test -- --maxWorkers=8",
+    "cwd": "frontend",
+    "files": 956,
+    "tests": 10822,
+    "passed": 10822,
+    "failed": 0,
+    "exitCode": 0,
+    "durationSeconds": 258.74
+  },
+  "baselineFrontend": {
+    "command": "npx vitest run --maxWorkers=8",
+    "cwd": "frontend",
+    "files": 953,
+    "tests": 10751,
+    "passed": 10751,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "mcp": {
+    "command": "npm test",
+    "cwd": "mcp",
+    "files": 11,
+    "tests": 192,
+    "passed": 192,
+    "failed": 0,
+    "exitCode": 0,
+    "nodeLoadableCheck": "passed"
+  },
+  "apiInitial": {
+    "command": "npm test via npm run web-acceptance",
+    "cwd": "api",
+    "tests": 1512,
+    "passed": 1509,
+    "failed": 3,
+    "skipped": 0,
+    "exitCode": 1
+  },
+  "apiTargeted": {
+    "command": "node --test test/server-origin-hint.test.js test/server-recovery.test.js",
+    "cwd": "api",
+    "tests": 9,
+    "passed": 7,
+    "failed": 2,
+    "exitCode": 1,
+    "resolved": "Origin-hint log assertion passed in isolation",
+    "remaining": "Environment refuses Unix-domain sockets; recovery CLI connect EPERM and socket file ENOENT"
+  },
+  "completeReleaseGate": {
+    "command": "npm run web-acceptance",
+    "cwd": ".",
+    "exitCode": 1,
+    "status": "blocked at unchanged API tests; subsequent gates executed independently"
+  }
+}

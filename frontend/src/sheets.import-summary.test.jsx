@@ -6,6 +6,7 @@ import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { importFromApp } from './sheets.jsx'
 import { fmtDateRange } from './lib/format.js'
+import { workoutFit } from './lib/fit-export.js'
 
 // The import summary's date range said "Sun, 3 Feb – Sun, 21 Dec" for a history that ran over
 // two years: without the year, a span across a new year read as a few months.
@@ -113,6 +114,34 @@ describe('the import summary with routines', () => {
     const S = useStore.getState().S
     expect(S.routines.map(r => r.name)).toEqual(['Basic · A', 'Basic · B'])
     expect(S.routines[0].ex[0]).toMatchObject({ id: '0043', sets: 3, reps: 5, weight: 100, note: 'progress: lp(2.5kg)' })
+  })
+
+  // O9: a Garmin .fit activity is read as bytes, then summed up like any other export.
+  it('reads a Garmin .fit file and imports its sets', async () => {
+    const t0 = Date.UTC(2026, 10, 1, 17)
+    const bytes = workoutFit({ id: 'g', d: '2026-11-01', start: t0, end: t0 + 1800000,
+      entries: [{ id: 'x', sets: [{ w: 60, r: 5, done: true, at: t0 + 120000 }, { w: 65, r: 5, done: true, at: t0 + 300000 }] }] },
+    { exOf: () => ({ n: 'Barbell Bench Press', tg: 'pectorals' }) })
+    importFromApp(new File([bytes], 'Strength.fit', { type: 'application/octet-stream' }))
+    for (let i = 0; i < 200 && !useUI.getState().sheets.length && !useUI.getState().toastMsg; i++) await new Promise(r => setTimeout(r, 5))
+    expect(useUI.getState().toastMsg || '').toBe('')
+    host = document.createElement('div')
+    document.body.appendChild(host)
+    root = createRoot(host)
+    act(() => root.render(useUI.getState().sheets.at(-1).render(() => {})))
+    expect(host.querySelector('h3').textContent).toBe('Import from Garmin')
+    const importBtn = [...host.querySelectorAll('button')].find(b => b.textContent === 'Import')
+    act(() => importBtn.click())
+    expect(useUI.getState().toastMsg).toBe('1 workout imported')
+    const [w] = useStore.getState().S.workouts
+    expect(w.entries.flatMap(e => e.sets).map(s => [s.w, s.r])).toEqual([[60, 5], [65, 5]])
+  })
+
+  it('says it cannot read a .fit file that is not one', async () => {
+    importFromApp(new File(['Date,Exercise\n'], 'broken.fit', { type: 'application/octet-stream' }))
+    for (let i = 0; i < 200 && !useUI.getState().toastMsg; i++) await new Promise(r => setTimeout(r, 5))
+    expect(useUI.getState().toastMsg).toBe('Could not read that file')
+    expect(useUI.getState().sheets).toHaveLength(0)
   })
 
   it('says so when a file looks like an app’s export and does not read as one', async () => {

@@ -9,6 +9,7 @@
 //   leadEntries(S, lead)    the session entries for them, built like Start builds a routine's
 import { buildCombinedEntries } from './session-merge.js'
 import { canonicalExId } from './exercises.js'
+import { hasVariants, routineAs, variantOf } from './routine-variants.js'
 
 // An offer older than this is a different week's plan, not a session to finish.
 export const LEFTOVER_DAYS = 7
@@ -35,16 +36,20 @@ export function leftoversOf(S, today) {
   // cut short: there is nothing it "didn't get to".
   if (!rids.length || !(Array.isArray(w.entries) && w.entries.length)) return null
   const done = new Set((w.entries || []).map(e => canonicalExId(String(e?.id))))
-  const routines = [], ex = []
+  const routines = [], ex = [], variants = {}
   for (const rid of rids) {
-    const r = (S.routines || []).find(x => x && x.id === rid)
-    if (!r) continue
+    const stored = (S.routines || []).find(x => x && x.id === rid)
+    if (!stored) continue
+    // A routine with variants (lib/routine-variants.js) is read as the variant the session trained,
+    // and its leftovers are built from that variant again (`variants`, leadEntries).
+    const r = routineAs(stored, variantOf(w, rid))
     const left = (r.ex || []).filter(e => e && e.id != null && !done.has(canonicalExId(String(e.id))))
     if (!left.length) continue
     routines.push({ id: r.id, name: r.name })
+    if (hasVariants(stored)) variants[rid] = variantOf(w, rid)
     for (const e of left) ex.push({ rid: r.id, id: String(e.id) })
   }
-  return ex.length ? { key: keyOf(w), d: w.d, routines, ex } : null
+  return ex.length ? { key: keyOf(w), d: w.d, routines, ex, ...(Object.keys(variants).length ? { variants } : {}) } : null
 }
 
 export function leftoversBefore(S, today, ids = []) {
@@ -62,5 +67,5 @@ export function leadEntries(S, lead) {
   if (!lead?.ex?.length) return []
   const want = new Set(lead.ex.map(x => `${x.rid}|${x.id}`))
   const rids = [...new Set(lead.ex.map(x => x.rid))]
-  return buildCombinedEntries(S, rids).entries.filter(e => want.has(`${e.rid}|${e.id}`))
+  return buildCombinedEntries(S, rids, { variants: lead.variants }).entries.filter(e => want.has(`${e.rid}|${e.id}`))
 }

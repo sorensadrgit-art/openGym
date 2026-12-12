@@ -81,10 +81,23 @@ export const mapTargetWeights = (cfg, c, prev, cInc = c) => {
   if (out.inc > 0 && (out.mode == null || out.mode === 'reps')) out.inc = cInc(out.inc, p.inc)
   // The step a session's back-off sets were built with is that same increment.
   if (out.backoffStep > 0) out.backoffStep = cInc(out.backoffStep, p.backoffStep)
+  if (out.backoffFloor > 0) out.backoffFloor = c(out.backoffFloor, p.backoffFloor)
+  if (Array.isArray(out.backoffWeights)) out.backoffWeights = out.backoffWeights.map((w, i) => (w > 0 ? c(w, p.backoffWeights?.[i]) : w))
   if (Array.isArray(out.warmup)) out.warmup = out.warmup.map((w, i) => (w && w.weight != null ? { ...w, weight: c(w.weight, p.warmup?.[i]?.weight) } : w))
+  // The wave's training max (progression.js wavePrescription), and the one a session was built on.
+  if (out.tm > 0) out.tm = c(out.tm, p.tm)
+  if (out.waveAt && typeof out.waveAt === 'object' && out.waveAt.tm > 0) {
+    out.waveAt = { ...out.waveAt, tm: c(out.waveAt.tm, p.waveAt?.tm), ...(out.waveAt.base > 0 ? { base: c(out.waveAt.base, p.waveAt?.base) } : {}), ...(out.waveAt.load > 0 ? { load: c(out.waveAt.load, p.waveAt?.load) } : {}) }
+  }
   // A pyramid's own weight per set; 0 ("no plan for this set") stays 0.
   if (Array.isArray(out.pyramidWeight)) out.pyramidWeight = out.pyramidWeight.map((w, i) => (w > 0 ? c(w, p.pyramidWeight?.[i]) : w))
   return out
+}
+// The weight a programme's RPE target suggests (session-start.js programmePlan, N1) is a load
+// like any other on the entry; the rest of the plan is reps, words and percentages.
+export const mapPlanWeights = (plan, c, prev) => {
+  if (!(plan?.prog?.rpeW > 0)) return plan
+  return { ...plan, prog: { ...plan.prog, rpeW: c(plan.prog.rpeW, prev?.prog?.rpeW) } }
 }
 export const mapEntryWeights = (e, c, prev, cInc = c) => {
   if (!e || typeof e !== 'object') return e
@@ -95,6 +108,7 @@ export const mapEntryWeights = (e, c, prev, cInc = c) => {
     ...(e.target ? { target: mapTargetWeights(e.target, c, p.target, cInc) } : {}),
     // The plan the entry was built from (lib/session-start.js) carries the routine's weight too.
     ...(e.planned ? { planned: mapTargetWeights(e.planned, c, p.planned, cInc) } : {}),
+    ...(e.plan ? { plan: mapPlanWeights(e.plan, c, p.plan) } : {}),
     ...(Array.isArray(e.sets) ? { sets: e.sets.map((s, i) => mapSetWeights(s, c, p.sets?.[i])) } : {}),
   }
 }
@@ -158,6 +172,8 @@ export function convertStateUnit(S, to) {
     out.rateGoal = { ...S.rateGoal, lo: r(S.rateGoal.lo || 0), hi: r(S.rateGoal.hi || 0) }
   }
   if (S.exWeights) out.exWeights = Object.fromEntries(Object.entries(S.exWeights).map(([k, v]) => [k, v && typeof v === 'object' ? { ...v, w: convOf(k)(v.w) } : convOf(k)(v)]))
+  // A goal per exercise (lib/ex-goals.js) is a weight like any other; a clear holds none.
+  if (S.exGoals && typeof S.exGoals === 'object') out.exGoals = Object.fromEntries(Object.entries(S.exGoals).map(([k, v]) => [k, v && typeof v === 'object' && Number(v.w) > 0 ? { ...v, w: convOf(k)(v.w) } : v]))
   if (S.barWeights) out.barWeights = convBarWeights(S.barWeights, from, to, S.barDefaults, convOf)
   // The plate inventory (S.plates) is carried over as it is, not converted: it is kept per unit
   // (lib/plates.js), because a 45 lb plate does not become a 20.4 kg one. After the switch the
@@ -165,7 +181,13 @@ export function convertStateUnit(S, to) {
   // switching back finds the old list as you left it. The dumbbell list (S.dumbbells) and your
   // bars (S.barDefaults) are kept per unit the same way. The load kinds (S.loadKind) and what a
   // dumbbell weight means (S.dbLoad) hold no weight.
-  if (Array.isArray(S.routines)) out.routines = S.routines.map(r => ({ ...r, ex: (r.ex || []).map(convTarget) }))
+  // A routine's variants B to D (N21, lib/routine-variants.js) hold their own prescriptions, in
+  // the same unit as A's.
+  const convVariant = v => (v && Array.isArray(v.ex) ? { ...v, ex: v.ex.map(convTarget) } : v)
+  if (Array.isArray(S.routines)) out.routines = S.routines.map(r => ({
+    ...r, ex: (r.ex || []).map(convTarget),
+    ...(Array.isArray(r.variants) ? { variants: r.variants.map(convVariant) } : {}),
+  }))
   if (Array.isArray(S.workouts)) out.workouts = S.workouts.map(convSession)
   if (S.active) out.active = convSession(S.active)
   return out

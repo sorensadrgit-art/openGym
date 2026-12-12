@@ -9,7 +9,7 @@
 // import) is asked sessionPrs against the history before it, so it is judged by the same rule.
 // Reads the profile, stores nothing, sends nothing.
 import { workoutDay, workoutDuration, sessionVolume, doneUnits } from './history.js'
-import { isWarmupRow } from './workout-model.js'
+import { isWarmupRow, isMissedAttempt, isSideSet, isRecoveryBlockEntry } from './workout-model.js'
 import { isAssisted } from './exercises.js'
 import { MUSCLES, MUSCLE_NAME, loadOfWorkouts, levelsOf } from './muscles.js'
 import { sessionPrs } from './finish-workout.js'
@@ -19,16 +19,23 @@ import { weekKey, weekStartOf, fmtDur, fmtNum, MONTHS_LONG } from './format.js'
 import { shownWeight, exUnitOf } from './ex-unit.js'
 import { LB_KG } from './units.js'
 import { t, tn, tnf, dateLocale } from './i18n-core.js'
-import { activityTotals } from './activities.js'
+import { activityTotals, fmtActivityDist } from './activities.js'
 import { nutritionSummary } from './sister-nutrition.js'
+import { statsS } from './stats-exclude.js'
 
 const YM = /^\d{4}-\d{2}$/
 const MIN_SESSION_MS = 60000
 
 const byTime = (a, b) => (workoutDay(a) < workoutDay(b) ? -1 : workoutDay(a) > workoutDay(b) ? 1 : (Number(a.start) || 0) - (Number(b.start) || 0))
 const all = S => (Array.isArray(S?.workouts) ? S.workouts : []).filter(w => w && workoutDay(w)).sort(byTime)
-const workSets = e => (Array.isArray(e?.sets) ? e.sets : []).filter(s => !isWarmupRow(s) && doneUnits(s) > 0)
-const topWeight = e => Math.max(0, ...workSets(e).map(s => Number(s.w) || 0))
+// A mobility or cool-down block (N19) is no training set, as a warm-up is none: not in the totals,
+// the top exercise, a record's load or what was new.
+const workSets = e => (Array.isArray(e?.sets) && !isRecoveryBlockEntry(e) ? e.sets : []).filter(s => !isWarmupRow(s) && doneUnits(s) > 0)
+// A missed attempt (N15) is in the month's work, but not in the weight it lifted. A per-side row
+// is read side by side: its aggregate carries the heavier side's weight even when that side missed.
+const liftedOf = (s, target) => (isSideSet(s) ? [s.sides.L, s.sides.R].filter(side => side?.done === true) : [s])
+  .filter(x => !isMissedAttempt(x, target))
+const topWeight = e => Math.max(0, ...workSets(e).flatMap(s => liftedOf(s, e.target)).map(s => Number(s.w) || 0))
 
 /** 'YYYY-MM' of the month before. */
 export function prevMonth(ym) {
@@ -72,6 +79,8 @@ function recordsOf(w, before, S) {
  * month is still going (then its weeks are counted up to this week).
  */
 export function monthStats(S, ym, today = null) {
+  // An exercise left out of statistics and records (R10, lib/stats-exclude.js) is not counted.
+  S = statsS(S)
   if (!YM.test(String(ym))) return null
   const list = all(S)
   const ws = list.filter(w => workoutDay(w).slice(0, 7) === ym)
@@ -244,7 +253,7 @@ export function monthCards(st, S, extras = null) {
   const sport = extras?.sport
   if (sport) {
     const h = sport.min / 60
-    const km = sport.km > 0 ? (st.unit === 'lb' ? t('{0} mi', nf(sport.km / 1.609344, 1)) : t('{0} km', nf(sport.km, 1))) : null
+    const km = sport.km > 0 ? fmtActivityDist(sport.km, S, t) : null
     cards.push({ id: 'sport', kicker: t('Beyond the gym'), big: nf(sport.n), num: sport.n, bigKind: 'number',
       title: t('Runs, rides and matches'),
       lines: [[t('{0} hours of it', nf(h, h < 10 ? 1 : 0)), km].filter(Boolean).join(' · '), t('Your legs remember every one.')] })

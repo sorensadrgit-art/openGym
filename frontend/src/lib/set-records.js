@@ -14,16 +14,26 @@
 // so set 3 can beat set 2 and both keep the trophy they earned. An exercise logged for the first
 // time sets no records: everything would be one, which says nothing.
 //
-// Warm-ups never count. A per-side row counts each side as its own set. Only rep work with a
-// load or with reps has records here; holds and cardio have their own lines elsewhere.
-import { isWarmupRow, isSideSet } from './workout-model.js'
+// Warm-ups never count, nor does a mobility or cool-down block (N19). A per-side row counts each side as its own set. The four kinds
+// above are rep work with a load or with reps. Holds, carries and cardio have their own four
+// (round 3, R4): the longest hold, the longest distance, the longest duration and the best pace,
+// read by lib/motion-records.js with the same rules, and marked through entryRecords alike.
+// An exercise left out of statistics and records (R10, lib/stats-exclude.js) has no baseline, so it
+// earns no trophy, no hint and no session rank; switched back on, its whole history counts again.
+import { isStatsExcluded } from './stats-exclude.js'
+import { isWarmupRow, isSideSet, isRecoveryBlockEntry } from './workout-model.js'
+import { MOTION_KINDS, motionBaseline, motionKindsOf, foldMotion, motionRowMode, motionAny } from './motion-records.js'
 import { metricRowsForEntry, workoutAt, bestWeightFor } from './history.js'
 import { isAssisted, beatsWeight } from './exercises.js'
-import { estimate1RM, best1RM, weightedEstimate, FORMULAS, DEFAULT_FORMULA, REP_CAP } from './onerm.js'
-import { historyAs } from './dumbbells.js'
+import { estimate1RM, best1RM, e1rmSeries, weightedEstimate, FORMULAS, DEFAULT_FORMULA, REP_CAP } from './onerm.js'
+import { historyAs, currentDbLoad } from './dumbbells.js'
 import { t, tn } from './i18n.js'
 
-export const RECORD_KINDS = ['weight', 'reps', 'e1rm', 'volume']
+// Rep kinds first, in the order they always had, then the hold and cardio kinds (R4).
+export const RECORD_KINDS = ['weight', 'reps', 'e1rm', 'volume', ...MOTION_KINDS]
+
+/** Two rows' kinds as one list in RECORD_KINDS order (a per-side hold shown as one pair). */
+export const mergeKinds = (a, b) => RECORD_KINDS.filter(k => (a || []).includes(k) || (b || []).includes(k))
 
 const EPS = 1e-9
 const num = v => Number(v) || 0
@@ -50,11 +60,14 @@ function doneSets(entry) {
 const cache = new WeakMap()
 
 /**
- * What the history `H` holds for `exId`: `{ any, weight, e1rm, volume, points }`. `points` is
- * every done work set as `{ w, r }`; `weight` and `e1rm` come from the same readers as the finish
- * summary (bestWeightFor, best1RM), so a live trophy and the summary agree.
+ * What the history `H` holds for `exId`: `{ any, weight, e1rm, volume, points, motion }`.
+ * `points` is every done work set as `{ w, r }`; `weight` and `e1rm` come from the same readers
+ * as the finish summary (bestWeightFor, best1RM), so a live trophy and the summary agree.
+ * `motion` is the hold, carry and cardio bests (lib/motion-records.js motionBaseline).
  */
 export function recordBaseline(H, exId, { as = 'as', formula = DEFAULT_FORMULA } = {}) {
+  // Before the cache: switching it is no change to the history the cache is keyed on.
+  if (isStatsExcluded(H, exId)) return emptyBaseline(exId)
   const ws = H?.workouts
   if (!Array.isArray(ws) || exId == null) return emptyBaseline(exId)
   let byKey = cache.get(ws)
@@ -64,7 +77,8 @@ export function recordBaseline(H, exId, { as = 'as', formula = DEFAULT_FORMULA }
   const view = historyAs(H, exId, as)
   const points = []
   for (const w of view.workouts || []) {
-    for (const en of w.entries || []) if (en?.id === exId) points.push(...doneSets(en))
+    // A mobility or cool-down block (N19) is no baseline to beat, as a warm-up is none.
+    for (const en of w.entries || []) if (en?.id === exId && !isRecoveryBlockEntry(en)) points.push(...doneSets(en))
   }
   const assisted = isAssisted(exId)
   const base = {
@@ -74,12 +88,13 @@ export function recordBaseline(H, exId, { as = 'as', formula = DEFAULT_FORMULA }
     e1rm: assisted ? 0 : (best1RM(H, exId, formula, as)?.est || 0),
     volume: assisted ? 0 : Math.max(0, ...points.map(p => p.w * p.r)),
     points,
+    motion: motionBaseline(H, exId),
   }
   byKey.set(key, base)
   return base
 }
 
-const emptyBaseline = exId => ({ exId, assisted: isAssisted(exId), any: false, weight: 0, e1rm: 0, volume: 0, points: [] })
+const emptyBaseline = exId => ({ exId, assisted: isAssisted(exId), any: false, weight: 0, e1rm: 0, volume: 0, points: [], motion: motionBaseline(null, exId) })
 
 // At this load or a harder one: heavier, or on an assistance machine less help.
 const atOrHarder = (assisted, pw, w) => (assisted ? pw <= w + EPS : pw >= w - EPS)
@@ -136,19 +151,29 @@ function fold(base, set, formula) {
 /**
  * The record kinds of every set of `entry`, by row index: an array as long as `entry.sets`, each
  * an array of kinds (empty for none). A per-side row lists the kinds either side set. Rows are
- * taken in their order, each held against the history and the done rows above it.
+ * taken in their order, each held against the history and the done rows above it. A hold, a
+ * carry or a cardio set is held against `base.motion` the same way (lib/motion-records.js).
  */
 export function entryRecords(entry, base, formula = DEFAULT_FORMULA) {
   const rows = entry?.sets || []
   const out = rows.map(() => [])
-  if (!base?.any) return out
+  // Prep and recovery work in a mobility or cool-down block (N19) earns no trophy.
+  if (!base || isRecoveryBlockEntry(entry)) return out
+  const reps = !!base.any
   let running = base
+  let motion = base.motion || null
   rows.forEach((row, i) => {
     if (!row || isWarmupRow(row)) return
     const kinds = new Set()
-    for (const side of sidesOf(row)) {
+    // A hold, a carry or cardio (R4): its own bests, and nothing in a mode never logged before.
+    const mm = motion ? motionRowMode(row, entry) : null
+    if (mm) {
+      if (motionAny(base.motion, mm)) for (const k of motionKindsOf(row, mm, motion)) kinds.add(k)
+      motion = foldMotion(motion, row, mm)
+    }
+    if (reps) for (const side of sidesOf(row)) {
       if (side?.done !== true || !(num(side.r) > 0)) continue
-      // Records are rep work; a hold or a cardio row carries no reps and drops out above.
+      // Rep records are rep work; a hold or a cardio row carries no reps and drops out above.
       if (row.sec != null && row.r == null) continue
       for (const k of recordKindsOf(side, running, formula)) kinds.add(k)
       running = fold(running, side, formula)
@@ -259,3 +284,48 @@ export function recordHintText(hint) {
   if (hint.pct != null) parts.push(hint.pct > 100 ? t('Beats your best e1RM') : t('{0}% of your best e1RM', hint.pct))
   return parts.length ? parts.join(' · ') : null
 }
+
+// ---- Session rank (round 2, N4) --------------------------------------------------------------
+// A veteran rarely sets an all-time record, so the trophy goes quiet just when training is going
+// well. Where a session's best estimate stands among every session of the lift, and whether
+// nothing in the twelve months before it was better, keeps that news honest and frequent.
+const YEAR_MS = 365 * 86400000
+const RANK_SHOWN = 5
+
+/**
+ * `{ rank, of, year }` for workout `w`'s best estimated 1RM of `exId` (formula and dumbbell
+ * meaning as e1rmSeries reads them): `rank` 1-based among every session with an estimate, a tie
+ * going to the earlier session; `of` how many there are; `year` whether at least one session in
+ * the 365 days before it has an estimate and none is higher. Null when `w` has no estimate for
+ * the exercise (no loaded reps, an assistance machine) or is not in the history.
+ */
+export function sessionRank(S, w, exId, { as, formula } = {}) {
+  if (!w || isStatsExcluded(S, exId)) return null
+  // The workout is found by its id, not its time: two backfilled sessions can share a start.
+  const ws = Array.isArray(S?.workouts) ? S.workouts : []
+  const same = x => x === w || (w.id != null && x?.id === w.id)
+  const mine = ws.find(same)
+  if (!mine) return null
+  const meaning = as ?? currentDbLoad(S, exId)
+  const me = e1rmSeries({ ...S, workouts: [mine] }, exId, formula, meaning)[0]
+  if (!me) return null
+  const others = e1rmSeries({ ...S, workouts: ws.filter(x => !same(x)) }, exId, formula, meaning)
+  let rank = 1, inYear = 0, beaten = false
+  for (const p of others) {
+    if (p.y > me.y || (p.y === me.y && p.t < me.t)) rank++
+    if (p.t < me.t && p.t >= me.t - YEAR_MS) { inYear++; if (p.y > me.y) beaten = true }
+  }
+  return { rank, of: others.length + 1, year: inYear > 0 && !beaten }
+}
+
+/**
+ * The words of a session rank, or null when it says nothing: fewer than 3 sessions, or a place
+ * outside the top RANK_SHOWN or the top half ("#3 of 3" is the worst session, not news).
+ */
+export function sessionRankText(r) {
+  if (!r || r.of < 3) return null
+  if (r.rank === 1) return t('Best e1RM ever')
+  if (r.rank <= RANK_SHOWN && r.rank * 2 <= r.of) return r.year ? t('#{0} e1RM ever, best in 12 months', r.rank) : t('#{0} e1RM ever', r.rank)
+  return r.year ? t('Best e1RM in 12 months') : null
+}
+

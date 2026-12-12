@@ -9,6 +9,9 @@
     "front delts"
   ],
   "category": "calisthenics",
+  "needs": [
+    "dip bars"
+  ],
   "description": "A weighted dip on a straight bar or parallel bars. It builds the chest, triceps and shoulders with added resistance.",
   "instructions": [
     "Position yourself between parallel bars with your arms fully extended and your body straight.",

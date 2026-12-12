@@ -93,5 +93,9 @@ describe('sessionInsights', () => {
     expect(r.prevDate).toBeNull()
     expect(r.lifts.every(l => l.prev === null)).toBe(true)
   })
+  it('counts no record of an exercise left out of statistics (R10)', () => {
+    const s = { ...S(), exStatsOff: { [chest]: { off: true, _ts: 1 } } }
+    expect(sessionInsights(s, s.workouts[3]).now.prs).toBe(0)
+  })
   it('returns null for nothing', () => { expect(sessionInsights(S(), null)).toBeNull() })
 })

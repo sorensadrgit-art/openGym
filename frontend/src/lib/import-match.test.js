@@ -72,6 +72,13 @@ describe('foreign exercise names resolve to the catalogue', () => {
     expect(matchExercise('Deadlift')).toBe('0032')
   })
 
+  // "Bench" alone is the gym's word for the bench press, not the weighted bench dip that has the
+  // fewest other words around it (R5: "Bench 80x8" typed as a past workout).
+  it('reads "Bench" as the bench press', () => {
+    expect(matchExercise('Bench')).toBe('0025')
+    expect(matchExercise('Bench Dip')).not.toBe('0025')
+  })
+
   // SYN rewrote 'machine' -> 'lever' before it ever reached 'smith machine' -> 'smith',
   // so every Smith-machine name arrived as "smith lever ..." and could not match anything
   // in the catalogue. The two rules are order-dependent; this pins the order.

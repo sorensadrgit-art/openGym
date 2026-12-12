@@ -369,12 +369,22 @@ All built in `api/coach/core/context.js` and `payload.js`, by name, bounded, and
 - `muscles`: work sets per target muscle over the last 7 days, the 4-week weekly average, the
   last 72 hours and days since it was trained (weekly volume and recovery);
 - `gym`: the active gym's equipment, plate sizes and dumbbells (sizes, never the gym's name);
+- `machines` and `accessories`: while the app filters by an equipment profile, its machine kinds
+  and which of the bench, adjustable bench, pull-up bar and dip bars it has;
 - `challenges`: this month's three goals and which are done;
 - the warm-up choice of every exercise and the warm-up setting (`meta.warmups`);
-- `plan.programmes`: the six most recent programmes and which one runs, in which week;
+- `plan.programmes`: the six most recent programmes and which one runs, in which week (the week
+  the app shows; for a programme whose weeks move on by sessions done, how many of this week's
+  are done). How a programme moves on is yours to choose: the Coach can write and revise its
+  weeks, never change that;
 - body weight as one value per day, as Settings → Daily weigh-in value picks it, with how many
   weigh-ins the day had;
 - `rotation`: the routine loop and what is next, when the plan runs as one.
+
+"Today" (`meta.today`, and with it the programme week, this month's challenges and the days of
+the food diary) is the date on your device: the app sends it with each request, and the server
+uses it when it is a real date within two days of its own. A scheduled review, or an app that
+sends none, gets the server's UTC date.
 
 Three more, each with its own switch under **Coach menu → What the Coach sees** (and on the
 consent screen), stored as `S.coach.share`:
@@ -401,8 +411,10 @@ you say yes, and the plan-shaped ones go through the same validators as everythi
   Coach profile's notes), add an exercise of your own (the app's own form opens, prefilled),
   show an exercise card, import a routine from the library: cards under the answer.
 
-Catalogue ids only, checked against your equipment. A question gets a library slice to pick from
-(only exercises that need nothing, when it asks for bodyweight).
+Catalogue ids only, checked against your equipment, and, while the app filters by an equipment
+profile, against its machines and accessories: no chin-up without the bar, no chest dip without dip
+bars. A question gets a library slice to pick from (only exercises that need nothing, when it asks
+for bodyweight).
 
 ### Routines library
 
@@ -481,7 +493,7 @@ archive.
 
 ## What actually leaves your server
 
-`api/coach/payload.js` is built as an allowlist: every field is copied in **by name**, nothing
+`api/coach/core/payload.js` is built as an allowlist: every field is copied in **by name**, nothing
 is spread and nothing is passed through, so a field added to the state blob next year cannot
 ride along by accident. The five categories it can send — the same list the consent screen
 renders from, so the screen cannot drift from the payload — are:
@@ -500,9 +512,9 @@ renders from, so the screen cannot drift from the payload — are:
 
 Before the first request that would send anything to an AI provider, the app asks once: a sheet
 that names the provider (OpenAI, Anthropic, Google Gemini, or the host of a compatible endpoint),
-lists what goes there (the categories above plus whatever you type to the Coach) and says whether
-it goes straight from the phone with your key or through your openGym server to the provider its
-admin picked. "Not now" sends nothing. The intake's own consent screen names the same provider
+lists what goes there (the categories above plus whatever you type to the Coach) and says that it
+goes through your openGym server to the provider its admin picked (the app itself never calls a
+provider, see [On the phone](#on-the-phone)). "Not now" sends nothing. The intake's own consent screen names the same provider
 and list, so agreeing there counts as this yes and a first-timer is asked once. The answer is kept on that device, per provider and host
 (`frontend/src/lib/coach-consent.js`), so pointing the Coach somewhere else asks again; the Coach
 menu's **AI data sharing** (and Settings → AI Coach on the phone) lists what was allowed and takes

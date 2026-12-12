@@ -43,4 +43,18 @@ describe('leftovers', () => {
     expect(es.map(e => [e.id, e.rid, e.sets.length])).toEqual([['0032', 'legs', 3], ['0585', 'legs', 2], ['0001', 'core', 2]])
     expect(leadEntries(S, null)).toEqual([])
   })
+  it('a session of a variant (#1022) is read against that variant’s exercises, and so are its leftovers', () => {
+    const S = base()
+    S.routines[0].variants = [{ id: 'vb', name: 'B', ex: [{ id: '0043', sets: 3, reps: 5 }, { id: '0054', sets: 4, reps: 6 }] }]
+    S.workouts[0] = { ...S.workouts[0], routineIds: ['legs'], variants: { legs: 'vb' } }
+    const left = leftoversOf(S, TODAY)
+    expect(left.ex).toEqual([{ rid: 'legs', id: '0054' }])
+    expect(left.variants).toEqual({ legs: 'vb' })
+    expect(leadEntries(S, left).map(e => [e.id, e.rid, e.sets.length])).toEqual([['0054', 'legs', 4]])
+    // Its A session cut short leaves A's exercises, even with B up next.
+    delete S.workouts[0].variants
+    const fromA = leftoversOf(S, TODAY)
+    expect(fromA.ex).toEqual([{ rid: 'legs', id: '0032' }, { rid: 'legs', id: '0585' }])
+    expect(leadEntries(S, fromA).map(e => e.id)).toEqual(['0032', '0585'])
+  })
 })

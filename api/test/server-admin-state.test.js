@@ -110,6 +110,20 @@ test('GET /api/admin/user leaves a workout\'s photos and videos out', async t =>
   assert.equal(JSON.stringify(r.body).includes('a'.repeat(64)), false);
 });
 
+test('GET /api/admin/user sends the exercises left out of statistics with the history (R10)', async t => {
+  const h = await startServer(t);
+  const off = { '0043': { off: true, _ts: 5 } };
+  h.plant({ workouts: [{ ...okW, prs: ['0043'] }], routines: [okR], bodyweight: [okB], unit: 'kg', exStatsOff: off });
+  const r = await h.get(`/api/admin/user?id=${VICTIM}`);
+  assert.equal(r.status, 200);
+  // The stored records stay as they are; the drill-down reads them through the member's own map.
+  assert.deepEqual(r.body.workouts[0].prs, ['0043']);
+  assert.deepEqual(r.body.exStatsOff, off);
+  // A map that is not one reads as none.
+  h.plant({ workouts: [okW], unit: 'kg', exStatsOff: ['x'] });
+  assert.deepEqual((await h.get(`/api/admin/user?id=${VICTIM}`)).body.exStatsOff, {});
+});
+
 test('the user list and the disable switch survive the same document', async t => {
   const h = await startServer(t);
   for (const [what, doc] of Object.entries(DOCS)) {

@@ -61,3 +61,26 @@ export function fmtPace(s, unit) {
 }
 
 export { speedUnitOf }
+
+// Carries and sleds (N18). Their distance is `m`, always metres, on a set, a target and a plan:
+// yards are a way of showing and typing the same metres, chosen per exercise on its settings
+// (`mUnit: 'yd'`, absent meaning metres), so everything stored before reads exactly as it did.
+// A yard is exactly 0.9144 m, so a whole number of yards is metres to four places: kept to four,
+// it reads back as typed and the steps add up without drift. A swim goal shows yards too
+// (cardio-goals.js), from this same constant.
+export const M_PER_YD = 0.9144
+
+/** The unit an exercise's metres are shown in: 'yd' when it says so, 'm' otherwise. */
+export const mUnitOf = cfg => (cfg?.mUnit === 'yd' ? 'yd' : 'm')
+export const lenLabel = unit => (unit === 'yd' ? 'yd' : 'm')
+
+/** Metres to the unit on screen (to a tenth of a yard) and back (to four places). */
+export const toLen = (m, unit) => (m == null || m === '' || !Number.isFinite(Number(m)) || unit !== 'yd' ? m : round(Number(m) / M_PER_YD, 1))
+export const fromLen = (v, unit) => (v == null || v === '' || !Number.isFinite(Number(v)) || unit !== 'yd' ? v : round(Number(v) * M_PER_YD, 4))
+
+/**
+ * The step the "Add distance" rule raises a carry by, in metres: the exercise's own (`inc`,
+ * stored in metres like `m`), else 5 of the unit it is shown in, 5 m or 5 yd.
+ */
+export const DEFAULT_M_STEP = 5
+export const distanceStepOf = cfg => (Number(cfg?.inc) > 0 ? Number(cfg.inc) : fromLen(DEFAULT_M_STEP, mUnitOf(cfg)))

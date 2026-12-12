@@ -267,6 +267,9 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <a class="side-link" href="#tokens"><b>Scoped tokens</b></a>
   </div>
   <div class="side-group">
+    <a class="side-link" href="#inbox"><b>Activity uploads</b></a>
+  </div>
+  <div class="side-group">
     <a class="side-link" href="#mcp"><b>MCP connector</b></a>
   </div>
   <div class="side-group">
@@ -307,6 +310,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="ref-toc-group"><a class="ref-toc-a" href="#coach">AI Coach</a></div>
   <div class="ref-toc-group"><a class="ref-toc-a" href="#integrations">Integrations</a></div>
   <div class="ref-toc-group"><a class="ref-toc-a" href="#tokens">Scoped tokens</a></div>
+  <div class="ref-toc-group"><a class="ref-toc-a" href="#inbox">Activity uploads</a></div>
   <div class="ref-toc-group"><a class="ref-toc-a" href="#mcp">MCP connector</a></div>
   <div class="ref-toc-group"><a class="ref-toc-a" href="#trainers">Trainers</a></div>
   <div class="ref-toc-group"><a class="ref-toc-a" href="#shared">Community</a></div>
@@ -328,7 +332,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <p class="api-facts">
     <span>OpenAPI 3.1.0</span>
     <span>openGym v1.4.5</span>
-    <span>170 endpoints</span>
+    <span>178 endpoints</span>
     <span>AGPL-3.0-or-later</span>
   </p>
 
@@ -426,7 +430,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <div class="ptab">
   <div class="prow rrow">
     <span class="r-code s2">200</span>
-    <span class="p-desc">Instance flags, plus the Coach block for a signed-in caller.<span class="r-sig">{ mcp: boolean, mcpAddress: <a href="#schema-McpAddress">McpAddress</a>, invite_only: boolean, allow_guest: boolean, signed_in: boolean, coach: object | null, password_login: always true, oidc: object, default_lang: string, media: <a href="#schema-MediaConfig">MediaConfig</a>, integrations: object, foodLookup: object }</span></span>
+    <span class="p-desc">Instance flags, plus the Coach block for a signed-in caller.<span class="r-sig">{ mcp: boolean, mcpAddress: <a href="#schema-McpAddress">McpAddress</a>, invite_only: boolean, allow_guest: boolean, signed_in: boolean, coach: object | null, password_login: always true, oidc: object, default_lang: string, media: <a href="#schema-MediaConfig">MediaConfig</a>, activity_uploads: <a href="#schema-InboxLimits">InboxLimits</a>, integrations: object, foodLookup: object }</span></span>
   </div>
     </div>
   </div>
@@ -2497,6 +2501,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-type">string</span>
     <span class="p-desc">The language the app is showing, which the Coach writes in. Absent or not a language tag, the profile's stored <code>lang</code> is used.</span>
   </div>
+  <div class="prow">
+    <span class="p-name">date</span>
+    <span class="p-type"><a href="#schema-CoachDeviceDate">CoachDeviceDate</a></span>
+    <span class="p-desc"></span>
+  </div>
 </div>
 <pre><code>{
   &quot;intake&quot;: {
@@ -2560,6 +2569,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-name">lang</span>
     <span class="p-type">string</span>
     <span class="p-desc">The language the app is showing, which the Coach writes in. Absent or not a language tag, the profile's stored <code>lang</code> is used.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">date</span>
+    <span class="p-type"><a href="#schema-CoachDeviceDate">CoachDeviceDate</a></span>
+    <span class="p-desc"></span>
   </div>
 </div>
     <p class="ep-h">Responses</p>
@@ -2686,6 +2700,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-type">string</span>
     <span class="p-desc">The language the app is showing, which the Coach answers in.</span>
   </div>
+  <div class="prow">
+    <span class="p-name">date</span>
+    <span class="p-type"><a href="#schema-CoachDeviceDate">CoachDeviceDate</a></span>
+    <span class="p-desc"></span>
+  </div>
 </div>
     <p class="ep-h">Responses</p>
     <div class="ptab">
@@ -2763,6 +2782,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-type">string</span>
     <span class="p-desc">The language the app is showing, which the Coach answers in.</span>
   </div>
+  <div class="prow">
+    <span class="p-name">date</span>
+    <span class="p-type"><a href="#schema-CoachDeviceDate">CoachDeviceDate</a></span>
+    <span class="p-desc"></span>
+  </div>
 </div>
     <p class="ep-h">Responses</p>
     <div class="ptab">
@@ -2819,6 +2843,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-name">lang</span>
     <span class="p-type">string</span>
     <span class="p-desc">The language the app is showing, which the Coach writes in. Absent or not a language tag, the profile's stored <code>lang</code> is used.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">date</span>
+    <span class="p-type"><a href="#schema-CoachDeviceDate">CoachDeviceDate</a></span>
+    <span class="p-desc"></span>
   </div>
 </div>
     <p class="ep-h">Responses</p>
@@ -3936,6 +3965,333 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow rrow">
     <span class="r-code s4">401</span>
     <span class="p-desc">No token, an unknown, expired or revoked one, or its profile signed out everywhere or is disabled.<span class="r-sig"><code>{&quot;error&quot;:&quot;token not accepted&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+  </div>
+</section>
+
+<section class="api-sec" id="inbox">
+  <h2>Activity uploads</h2>
+  <p class="sub">The upload address for activity files (docs/INTEGRATIONS.md, ADR 0017). FitoTrack and anything else that can POST a GPX sends each finished workout to a profile's own address; the server keeps the raw file, without reading it, until a signed-in device of the same profile collects it, imports it with the app's own readers and deletes it. GPX, TCX and FIT only (told by their first bytes), at most 5 MiB each and 50 waiting per profile, and a file nobody collects goes after 30 days. Every route here is a 404 unless the server runs with <code>ACTIVITY_UPLOADS=on</code> (and <code>API_TOKENS</code> is not off).</p>
+  <div class="eps">
+
+<details class="ep" id="op-inboxGet">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/inbox</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">The profile's upload address and the files waiting</span>
+  </summary>
+  <div class="ep-body">
+<p>The app asks this when it starts and when it comes back to the screen, and collects what is waiting. Files older than the expiry are removed first.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The address (or <code>on false</code>), the files oldest first, and the limits.<span class="r-sig"><a href="#schema-InboxView">InboxView</a></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">Activity uploads are off on this server.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-inboxAddress">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/inbox/address</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Make the upload address, or a new one</span>
+  </summary>
+  <div class="ep-body">
+<p>With an address already on, it stays. <code>renew</code> makes a new address and ends the old one. The address is a token of kind <code>inbox</code>, listed with the profile's tokens; it sees nothing and only the upload route takes it.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">renew</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The address.<span class="r-sig">{ address: <a href="#schema-InboxAddress">InboxAddress</a> }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">Activity uploads are off on this server.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">409</span>
+    <span class="p-desc">The profile has as many tokens as it may hold.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s5">503</span>
+    <span class="p-desc">The server secret is missing</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-inboxAddressRevoke">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/inbox/address/revoke</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Turn the upload address off</span>
+  </summary>
+  <div class="ep-body">
+<p>The address stops working at once. Files that already arrived stay until they are collected, discarded or expire.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">Off.<span class="r-sig">{ address: <a href="#schema-InboxAddress">InboxAddress</a> }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">Activity uploads are off on this server.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-inboxClear">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/inbox/clear</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Discard every waiting file</span>
+  </summary>
+  <div class="ep-body">
+<p>For &quot;Reset everything&quot; and Discard all. Only the caller's own files.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">How many went.<span class="r-sig">{ ok: boolean, removed: integer }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">Activity uploads are off on this server.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">409</span>
+    <span class="p-desc"><code>X-OpenGym-Account</code> names another account than the session (<code>account-mismatch</code>).</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-inboxFile">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/inbox/files/{id}</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">One waiting file's bytes</span>
+  </summary>
+  <div class="ep-body">
+<p>For the device to read with its own GPX, TCX or FIT reader. Only the caller's own files; another profile's id is not found. Sent as a download (<code>application/octet-stream</code>, <code>nosniff</code>, a sandbox CSP, no cache); <code>X-OpenGym-Kind</code> says gpx, tcx or fit.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+<p class="ep-h">Query parameters</p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id <span class="p-hint">(path)</span><em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The file.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">No such file waiting (collected</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">409</span>
+    <span class="p-desc"><code>X-OpenGym-Account</code> names another account than the session (<code>account-mismatch</code>).</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-inboxFileDelete">
+  <summary>
+    <span class="m delete">DELETE</span>
+    <span class="ep-path"><code>/api/inbox/files/{id}</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Delete one waiting file</span>
+  </summary>
+  <div class="ep-body">
+<p>After the device saved what the file holds, or when the person discards a file the device could not read.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+<p class="ep-h">Query parameters</p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id <span class="p-hint">(path)</span><em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">Whether it went (<code>removed false</code> when there was no such file of this profile).<span class="r-sig">{ ok: boolean, removed: boolean }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">Activity uploads are off on this server.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">409</span>
+    <span class="p-desc"><code>X-OpenGym-Account</code> names another account than the session (<code>account-mismatch</code>).</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-inboxUpload">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/inbox/upload</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Send an activity file (token in the Authorization header)</span>
+  </summary>
+  <div class="ep-body">
+<p>For a client that sends <code>Authorization: Bearer &lt;token&gt;</code> with the address's token (newer FitoTrack, scripts). The body is the raw file; its Content-Type is not read, its first bytes decide (GPX, TCX or FIT). FitoTrack's own headers (<code>FitoTrack-Type</code> and the rest) are accepted and not used. A session, a cookie or any other token is refused. The same bytes sent again are the same file (200 with <code>duplicate</code>). Every upload counts against <code>TOKEN_WRITES_PER_HOUR</code> for the address and is in the admin activity log as a token write.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The same file was already waiting.<span class="r-sig"><a href="#schema-InboxUploaded">InboxUploaded</a></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s2">201</span>
+    <span class="p-desc">Kept.<span class="r-sig"><a href="#schema-InboxUploaded">InboxUploaded</a></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No token, an unknown, expired or revoked one, or its profile signed out everywhere or is disabled.<span class="r-sig"><code>{&quot;error&quot;:&quot;token not accepted&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">Activity uploads are off on this server.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">413</span>
+    <span class="p-desc">Larger than the server keeps (5 MiB, <code>too-large</code>).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">415</span>
+    <span class="p-desc">Not a GPX, TCX or FIT file (<code>not-activity</code>).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">429</span>
+    <span class="p-desc">Too many uploads with this address this hour (<code>TOKEN_WRITES_PER_HOUR</code></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s5">507</span>
+    <span class="p-desc">Too many files are waiting for this profile (<code>inbox-full</code>, 50), or the server is out of space (<code>storage-full</code>).</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-inboxUploadPath">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/inbox/upload/{token}</code><span class="ep-chip public">public</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Send an activity file (token in the address)</span>
+  </summary>
+  <div class="ep-body">
+<p>The same as <code>POST /api/inbox/upload</code>, with the token in the path, for a client that can only be given an address (FitoTrack 16.3 and older). No cookie or header is read. An address that is not an upload address (never was, renewed, turned off, ended) is a 404. The bundled nginx does not write this path to its access log; a reverse proxy in front may.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Public: no authentication required.</span></p>
+<p class="ep-h">Query parameters</p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">token <span class="p-hint">(path)</span><em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The same file was already waiting.<span class="r-sig"><a href="#schema-InboxUploaded">InboxUploaded</a></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s2">201</span>
+    <span class="p-desc">Kept.<span class="r-sig"><a href="#schema-InboxUploaded">InboxUploaded</a></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">No such address</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">413</span>
+    <span class="p-desc">Larger than the server keeps (5 MiB, <code>too-large</code>).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">415</span>
+    <span class="p-desc">Not a GPX, TCX or FIT file (<code>not-activity</code>).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">429</span>
+    <span class="p-desc">Too many uploads with this address this hour.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s5">507</span>
+    <span class="p-desc">Too many files are waiting (<code>inbox-full</code>), or the server is out of space (<code>storage-full</code>).</span>
   </div>
     </div>
   </div>
@@ -6261,7 +6617,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">One user in detail</span>
   </summary>
   <div class="ep-body">
-<p>Drill-down for one user. Admin only. Since 1.4.5 it answers operational numbers only (<code>counts</code>, <code>bytes</code>, <code>lastSync</code>, <code>hasPush</code>, roles with TRAINERS on) and <code>data_view: false</code>. Only with <code>ADMIN_DATA_VIEW=on</code> does it add the full workout history (newest first), the body-weight log and the routines, with <code>data_view: true</code>; every such look is written to the activity log (<code>admin.data-view</code>) and to the member's own sharing log. Anything in <code>routines</code>, <code>bodyweight</code> or <code>workouts</code> that is not an object is left out, and a list that is not an array reads as empty: PUT /api/data drops those entries now, but a state file written before it did still has them and this route has to answer for it. A workout's <code>media</code> (its photos and videos) is left out: they are the owner's own.</p>
+<p>Drill-down for one user. Admin only. Since 1.4.5 it answers operational numbers only (<code>counts</code>, <code>bytes</code>, <code>lastSync</code>, <code>hasPush</code>, roles with TRAINERS on) and <code>data_view: false</code>. Only with <code>ADMIN_DATA_VIEW=on</code> does it add the full workout history (newest first), the body-weight log, the routines and <code>exStatsOff</code>, with <code>data_view: true</code>; every such look is written to the activity log (<code>admin.data-view</code>) and to the member's own sharing log. Anything in <code>routines</code>, <code>bodyweight</code> or <code>workouts</code> that is not an object is left out, and a list that is not an array reads as empty: PUT /api/data drops those entries now, but a state file written before it did still has them and this route has to answer for it. A workout's <code>media</code> (its photos and videos) is left out: they are the owner's own.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
 <p class="ep-h">Query parameters</p><div class="ptab">
   <div class="prow">
@@ -7751,6 +8107,181 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
 </details>
 
+<details class="ep sch" id="schema-InboxLimits">
+  <summary>
+    <span class="sch-name"><code>InboxLimits</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Present for a signed-in caller when the server runs with ACTIVITY_UPLOADS=on (and API tokens on): the upload address for activity files is offered, with these limits.</span>
+  </summary>
+  <div class="ep-body">
+
+<div class="ptab">
+  <div class="prow">
+    <span class="p-name">maxMB</span>
+    <span class="p-type">number</span>
+    <span class="p-desc">The largest file kept.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">maxFiles</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">Files that may wait per profile.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">days</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">How long a file nobody collects is kept.</span>
+  </div>
+</div>
+  </div>
+</details>
+
+<details class="ep sch" id="schema-InboxAddress">
+  <summary>
+    <span class="sch-name"><code>InboxAddress</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum"></span>
+  </summary>
+  <div class="ep-body">
+
+<div class="ptab">
+  <div class="prow">
+    <span class="p-name">on</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">id</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The address's token row</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">url</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The address, with its token in the path: what FitoTrack 16.3 and older take.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">base</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The address without a token, for a client that sends <code>Authorization: Bearer &lt;token&gt;</code>.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">token</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The address's token, for that header.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">created</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">used</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">Last upload</span>
+  </div>
+</div>
+  </div>
+</details>
+
+<details class="ep sch" id="schema-InboxFile">
+  <summary>
+    <span class="sch-name"><code>InboxFile</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum"></span>
+  </summary>
+  <div class="ep-body">
+
+<div class="ptab">
+  <div class="prow">
+    <span class="p-name">id</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The SHA-256 of the file's bytes.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">kind</span>
+    <span class="p-type">&quot;gpx&quot; | &quot;tcx&quot; | &quot;fit&quot;</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">size</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">received</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">When it arrived (ms).</span>
+  </div>
+</div>
+  </div>
+</details>
+
+<details class="ep sch" id="schema-InboxUploaded">
+  <summary>
+    <span class="sch-name"><code>InboxUploaded</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum"></span>
+  </summary>
+  <div class="ep-body">
+
+<div class="ptab">
+  <div class="prow">
+    <span class="p-name">ok</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">id</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The SHA-256 of the file's bytes.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">kind</span>
+    <span class="p-type">&quot;gpx&quot; | &quot;tcx&quot; | &quot;fit&quot;</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">size</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">duplicate</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc">The same file was already waiting.</span>
+  </div>
+</div>
+  </div>
+</details>
+
+<details class="ep sch" id="schema-InboxView">
+  <summary>
+    <span class="sch-name"><code>InboxView</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum"></span>
+  </summary>
+  <div class="ep-body">
+
+<div class="ptab">
+  <div class="prow">
+    <span class="p-name">address</span>
+    <span class="p-type"><a href="#schema-InboxAddress">InboxAddress</a></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">files</span>
+    <span class="p-type"><a href="#schema-InboxFile">InboxFile</a>[]</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">limits</span>
+    <span class="p-type"><a href="#schema-InboxLimits">InboxLimits</a></span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+  </div>
+</details>
+
 <details class="ep sch" id="schema-CalendarFeed">
   <summary>
     <span class="sch-name"><code>CalendarFeed</code></span>
@@ -7852,8 +8383,8 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow">
     <span class="p-name">kind</span>
-    <span class="p-type">&quot;calendar&quot;</span>
-    <span class="p-desc">Set on a calendar feed's token</span>
+    <span class="p-type">&quot;calendar&quot; | &quot;inbox&quot;</span>
+    <span class="p-desc">Set on a calendar feed's token, which only its feed takes, and on an upload address (<code>inbox</code>), which only the upload route takes and which sees nothing.</span>
   </div>
 </div>
   </div>
@@ -8807,6 +9338,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-desc"></span>
   </div>
   <div class="prow">
+    <span class="p-name">noClock</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc">true when <code>start</code> is a stand-in: an import that had a day and a length but no time (18:00 local). The time of day statistics leave it out.</span>
+  </div>
+  <div class="prow">
     <span class="p-name">routineId</span>
     <span class="p-type">string</span>
     <span class="p-desc"></span>
@@ -9324,6 +9860,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-type"><a href="#schema-Workout">Workout</a>[]</span>
     <span class="p-desc">Full history, newest first.</span>
   </div>
+  <div class="prow">
+    <span class="p-name">exStatsOff</span>
+    <span class="p-type">object</span>
+    <span class="p-desc">With the history: the exercises the member leaves out of statistics and records (<code>{ [exerciseId]: { off, _ts } }</code>, empty for none). A workout's stored <code>prs</code> are read through it, so a left-out exercise shows no record.</span>
+  </div>
 </div>
   </div>
 </details>
@@ -9670,6 +10211,18 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-desc">Which session a debrief read.</span>
   </div>
 </div>
+  </div>
+</details>
+
+<details class="ep sch" id="schema-CoachDeviceDate">
+  <summary>
+    <span class="sch-name"><code>CoachDeviceDate</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">The device's local date.</span>
+  </summary>
+  <div class="ep-body">
+<p>The Coach is told this day, and counts a running programme's week, this month's challenges and the food diary's days by it, as the app does. Used only when it is a real date within two days of the server's UTC date; absent or not believable, the server's date is used, as before.</p>
+<p class="p-desc">A string.</p>
   </div>
 </details>
 

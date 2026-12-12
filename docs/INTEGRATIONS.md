@@ -8,6 +8,8 @@ you switch it on.
 |---|---|---|
 | **Hevy** | everywhere | A one-off import of your Hevy history with a Hevy Pro API key. |
 | **Import a file** | everywhere | Strong, FitNotes, Hevy CSV, GymMane or an Apple Health export, once ([details](DATA_IMPORTS.md)). |
+| **Watch or health app** | everywhere | Activities, sleep, resting heart rate, HRV, steps, weight and body fat from a FIT, GPX, TCX, Apple Health, Health Connect, Gadgetbridge or CSV file, read on the device ([details](DATA_IMPORTS.md#a-watch-or-a-health-app)). |
+| **Upload address** | a server with `ACTIVITY_UPLOADS=on` | A private address FitoTrack or another app sends each finished run to, as a GPX, TCX or FIT file; your devices bring it in (below). |
 | **Spreadsheet (CSV)** | everywhere | Every set, weigh-in and measurement as a CSV openGym can read back. |
 | **WebDAV backup** | everywhere | A copy of your data every day in your own Nextcloud or WebDAV folder, and restore on a new phone ([details](WEBDAV_BACKUP.md)). |
 | **Calendar feed** | needs your own server | Your planned sessions (and finished workouts) in Apple, Google or Outlook calendar ([details](CALENDAR.md)). |
@@ -18,9 +20,47 @@ you switch it on.
 
 The imports and the CSV export are the same sheets Data & backup opens.
 
-Watches and scales (Garmin, COROS, Polar, Fitbit, Samsung Health, Oura, Withings, Renpho) have no
-line to openGym: it is a web app and cannot read a phone's health store. Weigh-ins from an Apple
-Health export file can be imported ([DATA_IMPORTS.md](DATA_IMPORTS.md)).
+openGym is a web app and cannot read a phone's health store live. **Watch or health app** reads
+the file a watch or health app exports instead: a FIT, GPX or TCX activity, an Apple Health export,
+a Health Connect export, a Gadgetbridge database or a CSV. Activities, weight, body fat, sleep,
+resting heart rate, HRV and steps come in; the file is read on the device and never uploaded
+([DATA_IMPORTS.md](DATA_IMPORTS.md#a-watch-or-a-health-app)).
+
+## Upload address
+
+An address another app sends your finished runs to, by itself. The server keeps each file until
+one of your signed-in devices brings it in, then deletes it. Only shown where the server's owner
+switched it on (`ACTIVITY_UPLOADS=on`, see [SELF_HOSTING.md](SELF_HOSTING.md)).
+
+1. Settings → Integrations → **Upload address** → **Make my upload address**, then **Copy
+   address**.
+2. In FitoTrack: **Settings → Database → Export workouts as GPX**. Add an **HTTP POST request**
+   target and paste the address as its URL. Every workout you record from then on is sent there.
+   (A FitoTrack with a *Bearer token* field, or any other app that has one, can send to the
+   address shown under the token with **Copy token** instead.)
+3. Open openGym on any device signed in to the same profile. It looks a few seconds after it
+   starts and whenever you come back to it, at most every two minutes, and the run lands in your
+   activity history. **Check now** in the sheet looks at once.
+
+What to know:
+
+- The file is read on your device with the same reader as **Watch or health app**: a run that is
+  already in your history (sent twice, or imported by hand) is not added again.
+- A file is deleted from the server only after what it held is saved on the server. Offline, it
+  waits.
+- A file your device cannot read stays on the server and the card says *Needs attention*. Open it
+  to see the file and **Discard** it. So does a file with nothing in it to keep, such as a track of
+  a few seconds; a run you already have is simply collected.
+- Files up to 5 MB, at most 50 waiting, each kept 30 days.
+- The address can only add files to your profile; it cannot read anything. Still keep it to
+  yourself. **Make a new address** ends the old one, **Turn off** ends it without a new one, and so
+  do **Sign out everywhere** and a new password.
+- **Reset everything** also deletes the files still waiting, and a check already running stops:
+  nothing it fetched is saved into the fresh profile.
+
+FitoTrack sends the file with an HTTP `POST`; openGym answers `201` when it kept it, `200` when it
+already had the same file, `413` (too large), `415` (not GPX, TCX or FIT), `429` (too many in an
+hour) or `507` (too many waiting, or the server is out of space).
 
 ## Webhooks
 
@@ -128,7 +168,9 @@ exercises with 50 sets each; `note` is cut at 500 characters.
 }
 ```
 
-`weight` and `reps` are the heaviest work set of that exercise in the workout.
+`weight` and `reps` are the heaviest work set of that exercise in the workout. An exercise you leave out of
+statistics ("Leave out of statistics" on its sheet) is never a record here, nor in `records` of
+`workout.finished`; a workout whose only record is one of those sends no `workout.pr`.
 
 **`weighin.logged`**
 
@@ -352,6 +394,9 @@ name your DNS knows.
 - Both are in the documented backup archive. Without `data/secret` the encrypted parts cannot be
   read: replacing `data/secret` signs everyone out **and** turns every webhook to *Needs attention*;
   they have to be added again.
+- `data/inbox/<profile id>/`: files waiting at an upload address, `<sha256>.gpx|tcx|fit`, mode
+  0600, deleted once a device brought them in or after 30 days. Deleting a profile deletes the
+  folder.
 - Deleting a profile deletes its file and its queue. Adding and removing a webhook is in the admin
   activity log (`integration.connect`, `integration.disconnect`).
 

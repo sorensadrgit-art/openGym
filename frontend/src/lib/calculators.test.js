@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { percentTable, rpePercent, rpeLoad, e1rmFromRpe, dots, wilks, ipfGl, bmi, bmiBand, ffmi, navyBodyFat, pace, timeAt, fmtClock, parseClock, RACES } from './calculators.js'
+import { percentTable, rpePercent, rpeLoad, e1rmFromRpe, dots, wilks, wilks2020, ipfGl, bmi, bmiBand, ffmi, navyBodyFat, pace, timeAt, fmtClock, parseClock, RACES } from './calculators.js'
 
 describe('strength scores against published values', () => {
   it('DOTS: men 100 kg has the coefficient 0.6155 (500 / 812.33)', () => {
@@ -21,6 +21,50 @@ describe('strength scores against published values', () => {
     expect(dots(0, 80)).toBeNull()
     expect(wilks(500, -1)).toBeNull()
     expect(ipfGl(null, 80)).toBeNull()
+  })
+})
+
+// N13. IPF GL: the IPF's own coefficient table (IPF GL Coefficients 2020, powerlifting.sport),
+// computed the way the IPF says: the coefficient rounded to six decimals, times the result.
+describe('IPF GL for every IPF event (IPF GL Coefficients, May 2020)', () => {
+  it('classic three-lift stays what it was', () => {
+    expect(ipfGl(700, 100)).toBe(88.43)
+    expect(ipfGl(700, 100, 'male', { equipped: false, bench: false })).toBe(88.43)
+  })
+  it('equipped three-lift: men A 1236.25115, B 1449.21864, C 0.01644', () => {
+    expect(ipfGl(700, 100, 'male', { equipped: true })).toBe(73.2)
+    expect(ipfGl(400, 60, 'female', { equipped: true })).toBe(74.3)
+  })
+  it('classic bench press: men A 320.98041, B 281.40258, C 0.01008', () => {
+    expect(ipfGl(200, 100, 'male', { bench: true })).toBe(91.62)
+    expect(ipfGl(100, 60, 'female', { bench: true })).toBe(85.91)
+  })
+  it('equipped bench press: men A 381.22073, B 733.79378, C 0.02398', () => {
+    expect(ipfGl(200, 100, 'male', { equipped: true, bench: true })).toBe(63.59)
+    expect(ipfGl(100, 60, 'female', { equipped: true, bench: true })).toBe(62.29)
+  })
+})
+
+// N13. Wilks 2020 (Wilks Formula 2, Powerlifting Australia, 2020; coefficients as the IPF's 2020
+// models report prints them): total x 600 over a fifth-degree polynomial. Checked against the
+// coefficient tables Powerlifting Australia publishes.
+describe('Wilks 2020 against the published coefficient table', () => {
+  const coef = (bw, sex) => wilks2020(100000, bw, sex) / 100000
+  it('men: 40 kg 1.3895, 69.45 kg 0.8971, 183 kg 0.6194, 200 kg 0.6123', () => {
+    expect(coef(40)).toBeCloseTo(1.3895, 4)
+    expect(coef(69.45)).toBeCloseTo(0.8971, 4)
+    expect(coef(183)).toBeCloseTo(0.6194, 4)
+    expect(coef(200)).toBeCloseTo(0.6123, 4)
+  })
+  it('women: 40 kg 1.8486, 55 kg 1.4015, 150 kg 0.9635', () => {
+    expect(coef(40, 'female')).toBeCloseTo(1.8486, 4)
+    expect(coef(55, 'female')).toBeCloseTo(1.4015, 4)
+    expect(coef(150, 'female')).toBeCloseTo(0.9635, 4)
+  })
+  it('clamps to the published range and refuses nonsense', () => {
+    expect(wilks2020(500, 230)).toBe(wilks2020(500, 200))
+    expect(wilks2020(500, 30, 'female')).toBe(wilks2020(500, 40, 'female'))
+    expect(wilks2020(0, 80)).toBeNull()
   })
 })
 

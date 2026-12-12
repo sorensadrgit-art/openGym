@@ -256,3 +256,26 @@ describe('workout detail: one options row instead of a column of buttons', () =>
     expect(menu.querySelector('.menu-item.danger .tt').textContent).toBe('Delete workout')
   })
 })
+
+describe('workout detail: shoes and kit (R13)', () => {
+  it('links the workout to gear in use and back to none, stamped as an edit; no chips without gear', () => {
+    const w = workout([{ id: lifts[0], target: { mode: 'reps' }, sets: [done(100, 5)] }], { _ts: 5 })
+    useStore.setState({ S: { ...useStore.getState().S, workouts: [clone(w)] } })
+    workoutDetailSheet(w)
+    let host = mountTopSheet()
+    expect(host.querySelector('[data-gear-chips]')).toBeNull()
+
+    act(() => { useStore.setState({ S: { ...useStore.getState().S, gear: { shoes: { name: 'Lifters', kind: 'shoes', _ts: 1 }, old: { name: 'Old', kind: 'shoes', retired: true, _ts: 1 } } } }) })
+    useUI.setState({ sheets: [] })
+    workoutDetailSheet(w)
+    host = mountTopSheet()
+    expect([...host.querySelectorAll('[data-gear]')].map(b => b.dataset.gear)).toEqual(['shoes'])
+    act(() => host.querySelector('[data-gear="shoes"]').click())
+    const saved = useStore.getState().S.workouts[0]
+    expect(saved.gear).toBe('shoes')
+    expect(saved._ts).toBeGreaterThan(5)
+    expect(host.querySelector('[data-gear="shoes"]').getAttribute('aria-checked')).toBe('true')
+    act(() => button(host, 'No gear').click())
+    expect(useStore.getState().S.workouts[0]).not.toHaveProperty('gear')
+  })
+})

@@ -22,50 +22,17 @@
 // Below the range is "room for more", never a failing grade.
 import { loadOfWorkouts, MUSCLE_NAME } from './muscles.js'
 import { weekKey, weekStartOf, todayISO } from './format.js'
+import { countsAsHardSet } from './effort.js'
+import { statsS } from './stats-exclude.js'
 
-// The main groups, in body order, with their default [low, high] weekly working sets.
-export const DEFAULT_TARGETS = {
-  chest: [10, 20],
-  lats: [10, 20],
-  'upper-back': [6, 16],
-  // Pressing already trains the front of the shoulder, so its own range starts low (RP's
-  // landmarks put front delts' MEV near zero for anyone who benches); the side and rear heads
-  // are the ones that need sets of their own.
-  'front-delts': [4, 12],
-  'side-delts': [8, 20],
-  'rear-delts': [6, 16],
-  biceps: [8, 18],
-  triceps: [6, 16],
-  quadriceps: [8, 18],
-  hamstring: [6, 16],
-  gluteal: [4, 16],
-  calves: [8, 16],
-  abs: [6, 16],
-}
+// The default ranges and the Settings way of reading a saved one live in
+// api/coach/core/plan-input.js, so the plan generator and the Coach's draft read them the same way.
+import { DEFAULT_TARGETS, TARGET_MAX, personalTargetOf, targetOf } from '../../../api/coach/core/plan-input.js'
+export { DEFAULT_TARGETS, TARGET_MAX, personalTargetOf, targetOf }
 export const TARGET_MUSCLES = Object.keys(DEFAULT_TARGETS)
-export const TARGET_MAX = 40
 
-/** The `[low, high]` range of a muscle: the profile's own when it set one, else the default. */
-// Ranges saved before the 1.4.5 split (#638): "Shoulders" set the side and rear heads' (the ones
-// that need their own sets), "Lats & upper back" both of its halves. A range set since wins.
-const LEGACY_TARGET = { 'side-delts': 'deltoids', 'rear-delts': 'deltoids', lats: 'upper-back' }
-const savedTargetOf = (S, slug) => S?.muscleTargets?.[slug] ?? (LEGACY_TARGET[slug] ? S?.muscleTargets?.[LEGACY_TARGET[slug]] : undefined)
-function validRange(own) {
-  if (Array.isArray(own) && own.length === 2) {
-    const lo = Math.round(Number(own[0])), hi = Math.round(Number(own[1]))
-    if (Number.isFinite(lo) && Number.isFinite(hi) && lo >= 0 && hi >= lo && hi <= TARGET_MAX) return [lo, hi]
-  }
-  return null
-}
-/** A valid saved range, without falling back to an app default. */
-export function personalTargetOf(S, slug) {
-  const own = savedTargetOf(S, slug)
-  if (!Array.isArray(own) || !own.every(value => typeof value === 'number' || (typeof value === 'string' && value.trim()))) return null
-  return validRange(own)
-}
-export function targetOf(S, slug) {
-  return validRange(savedTargetOf(S, slug)) ?? (DEFAULT_TARGETS[slug] ? [...DEFAULT_TARGETS[slug]] : null)
-}
+/** Settings → Weekly sets per muscle → Count only hard sets (#771): off unless set to true. */
+export const hardSetsOnly = S => S?.hardSetsOnly === true
 
 /** 'below', 'in' or 'above' the range. */
 export const statusOf = (sets, [lo, hi]) => (sets < lo - 1e-9 ? 'below' : sets > hi + 1e-9 ? 'above' : 'in')
@@ -78,10 +45,12 @@ export const roundSets = n => Math.round((Number(n) || 0) * 10) / 10
  * [{ slug, name, sets, lo, hi, status }], in body order. `today` pins the week for tests.
  */
 export function weeklyMuscleSets(S, today = todayISO()) {
+  // An exercise left out of statistics and records (R10, lib/stats-exclude.js) is not counted.
+  S = statsS(S)
   const ws = weekStartOf(S)
   const wk = weekKey(today, ws)
   const workouts = (S?.workouts || []).filter(w => w && weekKey(w.d, ws) === wk)
-  const load = loadOfWorkouts(workouts)
+  const load = loadOfWorkouts(workouts, hardSetsOnly(S) ? countsAsHardSet : null)
   return TARGET_MUSCLES.map(slug => {
     const [lo, hi] = targetOf(S, slug)
     const sets = roundSets(load[slug] || 0)

@@ -23,10 +23,11 @@ export const VITALS_KEEP_DAYS = 120
 const NAP_FROM_HOUR = 15
 const DAY = 86400000
 // Plausible bounds: outside them it is a sensor hiccup or someone else's profile in the hub.
-const RHR_RANGE = [25, 140]
-const HRV_RANGE = [3, 300]
-const STEPS_MAX = 150000
-const SLEEP_MAX_MIN = 16 * 60
+// (lib/health-records.js checks an imported day against the same bounds.)
+export const RHR_RANGE = [25, 140]
+export const HRV_RANGE = [3, 300]
+export const STEPS_MAX = 150000
+export const SLEEP_MAX_MIN = 16 * 60
 
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
 const ISO = /^\d{4}-\d{2}-\d{2}$/

@@ -18,7 +18,10 @@ import Icon from './Icon.jsx'
 //
 // `open` makes the card open something (the recap's sheet, the streak's calendar, Check in) without
 // the card itself being a button (card dismiss pass, 1.4.4). The text becomes the card's one primary
-// button, named by the title and described by the eyebrow and subtitle, and its ::after stretches
+// button, named by all of its visible text in reading order, and its ::after stretches
+// button, named by every word printed on it in the order shown: eyebrow, title, subtitle. It was
+// named by the title alone and described by the rest, so "Last workout Push day" on screen was
+// "Push day" to voice control and axe (WCAG 2.5.3, label-content-name-mismatch). Its ::after stretches
 // over the whole card (index.css .tap-host / .tap-main). The trailing control is a sibling layered
 // above it, never inside it: a tap on the × only puts the card away, the card's press scale answers
 // only the primary, and a screen reader meets two plain buttons instead of a button in a button.
@@ -29,10 +32,13 @@ export default function CardHead({ icon, tint, glyph, eyebrow, title, sub, actio
   const lead = glyph ? <span className="card-head-g" aria-hidden="true">{glyph}</span>
     : icon ? <span className="lrow-i" style={tint ? { background: tint } : undefined} aria-hidden="true"><Icon name={icon} /></span>
       : null
+  // The spaces between the lines are never drawn (white space between flex items is not rendered),
+  // but text read off the button, by axe or a tool that does not lay it out, is "At the gym Check
+  // in" and not "At the gymCheck in".
   const text = <span className="card-head-t">
-    {hasEyebrow && <span className="lbl2" id={id + 'e'}>{eyebrow}</span>}
+    {hasEyebrow && <><span className="lbl2" id={id + 'e'}>{eyebrow}</span>{' '}</>}
     <span className="card-head-title" id={id + 't'} {...titleProps}>{title}</span>
-    {hasSub && <span className="card-head-sub" id={id + 's'}>{sub}</span>}
+    {hasSub && <>{' '}<span className="card-head-sub" id={id + 's'}>{sub}</span></>}
   </span>
   return <div className={'card-head' + (className ? ' ' + className : '')}>
     {toggle
@@ -41,8 +47,7 @@ export default function CardHead({ icon, tint, glyph, eyebrow, title, sub, actio
       </button>
       : open
         ? <button type="button" className="card-head-main tap-main" onClick={open.onClick} aria-haspopup={open.haspopup}
-          aria-labelledby={titleProps?.id || id + 't'}
-          aria-describedby={[hasEyebrow && id + 'e', hasSub && id + 's'].filter(Boolean).join(' ') || undefined}>{lead}{text}</button>
+          aria-labelledby={[hasEyebrow && id + 'e', titleProps?.id || id + 't', hasSub && id + 's'].filter(Boolean).join(' ')}>{lead}{text}</button>
         : <span className="card-head-main">{lead}{text}</span>}
     {action}
   </div>

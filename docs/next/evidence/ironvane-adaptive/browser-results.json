@@ -1,0 +1,4507 @@
+{
+  "schemaVersion": 1,
+  "generatedAtUtc": "2026-12-09T04:23:41.549938Z",
+  "scope": "Local synthetic browser verification of the final IronVane adaptive implementation; no deployment or user data access.",
+  "sourceBaseCommit": "6750dde06abb44872ad07de51be8197a43890738",
+  "finalBuildIndexSha256": "97839d38422598cae61205b37646c7eb1e77da4969ce088c5ca61340c726b918",
+  "runtime": {
+    "node": "24.22.3",
+    "playwright": "1.65.1",
+    "chromium": {
+      "browserVersion": "158.0.8127.0",
+      "package": "@sparticuz/chromium",
+      "packageVersion": "158.0.1",
+      "reason": "Temporary external runtime used after the normal Chromium CDN download returned 403 and the system wrapper had no binary."
+    },
+    "webkit": {
+      "browserVersion": "27.2",
+      "playwrightBuild": "2388",
+      "distribution": "Official Playwright bundled WPE WebKit"
+    },
+    "applicationDependenciesChangedForBrowserRuntime": false,
+    "runtimeConfigSha256": "b0e676a246e74b411df596d31ef954ccf88e4c4137ed6080b4f41539f7ac1573",
+    "runPolicy": {
+      "workersPerProcess": 1,
+      "retries": 0,
+      "textOnly": true,
+      "traces": false,
+      "videos": false,
+      "failureScreenshots": false,
+      "isolatedLocalApiDataPerProcess": true,
+      "testAssertionsAndTimeoutsPreserved": true
+    },
+    "cloudScope": "Existing local Cloud fixtures and fake provider endpoint; no production account or data."
+  },
+  "initialMatrix": {
+    "memberships": 389,
+    "passed": 383,
+    "failed": 3,
+    "skipped": 3,
+    "failureStatuses": {
+      "failed": 2,
+      "timedOut": 1
+    },
+    "cleanSinglePass": false,
+    "projects": [
+      {
+        "project": "chromium",
+        "memberships": 119,
+        "initial": {
+          "passed": 117,
+          "failed": 2,
+          "skipped": 0
+        },
+        "retries": 0,
+        "workers": 1,
+        "sourceGroup": "matrix-chromium",
+        "reporterNote": "Complete 119-case console result stream; not a native Playwright JSON report."
+      },
+      {
+        "project": "pixel-chromium",
+        "memberships": 119,
+        "initial": {
+          "passed": 118,
+          "failed": 0,
+          "skipped": 1
+        },
+        "retries": 0,
+        "workers": 1,
+        "sourceGroup": "matrix-pixel",
+        "nativeReporterFlakyCount": 0,
+        "runnerErrorCount": 0
+      },
+      {
+        "project": "iphone-webkit",
+        "memberships": 119,
+        "initial": {
+          "passed": 116,
+          "failed": 1,
+          "skipped": 2
+        },
+        "retries": 0,
+        "workers": 1,
+        "sourceGroup": "matrix-webkit",
+        "nativeReporterFlakyCount": 0,
+        "runnerErrorCount": 0
+      },
+      {
+        "project": "cloud-chromium",
+        "memberships": 16,
+        "initial": {
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0
+        },
+        "retries": 0,
+        "workers": 1,
+        "sourceGroup": "matrix-cloud",
+        "nativeReporterFlakyCount": 0,
+        "runnerErrorCount": 0
+      },
+      {
+        "project": "cloud-iphone-webkit",
+        "memberships": 16,
+        "initial": {
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0
+        },
+        "retries": 0,
+        "workers": 1,
+        "sourceGroup": "matrix-cloud",
+        "nativeReporterFlakyCount": 0,
+        "runnerErrorCount": 0
+      }
+    ],
+    "note": "This records every scheduled membership once. The 3 duplicate Pixel cases from the interrupted combined runner are excluded in favor of the complete independent Pixel run."
+  },
+  "correctedRuntimeAccounting": {
+    "memberships": 389,
+    "passed": 385,
+    "retainedInitialStabilityFailures": 1,
+    "existingConditionalSkips": 3,
+    "method": "Substitute only the two pictures failures resolved by canonical asset staging and unchanged-case reruns. Retain the initial Chromium tour failure despite its separate passing run.",
+    "allNonSkippedCasesHaveAnObservedPassAcrossMatrixAndFollowups": true,
+    "cleanSinglePass": false,
+    "distinctRunnableCasesWithPassingObservations": 386
+  },
+  "initialFailures": [
+    {
+      "id": "tour-replay-chromium",
+      "caseId": "53a7f63f174d4ae5",
+      "classification": "Retained test stability issue; attribution unresolved",
+      "initialStatus": "failed",
+      "initialCheckpoint": {
+        "file": "frontend/e2e/beginner-tour.e2e.mjs",
+        "line": 57,
+        "description": "Replay did not expose the tour at data-step=start-home after the initial eight keyboard steps completed."
+      },
+      "finalIsolation": "The unchanged case passed against the final snapshot in a separate run.",
+      "baselineIsolation": {
+        "baseCommit": "6750dde06abb44872ad07de51be8197a43890738",
+        "line": 53,
+        "description": "The unchanged baseline failed earlier, waiting for the Settings heading after reload."
+      },
+      "interpretation": "Baseline instability and a final isolated pass were observed. The baseline failure is at a different checkpoint and does not establish an identical pre-existing defect. The initial final-build failure remains in the matrix record.",
+      "followups": [
+        "isolatedFinalTour",
+        "isolatedBaselineTour"
+      ],
+      "resolvedByRuntimePreparation": false
+    },
+    {
+      "id": "media-staging-chromium",
+      "caseId": "704fbe46028b490c",
+      "classification": "Runtime preparation omission",
+      "initialStatus": "failed",
+      "finding": "The temporary runtime omitted the canonical exercise-media and photo staging steps. The bench-press sheet had no Video tab because staged assets and metadata were absent.",
+      "resolution": "Applied the repository staging scripts to the QA snapshot, without source, assertion, timeout, or index.html changes. The unchanged case then passed in Chromium, Pixel Chromium, and iPhone WebKit.",
+      "followup": "stagedMedia",
+      "resolvedByRuntimePreparation": true
+    },
+    {
+      "id": "media-staging-iphone-webkit",
+      "caseId": "57da0e0749dd48cf",
+      "classification": "Runtime preparation omission",
+      "initialStatus": "timedOut",
+      "finding": "The temporary runtime omitted the canonical exercise-media and photo staging steps. The bench-press sheet had no Video tab because staged assets and metadata were absent.",
+      "resolution": "Applied the repository staging scripts to the QA snapshot, without source, assertion, timeout, or index.html changes. The unchanged case then passed in Chromium, Pixel Chromium, and iPhone WebKit.",
+      "followup": "stagedMedia",
+      "resolvedByRuntimePreparation": true
+    }
+  ],
+  "existingConditionalSkips": [
+    {
+      "caseId": "6c9f4cf45a7db394",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/coach-recovery.e2e.mjs",
+      "title": "a timed-out and then interrupted Coach request saves its plan once, on approval",
+      "repositoryAnnotation": [
+        {
+          "type": "skip",
+          "description": "one real server restart and provider timeout per run"
+        }
+      ],
+      "note": "This skip existed before this task. No new skip was added. A real-device claim in the existing annotation is not verification performed during this session."
+    },
+    {
+      "caseId": "b64ce4af54bcd2af",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/coach-recovery.e2e.mjs",
+      "title": "a timed-out and then interrupted Coach request saves its plan once, on approval",
+      "repositoryAnnotation": [
+        {
+          "type": "skip",
+          "description": "one real server restart and provider timeout per run"
+        }
+      ],
+      "note": "This skip existed before this task. No new skip was added. A real-device claim in the existing annotation is not verification performed during this session."
+    },
+    {
+      "caseId": "891136112cca7ec2",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "Movement lab: the camera starts on this device and stops again",
+      "repositoryAnnotation": [
+        {
+          "type": "skip",
+          "description": "WebKit has no fake camera; covered on a real iPhone (docs/next/devices.md)"
+        }
+      ],
+      "note": "This skip existed before this task. No new skip was added. A real-device claim in the existing annotation is not verification performed during this session."
+    }
+  ],
+  "runtimePreparationCorrection": {
+    "canonicalCommands": [
+      "node scripts/catalogue/stage-media.mjs <snapshot> --web",
+      "node scripts/catalogue/stage-photos.mjs <snapshot>"
+    ],
+    "copiedAssets": {
+      "stills": 6554,
+      "webAnimations": 6554,
+      "photoFiles": 424,
+      "demoFiles": 82
+    },
+    "applicationIndexUnchanged": true,
+    "indexSha256AfterStaging": "97839d38422598cae61205b37646c7eb1e77da4969ce088c5ca61340c726b918",
+    "mediaExposedToAgent": false,
+    "stagingLogSha256": "8563e76b941decb3f00013911a61d2375f412c4d80a8f62b0c508ebff2c2034c",
+    "note": "Assets were staged after the initial Chromium and WebKit pictures failures. Pixel reached that case after staging and passed in its initial run. All three profiles passed the unchanged focused rerun."
+  },
+  "followupRuns": {
+    "stagedMedia": {
+      "source": {
+        "artifactName": "pictures-staged-results.json",
+        "format": "Native Playwright JSON",
+        "sha256": "ca0b327513aed6eab42a118639bbbeb6b8d22f6d65f4e2dd83531b85648bc247",
+        "includedInRepository": false
+      },
+      "startedAtUtc": "2026-12-09T04:15:06.092Z",
+      "durationMs": 35308.88,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "runnerErrors": 0,
+      "cases": [
+        {
+          "project": "chromium",
+          "file": "frontend/e2e/pictures.e2e.mjs",
+          "title": "barbell bench press shows a video, the whole movement and numbered steps, all credited",
+          "status": "passed",
+          "retry": 0,
+          "durationMs": 8073
+        },
+        {
+          "project": "pixel-chromium",
+          "file": "frontend/e2e/pictures.e2e.mjs",
+          "title": "barbell bench press shows a video, the whole movement and numbered steps, all credited",
+          "status": "passed",
+          "retry": 0,
+          "durationMs": 6871
+        },
+        {
+          "project": "iphone-webkit",
+          "file": "frontend/e2e/pictures.e2e.mjs",
+          "title": "barbell bench press shows a video, the whole movement and numbered steps, all credited",
+          "status": "passed",
+          "retry": 0,
+          "durationMs": 5507
+        }
+      ]
+    },
+    "isolatedFinalTour": {
+      "source": {
+        "artifactName": "current-tour-results.json",
+        "format": "Native Playwright JSON",
+        "sha256": "a0ff26ecf3140e36007486697792ca35a4adbb85641850912d2579390c081cee",
+        "includedInRepository": false
+      },
+      "startedAtUtc": "2026-12-09T04:07:21.454Z",
+      "durationMs": 27471.956,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "runnerErrors": 0,
+      "cases": [
+        {
+          "project": "chromium",
+          "file": "frontend/e2e/beginner-tour.e2e.mjs",
+          "title": "beginner completes the eight stops by keyboard and can replay from Settings",
+          "status": "passed",
+          "retry": 0,
+          "durationMs": 10551
+        }
+      ]
+    },
+    "isolatedBaselineTour": {
+      "source": {
+        "artifactName": "baseline-tour-results.json",
+        "format": "Native Playwright JSON",
+        "sha256": "bdde10d54b3882f7ad535a45252156b1a0e8e9922fcadaeece5be96da25c1f27",
+        "includedInRepository": false
+      },
+      "startedAtUtc": "2026-12-09T04:07:21.424Z",
+      "durationMs": 23968.871,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "flaky": 0,
+      "runnerErrors": 0,
+      "cases": [
+        {
+          "project": "chromium",
+          "file": "frontend/e2e/beginner-tour.e2e.mjs",
+          "title": "beginner completes the eight stops by keyboard and can replay from Settings",
+          "status": "failed",
+          "retry": 0,
+          "durationMs": 14167
+        }
+      ]
+    }
+  },
+  "coverage": {
+    "requestedWidths": [
+      320,
+      390,
+      768,
+      1024,
+      1440,
+      1920,
+      2560
+    ],
+    "additionalWidthsAndOrientation": [
+      {
+        "width": 375,
+        "height": 667
+      },
+      {
+        "width": 844,
+        "height": 390
+      }
+    ],
+    "passingFiles": {
+      "app-navigator.e2e.mjs": {
+        "perProject": {
+          "chromium": 8,
+          "pixel-chromium": 8,
+          "iphone-webkit": 8
+        },
+        "totalPassed": 24,
+        "fileSha256": "13df782bd5e9ef12c59c6be38c9dd3bbb6ec2f030643a18cbd11a011eb7255d2"
+      },
+      "responsive-acceptance.e2e.mjs": {
+        "perProject": {
+          "chromium": 19,
+          "pixel-chromium": 19,
+          "iphone-webkit": 19
+        },
+        "totalPassed": 57,
+        "fileSha256": "1f56079849414200adc5e6b6bff438eef83ac6c39ca7455e9d45f522cbbc88bd"
+      },
+      "a11y.e2e.mjs": {
+        "perProject": {
+          "chromium": 5,
+          "pixel-chromium": 5,
+          "iphone-webkit": 5
+        },
+        "totalPassed": 15,
+        "fileSha256": "ffb9485e22bd23c3f741c3159d2365d70bbb33d88cfd1926673e02fb8fe06f72"
+      }
+    },
+    "navigatorChecks": [
+      "Keyboard open and visible focus",
+      "Modal focus loop and Escape focus restoration",
+      "Ctrl+K and destination back stack",
+      "Existing Settings search and no-result recovery",
+      "Library query handoff and normal browsing",
+      "Module and guest capability visibility",
+      "Lazy help loading, failed download and Retry",
+      "Active workout shortcut suppression and value preservation",
+      "Arabic RTL at 320 pixels",
+      "Touch in profiles with touch support",
+      "44 CSS-pixel primary targets",
+      "Axe WCAG 2 A/AA, 2.1 A/AA and 2.2 AA tags with no serious or critical violations"
+    ],
+    "responsiveChecks": [
+      "Home, Plan, Progress, Library, Workout, History and Settings across the viewport matrix",
+      "Resize preserves workout data and rest timer",
+      "RTL and narrow overflow",
+      "Reduced motion",
+      "200-percent browser-layout and CSS zoom simulation",
+      "Nutrition-enabled Home DOM and visual order",
+      "Settings back-preview geometry at 390 and 768 pixels",
+      "Cross-shell Home to Start and Home preview promotion at 390 pixels"
+    ],
+    "mainRouteAxeChecks": [
+      "/home",
+      "/plan",
+      "/stats",
+      "/library",
+      "/addons"
+    ],
+    "axeInterpretation": "Automated checks found no serious or critical violations in the covered states. This is not a complete accessibility conformance certification."
+  },
+  "visualEvidence": {
+    "beforeManifest": "before/manifest.json",
+    "afterManifest": "after/manifest.json",
+    "beforeScreenshots": 28,
+    "afterScreenshots": 30,
+    "viewportCount": 7,
+    "sameSyntheticFixture": "fixture.json",
+    "fixtureSha256": "25195bf75ea0be088244078e127f46311543b3978a5161e3a2616a6cf49b31d5",
+    "screens": [
+      "Home",
+      "Plan",
+      "Library",
+      "Progress"
+    ],
+    "additionalAfterScreens": [
+      "Search at 390 pixels",
+      "Search at 1440 pixels"
+    ],
+    "finalCaptureChecks": {
+      "passedViewportCases": 7,
+      "horizontalOverflow": 0,
+      "pageErrors": 0,
+      "externalRequests": 0,
+      "licensedMediaResponses": 0
+    },
+    "mediaPolicy": "Existing media-safe fixture plus media-src none CSP; photos, exercise stills, demos and animations stubbed. Service workers blocked; trace and video disabled.",
+    "note": "All final captures use the final index hash above and the same fixture as before. Screenshot capture is Chromium only and is distinct from the two-engine functional matrix."
+  },
+  "limitations": [
+    "The initial full matrix was not completely green: one Chromium tour stability failure remains recorded after the two runtime preparation failures were resolved.",
+    "Browser viewport/device profiles are emulated. Physical phones, foldable hinge/segment APIs, real touch hardware and a real iPhone camera were not exercised.",
+    "Bundled WebKit 27.2 is not a substitute for physical Safari 15.5 testing. Existing syntax compatibility gates are reported separately.",
+    "Keyboard, touch-profile and automated accessibility checks do not replace manual screen-reader or assistive-technology testing.",
+    "Real external authentication, payment, provider and deployment services were not contacted; existing local fixtures supplied those boundaries.",
+    "Unit, API, MCP, build-budget and other non-browser gates are reported separately.",
+    "Native Chromium JSON was unavailable because the combined runner was intentionally terminated after its complete Chromium project; its 119 outcomes come from the complete console stream."
+  ],
+  "sourceEvidence": [
+    {
+      "artifactName": "matrix-chromium.log",
+      "format": "Playwright console result stream",
+      "sha256": "88df1847f9caa63ddf99db782412ccaf02c68bfbf15d9b8019a105c7c9a6ffa2",
+      "includedInRepository": false,
+      "note": "Runner stopped after all 119 Chromium cases to hand Pixel to its separate complete run. Immediate process-group termination prevented the native JSON reporter from flushing. Three completed duplicate Pixel cases in this log are excluded.",
+      "derivedSummarySha256": "a25c16bcbe0f4fa6fd026a8dbb97bafe4f816dc039fdf11ebb900dcafcc7b803"
+    },
+    {
+      "artifactName": "matrix-pixel-results.json",
+      "format": "Native Playwright JSON",
+      "sha256": "cae0889b873d80d1457d641e945f7e2609ef17f756fb64f1f11bef4e0748dfe7",
+      "includedInRepository": false,
+      "startedAtUtc": "2026-12-09T04:11:01.713Z",
+      "durationMs": 476914.353,
+      "consoleLogSha256": "fb78a58afcfddba343ec5932d475fd4a99bc8a15145bba582629ddd6e86caa06"
+    },
+    {
+      "artifactName": "matrix-webkit-results.json",
+      "format": "Native Playwright JSON",
+      "sha256": "9fde919cd7c32b76a9dfcb78730260d013f99544d649dba09a1e4067718cd039",
+      "includedInRepository": false,
+      "startedAtUtc": "2026-12-09T04:04:52.766Z",
+      "durationMs": 806785.7849999999,
+      "consoleLogSha256": "694d474e436977ec652ae45791b3d23d84d848c198275819361c7910a7a09981"
+    },
+    {
+      "artifactName": "matrix-cloud-results.json",
+      "format": "Native Playwright JSON",
+      "sha256": "2e104008894aee1c84a4bcd0e959c47166a62ff24e5b5ce7a2bc4ef6c0a93a30",
+      "includedInRepository": false,
+      "startedAtUtc": "2026-12-09T04:04:54.106Z",
+      "durationMs": 375445.651,
+      "consoleLogSha256": "6686dbdd16f7b6c225e5f0fe95a20c6b8b3140a54a0d3037b9523f6a0835e31d"
+    }
+  ],
+  "cases": [
+    {
+      "id": "ca4e9b7898fc9a80",
+      "project": "chromium",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /home",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "7.3s"
+    },
+    {
+      "id": "a9f44be636a98e6f",
+      "project": "chromium",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /plan",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "4.9s"
+    },
+    {
+      "id": "1cac6c32f7cbd021",
+      "project": "chromium",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /stats",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "6.4s"
+    },
+    {
+      "id": "939c84bea2f66f15",
+      "project": "chromium",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /library",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "6.0s"
+    },
+    {
+      "id": "e49314ddf40f7a79",
+      "project": "chromium",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /addons",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "6.5s"
+    },
+    {
+      "id": "37509154c52b22d3",
+      "project": "chromium",
+      "file": "frontend/e2e/app-help.e2e.mjs",
+      "title": "a guest finds the rest timer through local app help",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.0s"
+    },
+    {
+      "id": "64c4c90674ee0dc7",
+      "project": "chromium",
+      "file": "frontend/e2e/beginner-tour.e2e.mjs",
+      "title": "first-run onboarding takes priority over warming other screens",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "5.2s"
+    },
+    {
+      "id": "53a7f63f174d4ae5",
+      "project": "chromium",
+      "file": "frontend/e2e/beginner-tour.e2e.mjs",
+      "title": "beginner completes the eight stops by keyboard and can replay from Settings",
+      "initialStatus": "failed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "14.6s",
+      "followupStatus": "passed",
+      "followupRun": "isolatedFinalTour",
+      "failureRecord": "tour-replay-chromium"
+    },
+    {
+      "id": "1dcb62d194b7d0a5",
+      "project": "chromium",
+      "file": "frontend/e2e/body-focus.e2e.mjs",
+      "title": "pick areas on the drawn body and open their exercises",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "4.4s"
+    },
+    {
+      "id": "cc79489450d385f1",
+      "project": "chromium",
+      "file": "frontend/e2e/body-focus.e2e.mjs",
+      "title": "a photo is read on the device, takes taps, and goes again",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "18.0s"
+    },
+    {
+      "id": "73094fcaedec2a74",
+      "project": "chromium",
+      "file": "frontend/e2e/boot-no-server.e2e.mjs",
+      "title": "the app starts as usual when the server never answers",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "9.0s"
+    },
+    {
+      "id": "1fc959799eb52c58",
+      "project": "chromium",
+      "file": "frontend/e2e/coach-recovery.e2e.mjs",
+      "title": "a timed-out and then interrupted Coach request saves its plan once, on approval",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.5m"
+    },
+    {
+      "id": "adca12bd52f982b3",
+      "project": "chromium",
+      "file": "frontend/e2e/exercise-guide.e2e.mjs",
+      "title": "a starter-plan exercise explains how to do it well and leads to an easier version",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "6.8s"
+    },
+    {
+      "id": "c66b1f1138625501",
+      "project": "chromium",
+      "file": "frontend/e2e/exercise-guide.e2e.mjs",
+      "title": "an exercise without a guide shows its sheet as before",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "5.0s"
+    },
+    {
+      "id": "a592745fac9ab14c",
+      "project": "chromium",
+      "file": "frontend/e2e/find-my-plan.e2e.mjs",
+      "title": "a new guest answers six questions, gets a plan with reasons and starts with it",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "15.4s"
+    },
+    {
+      "id": "3f3c7d85dfe512d4",
+      "project": "chromium",
+      "file": "frontend/e2e/find-my-plan.e2e.mjs",
+      "title": "a limitation makes the plan gentler, asks for a professional first and is not kept",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.9s"
+    },
+    {
+      "id": "77dc95f132ece931",
+      "project": "chromium",
+      "file": "frontend/e2e/find-my-plan.e2e.mjs",
+      "title": "Learn opens a guide in place and searches the glossary, offline content only",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "7.9s"
+    },
+    {
+      "id": "b8fe93c8cd4ccb32",
+      "project": "chromium",
+      "file": "frontend/e2e/fixtures-seed.e2e.mjs",
+      "title": "seeded state survives a save the running app makes before the reload",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.6s"
+    },
+    {
+      "id": "294cbdb55a673179",
+      "project": "chromium",
+      "file": "frontend/e2e/fixtures-seed.e2e.mjs",
+      "title": "a seed survives a save by another open tab before the seeded tab boots",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "4.5s"
+    },
+    {
+      "id": "d9e0c954a06dce08",
+      "project": "chromium",
+      "file": "frontend/e2e/guided-workout.e2e.mjs",
+      "title": "a guest can read, swap and advance a guided workout offline",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "7.5s"
+    },
+    {
+      "id": "e745bbebfc3c706d",
+      "project": "chromium",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "a guest reaches the add-ons page and every lab is there",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.9s"
+    },
+    {
+      "id": "d3fc47312077ee0c",
+      "project": "chromium",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "Progression lab: Simulate produces a session table and writes nothing",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.3s"
+    },
+    {
+      "id": "5513d63458f52216",
+      "project": "chromium",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "Movement lab: the camera starts on this device and stops again",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "10.8s"
+    },
+    {
+      "id": "425fda713a900892",
+      "project": "chromium",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "3D muscle map: loads, shades the trained muscles, closes cleanly",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.1s"
+    },
+    {
+      "id": "05d01e7d2df5f39b",
+      "project": "chromium",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "anatomy static fallback is keyboard accessible and fits phone, tablet and desktop",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.6s"
+    },
+    {
+      "id": "b11813c47c862fea",
+      "project": "chromium",
+      "file": "frontend/e2e/learn-ladders.e2e.mjs",
+      "title": "Learn shows ordered ladder progress offline at 390px",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "7.5s"
+    },
+    {
+      "id": "244d51bf2740bad0",
+      "project": "chromium",
+      "file": "frontend/e2e/learn-ladders.e2e.mjs",
+      "title": "Learn shows ordered ladder progress offline at 1440px",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "6.8s"
+    },
+    {
+      "id": "1bc4a7fc0ba102b5",
+      "project": "chromium",
+      "file": "frontend/e2e/learn-ladders.e2e.mjs",
+      "title": "Learn scopes the English fallback notice to the open guide",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.9s"
+    },
+    {
+      "id": "cdc536b6364bef36",
+      "project": "chromium",
+      "file": "frontend/e2e/learn-ladders.e2e.mjs",
+      "title": "Learn marks a rung reached after saving a workout through the UI",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "9.7s"
+    },
+    {
+      "id": "4ed8eb180d6d58ae",
+      "project": "chromium",
+      "file": "frontend/e2e/load-finder.e2e.mjs",
+      "title": "a never-logged exercise finds its starting weight from two test sets",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "5.1s"
+    },
+    {
+      "id": "2c27e3657502d117",
+      "project": "chromium",
+      "file": "frontend/e2e/load-finder.e2e.mjs",
+      "title": "a Beginner's Library opens on guided exercises and one tap shows everything",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "4.5s"
+    },
+    {
+      "id": "70957b144ee0925e",
+      "project": "chromium",
+      "file": "frontend/e2e/load-finder.e2e.mjs",
+      "title": "too hard on the empty bar says it cannot go lighter and writes nothing",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.8s"
+    },
+    {
+      "id": "6d6b75b0c10da577",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "the exercise guide remains visible if the demo chunk fails to load",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.0s"
+    },
+    {
+      "id": "14d71a8cdd53dc52",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "a squat exercise shows the movement demo, and it plays when asked",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "8.4s"
+    },
+    {
+      "id": "d11b08de8b92d215",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "with motion off, the key pose is shown in words and nothing moves",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.4s"
+    },
+    {
+      "id": "4d0bb5ee7e3e6f3a",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "without WebGL, the key pose is shown in words and the demo says why",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.0s"
+    },
+    {
+      "id": "ca031483b881d44a",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "new movement examples open and play from the service worker after an offline reload",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "22.2s"
+    },
+    {
+      "id": "38364e47511ef4c7",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "lunge on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "7.8s"
+    },
+    {
+      "id": "07de1b73eb0d3b89",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "hinge on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "7.1s"
+    },
+    {
+      "id": "294cac77b618f403",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "push-h on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "6.7s"
+    },
+    {
+      "id": "c3f8af89f777f14b",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "push-v on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "8.0s"
+    },
+    {
+      "id": "98d9e5bfa179aced",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "pull-h on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "7.3s"
+    },
+    {
+      "id": "4bcb3a236f8c7fec",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "pull-v on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "8.2s"
+    },
+    {
+      "id": "66386b5de5234c0e",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "core on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "8.7s"
+    },
+    {
+      "id": "db745f421a0711a1",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "isolation on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "8.2s"
+    },
+    {
+      "id": "ae3cce4642288b94",
+      "project": "chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "a normal sheet without a supported guide shows no movement example",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.5s"
+    },
+    {
+      "id": "09c91bceda08407c",
+      "project": "chromium",
+      "file": "frontend/e2e/no-cloud.e2e.mjs",
+      "title": "the default build has no cloud account screen",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "704ms"
+    },
+    {
+      "id": "704fbe46028b490c",
+      "project": "chromium",
+      "file": "frontend/e2e/pictures.e2e.mjs",
+      "title": "barbell bench press shows a video, the whole movement and numbered steps, all credited",
+      "initialStatus": "failed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.0m",
+      "followupStatus": "passed",
+      "followupRun": "stagedMedia",
+      "failureRecord": "media-staging-chromium"
+    },
+    {
+      "id": "d090ad0f7fa40327",
+      "project": "chromium",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "shows the hand count and updates after keyboard edits, removal, undo and addition offline",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "4.7s"
+    },
+    {
+      "id": "f8948744eeccdfc1",
+      "project": "chromium",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "shows personal targets and counts without a saved goal",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "4.0s"
+    },
+    {
+      "id": "e94f29f9a26b9bc2",
+      "project": "chromium",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "shows an empty estimate for an unscheduled routine, even with a dated override",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.1s"
+    },
+    {
+      "id": "3d5b4a53f9ed8b8f",
+      "project": "chromium",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "fits a 320 px dark phone in de",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.3s"
+    },
+    {
+      "id": "c96434d5979114b4",
+      "project": "chromium",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "fits a 320 px dark phone in ru",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.9s"
+    },
+    {
+      "id": "bb2bda3ed2aadee5",
+      "project": "chromium",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "fits a 320 px dark phone in ar",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.0s"
+    },
+    {
+      "id": "9520bd65666cbee0",
+      "project": "chromium",
+      "file": "frontend/e2e/screen-glossary.e2e.mjs",
+      "title": "keyboard opens each workout glossary definition",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.8s"
+    },
+    {
+      "id": "a1c2385b77d49ec7",
+      "project": "chromium",
+      "file": "frontend/e2e/screen-glossary.e2e.mjs",
+      "title": "keyboard opens each plan glossary definition",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.2s"
+    },
+    {
+      "id": "acaebee696d0d1d4",
+      "project": "chromium",
+      "file": "frontend/e2e/screen-glossary.e2e.mjs",
+      "title": "keyboard opens each stats glossary definition",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.8s"
+    },
+    {
+      "id": "7e1049ef5439d3b6",
+      "project": "chromium",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 390px screen in en",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.0s"
+    },
+    {
+      "id": "5f0a4b7587d479e0",
+      "project": "chromium",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 320px screen in de",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.2s"
+    },
+    {
+      "id": "30cbe7a8357d128c",
+      "project": "chromium",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 320px screen in ru",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.2s"
+    },
+    {
+      "id": "e8d4516b27319529",
+      "project": "chromium",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 320px screen in ar",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.6s"
+    },
+    {
+      "id": "01e3131de249c0d3",
+      "project": "chromium",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 320px screen in fa",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.1s"
+    },
+    {
+      "id": "e3b8855e209b81a3",
+      "project": "chromium",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "a device guest can open and load a fitted plan offline",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.2s"
+    },
+    {
+      "id": "79f117c338bedd91",
+      "project": "chromium",
+      "file": "frontend/e2e/workout-feedback.e2e.mjs",
+      "title": "a device workout saves with workout haptics",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.9s"
+    },
+    {
+      "id": "a1e13999532c32ab",
+      "project": "chromium",
+      "file": "frontend/e2e/workout-feedback.e2e.mjs",
+      "title": "a device workout saves with reduced motion",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.3s"
+    },
+    {
+      "id": "e672352acdaf772f",
+      "project": "chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "keyboard search respects dialog focus, Escape and the destination back stack",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.6s"
+    },
+    {
+      "id": "c5d2c4f64e2472e0",
+      "project": "chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "search finds existing settings and recovers from no results without losing a destination",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.8s"
+    },
+    {
+      "id": "adb13d4e412ed7ba",
+      "project": "chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "feature visibility follows module choices and guest server capabilities",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.7s"
+    },
+    {
+      "id": "3435704f0ba629fa",
+      "project": "chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "a failed help download keeps destinations available and retries the search",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.4s"
+    },
+    {
+      "id": "68b1703090832759",
+      "project": "chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "the shortcut leaves text entry and an active workout alone",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "943ms"
+    },
+    {
+      "id": "2911aae31f7a74c5",
+      "project": "chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "navigation 320px ar light › the feature directory fits, supports touch and has no serious accessibility violations",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.6s"
+    },
+    {
+      "id": "0a75e87d11184888",
+      "project": "chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "navigation 390px en dark › the feature directory fits, supports touch and has no serious accessibility violations",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.2s"
+    },
+    {
+      "id": "6826b82d6ab4eb75",
+      "project": "chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "navigation 1440px en dark › the feature directory fits, supports touch and has no serious accessibility violations",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.2s"
+    },
+    {
+      "id": "c232d8ae9f3afa07",
+      "project": "chromium",
+      "file": "frontend/e2e/first-workout-journey.e2e.mjs",
+      "title": "fresh guest completes full first-workout lifecycle with AI off",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "15.4s"
+    },
+    {
+      "id": "147a252963ff851b",
+      "project": "chromium",
+      "file": "frontend/e2e/library-shortcuts.e2e.mjs",
+      "title": "Library shortcuts open the existing destinations and Settings still opens the same page",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "4.4s"
+    },
+    {
+      "id": "19dc4454f67c637b",
+      "project": "chromium",
+      "file": "frontend/e2e/library-shortcuts.e2e.mjs",
+      "title": "ar in light at 320px › the RTL strip stays on one line and scrolls to the last 44px target",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.3s"
+    },
+    {
+      "id": "d6ecf60e2d02bfd9",
+      "project": "chromium",
+      "file": "frontend/e2e/library-shortcuts.e2e.mjs",
+      "title": "fa in dark at 320px › the RTL strip stays on one line and scrolls to the last 44px target",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.0s"
+    },
+    {
+      "id": "a896561d04e0b1fe",
+      "project": "chromium",
+      "file": "frontend/e2e/ont-import.e2e.mjs",
+      "title": "guest loads an OpenNutriTracker ZIP locally, confirms, and reopens the diary offline",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.3s"
+    },
+    {
+      "id": "046ed28556954b5c",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Home ordering 390px › the heading and training action precede the optional nutrition card",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "583ms"
+    },
+    {
+      "id": "64736d692278a70f",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Home ordering 1440px › the heading and training action precede the optional nutrition card",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "633ms"
+    },
+    {
+      "id": "ac381406f3015660",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Back preview 390px › the page keeps its position when the preview becomes the current page",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.3s"
+    },
+    {
+      "id": "81bb1d97ba14cc70",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Back preview 768px › the page keeps its position when the preview becomes the current page",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.7s"
+    },
+    {
+      "id": "de36d90538c43dbe",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Home keeps its position when returning from the toolbar-free first plan question",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.8s"
+    },
+    {
+      "id": "af5b3c170c0924bd",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 320x640 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "4.4s"
+    },
+    {
+      "id": "1743ed8a1f7309db",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 375x667 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "4.6s"
+    },
+    {
+      "id": "28db01da617d0f7f",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 390x844 › screens fit without overflow, controls unoccluded, dialogs fit @firefox-smoke",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "4.7s"
+    },
+    {
+      "id": "6932ecb26216fad4",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 768x1024 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "7.0s"
+    },
+    {
+      "id": "fa3495800e62e0af",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 1024x768 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "8.5s"
+    },
+    {
+      "id": "3c8654d358b4a899",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 1440x900 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "5.5s"
+    },
+    {
+      "id": "d06c4b9af4c67679",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 1920x1080 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "7.0s"
+    },
+    {
+      "id": "de4c203afb92fe0a",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 2560x1440 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "9.1s"
+    },
+    {
+      "id": "5ff4f67e8de2b44f",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 844x390 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "11.8s"
+    },
+    {
+      "id": "6441c10d0e8688fd",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "resizing mid-workout keeps logged sets, inputs and rest timer state",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "7.6s"
+    },
+    {
+      "id": "02e0c4d0b54b178d",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "RTL 390x844 › Arabic renders all main screens without horizontal overflow",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.5s"
+    },
+    {
+      "id": "45ff3661b07714d3",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "RTL 1280x800 › Arabic renders all main screens without horizontal overflow",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.6s"
+    },
+    {
+      "id": "cbe7e7aefbea8dde",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "prefers-reduced-motion disables animations and transitions",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.7s"
+    },
+    {
+      "id": "86741e7bb367f9db",
+      "project": "chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "200% zoom keeps active workout controls visible, unoccluded, and usable",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.0s"
+    },
+    {
+      "id": "6a646b2614325817",
+      "project": "chromium",
+      "file": "frontend/e2e/seasonal-loading.e2e.mjs",
+      "title": "an unavailable seasonal stylesheet does not break navigation",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.1s"
+    },
+    {
+      "id": "d288582aa07a7a13",
+      "project": "chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the library search narrows, a filter narrows further, and the detail sheet opens",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.3s"
+    },
+    {
+      "id": "70bd117bffdc4bb8",
+      "project": "chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the food diary adds, edits and deletes an entry, with undo, and keeps it across a reload",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "4.0s"
+    },
+    {
+      "id": "b0c25e8f5e8e9509",
+      "project": "chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "hydration quick-adds, takes a custom amount and a goal, deletes, undoes and persists",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.0s"
+    },
+    {
+      "id": "c5ac28bccd333099",
+      "project": "chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "GPX and TCX activity files import into history, and the same file is refused twice",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.4s"
+    },
+    {
+      "id": "20dca2145361392b",
+      "project": "chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "a finished workout exports as a .fit file",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.0s"
+    },
+    {
+      "id": "d805c22a638d01f1",
+      "project": "chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "a check-in logs the waist in cm, reads it in inches after the switch, and feeds the journal",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.0s"
+    },
+    {
+      "id": "2a19c6d472ea8228",
+      "project": "chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the recovery view names the tired muscles and when each is ready again",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.2s"
+    },
+    {
+      "id": "ef67e0d015a2976a",
+      "project": "chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "Progress shortcuts are focusable and open the existing Records and recap destinations",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "5.4s"
+    },
+    {
+      "id": "2b6cf155b33f9cbb",
+      "project": "chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "switching the weight unit to pounds converts the stored numbers",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.1s"
+    },
+    {
+      "id": "5bffd0dc29175c4e",
+      "project": "chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the Arabic language flips the whole app to right-to-left",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "3.2s"
+    },
+    {
+      "id": "78232abb2a2acf22",
+      "project": "chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the theme switch changes the running theme and keeps it",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.5s"
+    },
+    {
+      "id": "67e4e4f5298ae308",
+      "project": "chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "a backup exports, and importing it restores the moment it was taken",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.8s"
+    },
+    {
+      "id": "50338702459173a0",
+      "project": "chromium",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "320px dark en › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.8s"
+    },
+    {
+      "id": "f90bb736dbe78606",
+      "project": "chromium",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "390px light ar › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "955ms"
+    },
+    {
+      "id": "fd49272bb7f4436e",
+      "project": "chromium",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "320px dark fa › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "1.8s"
+    },
+    {
+      "id": "1b4e29d42aa46440",
+      "project": "chromium",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "390px light en › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "875ms"
+    },
+    {
+      "id": "0d6e8508713bbc46",
+      "project": "chromium",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "1100px light en › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "2.3s"
+    },
+    {
+      "id": "b30b22abf33809a6",
+      "project": "chromium",
+      "file": "frontend/e2e/workout-control-labels.e2e.mjs",
+      "title": "workout labels stay readable and named at 320px in de",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "8.2s"
+    },
+    {
+      "id": "c2c8b585ee4915d0",
+      "project": "chromium",
+      "file": "frontend/e2e/workout-control-labels.e2e.mjs",
+      "title": "workout labels stay readable and named at 320px in ru",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "7.8s"
+    },
+    {
+      "id": "f69ce7568eb89bb4",
+      "project": "chromium",
+      "file": "frontend/e2e/workout-control-labels.e2e.mjs",
+      "title": "workout labels stay readable and named at 320px in ar",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "5.5s"
+    },
+    {
+      "id": "d9dc7e31eebf0966",
+      "project": "chromium",
+      "file": "frontend/e2e/workout-control-labels.e2e.mjs",
+      "title": "workout labels stay readable and named at 320px in fa",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-chromium",
+      "reportedDuration": "6.0s"
+    },
+    {
+      "id": "86154bdf9f9799b7",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /home",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 5438
+    },
+    {
+      "id": "ceca5595bbdd9f21",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /plan",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4242
+    },
+    {
+      "id": "8dd0ac8b34466ba3",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /stats",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4493
+    },
+    {
+      "id": "7f0eeb64f6286392",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /library",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4030
+    },
+    {
+      "id": "e631be3d5a0828f4",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /addons",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4740
+    },
+    {
+      "id": "60342e582aed9c3b",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/app-help.e2e.mjs",
+      "title": "a guest finds the rest timer through local app help",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2393
+    },
+    {
+      "id": "c5e81752c5805cd3",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "keyboard search respects dialog focus, Escape and the destination back stack",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3387
+    },
+    {
+      "id": "3f2540baacc83f1c",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "search finds existing settings and recovers from no results without losing a destination",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3639
+    },
+    {
+      "id": "abbf520d1510a2b8",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "feature visibility follows module choices and guest server capabilities",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2345
+    },
+    {
+      "id": "76e2c9092b092db1",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "a failed help download keeps destinations available and retries the search",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2471
+    },
+    {
+      "id": "7747d92aa14ad52c",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "the shortcut leaves text entry and an active workout alone",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1108
+    },
+    {
+      "id": "eb9e876de79bd133",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "navigation 320px ar light › the feature directory fits, supports touch and has no serious accessibility violations",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3608
+    },
+    {
+      "id": "a78408feadd755c6",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "navigation 390px en dark › the feature directory fits, supports touch and has no serious accessibility violations",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2786
+    },
+    {
+      "id": "9c112fe35a92ccbc",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "navigation 1440px en dark › the feature directory fits, supports touch and has no serious accessibility violations",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3268
+    },
+    {
+      "id": "be2ebdb5a4000add",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/beginner-tour.e2e.mjs",
+      "title": "first-run onboarding takes priority over warming other screens",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3255
+    },
+    {
+      "id": "b5acc896b06b0909",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/beginner-tour.e2e.mjs",
+      "title": "beginner completes the eight stops by keyboard and can replay from Settings",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 6583
+    },
+    {
+      "id": "dd59ead2cbe62afa",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/body-focus.e2e.mjs",
+      "title": "pick areas on the drawn body and open their exercises",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 5692
+    },
+    {
+      "id": "fc3d4fa451addc4e",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/body-focus.e2e.mjs",
+      "title": "a photo is read on the device, takes taps, and goes again",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 11431
+    },
+    {
+      "id": "f63a219796f63e81",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/boot-no-server.e2e.mjs",
+      "title": "the app starts as usual when the server never answers",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 7560
+    },
+    {
+      "id": "6c9f4cf45a7db394",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/coach-recovery.e2e.mjs",
+      "title": "a timed-out and then interrupted Coach request saves its plan once, on approval",
+      "initialStatus": "skipped",
+      "expectedStatus": "skipped",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 326,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "one real server restart and provider timeout per run"
+        }
+      ]
+    },
+    {
+      "id": "7835c6095e4ff605",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/exercise-guide.e2e.mjs",
+      "title": "a starter-plan exercise explains how to do it well and leads to an easier version",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4365
+    },
+    {
+      "id": "2182700df3b43765",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/exercise-guide.e2e.mjs",
+      "title": "an exercise without a guide shows its sheet as before",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2928
+    },
+    {
+      "id": "099e4fb312f1abcb",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/find-my-plan.e2e.mjs",
+      "title": "a new guest answers six questions, gets a plan with reasons and starts with it",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 8597
+    },
+    {
+      "id": "694f98b8d231dd0d",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/find-my-plan.e2e.mjs",
+      "title": "a limitation makes the plan gentler, asks for a professional first and is not kept",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2233
+    },
+    {
+      "id": "614ae7c7d5e9866c",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/find-my-plan.e2e.mjs",
+      "title": "Learn opens a guide in place and searches the glossary, offline content only",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3986
+    },
+    {
+      "id": "c250458bcd198e2d",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/first-workout-journey.e2e.mjs",
+      "title": "fresh guest completes full first-workout lifecycle with AI off",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 16189
+    },
+    {
+      "id": "fb9f9d9c7d401320",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/fixtures-seed.e2e.mjs",
+      "title": "seeded state survives a save the running app makes before the reload",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1591
+    },
+    {
+      "id": "f4f17904ab2e9dfd",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/fixtures-seed.e2e.mjs",
+      "title": "a seed survives a save by another open tab before the seeded tab boots",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3065
+    },
+    {
+      "id": "bdacc46d8d14d166",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/guided-workout.e2e.mjs",
+      "title": "a guest can read, swap and advance a guided workout offline",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 6743
+    },
+    {
+      "id": "92e8d6154f9bde9b",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "a guest reaches the add-ons page and every lab is there",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1946
+    },
+    {
+      "id": "8ad9198f9a9d5353",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "Progression lab: Simulate produces a session table and writes nothing",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1788
+    },
+    {
+      "id": "8f6465b46d80cdcb",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "Movement lab: the camera starts on this device and stops again",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 10867
+    },
+    {
+      "id": "3948535098e8803d",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "3D muscle map: loads, shades the trained muscles, closes cleanly",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2172
+    },
+    {
+      "id": "4ec2fb64eb86244f",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "anatomy static fallback is keyboard accessible and fits phone, tablet and desktop",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4282
+    },
+    {
+      "id": "22b74b9ed1f133a7",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/learn-ladders.e2e.mjs",
+      "title": "Learn shows ordered ladder progress offline at 390px",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4959
+    },
+    {
+      "id": "ba120fa95c850e06",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/learn-ladders.e2e.mjs",
+      "title": "Learn shows ordered ladder progress offline at 1440px",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 5507
+    },
+    {
+      "id": "b4d6ca4684b63658",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/learn-ladders.e2e.mjs",
+      "title": "Learn scopes the English fallback notice to the open guide",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1405
+    },
+    {
+      "id": "1e45073ee2d64e92",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/learn-ladders.e2e.mjs",
+      "title": "Learn marks a rung reached after saving a workout through the UI",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 9651
+    },
+    {
+      "id": "ad1fb28d14882a46",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/library-shortcuts.e2e.mjs",
+      "title": "Library shortcuts open the existing destinations and Settings still opens the same page",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4473
+    },
+    {
+      "id": "54b41ef3903b21a8",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/library-shortcuts.e2e.mjs",
+      "title": "ar in light at 320px › the RTL strip stays on one line and scrolls to the last 44px target",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3251
+    },
+    {
+      "id": "0f29bf7f63c7c675",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/library-shortcuts.e2e.mjs",
+      "title": "fa in dark at 320px › the RTL strip stays on one line and scrolls to the last 44px target",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3009
+    },
+    {
+      "id": "806cc99d65094161",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/load-finder.e2e.mjs",
+      "title": "a never-logged exercise finds its starting weight from two test sets",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4477
+    },
+    {
+      "id": "919e830898762844",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/load-finder.e2e.mjs",
+      "title": "a Beginner's Library opens on guided exercises and one tap shows everything",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3663
+    },
+    {
+      "id": "2df46bbc38f2a190",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/load-finder.e2e.mjs",
+      "title": "too hard on the empty bar says it cannot go lighter and writes nothing",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3410
+    },
+    {
+      "id": "abfa3cc29e481a75",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "the exercise guide remains visible if the demo chunk fails to load",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2113
+    },
+    {
+      "id": "93263798c02ec465",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "a squat exercise shows the movement demo, and it plays when asked",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 7538
+    },
+    {
+      "id": "b3929d23220d661a",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "with motion off, the key pose is shown in words and nothing moves",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1903
+    },
+    {
+      "id": "0d1970bf90580f67",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "without WebGL, the key pose is shown in words and the demo says why",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2221
+    },
+    {
+      "id": "414c940d59e5c06e",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "new movement examples open and play from the service worker after an offline reload",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 20226,
+      "annotations": [
+        {
+          "type": "offline",
+          "description": "9 examples played in WebGL"
+        }
+      ]
+    },
+    {
+      "id": "1c720c3a8477c2d1",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "lunge on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 7084,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "59ea7ff56961847e",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "hinge on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 6861,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "cbc092371f87ccfb",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "push-h on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 8202,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "6484303eed471f74",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "push-v on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 7281,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "2b9d2a7e40718dbd",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "pull-h on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 7713,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "b6acc2b1b772931e",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "pull-v on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 7692,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "90a6095a07a7fd2f",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "core on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 7273,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "554fda569f423a61",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "isolation on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 7311,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "73a37bf514f7cd6e",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "a normal sheet without a supported guide shows no movement example",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2046
+    },
+    {
+      "id": "6c67bd38e9b5c810",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/no-cloud.e2e.mjs",
+      "title": "the default build has no cloud account screen",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1006
+    },
+    {
+      "id": "2504925b384a2268",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/ont-import.e2e.mjs",
+      "title": "guest loads an OpenNutriTracker ZIP locally, confirms, and reopens the diary offline",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3498
+    },
+    {
+      "id": "8a1f950411558061",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/pictures.e2e.mjs",
+      "title": "barbell bench press shows a video, the whole movement and numbered steps, all credited",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4447
+    },
+    {
+      "id": "03cf5c6a32b8d9e8",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Home keeps its position when returning from the toolbar-free first plan question",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1054
+    },
+    {
+      "id": "b2f561dcd8756718",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "resizing mid-workout keeps logged sets, inputs and rest timer state",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2994
+    },
+    {
+      "id": "f94f62e31ed30b70",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "prefers-reduced-motion disables animations and transitions",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1919
+    },
+    {
+      "id": "9219b36fa4ae198f",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "200% zoom keeps active workout controls visible, unoccluded, and usable",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1685
+    },
+    {
+      "id": "5bea0b5a025c653d",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Home ordering 390px › the heading and training action precede the optional nutrition card",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 620
+    },
+    {
+      "id": "766a22c987d01ba0",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Home ordering 1440px › the heading and training action precede the optional nutrition card",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 693
+    },
+    {
+      "id": "b2aea31c6be25517",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Back preview 390px › the page keeps its position when the preview becomes the current page",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1811
+    },
+    {
+      "id": "11b1e0ea3040c0cb",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Back preview 768px › the page keeps its position when the preview becomes the current page",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1893
+    },
+    {
+      "id": "1ff5cef3b4c75ae9",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 320x640 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4426
+    },
+    {
+      "id": "5b36829029cc4a9f",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 375x667 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4509
+    },
+    {
+      "id": "4d048fe79e7723ad",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 390x844 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4420
+    },
+    {
+      "id": "0f25a1b08c953061",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 768x1024 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4815
+    },
+    {
+      "id": "df6f8b4532591477",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 1024x768 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 6298
+    },
+    {
+      "id": "9f3fb22eb3b5643d",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 1440x900 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4369
+    },
+    {
+      "id": "c7d58d1bf2120017",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 1920x1080 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 5194
+    },
+    {
+      "id": "5da89f7984edd33f",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 2560x1440 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 5954
+    },
+    {
+      "id": "63825ce139b31a88",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 844x390 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 6096
+    },
+    {
+      "id": "34f95f58bd5d59b4",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "RTL 390x844 › Arabic renders all main screens without horizontal overflow",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2700
+    },
+    {
+      "id": "4d5dbf1e2957c718",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "RTL 1280x800 › Arabic renders all main screens without horizontal overflow",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2899
+    },
+    {
+      "id": "83b6fde03b611b7e",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "shows the hand count and updates after keyboard edits, removal, undo and addition offline",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 8988
+    },
+    {
+      "id": "a03163bc868b297c",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "shows personal targets and counts without a saved goal",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4990
+    },
+    {
+      "id": "d5472fb276f12081",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "shows an empty estimate for an unscheduled routine, even with a dated override",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2601
+    },
+    {
+      "id": "fdc1dff5c66916e0",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "fits a 320 px dark phone in de",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2876
+    },
+    {
+      "id": "71e715b16dcc21fc",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "fits a 320 px dark phone in ru",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2507
+    },
+    {
+      "id": "080f9b094646384e",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "fits a 320 px dark phone in ar",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2629
+    },
+    {
+      "id": "eeade99f85837211",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/screen-glossary.e2e.mjs",
+      "title": "keyboard opens each workout glossary definition",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2776
+    },
+    {
+      "id": "cfc1bf4db1509b52",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/screen-glossary.e2e.mjs",
+      "title": "keyboard opens each plan glossary definition",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2869
+    },
+    {
+      "id": "ae04ecb4f0ad40fc",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/screen-glossary.e2e.mjs",
+      "title": "keyboard opens each stats glossary definition",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3074
+    },
+    {
+      "id": "e0d6c09fe1d18597",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/seasonal-loading.e2e.mjs",
+      "title": "an unavailable seasonal stylesheet does not break navigation",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1716
+    },
+    {
+      "id": "f977336279191549",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the library search narrows, a filter narrows further, and the detail sheet opens",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2250
+    },
+    {
+      "id": "a8c94dccc6fc99ed",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the food diary adds, edits and deletes an entry, with undo, and keeps it across a reload",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2803
+    },
+    {
+      "id": "21eed9c498d70e1f",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "hydration quick-adds, takes a custom amount and a goal, deletes, undoes and persists",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2284
+    },
+    {
+      "id": "e9a1b3d69cbede93",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "GPX and TCX activity files import into history, and the same file is refused twice",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2073
+    },
+    {
+      "id": "a81e7b70a113cf89",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "a finished workout exports as a .fit file",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1752
+    },
+    {
+      "id": "13f759d5df0e738b",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "a check-in logs the waist in cm, reads it in inches after the switch, and feeds the journal",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3741
+    },
+    {
+      "id": "3369302873e94e6d",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the recovery view names the tired muscles and when each is ready again",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1300
+    },
+    {
+      "id": "c6c71da5e0a8ec3f",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "Progress shortcuts are focusable and open the existing Records and recap destinations",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3327
+    },
+    {
+      "id": "121cabbe29e82c21",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "switching the weight unit to pounds converts the stored numbers",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1956
+    },
+    {
+      "id": "f5b3f864b4d6b371",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the Arabic language flips the whole app to right-to-left",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1863
+    },
+    {
+      "id": "7068c0a097fab146",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the theme switch changes the running theme and keeps it",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1396
+    },
+    {
+      "id": "c604c898b9bc3efe",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "a backup exports, and importing it restores the moment it was taken",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2058
+    },
+    {
+      "id": "d60e83dace8280ac",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 390px screen in en",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2954
+    },
+    {
+      "id": "e4d036062e62bd2d",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 320px screen in de",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2220
+    },
+    {
+      "id": "173e73b602f4c8a9",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 320px screen in ru",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1910
+    },
+    {
+      "id": "469358260ab9c403",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 320px screen in ar",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2151
+    },
+    {
+      "id": "8c9e046dc344fe31",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 320px screen in fa",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2560
+    },
+    {
+      "id": "bd10ca364f64d7a6",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "a device guest can open and load a fitted plan offline",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2717
+    },
+    {
+      "id": "326f479f87ffb6db",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "320px dark en › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 721
+    },
+    {
+      "id": "e1a2ac63b8ac68d3",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "390px light ar › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1261
+    },
+    {
+      "id": "82c9d3d0872f10b9",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "320px dark fa › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 665
+    },
+    {
+      "id": "b35ab37e4b5ec84f",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "390px light en › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 655
+    },
+    {
+      "id": "ce7feed559f98ad1",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "1100px light en › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 1034
+    },
+    {
+      "id": "80685f0bcaffcd87",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/workout-control-labels.e2e.mjs",
+      "title": "workout labels stay readable and named at 320px in de",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4991
+    },
+    {
+      "id": "00cfd4eccf09936b",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/workout-control-labels.e2e.mjs",
+      "title": "workout labels stay readable and named at 320px in ru",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3873
+    },
+    {
+      "id": "8665c260d1034977",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/workout-control-labels.e2e.mjs",
+      "title": "workout labels stay readable and named at 320px in ar",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 4398
+    },
+    {
+      "id": "96c5bfbe5c219737",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/workout-control-labels.e2e.mjs",
+      "title": "workout labels stay readable and named at 320px in fa",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 3850
+    },
+    {
+      "id": "016782de1586269a",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/workout-feedback.e2e.mjs",
+      "title": "a device workout saves with workout haptics",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2920
+    },
+    {
+      "id": "719a9f0a1c3eed03",
+      "project": "pixel-chromium",
+      "file": "frontend/e2e/workout-feedback.e2e.mjs",
+      "title": "a device workout saves with reduced motion",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-pixel",
+      "durationMs": 2931
+    },
+    {
+      "id": "f2db6dd5e5d0116d",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /home",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 8872
+    },
+    {
+      "id": "0e431d038967669e",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /plan",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7668
+    },
+    {
+      "id": "ba005384b2435572",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /stats",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 8538
+    },
+    {
+      "id": "fe08d3abcdc382a7",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /library",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 10181
+    },
+    {
+      "id": "57a70a30327ec583",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/a11y.e2e.mjs",
+      "title": "axe: no serious or critical violations on /addons",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 10169
+    },
+    {
+      "id": "ec83f263fa8a065d",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/app-help.e2e.mjs",
+      "title": "a guest finds the rest timer through local app help",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4543
+    },
+    {
+      "id": "9a2899368b50ddb0",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "keyboard search respects dialog focus, Escape and the destination back stack",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2796
+    },
+    {
+      "id": "7f94118483146a9c",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "search finds existing settings and recovers from no results without losing a destination",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4288
+    },
+    {
+      "id": "8a85daec23924aa9",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "feature visibility follows module choices and guest server capabilities",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3330
+    },
+    {
+      "id": "ede8180b2ab242ca",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "a failed help download keeps destinations available and retries the search",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2972
+    },
+    {
+      "id": "6e5d1ae1b7f2e988",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "the shortcut leaves text entry and an active workout alone",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2592
+    },
+    {
+      "id": "61bc5a4b12feef9a",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "navigation 320px ar light › the feature directory fits, supports touch and has no serious accessibility violations",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3624
+    },
+    {
+      "id": "30f21556a03e1d7d",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "navigation 390px en dark › the feature directory fits, supports touch and has no serious accessibility violations",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3504
+    },
+    {
+      "id": "0d53de417f72839f",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/app-navigator.e2e.mjs",
+      "title": "navigation 1440px en dark › the feature directory fits, supports touch and has no serious accessibility violations",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 5098
+    },
+    {
+      "id": "2ead3228bd59e120",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/beginner-tour.e2e.mjs",
+      "title": "first-run onboarding takes priority over warming other screens",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7064
+    },
+    {
+      "id": "814b64fdcc2a39a9",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/beginner-tour.e2e.mjs",
+      "title": "beginner completes the eight stops by keyboard and can replay from Settings",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 11135
+    },
+    {
+      "id": "80a727bec94fad05",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/body-focus.e2e.mjs",
+      "title": "pick areas on the drawn body and open their exercises",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4745
+    },
+    {
+      "id": "fc958ef4d6eb9d55",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/body-focus.e2e.mjs",
+      "title": "a photo is read on the device, takes taps, and goes again",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 23341
+    },
+    {
+      "id": "67c30e0c84a277ef",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/boot-no-server.e2e.mjs",
+      "title": "the app starts as usual when the server never answers",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 8904
+    },
+    {
+      "id": "b64ce4af54bcd2af",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/coach-recovery.e2e.mjs",
+      "title": "a timed-out and then interrupted Coach request saves its plan once, on approval",
+      "initialStatus": "skipped",
+      "expectedStatus": "skipped",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 411,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "one real server restart and provider timeout per run"
+        }
+      ]
+    },
+    {
+      "id": "54063f0c90ff217d",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/exercise-guide.e2e.mjs",
+      "title": "a starter-plan exercise explains how to do it well and leads to an easier version",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7744
+    },
+    {
+      "id": "db148194d0ace7ec",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/exercise-guide.e2e.mjs",
+      "title": "an exercise without a guide shows its sheet as before",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4639
+    },
+    {
+      "id": "96b5ad7a63df1933",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/find-my-plan.e2e.mjs",
+      "title": "a new guest answers six questions, gets a plan with reasons and starts with it",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 10058
+    },
+    {
+      "id": "14148623cf6aa43a",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/find-my-plan.e2e.mjs",
+      "title": "a limitation makes the plan gentler, asks for a professional first and is not kept",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3375
+    },
+    {
+      "id": "82c9dd466e794fa3",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/find-my-plan.e2e.mjs",
+      "title": "Learn opens a guide in place and searches the glossary, offline content only",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7143
+    },
+    {
+      "id": "436e7c48180f1400",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/first-workout-journey.e2e.mjs",
+      "title": "fresh guest completes full first-workout lifecycle with AI off",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 21863
+    },
+    {
+      "id": "91a46e55507bcb71",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/fixtures-seed.e2e.mjs",
+      "title": "seeded state survives a save the running app makes before the reload",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4203
+    },
+    {
+      "id": "b619c0060b0ec712",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/fixtures-seed.e2e.mjs",
+      "title": "a seed survives a save by another open tab before the seeded tab boots",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 5296
+    },
+    {
+      "id": "9c3de62d0a081fef",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/guided-workout.e2e.mjs",
+      "title": "a guest can read, swap and advance a guided workout offline",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 14895
+    },
+    {
+      "id": "bef840cdfbfab60a",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "a guest reaches the add-ons page and every lab is there",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2856
+    },
+    {
+      "id": "71e5bf3e974e910e",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "Progression lab: Simulate produces a session table and writes nothing",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3877
+    },
+    {
+      "id": "891136112cca7ec2",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "Movement lab: the camera starts on this device and stops again",
+      "initialStatus": "skipped",
+      "expectedStatus": "skipped",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 458,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "WebKit has no fake camera; covered on a real iPhone (docs/next/devices.md)"
+        }
+      ]
+    },
+    {
+      "id": "bfb6afe04469a937",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "3D muscle map: loads, shades the trained muscles, closes cleanly",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7396
+    },
+    {
+      "id": "69c0031e59a9ff97",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/labs.e2e.mjs",
+      "title": "anatomy static fallback is keyboard accessible and fits phone, tablet and desktop",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 15478
+    },
+    {
+      "id": "a474364405812e4c",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/learn-ladders.e2e.mjs",
+      "title": "Learn shows ordered ladder progress offline at 390px",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 10663
+    },
+    {
+      "id": "17b2e67a74803c07",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/learn-ladders.e2e.mjs",
+      "title": "Learn shows ordered ladder progress offline at 1440px",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 11047
+    },
+    {
+      "id": "59c814146860f469",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/learn-ladders.e2e.mjs",
+      "title": "Learn scopes the English fallback notice to the open guide",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4820
+    },
+    {
+      "id": "4cf4f0daece91de1",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/learn-ladders.e2e.mjs",
+      "title": "Learn marks a rung reached after saving a workout through the UI",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 12307
+    },
+    {
+      "id": "645a8d4996d51865",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/library-shortcuts.e2e.mjs",
+      "title": "Library shortcuts open the existing destinations and Settings still opens the same page",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 5708
+    },
+    {
+      "id": "b20ec5d15d0b8907",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/library-shortcuts.e2e.mjs",
+      "title": "ar in light at 320px › the RTL strip stays on one line and scrolls to the last 44px target",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4339
+    },
+    {
+      "id": "23cc2645e29b283c",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/library-shortcuts.e2e.mjs",
+      "title": "fa in dark at 320px › the RTL strip stays on one line and scrolls to the last 44px target",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4469
+    },
+    {
+      "id": "cc45682700c0562d",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/load-finder.e2e.mjs",
+      "title": "a never-logged exercise finds its starting weight from two test sets",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7277
+    },
+    {
+      "id": "815fb61a70bf43b0",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/load-finder.e2e.mjs",
+      "title": "a Beginner's Library opens on guided exercises and one tap shows everything",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 5890
+    },
+    {
+      "id": "4131e176d95cd975",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/load-finder.e2e.mjs",
+      "title": "too hard on the empty bar says it cannot go lighter and writes nothing",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4707
+    },
+    {
+      "id": "7febaaee36ca7468",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "the exercise guide remains visible if the demo chunk fails to load",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3424
+    },
+    {
+      "id": "72bbe3e235a80adc",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "a squat exercise shows the movement demo, and it plays when asked",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7162
+    },
+    {
+      "id": "e59e28177d611211",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "with motion off, the key pose is shown in words and nothing moves",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3680
+    },
+    {
+      "id": "c5756eeb18697d01",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "without WebGL, the key pose is shown in words and the demo says why",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3570
+    },
+    {
+      "id": "5b15851531469e87",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "new movement examples open and play from the service worker after an offline reload",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 15113,
+      "annotations": [
+        {
+          "type": "offline",
+          "description": "9 examples played in WebGL"
+        }
+      ]
+    },
+    {
+      "id": "252434ea465f445f",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "lunge on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 6346,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "ec07a9c8d6368d4c",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "hinge on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 6901,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "5ff3015aefeb7f62",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "push-h on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 8206,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "aa041feb1a2cf385",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "push-v on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 8102,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "6ca924c862a08d26",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "pull-h on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7597,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "8003c379a64bd7ee",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "pull-v on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 6851,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "8fb308378659d8ac",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "core on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7090,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "975e032f2ccfc9e2",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "isolation on its dark phone sheet: key pose, keyboard playback and still fallbacks",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 6892,
+      "annotations": [
+        {
+          "type": "WebGL",
+          "description": "Playback, paused pixels and disposal verified"
+        }
+      ]
+    },
+    {
+      "id": "6a993666b1f8f0ed",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/mannequin-demo.e2e.mjs",
+      "title": "a normal sheet without a supported guide shows no movement example",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2521
+    },
+    {
+      "id": "094fb6859e4304a7",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/no-cloud.e2e.mjs",
+      "title": "the default build has no cloud account screen",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 1066
+    },
+    {
+      "id": "069a2ba656a4b9cd",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/ont-import.e2e.mjs",
+      "title": "guest loads an OpenNutriTracker ZIP locally, confirms, and reopens the diary offline",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4014
+    },
+    {
+      "id": "57da0e0749dd48cf",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/pictures.e2e.mjs",
+      "title": "barbell bench press shows a video, the whole movement and numbered steps, all credited",
+      "initialStatus": "timedOut",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 60195,
+      "followupStatus": "passed",
+      "followupRun": "stagedMedia",
+      "failureRecord": "media-staging-iphone-webkit"
+    },
+    {
+      "id": "edae3ece7d9e4639",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Home keeps its position when returning from the toolbar-free first plan question",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2531
+    },
+    {
+      "id": "2b0edc192c15ee67",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "resizing mid-workout keeps logged sets, inputs and rest timer state",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 5393
+    },
+    {
+      "id": "2ea5f3448b017a00",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "prefers-reduced-motion disables animations and transitions",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3700
+    },
+    {
+      "id": "9c9904107d7f1331",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "200% zoom keeps active workout controls visible, unoccluded, and usable",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4697
+    },
+    {
+      "id": "4859f1efe04cc18a",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Home ordering 390px › the heading and training action precede the optional nutrition card",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 1765
+    },
+    {
+      "id": "acc20a0b55413193",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Home ordering 1440px › the heading and training action precede the optional nutrition card",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 1634
+    },
+    {
+      "id": "a5cd5d8d208665cf",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Back preview 390px › the page keeps its position when the preview becomes the current page",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2984
+    },
+    {
+      "id": "30f6c5cacea2ae19",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "Back preview 768px › the page keeps its position when the preview becomes the current page",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2821
+    },
+    {
+      "id": "2128d41cc8867b90",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 320x640 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 8858
+    },
+    {
+      "id": "6470ed0d1e7c4ed6",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 375x667 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 10296
+    },
+    {
+      "id": "145c4ace7d12ed82",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 390x844 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 10095
+    },
+    {
+      "id": "cbcc44fc00fca76e",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 768x1024 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 13885
+    },
+    {
+      "id": "fc308b54696062fa",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 1024x768 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 10740
+    },
+    {
+      "id": "5bed82cfb4590c66",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 1440x900 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 21372
+    },
+    {
+      "id": "4115b84bb58753e2",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 1920x1080 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 22447
+    },
+    {
+      "id": "026b964c37fdd167",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 2560x1440 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 24621
+    },
+    {
+      "id": "4301abdf8f1bfe6a",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "viewport 844x390 › screens fit without overflow, controls unoccluded, dialogs fit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 12211
+    },
+    {
+      "id": "4ccdad9c2bfe7779",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "RTL 390x844 › Arabic renders all main screens without horizontal overflow",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 6466
+    },
+    {
+      "id": "c9e45da9e184c533",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/responsive-acceptance.e2e.mjs",
+      "title": "RTL 1280x800 › Arabic renders all main screens without horizontal overflow",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 8129
+    },
+    {
+      "id": "2e74ae686fa46d4c",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "shows the hand count and updates after keyboard edits, removal, undo and addition offline",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7287
+    },
+    {
+      "id": "938c45bcbbeee8f0",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "shows personal targets and counts without a saved goal",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3080
+    },
+    {
+      "id": "b6d4f20414cdea85",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "shows an empty estimate for an unscheduled routine, even with a dated override",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3437
+    },
+    {
+      "id": "ce288cba22f64cf8",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "fits a 320 px dark phone in de",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3390
+    },
+    {
+      "id": "63b81aaab2892ece",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "fits a 320 px dark phone in ru",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3239
+    },
+    {
+      "id": "f30904efaef84ab2",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/routine-weekly-sets.e2e.mjs",
+      "title": "fits a 320 px dark phone in ar",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3553
+    },
+    {
+      "id": "e4465ea3f41359cb",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/screen-glossary.e2e.mjs",
+      "title": "keyboard opens each workout glossary definition",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3925
+    },
+    {
+      "id": "aa60d607a223cb8f",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/screen-glossary.e2e.mjs",
+      "title": "keyboard opens each plan glossary definition",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4561
+    },
+    {
+      "id": "920d2a4495e14868",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/screen-glossary.e2e.mjs",
+      "title": "keyboard opens each stats glossary definition",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3937
+    },
+    {
+      "id": "95c847ee8fe80b4e",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/seasonal-loading.e2e.mjs",
+      "title": "an unavailable seasonal stylesheet does not break navigation",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3432
+    },
+    {
+      "id": "21ca25df8561ba84",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the library search narrows, a filter narrows further, and the detail sheet opens",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3307
+    },
+    {
+      "id": "91df53dbfb6e6af3",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the food diary adds, edits and deletes an entry, with undo, and keeps it across a reload",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3776
+    },
+    {
+      "id": "8c12a5cf5039dc24",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "hydration quick-adds, takes a custom amount and a goal, deletes, undoes and persists",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3316
+    },
+    {
+      "id": "777a95953ea5fd19",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "GPX and TCX activity files import into history, and the same file is refused twice",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3315
+    },
+    {
+      "id": "3fd400d1b5f934fb",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "a finished workout exports as a .fit file",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2876
+    },
+    {
+      "id": "85b4d69aaeff2869",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "a check-in logs the waist in cm, reads it in inches after the switch, and feeds the journal",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3962
+    },
+    {
+      "id": "0b20f385b0f3b02b",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the recovery view names the tired muscles and when each is ready again",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2671
+    },
+    {
+      "id": "15a0fb5b992ece58",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "Progress shortcuts are focusable and open the existing Records and recap destinations",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7740
+    },
+    {
+      "id": "f5de0d23899e0a55",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "switching the weight unit to pounds converts the stored numbers",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3455
+    },
+    {
+      "id": "8bc718ecb3a6c676",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the Arabic language flips the whole app to right-to-left",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2629
+    },
+    {
+      "id": "4ebe646976c4886d",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "the theme switch changes the running theme and keeps it",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 1821
+    },
+    {
+      "id": "9836fdd0ea6b7178",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/secondary-features.e2e.mjs",
+      "title": "a backup exports, and importing it restores the moment it was taken",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2936
+    },
+    {
+      "id": "683b0a0077157fd4",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 390px screen in en",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3782
+    },
+    {
+      "id": "d049605cb69dd3be",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 320px screen in de",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3221
+    },
+    {
+      "id": "d8c396f9938b219a",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 320px screen in ru",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3469
+    },
+    {
+      "id": "d0d7034b8f955445",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 320px screen in ar",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3153
+    },
+    {
+      "id": "d8ce09db932fd6d6",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "starter cards fit a 320px screen in fa",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 3292
+    },
+    {
+      "id": "400737a50e370825",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/starter-cards.e2e.mjs",
+      "title": "a device guest can open and load a fitted plan offline",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 4163
+    },
+    {
+      "id": "ee14b8eb1039b1bc",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "320px dark en › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 1939
+    },
+    {
+      "id": "1569592062107aae",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "390px light ar › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 1558
+    },
+    {
+      "id": "1988665455e6d24a",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "320px dark fa › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 1992
+    },
+    {
+      "id": "7c981bf8267a1284",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "390px light en › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2076
+    },
+    {
+      "id": "d18c0c8419745b9b",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/tabbar-workout-picker.e2e.mjs",
+      "title": "1100px light en › the Start picker has its own target and opens the existing sheet",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2215
+    },
+    {
+      "id": "eafd906b942ff2e1",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/workout-control-labels.e2e.mjs",
+      "title": "workout labels stay readable and named at 320px in de",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 9525
+    },
+    {
+      "id": "c2ca3d11af63d0a5",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/workout-control-labels.e2e.mjs",
+      "title": "workout labels stay readable and named at 320px in ru",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7697
+    },
+    {
+      "id": "55291d76c3fbfa5b",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/workout-control-labels.e2e.mjs",
+      "title": "workout labels stay readable and named at 320px in ar",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7257
+    },
+    {
+      "id": "415a7e8b6c5d53c0",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/workout-control-labels.e2e.mjs",
+      "title": "workout labels stay readable and named at 320px in fa",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 7318
+    },
+    {
+      "id": "790e2324daddf456",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/workout-feedback.e2e.mjs",
+      "title": "a device workout saves with workout haptics",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2059
+    },
+    {
+      "id": "edf47f08efb3bc8d",
+      "project": "iphone-webkit",
+      "file": "frontend/e2e/workout-feedback.e2e.mjs",
+      "title": "a device workout saves with reduced motion",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-webkit",
+      "durationMs": 2325
+    },
+    {
+      "id": "3a1c8b92a0578648",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "sign in, change the name, stay signed in over a reload, sign out",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 11205
+    },
+    {
+      "id": "bc7357365cce82c5",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "sign in, change the name, stay signed in over a reload, sign out",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 12749
+    },
+    {
+      "id": "47e5a3499f39bc23",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "create an account and ask for a reset: both end at \"check your email\", with the link coming back here",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 6771
+    },
+    {
+      "id": "dca50818beb79ea7",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "create an account and ask for a reset: both end at \"check your email\", with the link coming back here",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 9184
+    },
+    {
+      "id": "3f82956b2fbdbbfb",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "a reset link lands on a new password; a dead link says so",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 6597
+    },
+    {
+      "id": "802fa196c2f248dc",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "a reset link lands on a new password; a dead link says so",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 6702
+    },
+    {
+      "id": "2e4c037fa6397061",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "deleting needs the word, then the account is gone and its password no longer signs in",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 8325
+    },
+    {
+      "id": "880ad0cc08fd4dd6",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "deleting needs the word, then the account is gone and its password no longer signs in",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 7698
+    },
+    {
+      "id": "5feb3c5f83d5c735",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "approving a sign-in to the app's own server: sign in first, see who asks, and be sent on",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 4511
+    },
+    {
+      "id": "34ffaba6718be73e",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "approving a sign-in to the app's own server: sign in first, see who asks, and be sent on",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 5109
+    },
+    {
+      "id": "618d70178edd2be7",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "someone who allowed it before is sent straight on, with nothing to press",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 2980
+    },
+    {
+      "id": "ac15c86b163f0f49",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "someone who allowed it before is sent straight on, with nothing to press",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 2794
+    },
+    {
+      "id": "f23ef410c23aee3b",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "the first screen offers the account and this device; signed in, Continue goes into the app",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 6723
+    },
+    {
+      "id": "a15db081805af90f",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "the first screen offers the account and this device; signed in, Continue goes into the app",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 6996
+    },
+    {
+      "id": "70bdf2df45fe1700",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "ten guest workouts survive linked sign-in and reach a clean browser",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 42020
+    },
+    {
+      "id": "d21392c3b2e8da8f",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "ten guest workouts survive linked sign-in and reach a clean browser",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 28726
+    },
+    {
+      "id": "140ab6287bda6a97",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "Continue links a member profile and keeps the Admin dashboard unavailable after reload",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 8326
+    },
+    {
+      "id": "59ff4b879a8de157",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "Continue links a member profile and keeps the Admin dashboard unavailable after reload",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 6736
+    },
+    {
+      "id": "69dcc11a83ef8c45",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "reloading with an unacknowledged PUT retries the persisted edit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 8376
+    },
+    {
+      "id": "1287bb70946978d1",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "reloading with an unacknowledged PUT retries the persisted edit",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 8846
+    },
+    {
+      "id": "f932b809d9e6c89c",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "the server profile ends with the account: signed out here, or signed out elsewhere",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 10516
+    },
+    {
+      "id": "fff9518810f7c662",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "the server profile ends with the account: signed out here, or signed out elsewhere",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 9824
+    },
+    {
+      "id": "a2700b95a150a075",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "a tab left open does not undo a sign-in made in another tab, and lets go when that tab signs out",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 8632
+    },
+    {
+      "id": "93ba911a85528fdc",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "a tab left open does not undo a sign-in made in another tab, and lets go when that tab signs out",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 9653
+    },
+    {
+      "id": "cf83286c51928fac",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "a signed-out server profile goes first, and a server refusal leaves the hosted account",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 15187
+    },
+    {
+      "id": "f33144577e48f9ef",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "a signed-out server profile goes first, and a server refusal leaves the hosted account",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 15443
+    },
+    {
+      "id": "92f23341b5d98e17",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "active subscription refuses before deleting a linked training profile",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 8678
+    },
+    {
+      "id": "6d86f9bf17ac4034",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/account.e2e.mjs",
+      "title": "active subscription refuses before deleting a linked training profile",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 7571
+    },
+    {
+      "id": "edf7480ec1b2c7df",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/first-workout-journey.e2e.mjs",
+      "title": "cloud signed-in user saves workout, sees real values in a new context, and sign-out hides all data",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 23735
+    },
+    {
+      "id": "6cf80fc49b50a903",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/first-workout-journey.e2e.mjs",
+      "title": "cloud signed-in user saves workout, sees real values in a new context, and sign-out hides all data",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 22165
+    },
+    {
+      "id": "5e612db522c12fe1",
+      "project": "cloud-chromium",
+      "file": "frontend/e2e/cloud/logout-order.e2e.mjs",
+      "title": "a delayed boot logout preserves a second tab’s new provider sign-in",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 11148
+    },
+    {
+      "id": "bc49abd5230bbfe0",
+      "project": "cloud-iphone-webkit",
+      "file": "frontend/e2e/cloud/logout-order.e2e.mjs",
+      "title": "a delayed boot logout preserves a second tab’s new provider sign-in",
+      "initialStatus": "passed",
+      "expectedStatus": "passed",
+      "sourceGroup": "matrix-cloud",
+      "durationMs": 10057
+    }
+  ]
+}

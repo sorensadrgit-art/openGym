@@ -17,13 +17,23 @@
 // Stored one entry per session, keyed by its id, like recovery sessions:
 //
 //   S.activities = { '<id>': { d: '2026-11-06', sport: 'run', min: 42, km?: 8.1, at?: ms, title?: '…',
-//                              src: 'hc' | 'ah' | 'import' | 'manual' | 'or', _ts }, … }
+//                              hr?: { avg, max }, kcal?, via?: 'fit' | 'gpx' | …, laps?: [{ o, s, m?, … }],
+//                              gear?: '<id>', src: 'hc' | 'ah' | 'import' | 'manual' | 'or', _ts }, … }
+//
+// (`laps`, R12: the laps of a FIT or TCX file, an Apple Health or a Health Connect export, below
+// at lapsOf.)
+// `gear` links the session to shoes or kit (lib/gear.js, R13): optional, so an entry without it is
+// what it always was. A new one from an import gets its sport's default gear (withDefaultGear).
 //
 // A removal is a stamped empty entry (`{ _ts }`), never a deleted key, so it syncs. An entry that
 // came from the health store keeps its id (derived from the store's own id), so reading it again
 // never makes a second one, and a removed one is never brought back (the stamp stays).
 import { NOTE_MAX } from './history.js'
 import { hashId } from './weigh-ins.js'
+import { gearIdOf, withDefaultGear } from './gear.js'
+import { distUnitOf } from './distance.js'
+import { KMH_PER_MPH } from './speed.js'
+import { fmtNum } from './format.js'
 
 export const SPORTS = ['run', 'ride', 'swim', 'hike', 'row', 'ski', 'football', 'racket', 'ball', 'climb', 'fight', 'yoga', 'dance', 'other']
 export const SPORT_LABEL = {
@@ -40,7 +50,7 @@ export const SPORT_PRESETS = [30, 60, 90]
 export const ACTIVITY_MIN_MAX = 24 * 60
 export const ACTIVITY_KM_MAX = 1000 // exclusive
 export const SOURCES = ['hc', 'ah', 'import', 'manual', 'or']
-const TITLE_MAX = 80
+export const TITLE_MAX = 80
 
 // What a sport asks of the muscles, for the recovery model: per 30 minutes, in hard-set
 // equivalents, spread over the muscles by weight (the way musclesOf weights an exercise). Rough on
@@ -68,6 +78,13 @@ const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 const roundKm = v => Math.round(v * 100) / 100
 
+// A title as display text: the person's own words, or a file's (B13). Trimmed, without control
+// characters, and never longer than TITLE_MAX. Text that is not a title is no title ('').
+export const activityTitle = raw => {
+  const s = String(raw ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim()
+  return s ? s.slice(0, TITLE_MAX).trim() : ''
+}
+
 /** One stored entry read back: { d, sport, min, km?, at?, title?, src } or null for a cleared or broken one. */
 export function readActivity(entry) {
   if (!isMap(entry) || !ISO.test(String(entry.d || ''))) return null
@@ -78,14 +95,74 @@ export function readActivity(entry) {
   const at = Number(entry.at)
   const title = typeof entry.title === 'string' ? entry.title.trim().slice(0, TITLE_MAX) : ''
   const note = typeof entry.note === 'string' ? entry.note.trim().slice(0, NOTE_MAX) : ''
+  const hr = heartRateOf(entry.hr)
+  const kcal = Math.round(Number(entry.kcal))
+  const laps = lapsOf(entry.laps)
+  const gear = gearIdOf(entry.gear)
   return {
     d: entry.d, sport, min: Math.min(ACTIVITY_MIN_MAX, min),
     ...(km > 0 && km < ACTIVITY_KM_MAX ? { km: roundKm(km) } : {}),
     ...(at > 0 ? { at } : {}),
     ...(title ? { title } : {}),
     ...(note ? { note } : {}),
+    ...(hr ? { hr } : {}),
+    ...(kcal > 0 && kcal < KCAL_MAX ? { kcal } : {}),
+    ...(VIA.includes(entry.via) ? { via: entry.via } : {}),
+    ...(laps ? { laps } : {}),
+    ...(gear ? { gear } : {}),
     src: SOURCES.includes(entry.src) ? entry.src : 'manual',
   }
+}
+
+// N23 (lib/health-records.js): what a watch file adds to a session, each optional. `hr` the
+// session's average and highest heart rate in bpm, `kcal` the energy the device counted, `via`
+// the kind of file or export it came from.
+export const VIA = ['fit', 'gpx', 'tcx', 'apple', 'healthconnect', 'gadgetbridge', 'csv']
+const HR_RANGE = [25, 250]
+const KCAL_MAX = 20000
+function heartRateOf(v) {
+  if (!isMap(v)) return null
+  const out = {}
+  for (const k of ['avg', 'max']) {
+    const n = Math.round(Number(v[k]))
+    if (n >= HR_RANGE[0] && n <= HR_RANGE[1]) out[k] = n
+  }
+  return Object.keys(out).length ? out : null
+}
+
+// R12: the laps of an imported run or ride, as a FIT or TCX file recorded them (lib/fit-health.js,
+// lib/track-files.js) or an Apple Health or Health Connect export did (lib/apple-health.js, time
+// only; lib/health-connect.js), in canonical units like the rest of the entry:
+//
+//   laps: [{ o, s, m?, hr?, up?, kcal? }, …]
+//
+// `o` the lap's start in seconds after the activity's start, `s` its moving time in seconds, `m`
+// its distance in metres, `hr` its average heart rate in bpm, `up` the metres climbed, `kcal` the
+// energy the device counted. Whole numbers. Kept only with two laps or more (one lap is the
+// activity itself) and at most LAPS_MAX: a file with more keeps none at all, so a table never
+// stops partway and reads as the whole run; the activity's own totals are the session's either
+// way. A lap with no length is dropped, an implausible value left out. The laps are part of the
+// entry and travel with it (stamped and merged whole, removed with it); nothing else reads them.
+export const LAPS_MAX = 50
+const LAP_UP_MAX = 10000
+function lapsOf(v) {
+  if (!Array.isArray(v) || v.length < 2 || v.length > LAPS_MAX) return null
+  const out = []
+  for (const l of v) {
+    if (!isMap(l)) continue
+    const s = Math.round(Number(l.s))
+    if (!(s >= 1 && s <= ACTIVITY_MIN_MAX * 60)) continue
+    const o = Math.round(Number(l.o)), m = Math.round(Number(l.m)), hr = Math.round(Number(l.hr))
+    const up = Math.round(Number(l.up)), kcal = Math.round(Number(l.kcal))
+    out.push({
+      ...(o >= 0 && o <= ACTIVITY_MIN_MAX * 60 ? { o } : {}), s,
+      ...(m > 0 && m < ACTIVITY_KM_MAX * 1000 ? { m } : {}),
+      ...(hr >= HR_RANGE[0] && hr <= HR_RANGE[1] ? { hr } : {}),
+      ...(up > 0 && up < LAP_UP_MAX ? { up } : {}),
+      ...(kcal > 0 && kcal < KCAL_MAX ? { kcal } : {}),
+    })
+  }
+  return out.length >= 2 ? out : null
 }
 
 /** Every activity, newest day first, as { id, d, sport, min, … }. */
@@ -119,6 +196,19 @@ export function withActivity(map, id, activity, now = Date.now()) {
 
 /** What a row calls it: its own title when it came with one, else the sport. */
 export const activityName = (a, tr = s => s) => (a?.title ? a.title : tr(SPORT_LABEL[a?.sport] || SPORT_LABEL.other))
+
+const fill = (s, ...a) => String(s).replace(/\{(\d)\}/g, (_, i) => a[i])
+
+/**
+ * An activity's distance as every screen shows it, "8.1 km" or "5 mi", to a tenth: in the
+ * profile's distance unit (lib/distance.js distUnitOf, the rule the paces, the laps table and the
+ * gear list use), so a profile in pounds that chose km/h reads kilometres everywhere.
+ */
+export function fmtActivityDist(km, S, tr = fill) {
+  const unit = distUnitOf(S)
+  const v = Math.round((unit === 'mi' ? Number(km) / KMH_PER_MPH : Number(km)) * 10) / 10
+  return unit === 'mi' ? tr('{0} mi', fmtNum(v)) : tr('{0} km', fmtNum(v))
+}
 
 /** "Run · 42 min · 8.1 km" (km in the profile's unit is the caller's business: `dist` formats it). */
 export function activityLine(a, tr = s => s, dist = km => `${km} km`) {
@@ -223,7 +313,7 @@ export function mergeHealthActivities(S, records, { src, now = Date.now() } = {}
     if (!a) continue
     const id = healthActivityId(rec, src)
     if (Object.hasOwn(map, id)) continue
-    map[id] = { ...a, _ts: now }
+    map[id] = { ...withDefaultGear(S, a), _ts: now }
     added.push(id)
   }
   if (added.length) S.activities = map
@@ -350,7 +440,7 @@ export function mergeImportedActivities(S, list, now = Date.now()) {
     if (!id || Object.hasOwn(map, id)) continue
     const clean = readActivity(a)
     if (!clean) continue
-    map[id] = { ...clean, _ts: now }
+    map[id] = { ...withDefaultGear(S, clean), _ts: now }
     n++
   }
   if (n) S.activities = map

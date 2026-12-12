@@ -1151,6 +1151,19 @@ describe('progression guidance', () => {
       .toContain('Linear progression · Every rep last time. 2.5 kg more.')
   })
 
+  it('puts the weight a programme\'s RPE target comes to beside it (N1)', async () => {
+    await mount([exercise('plain-bench', [false, false, false], {
+      plan: {
+        policy: 'linear', kind: 'programme',
+        why: ['Week {0} of {1}', 1, 3],
+        prog: { week: 1, weeks: 3, rpe: 8, rpeW: 95 },
+      },
+    })])
+
+    expect(container.querySelector('.progline')?.textContent)
+      .toContain('Programme · Week 1 of 3 · aim for RPE 8, about 95 kg')
+  })
+
   it('is a keyboard-accessible button that opens settings for the pressed grouped entry', async () => {
     const plan = {
       policy: 'linear', kind: 'up', weight: 62.5,
@@ -2686,6 +2699,19 @@ describe('collapsing completed workout exercises', () => {
     expect(units()[0].querySelectorAll('[role="checkbox"]').length).toBe(2)
   })
 
+  // R6: the folded line says what the best set was, not only how many there were.
+  it('writes the best set done after the count on a folded card, and only the count without one', async () => {
+    await mount([
+      exercise('bench', [true, true, true], { sets: [{ w: 40, r: 5, done: true, phase: 'warmup' }, { w: 70, r: 3, done: true }, { w: 60, r: 8, done: true }] }),
+      exercise('row', [true, true], { sets: [{ w: 80, r: 0, done: true }, { w: 80, r: 0, done: true }] }),
+      exercise('squat', [false]),
+    ], 2, { active: { workoutView: 'list', collapseCompleted: true } })
+    const tag = i => units()[i].querySelector('.wl-summary .tag').textContent.replace(/[⁦-⁩]/g, '')
+    expect(tag(0)).toBe('3 sets · 70×3')
+    // two missed attempts: nothing was lifted, so the line reads as it always did
+    expect(tag(1)).toBe('2 sets')
+  })
+
   it('treats duplicate exercise occurrences separately when restoring a running session', async () => {
     await mount([exercise('bench', [true]), exercise('bench', [false]), exercise('row', [false])], 2,
       { active: { workoutView: 'compact', collapseCompleted: true } })
@@ -2958,6 +2984,20 @@ describe('workout controls: the more menu and the set menu', () => {
     expect(mocks.S.active.entries[0].sets.map(s => s.w)).toEqual([45, 55])
     // added by hand, so it is part of your setup (#525)
     expect(mocks.S.active.entries[0].sets.map(s => s.edited)).toEqual([true, undefined])
+  })
+
+  it('a warm-up added to a saved workout starts at the bar of the gym it was done at', async () => {
+    const bench = exercise('0025', [false], { target: { mode: 'reps', reps: 5, weight: 30 }, sets: [{ w: 30, r: 5, done: false }] })
+    const gym = (id, bar) => ({ id, name: id, equipment: [], plates: {}, dumbbells: {}, barDefaults: { kg: { barbell: bar } }, stackWeights: {} })
+    // The active gym has a 20 kg bar; the workout was done at one with a 15 kg bar.
+    await mount([bench], 0, {
+      equipProfiles: [gym('then', 15), gym('now', 20)], activeEquipId: 'now', barDefaults: { kg: { barbell: 20 } },
+      active: { editingWorkoutId: 'saved', gym: { id: 'then', name: 'then' } },
+    })
+    await act(async () => { container.querySelector('button[aria-label="More"]').dispatchEvent(new dom.Event('click', { bubbles: true })) })
+    await act(async () => { item('Add warm-up set').onClick() })
+    // Half of 30 is 15, which that gym's bar allows; the active gym's 20 kg bar would not.
+    expect(mocks.S.active.entries[0].sets.map(s => s.w)).toEqual([15, 30])
   })
 
   // Move down on a superset member's More menu moved the whole superset and left the member next
@@ -3772,6 +3812,30 @@ describe('Update routine, from the More menu of an exercise', () => {
     item('Update routine').onClick()
     mocks.confirmSheet.mock.calls[0][0].onConfirm()
     expect(mocks.S.routines[0].ex[0]).toMatchObject({ restSec: 150, note: 'pause on the chest' })
+  })
+
+  it('lets you pick which changes go back, a set added included, and writes only those (N8)', async () => {
+    const target = { mode: 'reps', sets: 1, reps: 5, weight: 60, restSec: 150, note: 'pause on the chest' }
+    await mount([exercise('plain-bench', [true, false], { rid: 'A', target })], 0, { routines: [routine()] })
+    await openMore()
+    expect(item('Update routine').sub).toBe('Rest Default (1:30) → 2:30 · Note · Work sets 1 → 2')
+    item('Update routine').onClick()
+    const { choices, onConfirm } = mocks.confirmSheet.mock.calls[0][0]
+    expect(choices).toEqual([
+      { key: 'restSec', label: 'Rest Default (1:30) → 2:30' },
+      { key: 'note', label: 'Note' },
+      { key: 'sets', label: 'Work sets 1 → 2' },
+    ])
+    onConfirm(['sets'])
+    expect(mocks.S.routines[0].ex[0]).toEqual({ id: 'plain-bench', sets: 2, mode: 'reps', reps: 5, weight: 60 })
+    expect(mocks.toast).toHaveBeenCalledWith('Routine updated')
+  })
+
+  it('offers no choice for a single change', async () => {
+    await mount([ownEntry({ target: { mode: 'reps', reps: 5, weight: 60, restSec: 180 } })], 0, { routines: [routine()] })
+    await openMore()
+    item('Update routine').onClick()
+    expect(mocks.confirmSheet.mock.calls[0][0].choices).toBeUndefined()
   })
 
   it('names a slot with no rest of its own as the default, as the wheel does', async () => {

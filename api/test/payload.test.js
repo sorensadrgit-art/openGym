@@ -75,6 +75,45 @@ test('a stalling exercise shows up in the aggregates the way the engine counts i
   assert.equal(ex.lastOk, false);
 });
 
+test('a sum-of-reps lift is graded by its total, as the engine grades it', () => {
+  const S = sampleState();
+  S.routines = [{ id: 'r1', name: 'A', ex: [{ id: '0001', sets: 3, reps: 10, weight: 20, prog: 'sum', sumReps: 36 }] }];
+  const day = (d, i, reps) => ({
+    id: 'w' + i, d, name: 'A', start: 0, end: 60000, entries: [{
+      id: '0001', target: { sets: 3, reps: 10, weight: 20 }, sets: reps.map(r => ({ w: 20, r, done: true }))
+    }]
+  });
+  // Every set reached 10, the total of 30 never reached 36: three misses.
+  S.workouts = ['2026-07-06', '2026-07-13', '2026-07-20'].map(D).map((d, i) => day(d, i, [10, 10, 10]));
+  let p = payload.build(S, { handle: handleFor('u1'), kind: 'review' });
+  assert.equal(p.aggregates.exercises.find(e => e.id === '0001').stalls, 3);
+  // 14, 12 and 7 reach the 33 aimed at, though the last set fell short of 10: a hit.
+  S.routines[0].ex[0].sumReps = 33;
+  S.workouts = ['2026-07-06', '2026-07-13', '2026-07-20'].map(D).map((d, i) => day(d, i, [14, 12, 7]));
+  p = payload.build(S, { handle: handleFor('u1'), kind: 'review' });
+  const ex = p.aggregates.exercises.find(e => e.id === '0001');
+  assert.equal(ex.stalls, 0);
+  assert.equal(ex.lastOk, true);
+});
+
+test('a stages slot carries its own schemes, so the Coach can read and explain them (N14)', () => {
+  const S = sampleState();
+  const t2 = [{ sets: 3, reps: 10 }, { sets: 3, reps: 8 }, { sets: 3, reps: 6 }];
+  S.routines = [{ id: 'r1', name: 'A', ex: [
+    { id: '0001', sets: 3, reps: 10, weight: 40, prog: 'stages', stages: t2 },
+    { id: '0002', sets: 5, reps: 3, weight: 60, prog: 'stages' },
+    // A list that does not read cleanly is the app's T1 too: nothing to show.
+    { id: '0003', sets: 5, reps: 3, weight: 60, prog: 'stages', stages: [{ sets: 99, reps: 1 }] },
+    // Not the stages rule: a leftover list stays out of sight.
+    { id: '0004', sets: 3, reps: 10, weight: 20, prog: 'linear', stages: t2 },
+  ] }];
+  const ex = payload.build(S, { handle: handleFor('u1'), kind: 'review' }).plan.routines[0].ex;
+  assert.deepEqual(ex[0].stages, t2);
+  assert.equal('stages' in ex[1], false);
+  assert.equal('stages' in ex[2], false);
+  assert.equal('stages' in ex[3], false);
+});
+
 test('a set that was never ticked off is a miss, not a gap', () => {
   const S = sampleState();
   S.workouts = [{
@@ -104,6 +143,13 @@ test('creation payload carries working weights so baselines start from evidence'
   const p = payload.build(sampleState(), { handle: handleFor('u1'), kind: 'create' });
   assert.equal(p.task, 'create');
   assert.ok(!p.window, 'creation does not ship the training window');
+  assert.equal(p.history.workingWeights.find(w => w.id === '0001').best, 20);
+});
+
+test('a missed attempt (0 reps) is no working weight the Coach may start from (N15)', () => {
+  const S = sampleState();
+  S.workouts[0].entries[0].sets.push({ w: 40, r: 0, done: true });
+  const p = payload.build(S, { handle: handleFor('u1'), kind: 'create' });
   assert.equal(p.history.workingWeights.find(w => w.id === '0001').best, 20);
 });
 

@@ -12,8 +12,10 @@ import {
   MEASUREMENT_NOTE_MAX,
 } from '../lib/measurements.js'
 import { CheckinReminderRow } from '../components/CheckinReminder.jsx'
+import { ACTIVITY_LEVELS, activityLevelOf, bodyDerived } from '../lib/body-derived.js'
 import { fmtDate, fmtNum, todayISO, uid } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
+import { dateLocale } from '../lib/i18n-core.js'
 import { nameIn } from '../lib/a11y-name.js'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
@@ -259,6 +261,34 @@ export function manageMeasurementsSheet() {
   return useUI.getState().openSheet(close => <ManageMeasurements close={close} />)
 }
 
+// N16: BMR, daily energy and the waist ratios, worked out from what the profile already holds
+// (lib/body-derived.js). Only the values whose inputs exist; estimates, labelled so, with no
+// ranges, targets or verdicts (owner decision D10). The activity level is the one new setting and
+// is optional: until it is chosen there is no daily energy, only the BMR.
+const ratioText = n => new Intl.NumberFormat(dateLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)
+function BodyEstimates({ S }) {
+  const d = bodyDerived(S)
+  if (d.bmr == null && d.whr == null && d.whtr == null) return null
+  const kcal = n => t('{0} kcal a day', fmtNum(n))
+  const tile = (label, value, sub) => <div className="tile" key={label}><div className="l">{label}</div>
+    <div className="v v-sm">{value}</div>{sub && <div className="small dim">{sub}</div>}</div>
+  const levels = [{ value: '', label: t('Not set') }, ...ACTIVITY_LEVELS.map(l => ({ value: l.id, label: t(l.label) }))]
+  return <section className="measure-estimates" aria-labelledby="measure-estimates-h">
+    <h4 className="sec" id="measure-estimates-h" style={{ margin: '18px 2px 10px' }}>{t('Body estimates')}</h4>
+    <div className="tiles" style={{ marginBottom: 10 }}>
+      {d.bmr != null && tile(t('Resting energy (BMR)'), kcal(d.bmr), d.bmrFormula === 'katch' ? 'Katch-McArdle' : 'Mifflin-St Jeor')}
+      {d.tdee != null && tile(t('Daily energy'), kcal(d.tdee))}
+      {d.whr != null && tile(t('Waist-to-hip ratio'), ratioText(d.whr))}
+      {d.whtr != null && tile(t('Waist-to-height ratio'), ratioText(d.whtr))}
+    </div>
+    {d.bmr != null && <div className="sect-b" style={{ marginBottom: 8 }}>
+      <SelectRow title={t('Activity level')} value={activityLevelOf(S) || ''} options={levels} stackedValue
+        onChange={v => update(s => { if (activityLevelOf({ activityLevel: v })) s.activityLevel = v; else delete s.activityLevel })} />
+    </div>}
+    <div className="small dim" style={{ margin: '0 2px 14px' }}>{t('Estimates from a formula, not measurements.')}</div>
+  </section>
+}
+
 export default function Measurements() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
@@ -334,6 +364,8 @@ export default function Measurements() {
 
     {/* Check-in reminders (components/CheckinReminder.jsx): how often, bundled into one notification. */}
     <div className="sect-b" style={{ marginBottom: 14 }}><CheckinReminderRow /></div>
+
+    <BodyEstimates S={S} />
 
     {!available.length && <div className="card">
       <div className="muted small">{t('Choose the measurements you want to track, then log your first check-in.')}</div>

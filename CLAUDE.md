@@ -109,7 +109,7 @@ Pull requests are gated by `.github/workflows/test.yml`. A release is the Docker
 - **`components/`**: shared UI (charts, modals, timers, media).
 - **`locales/`**: one i18n pack per language, keyed by the English string (`lib/i18n.js`,
   `i18n-core.js`). A new `t()` string goes into every pack; pt-BR inherits from pt and has a
-  fingerprint test (`scripts/pt-br-inheritance-fingerprint.mjs`).
+  fingerprint test (`frontend/scripts/pt-br-inheritance-fingerprint.mjs`).
 
 ### API (`api/server.js`)
 
@@ -123,7 +123,8 @@ password, and a signed session cookie (HMAC with `DATA_DIR/secret`); a session t
 earlier pairing is still accepted as a bearer token, but no route gives out a new one. Optional pieces are gated by env vars: `ADMIN_UIDS`, `INVITE_ONLY`,
 `ALLOW_GUEST`, `PASSWORD_LOGIN`, `AUDIT_*`, `API_TOKENS` (scoped `ogt_` tokens, `tokens.js`,
 docs/API_TOKENS.md: never a session, only `/api/token/*`), `INTEGRATIONS` (`api/integrations/`: providers, sealed
-connections in `DATA_DIR/integrations/`, the outbound webhook; docs/INTEGRATIONS.md). Web Push (`web-push`, VAPID keys in `data/vapid.json`)
+connections in `DATA_DIR/integrations/`, the outbound webhook; docs/INTEGRATIONS.md), `ACTIVITY_UPLOADS` (the
+upload address for activity files, an upload-only `inbox` token, files in `DATA_DIR/inbox/`; ADR 0017). Web Push (`web-push`, VAPID keys in `data/vapid.json`)
 drives rest-timer and reminder notifications.
 
 ### Sync
@@ -138,7 +139,19 @@ and per field, so the newest edit of each wins and deletions stay deleted.
 The API image cannot import the frontend, so some rules are hand-copied. Change both sides
 together: `lib/sync-merge.js` and `api/sync-stamps.js` (parity test), `lib/glyphs.js` and
 `api/coach/core/glyphs.js` (parity test), `lib/nudge.js` and `api/nudge.js`, `lib/queue.js` and
-`api/queue.js` (mirrored test cases only, nothing compares the code). The other way round, the
+`api/queue.js` (mirrored test cases only, nothing compares the code), `lib/equipment.js` eqAvailable
+and `api/coach/core/plan-kit.js` kitFits (parity test `lib/plan-kit-parity.test.js`), `lib/equipment.js`
+profileEquipment's accessory migration and `api/coach/core/library.js` gymAccessories (parity test
+`lib/coach-accessories-parity.test.js`), `lib/equipment.js` accessoriesOf and `scripts/routines/lib.mjs`
+kitOf's accessories (the routines submit service ships that file alone; parity test in
+`scripts/routines/routines.test.mjs`), `lib/workout-model.js` isMissedAttempt and
+`api/coach/core/payload.js` isMissedSet (parity test `api/test/payload-parity.test.js`), `lib/workout-model.js` blockOf and
+`isRecoveryBlockEntry` and their copies in `api/coach/core/payload.js` (parity test `api/test/routine-blocks.test.js`), `lib/progression.js` POLICIES and sumTargetOf and their copies in
+`api/coach/core/validate.js` and `payload.js` (parity test `lib/policies-parity.test.js`), `lib/progression.js`
+STAGE_SCHEMES and its copy in `api/coach/core/validate.js` (parity test in `api/test/validate.test.js`), `lib/programmes.js`
+programmeStatus (the running week, by the calendar or by sessions) and `api/coach/core/programme-week.js` programmeWeek
+(parity test `lib/programme-week-parity.test.js`), `lib/stats-exclude.js` isStatsExcluded and its copy in
+`api/coach/core/context.js` (parity test `api/test/stats-exclude.test.js`). The other way round, the
 app imports parts of `api/coach/core/` directly (the streak walk, the starter plans, the plan
 validator).
 
@@ -175,7 +188,8 @@ tool.
 
 ## Guidelines from CONTRIBUTING.md worth knowing before changing code
 
-- **Dependency-light is a hard constraint.** Frontend: React + Router + Zustand. `api/`: three
+- **Dependency-light is a hard constraint.** Frontend: React + Router + Zustand at the core, plus
+  `three`, `echarts`, `motion`, `@mediapipe/tasks-vision`, `jsqr` and `lean-qr` for specific screens. `api/`: three
   dependencies. New dependencies are a hard sell either side.
 - Don't commit `data/`. Don't add or replace anything in `catalogue/media/`.
 - Training-logic changes (progression, 1RM, session read-back) need a unit test in `src/lib`

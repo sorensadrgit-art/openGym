@@ -32,7 +32,9 @@ describe('set colour tags and set notes survive a CSV round trip', () => {
   })
 
   it('a colour that is not a tag is left out', () => {
-    const csv = workoutsCSV(S).replace(/,red(\r?\n)/, ',magenta$1')
+    // set_color, then the (empty) gear column
+    const csv = workoutsCSV(S).replace(/,red,(\r?\n)/, ',magenta,$1')
+    expect(csv).toContain(',magenta,')
     expect(parseWorkoutCSV(csv, { unit: 'kg' }).workouts[0].entries[0].sets[0].tag).toBeUndefined()
   })
 })

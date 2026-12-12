@@ -11,6 +11,9 @@
   ],
   "category": "isometric",
   "hold": true,
+  "needs": [
+    "pull-up bar"
+  ],
   "description": "A gymnastics hold with the body straight and parallel to the ground while hanging from a bar. It trains the abs, lats and upper back.",
   "instructions": [
     "Start by hanging from a pull-up bar with an overhand grip, hands shoulder-width apart.",

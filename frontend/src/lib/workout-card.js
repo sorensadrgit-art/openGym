@@ -18,6 +18,7 @@ import { fmtDate, fmtDur, fmtNum, fmtVol, capWords } from './format.js'
 import { t, exerciseNameClass } from './i18n-core.js'
 import { parseColor, mixColor, FORMATS, drawBrand, roundRect } from './card-draw.js'
 import { isoRun } from './bidi.js'
+import { statsPrs } from './stats-exclude.js'
 
 export const CARD_WIDTH = 1080
 const PAD = 96
@@ -34,14 +35,16 @@ const STAT_SIZE = 64
  * summary's muscle map for this one session (levelsOf over loadOfWorkouts), null when no set
  * reached a muscle the map can show — a card of only cardio has nothing to shade. `warmups` is the
  * profile's "Count warm-ups in volume" (#719): the volume counts them then, the sets still do not.
- * `streak` is the week streak (lib/streak.js) to show with its flame, 0 for none.
+ * `streak` is the week streak (lib/streak.js) to show with its flame, 0 for none. `state`, when
+ * given, is the profile: a new best of an exercise it leaves out of statistics (R10,
+ * lib/stats-exclude.js) is none on the card.
  */
-export function workoutCardModel(w, { unit, nameOf, warmups = false, streak = 0 }) {
+export function workoutCardModel(w, { unit, nameOf, warmups = false, streak = 0, state = null }) {
   const entries = w.entries || []
   const sets = entries.reduce((n, e) => n + (e.sets || []).reduce((m, s) => m + (isWarmupRow(s) ? 0 : doneUnits(s)), 0), 0)
   // New bests in the order the sheet lists the exercises, each named once — a combined session
   // can hold the same lift twice.
-  const prs = new Set(w.prs || [])
+  const prs = new Set(state ? statsPrs(state, w) : (w.prs || []))
   const records = []
   for (const i of sessionSections(entries).flatMap(section => section.units).flat()) {
     const entry = entries[i]

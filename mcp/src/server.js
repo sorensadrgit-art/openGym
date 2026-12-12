@@ -8,16 +8,21 @@ import { TOOLS } from './tools.js'
 import { WRITE_TOOLS } from './write-tools.js'
 import { ROUTINE_TOOLS } from './routine-tools.js'
 import { ASSISTANT_TOOLS, ASSISTANT_WRITE_TOOLS } from './assistant-tools.js'
+import { PLAN_TOOLS } from './plan-tools.js'
 
-export const VERSION = '0.3.0'
-export const ALL_TOOLS = [...TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS, ...ASSISTANT_TOOLS]
+export const VERSION = '0.4.0'
+export const ALL_TOOLS = [...TOOLS, ...PLAN_TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS, ...ASSISTANT_TOOLS]
 
 // What each tool needs of a scoped token: [category, level] (api/tokens.js TOKEN_CATEGORIES).
 export const TOOL_NEEDS = {
   list_routines: ['plans', 'view'], get_routine: ['plans', 'view'], preview_session: ['plans', 'view'],
   get_week_plan: ['plans', 'view'], get_programme: ['plans', 'view'],
+  // plan-tools.js: reads the targets and equipment profiles, saves nothing
+  draft_plan: ['plans', 'view'],
   list_workouts: ['workouts', 'view'], get_workout: ['workouts', 'view'], estimate_1rm: ['workouts', 'view'],
   muscle_balance: ['workouts', 'view'], get_bodyweight: ['bodyweight', 'view'],
+  // Shoes and kit (R13) go with the workout history (api/tokens.js KEY_CATEGORY.gear).
+  list_gear: ['workouts', 'view'],
   // The library is not the user's data: any token that may see workouts or plans gets it.
   search_exercises: [['workouts', 'view'], ['plans', 'view']],
   log_workout: ['workouts', 'apply'],
@@ -49,6 +54,7 @@ export const INSTRUCTIONS = [
   'openGym is the user\'s own gym tracker: their routines, weekly plan, programmes, logged workouts and body weight.',
   'Read before you advise: list_routines and get_week_plan for the plan, list_workouts and estimate_1rm for how training went, muscle_balance for what is under- or over-trained.',
   'To build or change a plan, find each exercise with search_exercises and pass its id, then call create_routine or update_routine with dry_run: true, show the user the preview and save only after they agree.',
+  'For a new plan from scratch, draft_plan drafts a week with openGym\'s own generator from the user\'s goal, days, minutes, equipment and experience; show it, then save its routines with create_routine (dry_run first).',
   'To log a session the user describes, use log_workout (dry_run first if you had to guess anything).',
   'get_recovery says which muscles are ready, get_training_summary how consistent the weeks were. log_bodyweight files a weigh-in and set_weight_goal the goal; set_progression picks how a routine or one exercise progresses; create_programme turns the current plan into a block of weeks with targets (dry_run first, start only when asked).',
   'Weights are in the profile\'s unit (kg or lb) unless you say otherwise. Deleting needs the user\'s explicit yes.',

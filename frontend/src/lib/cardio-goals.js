@@ -20,7 +20,7 @@ import { isCardio, exerciseOf } from './exercises.js'
 import { kindOfName } from './cardio-kind.js'
 export { kindOfName }
 import { activitiesOf } from './activities.js'
-import { distanceKmOf, distUnitOf } from './distance.js'
+import { distanceKmOf, distUnitOf, M_PER_YD } from './distance.js'
 import { weekKey, weekStartOf, todayISO, isoOf } from './format.js'
 
 export const CARDIO_KINDS = ['any', 'run', 'ride', 'swim', 'walk', 'hike', 'row', 'elliptical', 'stairs', 'rope', 'ski']
@@ -56,6 +56,16 @@ export function kindOfEntry(e, S) {
 // "other" are not counted at all.
 const SPORT_KIND = { run: 'run', ride: 'ride', swim: 'swim', hike: 'hike', row: 'row', ski: 'ski', football: 'any', racket: 'any', ball: 'any', dance: 'any', fight: 'any' }
 export const kindOfSport = sport => SPORT_KIND[sport] || null
+
+/**
+ * Whether a session of this sport takes a distance typed by hand (the activity sheet): the sports
+ * with a kind of their own that a distance goal can count (run, ride, swim, hike, rowing, skiing).
+ * A match or a climbing night covers ground too, but nobody reads it as kilometres.
+ */
+export const sportTakesDistance = sport => {
+  const kind = kindOfSport(sport)
+  return !!kind && kind !== 'any' && unitsOf(kind).includes('km')
+}
 
 /** One entry's cardio: { min, km }, both 0 for an entry that is no cardio. */
 export function entryCardio(e) {
@@ -167,8 +177,6 @@ export function withCardioGoals(S, goals) {
 }
 
 /* --------------------------------------------------------------- on screen ---- */
-
-const M_PER_YD = 0.9144
 
 /** The unit a goal shows in: 'min', 'n', 'km' or 'mi', and 'm' or 'yd' for a swim. */
 export function shownUnit(goal, S) {

@@ -10,6 +10,9 @@
     "forearms"
   ],
   "category": "calisthenics",
+  "needs": [
+    "dip bars"
+  ],
   "description": "A dip on high parallel bars with an upright torso. It builds the triceps and chest.",
   "instructions": [
     "Grip the bars and lift yourself with straight arms.",

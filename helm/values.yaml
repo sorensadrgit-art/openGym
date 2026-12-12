@@ -127,7 +127,7 @@ api:
     OIDC_EMAIL_LINKING: ""   # "1" = link by verified e-mail
     OIDC_LOGOUT: ""          # "1" = RP-initiated logout
     OIDC_TOKEN_AUTH: ""      # "post" = client_secret_post
-    OIDC_REDIRECT_URI: ""    # only for a subpath install
+    OIDC_REDIRECT_URI: ""    # only behind a proxy that strips its subpath
     SESSION_SAMESITE: ""     # "strict" = stricter session cookie
     # TRUST_PROXY stays off here on purpose, see kubernetes/deployment.yaml.
     TRUST_PROXY: ""
@@ -139,6 +139,7 @@ api:
     MEDIA_UPLOADS: ""        # "0" = off
     INTEGRATIONS: ""         # "webhook", "strava" (comma-separated) = Settings → Integrations (docs/INTEGRATIONS.md)
     INTEGRATIONS_ALLOW_LAN: ""  # "1" = webhooks may reach the home network
+    ACTIVITY_UPLOADS: ""     # "on" = upload address for GPX/TCX/FIT files, e.g. FitoTrack (docs/SELF_HOSTING.md)
     FOOD_LOOKUP: ""          # "1" = Open Food Facts preview API; Nutrition opt-in also required
     FOOD_LOOKUP_CONTACT: ""  # optional operator email in outbound User-Agent
     STRAVA_CLIENT_ID: ""     # with "strava" in INTEGRATIONS; STRAVA_CLIENT_SECRET is in secretEnv

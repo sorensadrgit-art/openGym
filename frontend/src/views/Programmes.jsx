@@ -9,7 +9,7 @@ import { DAYS, exerciseNameText, fmtNum, todayISO, weekOrder, weekStartOf } from
 import { confirmSheet, exportProgrammeFile } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
-import { Button, NumberField, Row, Section, Stepper, Switch } from '../components/ui.jsx'
+import { Button, NumberField, Row, Section, Segmented, Stepper, Switch } from '../components/ui.jsx'
 import { effortOf, modeOf, isBw } from '../lib/history.js'
 import { exOr } from '../lib/exercises.js'
 import { weightIncrement } from '../lib/progression.js'
@@ -20,6 +20,7 @@ import {
   programmesOf, programmeById, programmeStatus, newProgramme, saveProgramme, deleteProgramme, resizeWeeks,
   stepWeek, cleanWeek, currentSchedule, startProgramme, pauseProgramme, resumeProgramme, endProgramme,
   repeatProgramme, programmeRoutineIds, pctWeight, rpeAs, cleanPct, programmeChip, MAX_WEEKS, REPEAT_BUMP,
+  advanceOf, sessionsPerWeek, repeatableWeek, repeatWeek, setProgrammeAdvance,
 } from '../lib/programmes.js'
 
 // Names and blurbs as t() literals, for check-source-strings.mjs (see lib/starter.js).
@@ -69,27 +70,44 @@ function confirmEnd(name) {
   })
 }
 
+// "Repeat week N" (R7): runs the week once more, the one you are in or the one that just ended.
+function RepeatButton({ S }) {
+  const week = repeatableWeek(S)
+  if (week == null) return null
+  const repeat = () => {
+    let got = false
+    useStore.getState().update(s => { got = repeatWeek(s) })
+    if (got) useUI.getState().toast(t('Week {0} runs once more.', got))
+  }
+  return <Button size="sm" variant="tinted" icon="repeat" onClick={repeat}>{t('Repeat week {0}', week)}</Button>
+}
+
 /** The running programme's card: where it stands, and what to do with it. */
 function RunningCard({ S, nav }) {
   const update = useStore(s => s.update)
   const st = programmeStatus(S)
   if (!st) return null
   const p = st.programme
+  // By sessions the bar moves with each one done, not only with each week.
+  const through = st.sessions ? st.week - 1 + st.sessions.done / st.sessions.of : st.week
   return <div className="card prog-run">
     <div className="row between" style={{ gap: 8 }}>
       <div style={{ minWidth: 0 }}>
         <div className="lbl2">{t('Running now')}</div>
         <div className="ttl prog-name">{p.name || t('Programme')}</div>
       </div>
-      <span className="tag acc">{programmeChip(S)}</span>
+      <span className="tag acc nocap">{programmeChip(S)}</span>
     </div>
-    {!st.done && <div className="prog-bar" aria-hidden="true"><span style={{ width: `${(st.week / st.weeks) * 100}%` }} /></div>}
+    {!st.done && <div className="prog-bar" aria-hidden="true"><span style={{ width: `${(through / st.weeks) * 100}%` }} /></div>}
+    {st.sessions && <div className="small" style={{ marginTop: 6 }}>{t('Sessions done: {0} of {1}', st.sessions.done, st.sessions.of)}</div>}
+    {st.again && <div className="small" style={{ marginTop: 6 }}>{t('Next week is week {0} again.', st.week)}</div>}
     {!st.done && st.current && <div className="small dim" style={{ marginTop: 6 }}>{weekSummary(st.current, S)}</div>}
     {st.done ? <>
       <div className="small" style={{ margin: '8px 0' }}>{t('“{0}” is done. Nicely lifted. What next?', p.name || t('Programme'))}</div>
       <div className="prog-actions">
         <Button size="sm" variant="tinted" onClick={() => update(s => { repeatProgramme(s, todayISO(), REPEAT_BUMP) })}>{t('Again, a bit heavier')}</Button>
         <Button size="sm" variant="tinted" onClick={() => update(s => { repeatProgramme(s) })}>{t('Run it again')}</Button>
+        <RepeatButton S={S} />
         <Button size="sm" onClick={() => update(s => { endProgramme(s) })}>{t('Back to my plan')}</Button>
       </div>
       <div className="small dim" style={{ marginTop: 6 }}>{t('Heavier means every %1RM goes up {0} points.', fmtNum(REPEAT_BUMP))}</div>
@@ -97,6 +115,7 @@ function RunningCard({ S, nav }) {
       {st.paused
         ? <Button size="sm" variant="tinted" icon="play" onClick={() => update(s => { resumeProgramme(s) })}>{t('Resume')}</Button>
         : <Button size="sm" variant="tinted" icon="pause" onClick={() => update(s => { pauseProgramme(s) })}>{t('Pause')}</Button>}
+      <RepeatButton S={S} />
       <Button size="sm" onClick={() => nav('/plan/prog/' + p.id)}>{t('Edit')}</Button>
       <Button size="sm" variant="danger" onClick={() => confirmEnd(p.name)}>{t('End programme')}</Button>
     </div>}
@@ -263,12 +282,20 @@ export function ProgrammeEdit() {
         <Stepper value={p.weeks.length} min={1} max={MAX_WEEKS} decimal={false} ariaLabel={t('Weeks')}
           onChange={n => edit(cur => ({ ...cur, weeks: resizeWeeks(cur.weeks, n) }))} />
       </div>
+      {/* R7: weeks by the calendar (the default) or by the sessions they ask for. */}
+      <Row icon="steps" title={t('Count weeks by')}>
+        <Segmented className="seg-inline" value={advanceOf(p)}
+          options={[{ value: 'calendar', label: t('Calendar') }, { value: 'sessions', label: t('Sessions') }]}
+          onChange={v => update(s => { setProgrammeAdvance(s, id, v) })} />
+      </Row>
       <Row icon={p.sequence ? 'swap' : 'calendar'} title={p.sequence ? t('Rotation') : t('Schedule')}
         subtitle={summary || t('No schedule yet. Put routines on your week or in a loop in Plan, then take it over here.')} />
       <Row icon="download" title={t('Use my current plan')} subtitle={t('The schedule in your plan right now becomes this programme’s.')}
         onClick={() => edit(cur => { const { days, sequence, ...rest } = cur; return { ...rest, ...currentSchedule(S) } })} />
     </div>
-    <Section title={t('Weeks')} footer={t('The week is the calendar week: week 1 is the one you start in. A pause holds it.')}>
+    <Section title={t('Weeks')} footer={advanceOf(p) === 'sessions'
+      ? t('Sessions a week: {0}. A week ends once they are done, on any days, so a missed one waits for you. A pause holds it.', sessionsPerWeek(S, p))
+      : t('The week is the calendar week: week 1 is the one you start in. A pause holds it.')}>
       {p.weeks.map((w, i) => <Row key={i} title={t('Week {0}', i + 1)} subtitle={weekSummary(w, S)} accessory="chevron"
         icon={w.deload ? 'chartLineSlash' : 'chartLine'} iconTint={w.deload ? 'var(--orange)' : undefined}
         className={running && st.week === i + 1 && !st.done ? 'prog-now' : ''} onClick={() => weekSheet(id, i)} />)}

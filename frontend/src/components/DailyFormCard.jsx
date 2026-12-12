@@ -1,12 +1,17 @@
-// Stats → Overview → Daily form (v1.4.5, gm-insights): the vitals the phone's health store has
-// (lib/vitals.js: last night's sleep, resting heart rate, HRV, today's steps, each next to your own
-// usual), and what your check-ins and sleep say about how the workouts went (lib/form-insights.js).
+// Stats → Overview → Daily form (v1.4.5, gm-insights): the vitals imported from a watch or health
+// app (N23, lib/health-records.js vitalsStore; lib/vitals.js: last night's sleep, resting heart
+// rate, HRV, today's steps, each next to your own usual; sleep and steps next to your own target
+// too, R9, lib/vital-targets.js), and what your check-ins and sleep say about how the workouts went (lib/form-insights.js).
 // Patterns only once there is enough to compare, with the counts on both sides and a plain word on
 // how sure it is. Shown with the Health module on, once there is a check-in or a vital to show.
-import { useMemo, useState } from 'react'
+import { useMemo, useRef } from 'react'
 import { t, tn } from '../lib/i18n.js'
 import { fmtNum, todayISO } from '../lib/format.js'
 import { vitalsSummary } from '../lib/vitals.js'
+import { vitalsStore } from '../lib/health-records.js'
+import { vitalTargets, readStepsTarget, readSleepTarget, setVitalTargets, STEPS_TARGET_MAX, SLEEP_TARGET_MAX_MIN } from '../lib/vital-targets.js'
+import { loadLocalVitals } from '../lib/health-import.js'
+import { useDraftFields } from '../lib/use-draft-fields.js'
 import { formDays, formScore, offerCheckin } from '../lib/daily-form.js'
 import { useStore } from '../store/useStore.js'
 import { Button } from './ui.jsx'
@@ -38,6 +43,52 @@ export function insightWords(x, S) {
   return { title: FACTOR_LABEL[x.factor](), value, sub }
 }
 
+// R9 (D20): the person's own step and sleep targets, set here and shown beside the vitals. Empty
+// until set, nothing suggested; an empty field (or 0) clears that one target. A value that is not
+// a target saves nothing, and the field says why (the browser's own message, in the person's language).
+// A sync that lands mid-edit leaves what is being typed as it is (lib/use-draft-fields.js); hours and
+// minutes are one target, so typing either keeps both as shown.
+function VitalTargets({ targets }) {
+  const { values, edit, clear } = useDraftFields({
+    steps: targets.steps ? String(targets.steps) : '',
+    hours: targets.sleepMin ? String(Math.floor(targets.sleepMin / 60)) : '',
+    mins: targets.sleepMin ? String(targets.sleepMin % 60) : '',
+  })
+  const { steps, hours, mins } = values
+  const setSteps = v => edit({ steps: v })
+  const setHours = v => edit({ hours: v, mins })
+  const setMins = v => edit({ hours, mins: v })
+  const stepsRef = useRef(null), hoursRef = useRef(null), minsRef = useRef(null)
+  const save = () => {
+    // A half-typed number ("-", "1e") reads as an empty value; only badInput tells it from a
+    // field emptied on purpose, so it saves nothing rather than clearing a target.
+    const bad = ref => ref.current?.validity?.badInput === true
+    const st = bad(stepsRef) ? { ok: false } : readStepsTarget(steps)
+    const sl = bad(hoursRef) || bad(minsRef) ? { ok: false } : readSleepTarget(hours, mins)
+    if (!st.ok) return stepsRef.current?.reportValidity?.()
+    if (!sl.ok) return (bad(hoursRef) || hoursRef.current?.checkValidity?.() === false ? hoursRef : minsRef).current?.reportValidity?.()
+    useStore.getState().update(s => setVitalTargets(s, { steps: st.value, sleepMin: sl.value }))
+    clear()
+  }
+  const field = (ref, name, label, value, set, max) => <label className="dfc-tg-f"><span>{label}</span>
+    <input ref={ref} type="number" name={name} min="0" max={max} step="1" inputMode="numeric" value={value} onChange={e => set(e.target.value)} />
+  </label>
+  return <details className="dfc-tg" data-vital-targets>
+    <summary className="small">{t('Your targets')}</summary>
+    <div className="dfc-tg-b">
+      {field(stepsRef, 'stepsGoal', t('Steps a day'), steps, setSteps, STEPS_TARGET_MAX)}
+      <fieldset className="dfc-tg-f"><legend>{t('Sleep a night')}</legend>
+        <div className="row" style={{ gap: 8 }}>
+          {field(hoursRef, 'sleepGoalH', t('Hours'), hours, setHours, Math.floor(SLEEP_TARGET_MAX_MIN / 60))}
+          {field(minsRef, 'sleepGoalM', t('Minutes'), mins, setMins, 59)}
+        </div>
+      </fieldset>
+      <div className="small dim">{t('Your own numbers. Leave a field empty to clear it.')}</div>
+      <Button size="sm" variant="tinted" onClick={save}>{t('Save')}</Button>
+    </div>
+  </details>
+}
+
 function Vital({ label, value, unit, usual }) {
   return <div className="dfc-vital">
     <span className="dfc-vital-k">{label}</span>
@@ -59,9 +110,10 @@ export function cachedPerformance(S) {
 }
 
 export default function DailyFormCard({ S }) {
-  const [h, setH] = useState(null)
-  const [platform, setPlatform] = useState(null)
-  const vitals = h?.readVitals ? h.vitals : null
+  // N23: what was imported from a watch or health app; with "Keep vitals on this device only",
+  // this account's copy on this device (lib/health-import.js).
+  const local = S.vitalsLocal === true
+  const vitals = useMemo(() => vitalsStore(S, local ? loadLocalVitals() : null), [S.vitals, local]) // eslint-disable-line react-hooks/exhaustive-deps
   const today = todayISO()
   const days = formDays(S)
   const vs = vitals ? vitalsSummary(vitals, today) : null
@@ -97,17 +149,21 @@ export default function DailyFormCard({ S }) {
   const progress = !insights.length ? insightProgress(S, { vitals, perf }) : null
   const hm = m => { const hh = Math.floor(m / 60), mm = Math.round(m % 60); return mm ? t('{0} h {1} min', fmtNum(hh), fmtNum(mm)) : t('{0} h', fmtNum(hh)) }
   const usual = (u, f) => (u ? t('Usually {0}', f(u)) : null)
+  // R9: "8,200 / 10,000", "6 h 40 min / 7 h 30 min" with a target set; the value alone without.
+  const targets = vitalTargets(S)
+  const toward = (v, target, f) => (target ? f(v) + ' / ' + f(target) : f(v))
 
   return <div className="card dform-card" data-daily-form>
     <CardHead icon="moon" tint="var(--indigo)" eyebrow={t('Daily form')} title={title} sub={sub} />
     {anyVital && <>
       <div className="dfc-vitals">
-        {vs.sleep && <Vital label={t('Sleep')} value={hm(vs.sleep.v)} usual={usual(vs.sleep.usual, hm)} />}
+        {vs.sleep && <Vital label={t('Sleep')} value={toward(vs.sleep.v, targets.sleepMin, hm)} usual={usual(vs.sleep.usual, hm)} />}
         {vs.rhr && <Vital label={t('Resting heart rate')} value={fmtNum(vs.rhr.v)} unit="bpm" usual={usual(vs.rhr.usual, v => fmtNum(v))} />}
-        {vs.hrv && <Vital label={vitals.hrvKind === 'sdnn' ? t('HRV (SDNN)') : t('HRV (RMSSD)')} value={fmtNum(vs.hrv.v)} unit="ms" usual={usual(vs.hrv.usual, v => fmtNum(v))} />}
-        {vs.steps && <Vital label={vs.steps.d === today ? t('Steps today') : t('Steps')} value={fmtNum(vs.steps.v)} usual={usual(vs.steps.usual, v => fmtNum(v))} />}
+        {vs.hrv && <Vital label={vitals.hrvKind === 'sdnn' ? t('HRV (SDNN)') : vitals.hrvKind === 'rmssd' ? t('HRV (RMSSD)') : t('HRV')} value={fmtNum(vs.hrv.v)} unit="ms" usual={usual(vs.hrv.usual, v => fmtNum(v))} />}
+        {vs.steps && <Vital label={vs.steps.d === today ? t('Steps today') : t('Steps')} value={toward(vs.steps.v, targets.steps, v => fmtNum(v))} usual={usual(vs.steps.usual, v => fmtNum(v))} />}
       </div>
-      <div className="small dim dfc-src">{platform === 'ios' ? t('From Apple Health, read-only, on this phone only.') : t('From Health Connect, read-only, on this phone only.')}</div>
+      <div className="small dim dfc-src">{local ? t('From your watch and health app files, kept on this device only.') : t('From your watch and health app files.')}</div>
+      <VitalTargets targets={targets} />
     </>}
     {shown.length > 0 && <div className="dfc-ins" data-insights>
       {shown.map(x => { const w = insightWords(x, S); return <div className="dfc-in" key={x.factor + x.metric}>
