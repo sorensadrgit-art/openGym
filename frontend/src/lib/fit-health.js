@@ -31,7 +31,7 @@ import { parseFit, fitParserShape } from './import-fit.js'
 import { fingerprint } from './addon-activity.js'
 import { hashId } from './weigh-ins.js'
 import { sleepByDay } from './vitals.js'
-import { LAPS_MAX } from './activities.js'
+import { LAPS_MAX, activityTitle } from './activities.js'
 
 const MSG = { session: 18, lap: 19, record: 20, set: 225, monitoring: 55, monitoringInfo: 103, restingHr: 211, hrvStatus: 370, sleep: 275, weight: 30 }
 const unix = fitSeconds => (fitSeconds + FIT_EPOCH_OFFSET) * 1000
@@ -212,7 +212,9 @@ export function fitRecords(bytes, { name = '', opts = {} } = {}) {
     const parsed = parseFit(fitParserShape(decoded), opts)
     for (const workout of parsed.workouts || []) records.push({ kind: 'workout', source: 'fit', workout, customEx: parsed.customEx || [] })
   } else {
-    const title = String(name).replace(/\.fit$/i, '').slice(0, 80)
+    // A FIT file carries no activity name of its own (the profile has no field for one), so the
+    // session keeps the title the file's name gives it, as it always did.
+    const title = activityTitle(String(name).replace(/\.fit$/i, ''))
     records.push(...sessions(msgs, fingerprint(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)), title))
   }
   records.push(...vitals(msgs), ...scale(msgs))
