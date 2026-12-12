@@ -281,6 +281,14 @@ describe('the replacement-lineage rules match on both sides', () => {
     expect(S.lineagePlan(workouts, lineage, {})).toEqual(C.lineagePlan(workouts, lineage, {}))
     const chained = { ...lineage, D: { replaces: 'B', at: 30 } }
     expect(S.lineagePlan(workouts, chained, {})).toEqual(C.lineagePlan(workouts, chained, {}))
+    // The removals the merge recorded: a workout the person deleted is not put back out of the
+    // conflict record, on both sides.
+    const deleted = { C: 999 }
+    const withoutC = workouts.filter(w => w.id !== 'C')
+    const rec = { A: { target: 'A', at: 10, winner: 'C', kept: null, resolvedAt: null, versions: [{ key: 'C', at: 20, workout: workouts[2] }] } }
+    expect(S.lineagePlan(withoutC, lineage, rec, deleted)).toEqual(C.lineagePlan(withoutC, lineage, rec, deleted))
+    expect(S.lineagePlan(withoutC, lineage, rec, deleted).workouts.map(w => w.id)).not.toContain('C')
+    expect(S.lineagePlan(withoutC, lineage, rec).workouts.map(w => w.id)).toContain('C')
     expect(S.conflictUsage({})).toEqual(C.conflictUsage({}))
     expect(S.conflictUsage({ A: { target: 'A', at: 1, winner: 'B', kept: null, resolvedAt: null, versions: [] } }))
       .toEqual(C.conflictUsage({ A: { target: 'A', at: 1, winner: 'B', kept: null, resolvedAt: null, versions: [] } }))

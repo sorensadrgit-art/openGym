@@ -459,6 +459,32 @@ describe("a side's own intensifiers", () => {
   })
 })
 
+describe('a workout the person deleted', () => {
+  it('is not put back by the merge, though the conflict record still holds it', () => {
+    const conflicted = mergeStates(
+      device([session('B', { entries: bench(100, 5), _ts: T + 1000 })], claim('B', 'A', T + 1000), { A: T + 1000 }, T + 1000),
+      device([session('C', { entries: bench(80, 3), _ts: T + 2000 })], claim('C', 'A', T + 2000), { A: T + 2000 }, T + 2000))
+    expect(conflicted.replaceConflicts.A).toBeTruthy()
+    expect(ids(conflicted.workouts)).toEqual(['C'])
+    // The person deletes the surviving session.
+    const after = device(conflicted.workouts, conflicted.replaceLineage, { C: T + 3000 }, T + 3000)
+    after.replaceConflicts = conflicted.replaceConflicts
+    // The next merge does not put it back, although the record still holds it.
+    const merged = mergeStates(after, after)
+    expect(ids(merged.workouts)).toEqual([])
+    // Nothing is lost: the record keeps both versions, so the session is still recoverable.
+    expect(merged.replaceConflicts.A.versions.map(v => v.key).sort()).toEqual(['B', 'C'])
+  })
+
+  it('a version edited after the removal is still put back', () => {
+    const after = device([], { C: { replaces: 'A', at: T + 1000 } }, { C: T + 2000 }, T + 3000)
+    after.replaceConflicts = { A: { target: 'A', at: T + 1000, winner: 'C', kept: null, resolvedAt: null,
+      versions: [{ key: 'C', at: T + 3000, workout: session('C', { entries: bench(100, 5), _ts: T + 3000 }) }] } }
+    const merged = mergeStates(after, after)
+    expect(ids(merged.workouts)).toEqual(['C'])
+  })
+})
+
 describe('a winner edited after its claim', () => {
   const winner = (weight, at) => session('B', { entries: bench(weight, 5), _ts: at })
   const rival = () => session('C', { entries: bench(80, 3), _ts: T + 2000 })

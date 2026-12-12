@@ -630,8 +630,19 @@ function pickWinner(keys, claims) {
   return best;
 }
 
-/** What a merge does with the lineage it holds (frontend/src/lib/replacement-lineage.js). */
-export function lineagePlan(workouts, lineage, conflicts) {
+/**
+ * The key a removal of a workout is recorded under (lib/sync-merge.js workoutKey): its id, or
+ * its day and start when it has none.
+ */
+const removalKeyOf = w => (w?.id != null ? String(w.id) : `${w?.d}|${w?.start}`);
+
+/**
+ * What a merge does with the lineage it holds (frontend/src/lib/replacement-lineage.js).
+ *
+ * The removals the merge recorded (the stamps of the workouts taken out) are read too: a
+ * workout the person deleted is not put back by a merge.
+ */
+export function lineagePlan(workouts, lineage, conflicts, deleted) {
   const claims = isMap(lineage) ? lineage : {};
   const byKey = new Map();
   for (const w of list(workouts)) {
@@ -669,7 +680,10 @@ export function lineagePlan(workouts, lineage, conflicts) {
     // The chosen version goes back into the history when only the conflict record holds it.
     if (!byKey.has(winner)) {
       const v = latestVersionOf(members, recs, winner);
-      if (v) { byKey.set(winner, v.workout); restored.set(winner, v.workout); }
+      // A workout the person deleted is not put back: the removal is newer than the version the
+      // record holds, so the version goes no further than the record.
+      const removed = v ? Number((isMap(deleted) ? deleted : {})[removalKeyOf(v.workout)]) || 0 : 0;
+      if (v && !(removed > 0 && removed >= v.at)) { byKey.set(winner, v.workout); restored.set(winner, v.workout); }
     }
   }
   const out = {};

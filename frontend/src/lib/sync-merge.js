@@ -1260,7 +1260,9 @@ export function mergeStates(a0, b0, { prefer, adopt = false } = {}) {
   {
     const lineage = mergeReplaceLineage(a.replaceLineage, b.replaceLineage)
     const conflicts = mergeReplaceConflicts(a.replaceConflicts, b.replaceConflicts)
-    const plan = lineagePlan(out.workouts, lineage, conflicts)
+    // The removals the merge recorded go with it: a workout the person deleted is not put
+    // back by the merge out of the conflict record (lib/replacement-lineage.js).
+    const plan = lineagePlan(out.workouts, lineage, conflicts, deleted?.workouts)
     out.workouts = plan.workouts
     if (lineage) out.replaceLineage = lineage; else delete out.replaceLineage
     if (plan.conflicts) out.replaceConflicts = plan.conflicts; else delete out.replaceConflicts

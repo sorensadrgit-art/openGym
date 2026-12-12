@@ -520,6 +520,12 @@ const insertSorted = (list, w) => {
 }
 
 /**
+ * The key a removal of a workout is recorded under (lib/sync-merge.js workoutKey): its id, or
+ * its day and start when it has none.
+ */
+const removalKeyOf = w => (w?.id != null ? String(w.id) : `${w?.d}|${w?.start}`)
+
+/**
  * What a merge does with the lineage it holds.
  *
  * For every original that a replacement claims: the replacements that descend from it are
@@ -528,11 +534,15 @@ const insertSorted = (list, w) => {
  * whatever its own edit stamp says, which is what closes A-2; a stale edit of it is kept as a
  * recoverable version instead of being thrown away.
  *
+ * The removals the merge recorded (`deleted`, the stamps of the workouts taken out) are read
+ * too: a workout the person deleted is not put back by a merge. An explicit choice
+ * (store/useStore.js resolveReplacementConflict) still restores it.
+ *
  * Pure: no clock is read here, and every value it writes is a function of what it was given.
  *
  * Returns the workout list to keep, the conflict records, and the workouts that were dropped.
  */
-export function lineagePlan(workouts, lineage, conflicts) {
+export function lineagePlan(workouts, lineage, conflicts, deleted) {
   const claims = isMap(lineage) ? lineage : {}
   const byKey = new Map()
   for (const w of list(workouts)) {
@@ -573,7 +583,11 @@ export function lineagePlan(workouts, lineage, conflicts) {
     // conflict record still holds it: the person's choice is what the history shows.
     if (!byKey.has(winner)) {
       const v = latestVersionOf(members, recs, winner)
-      if (v) { byKey.set(winner, v.workout); restored.set(winner, v.workout) }
+      // A workout the person deleted is not put back: the removal is newer than the version the
+      // record holds, so the version goes no further than the record. The record keeps it, so
+      // nothing is lost and an explicit choice can still restore it.
+      const removed = v ? Number((isMap(deleted) ? deleted : {})[removalKeyOf(v.workout)]) || 0 : 0
+      if (v && !(removed > 0 && removed >= v.at)) { byKey.set(winner, v.workout); restored.set(winner, v.workout) }
     }
   }
   // The conflict records: the ones already there, plus a record for every family whose
