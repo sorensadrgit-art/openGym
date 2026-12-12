@@ -361,7 +361,9 @@ export function lineagePlan(workouts, lineage, conflicts) {
     add(winner, claimAt(claims, winner))
     for (const k of live) {
       if (k === winner) continue
-      add(k, claimAt(claims, k))
+      // The record's own stamp, not the claim's: a version edited since is a version of its own,
+      // and the one before it stays in the record instead of being overwritten by it.
+      add(k, 0)
     }
     if (byKey.has(target)) add(target, 0)
     const winnerRecord = versions.find(v => v.key === winner)

@@ -357,3 +357,49 @@ describe('the pure helpers', () => {
     expect(merged).toEqual({ B: { replaces: 'A', at: T + 2000 } })
   })
 });
+
+describe('the versions kept, the payload and the programme', () => {
+  it('keeps a version that was edited later beside the one before it', () => {
+    // Two devices replaced the same original: the conflict record holds both versions.
+    const first = mergeStates(
+      device([session('B', { entries: bench(100, 5), _ts: T + 1000 })], claim('B', 'A', T + 1000), { A: T + 1000 }, T + 1000),
+      device([session('C', { entries: bench(80, 3), _ts: T + 2000 })], claim('C', 'A', T + 2000), { A: T + 2000 }, T + 2000))
+    expect(first.replaceConflicts.A.versions.filter(v => v.key === 'B')).toHaveLength(1)
+    // A device that had been away brings its own, later edit of the losing version back.
+    const again = mergeStates(first, device([session('B', { entries: bench(120, 4), _ts: T + 5000 })], {}, {}, T + 5000))
+    const versions = again.replaceConflicts.A.versions.filter(v => v.key === 'B')
+    expect(versions).toHaveLength(2)
+    expect(versions.map(v => v.workout.entries[0].sets[0].w).sort()).toEqual([100, 120])
+  })
+
+  it('keeps the lineage and the conflicts through a restored backup', () => {
+    const live = device([session('B', { entries: bench(100, 5), _ts: T + 1000 })], claim('B', 'A', T + 1000), { A: T + 1000 }, T + 1000)
+    const backup = JSON.parse(JSON.stringify(device([session('C', { entries: bench(80, 3), _ts: T + 2000 })], claim('C', 'A', T + 2000), { A: T + 2000 }, T + 2000)))
+    const merged = mergeStates(backup, live, { prefer: 'a' })
+    expect(Object.keys(merged.replaceLineage).sort()).toEqual(['B', 'C'])
+    expect(ids(merged.workouts)).toEqual(['C'])
+  })
+
+  it('measures the payload of many conflicts and keeps it inside the sync body', () => {
+    const conflicts = {}
+    for (let i = 0; i < 200; i++) {
+      conflicts['t' + i] = { target: 't' + i, at: T, winner: 'B', kept: null, resolvedAt: null, versions: [{ key: 'B', at: T, workout: session('B') }] }
+    }
+    expect(conflictUsage(conflicts).over).toBe(false)
+    const body = JSON.stringify({ _ts: T, workouts: [], replaceConflicts: conflicts })
+    expect(new TextEncoder().encode(body).length).toBeLessThan(5 * 1024 * 1024)
+  })
+
+  it('leaves the kept loads and the programme of the person alone', () => {
+    const a = device([session('B', { entries: bench(100, 5), _ts: T + 1000 })], claim('B', 'A', T + 1000), { A: T + 1000 }, T + 1000)
+    a.exWeights = { '0028': { w: 100, d: '2026-03-03' } }
+    a.programmes = { p: { name: 'Push', weeks: 3 } }
+    const b = device([session('C', { entries: bench(80, 3), _ts: T + 2000 })], claim('C', 'A', T + 2000), { A: T + 2000 }, T + 2000)
+    b.exWeights = { '0028': { w: 80, d: '2026-03-03' } }
+    b.programmes = { p: { name: 'Push', weeks: 3 } }
+    const merged = mergeStates(a, b)
+    expect(ids(merged.workouts)).toEqual(['C'])
+    expect(merged.exWeights['0028'].w).toBe(100)
+    expect(merged.programmes.p.name).toBe('Push')
+  })
+})
