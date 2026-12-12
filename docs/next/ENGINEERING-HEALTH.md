@@ -33,7 +33,7 @@ Facts I confirmed about this host, rather than assumed:
 | 5 | `frontend/`: `node scripts/check-bundle-budget.mjs` | **`first load: 65 files, script 917.1 kB, styles 60.2 kB (gzipped)`** - inside the budget, but see section 8 |
 | 6 | `frontend/`: `node scripts/check-locales.mjs` | `25 locales, 6174 keys each - in sync.` exit 0 |
 | 7 | `frontend/`: `node scripts/check-source-strings.mjs --strict` | `4913 translated strings in src/, all present in the locale packs.` exit 0 |
-| 8 | `scripts/ci/test-audit.mjs frontend/src frontend/scripts api/test mcp/test` | `11599 tests in 1169 files read.` - scanner flags: 9 possible missing assertions, 3 identical-body groups, 11 duplicate names, 35 source-text files (344 tests) |
+| 8 | `scripts/ci/test-audit.mjs frontend/src frontend/scripts api/test mcp/test` | `11599 tests in 1169 files read.` - scanner flags: 9 possible missing assertions, 3 identical-body groups, 11 duplicate names, 35 files flagged for source-text checks (344 tests across those files) |
 | 9 | `scripts/build-api-docs.mjs --check` | `website\api.html in sync: 178 endpoints, 46 schemas, 569.0 KB` exit 0 |
 | 10 | `scripts/build-coach-assets.mjs --check` | in sync: 5,632 exercises, 1,209 plan exercises, 8 prompts. exit 0 |
 | 11 | `scripts/ci/release-check.mjs` | frontend 1.4.5, api 1.4.5 - exit 0 |
@@ -137,9 +137,12 @@ itself warns *"This might cause false positive tests."*
   cases: `progression.test.js` (*"adds the increment after a clean session"* = *"advances when the final set
   makes the target"*), `sheets.backfill-decisions.test.jsx` vs `sheets.backfill-multi.test.jsx`, and two
   `useUI.test.js` rest-timer tests.
-- **medium - 35 test files (344 tests) assert on source text rather than running the code.** The audit lists
-  `api-base.test.js` (22), `coach.test.js` (79), `planner.test.js` (34), `server-media.test.js` (26),
-  `audit.test.js` (27) and 30 more. These break on any reformat and prove nothing about behaviour.
+- **informational - 35 test files were flagged for source-text checks; the 344 tests are the total across
+  those files, not a count of source-text assertions.** The scanner matches at file level and counts
+  all tests it recognizes in each matched file (`scripts/ci/test-audit.mjs:47-78`). Some files mix
+  both kinds of checks: `frontend/src/lib/planner.test.js:11-20` exercises `cleanAnswers`, while
+  `api/test/server-media.test.js:85-105` verifies HTTP responses from a running server. Review the
+  individual tests before treating a source-text check as a behavioural coverage gap.
 - **low - 11 test names are used twice within one file**, so a failure report cannot distinguish the two
   (e.g. `api-base.test.js` *"changes nothing at the site root"*, `onerm.test.js` *"rounds to one decimal"*).
 - **informational - the source-string and test-shape reports are non-blocking; catalogue validation
