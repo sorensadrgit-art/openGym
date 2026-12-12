@@ -79,7 +79,10 @@ function convertedBundle(bundle, destinationUnit) {
     unit: destinationUnit,
     routines: (bundle.routines || []).map(r => ({
       ...r,
-      ex: (r.ex || []).map(e => convertedExercise(e, sourceUnit, destinationUnit))
+      ex: (r.ex || []).map(e => convertedExercise(e, sourceUnit, destinationUnit)),
+      ...(Array.isArray(r.variants) ? { variants: r.variants.map(v =>
+        v && Array.isArray(v.ex) ? { ...v, ex: v.ex.map(e => convertedExercise(e, sourceUnit, destinationUnit)) } : v
+      ) } : {}),
     }))
   }
 }

@@ -107,6 +107,22 @@ describe('an import keeps the routine metadata a plan file carries', () => {
     expect(s.routines[0].variants[0].ex[0]).toMatchObject({ sets: 5, reps: 3, weight: 30 })
   })
 
+  it('converts variant prescriptions if the destination unit changes before merge', () => {
+    const bundle = withVariants()
+    const prescription = { id: '0025', mode: 'reps', sets: 3, reps: 5, weight: 80, tm: 100, inc: 2.5, pyramid: [5, 3, 1], pyramidWeight: [60, 70, 80] }
+    bundle.routines[0].ex = [prescription]
+    bundle.routines[0].variants[0].ex = [{ ...prescription }]
+    for (const input of [bundle, parsePlan(bundle, 'kg')]) {
+      const s = { ...target(), unit: 'lb' }
+      mergePlan(s, input)
+      const r = s.routines[0]
+      expect(r.ex[0].weight).toBeGreaterThan(80)
+      expect(r.variants[0].ex[0]).toMatchObject({
+        weight: r.ex[0].weight, tm: r.ex[0].tm, inc: r.ex[0].inc, pyramidWeight: r.ex[0].pyramidWeight,
+      })
+    }
+  })
+
   it('leaves a routine without variants exactly as it was', () => {
     const bundle = withVariants()
     delete bundle.routines[0].variants
