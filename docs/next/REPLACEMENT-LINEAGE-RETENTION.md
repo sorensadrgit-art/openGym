@@ -52,16 +52,28 @@ server joins it with the stored one and never shrinks it (`api/sync-stamps.js`).
 compared by `frontend/src/lib/sync-stamps-parity.test.js`) is pure: it reads no clock and writes
 nothing that is not a function of the copies it was given.
 
-1. For every original a replacement claims, the replacements that descend from it are found by
-   walking the **map**, with a visited set (a cycle in a document nobody controls must not loop)
-   and a bound of 64 steps.
-2. The live ones are compared and exactly one survives: the later replacement, and the greater
-   key on a tie. The order is total, so the answer does not depend on which copy was merged into
-   which.
-3. The **original is dropped whatever its own edit stamp says**. That is what closes A-2: a stale
+1. The **map** is read as families: the original and everything that descends from it,
+   found by a union over the "replaces" relation, whichever way the link points. A chain
+   A -> B -> C and a pair of rivals A -> B, A -> C are both one family of one original, and a
+   family is settled as a whole. A cycle in a document nobody controls must not loop: the walk
+   that looks for an ancestor is bounded at 64 steps.
+2. Exactly one member of the family survives. The **person's explicit choice decides**: the
+   version they chose is the one that stays, and it is put back into the history when the merge
+   had dropped it and only the conflict record still holds it. The choice holds until a
+   replacement filed after it supersedes the version they chose: that one is a genuinely new
+   replacement and it wins. A rival filed later that the person never saw does not, because it
+   does not supersede the version they chose.
+3. With no choice, the rules pick: the end of the latest branch, and the greater key on a tie.
+   The order is total, so the answer does not depend on which copy was merged into which.
+4. The **original is dropped whatever its own edit stamp says**. That is what closes A-2: a stale
    edit no longer brings the replaced session back.
-4. A stale edit that carries meaningful content of its own is **kept as recoverable data** in the
+5. A stale edit that carries meaningful content of its own is **kept as recoverable data** in the
    conflict record, not discarded.
+
+A version is one workout as it was at one time, and its identity carries a digest of what it
+holds, so two versions of one workout that differ in anything that was trained are two versions
+and not one written twice. A winner edited after its claim is a version of its own, and the one
+before it stays in the record beside it.
 
 The merge does **not** touch the kept loads (`exWeights`). Replacing a session does not lower the
 weight the app progresses to; that is a separate question and out of scope here.
@@ -70,7 +82,10 @@ weight the app progresses to; that is a separate question and out of scope here.
 
 Two versions of one original are compared on what was **trained**: the exercises and their sets
 in order, the loads, reps and measurements, the note, the media, the timing, the session name
-and the body weight logged with it. The identity (the id), the sync stamps (`_ts`, `_f`, `_u`)
+and the body weight logged with it. The media is the photos and videos of the session **and the
+form video of each of its sets**: a version that differs only in one is a different training and
+not a copy of the other one, so the version that holds it is kept whole instead of being
+dropped. The identity (the id), the sync stamps (`_ts`, `_f`, `_u`)
 and the derived values (`vol`, `prs`, `routineIds`) are left out: two claimants of one original
 always differ in the id and the stamp, and a comparison that included the derived values would
 call every replacement a conflict.
@@ -81,6 +96,13 @@ different order are different sessions.
 
 Two replacements of one original that hold the **same** training produce no conflict record:
 nothing is lost by dropping one of them, and a record would only take room.
+
+The media of a version that **only the conflict record holds** is media of the account all the
+same: the client (`frontend/src/lib/media-refs.js`) and the server (`api/media.js`) walk it
+exactly like the media of a session that is in the list, both the photos and videos of the
+session and the form video of its sets. So it is uploaded, kept and swept no earlier than the
+version it belongs to, and it stays usable until the records are cleared. The shared fixture
+`api/test/fixtures/media-refs.json` pins the two walkers to the same answers.
 
 ## 4. The reconciliation surface (Q2, option B)
 
@@ -94,8 +116,10 @@ The choice is **one atomic logical operation** (`resolveReplacementConflict` in
 
 - the kept version goes back into the history if the merge had dropped it,
 - the other versions are taken out of it,
-- the lineage keeps only the kept version of that original, so a device that still holds another
-  one cannot bring it back,
+- the **lineage keeps every claim it has**: a claim says what was filed, and the record says
+  which version won. Deleting a claim here undid nothing, because the merge joins the claim
+  back from the copy that still holds it, and the choice with it. The record of the choice
+  (`kept`, `resolvedAt`) is what the merge reads,
 - the conflict record is marked resolved (`kept`, `resolvedAt`).
 
 Resolving the same conflict the same way again changes nothing. Two devices that resolve the same
@@ -167,7 +191,10 @@ carry their own translation.
 ## 8. What the tests cover
 
 `frontend/src/lib/replacement-lineage.test.js` (the defects, the rules and the properties),
-`frontend/src/views/Replacements.test.jsx` (the surface), and the extended
+`frontend/src/store/useStore.lineage.test.jsx` (the choice the person makes, and what a device
+that still holds another version does with it), `frontend/src/views/Replacements.test.jsx` (the
+surface), `frontend/src/lib/media-refs.test.js` and `api/test/media-gc.test.js` (the media of a
+version that only the record holds), and the extended
 `frontend/src/lib/sync-stamps-parity.test.js` (the client and the server agree). The cases the
 owner asked for: concurrent replacements of the same workout; identical replacement content;
 materially different replacement content; a concurrent edit and a replacement; a replacement of a
@@ -176,6 +203,17 @@ decisions; offline editing and reconnection; stale clients and older application
 repeated sync retries; duplicate and out-of-order events; malformed and cyclic lineage; conflict
 retention overflow; large synchronization payloads; import and export round trips; client and
 server parity; and the history, volume and progression integrity of the kept session.
+
+The cases the review of 2026-12-11 asked for: the **store action** that records the choice, a
+**stale sync** and the merge in the **opposite direction**, with the chosen version the only
+active one, for choosing the original, choosing an older rival, two devices that chose
+differently, and a replacement filed after the choice; the conflict records merging to the
+**same map** whichever copy comes first, with three copies in every order and a repeated merge;
+a version that differs only in a **form video**; a **winner edited after its claim**, with a
+stale rival afterwards and the restoration after that; the **media of a version only the record
+holds**, on the client and on the server, and the sweep that must not take it; and the surface
+showing **two versions with the same number of different photos** and the **gym** a version was
+trained at.
 
 The properties proved: the same pair of copies always merges to the same document (idempotency),
 the answer does not depend on which copy is merged into which (order independence), three copies
