@@ -6135,6 +6135,9 @@ export default {
   "Every month": "Chaque mois",
   "Every year": "Chaque année",
   "All training": "Tout l’entraînement",
+  "All activity": "Toute l'activité",
+  "Workouts and activities": "Entraînements et activités",
+  "Counts workouts and activities together.": "Compte les entraînements et les activités ensemble.",
   "Your own number for a month or a year: workouts, time, distance or volume. It starts again with each new month or year.": "Votre propre chiffre pour un mois ou une année : séances, temps, distance ou volume. Il repart de zéro à chaque nouveau mois ou nouvelle année.",
   // Programme weeks by sessions done, and repeat a week (R7).
   "Count weeks by": "Compter les semaines par",
@@ -6183,6 +6186,8 @@ export default {
   "Other gear": "Autre équipement",
   "Distance already on it": "Distance déjà parcourue",
   "Expected life (optional)": "Durée de vie prévue (facultatif)",
+  "Time already on it": "Temps déjà utilisé",
+  "Expected life in hours (optional)": "Durée de vie prévue en heures (facultatif)",
   "In use since": "Utilisé depuis le",
   "Default for new activities": "Par défaut pour les nouvelles activités",
   "New activities of this sport get it, from the day it is in use.": "Les nouvelles activités de ce sport le reçoivent, à partir du jour où il est utilisé.",
@@ -6252,4 +6257,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "N’importe quelle séance planifiée",
+  "Each Scheduled Routine": "Chaque routine planifiée",
+  "{0} ×{1} remaining": "Il reste {0} ×{1}",
+  "All scheduled routines completed": "Toutes les routines planifiées sont terminées",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Séances par semaine : {0}. Une semaine se termine quand chaque routine planifiée a été faite autant de fois que le planning le demande, donc celle que vous manquez vous attend. Une pause la suspend.",
 }

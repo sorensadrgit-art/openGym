@@ -821,7 +821,7 @@ export const searchExercises = {
 /** list_gear: shoes and kit with how far and how long each has gone (R13). */
 export const listGear = {
   name: 'list_gear',
-  description: 'List the user\'s shoes and kit (running shoes, a bike, other gear) with how far and how long each has gone: the distance it already had when added (`starting_km`) plus every activity and workout linked to it, in km whatever the profile shows (`profile_distance_unit` says km or mi), the time of those sessions in minutes, and the expected life the user set themselves (`expected_life_km`, null when none). There is no verdict about wear: report the two numbers and leave the judgement to the user. `default_for` is the sport whose new activities get this gear; retired gear keeps its totals and is listed unless include_retired is false. In-use gear comes first, newest first.',
+  description: 'List the user\'s shoes and kit (running shoes, a bike, other gear) with how far and how long each has gone: the distance it already had when added (`starting_km`) plus every activity and workout linked to it, in km whatever the profile shows (`profile_distance_unit` says km or mi), the time of those sessions in minutes (`time_min`, which counts the time it already had when added, `starting_min`), and the expected life the user set themselves (`expected_life_km` in km and `expected_life_min` in minutes, null when none). There is no verdict about wear: report the numbers and leave the judgement to the user. `default_for` is the sport whose new activities get this gear; retired gear keeps its totals and is listed unless include_retired is false. In-use gear comes first, newest first.',
   schema: {
     include_retired: z.boolean().optional().describe('List retired gear too (default true).')
   },
@@ -834,8 +834,9 @@ export const listGear = {
       profile_distance_unit: distUnitOf(S),
       gear: rows.map(g => ({
         id: g.id, name: g.name, kind: g.kind,
-        distance_km: g.km, time_min: g.min, sessions: g.n, starting_km: g.startKm || 0,
-        expected_life_km: g.lifeKm || null, in_use_since: g.from || null, default_for: g.sport || null, retired: !!g.retired
+        distance_km: g.km, time_min: g.min, sessions: g.n, starting_km: g.startKm || 0, starting_min: g.startMin || 0,
+        expected_life_km: g.lifeKm || null, expected_life_min: g.lifeMin || null,
+        in_use_since: g.from || null, default_for: g.sport || null, retired: !!g.retired
       }))
     }
   }

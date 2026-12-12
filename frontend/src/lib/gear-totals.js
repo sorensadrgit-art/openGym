@@ -45,7 +45,7 @@ export function gearTotals(S) {
 
 /**
  * The gear list with its sums, in lib/gear.js gearOf's order: each `{ id, …gear, km, min, n }`,
- * `km` including the distance it came with.
+ * `km` including the distance it came with, `min` the time it came with.
  */
 export function gearSummary(S) {
   const list = gearOf(S)
@@ -53,6 +53,6 @@ export function gearSummary(S) {
   const T = gearTotals(S)
   return list.map(g => {
     const t = T[g.id] || { km: 0, min: 0, n: 0 }
-    return { ...g, km: round3((g.startKm || 0) + t.km), min: t.min, n: t.n }
+    return { ...g, km: round3((g.startKm || 0) + t.km), min: t.min + (g.startMin || 0), n: t.n }
   })
 }

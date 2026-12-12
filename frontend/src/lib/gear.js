@@ -3,8 +3,8 @@
 // gear lists, reimplemented from their descriptions; no code copied. Gear sync from Strava or
 // Garmin is out of scope.
 //
-//   S.gear = { '<id>': { name, kind: 'shoes' | 'bike' | 'other', startKm?, lifeKm?, from?, sport?,
-//                        retired?, _ts }, … }
+//   S.gear = { '<id>': { name, kind: 'shoes' | 'bike' | 'other', startKm?, lifeKm?, startMin?,
+//                        lifeMin?, from?, sport?, retired?, _ts }, … }
 //
 // A stamped map like S.periodGoals (lib/sync-merge.js STAMPED_MAPS, api/sync-stamps.js the same):
 // gear added on two devices both stays, and a removal, written as a stamped empty entry `{ _ts }`,
@@ -18,6 +18,10 @@
 //  - Distances are stored in km (startKm, the distance already on it when it was added; lifeKm,
 //    the expected life), so a kg/lb or km/mi switch converts nothing. Screens show the profile's
 //    distance unit. The expected life is the person's own number: no default, no verdict.
+//  - A lifespan in hours rides beside the km one (startMin, lifeMin, in minutes), for the gear
+//    whose wear is counted in hours rather than in distance. The minutes are what is stored, like
+//    the sums in lib/gear-totals.js; the screens show hours. Both are optional, and an app from
+//    before reads neither: it drops the fields it does not know, as it always did.
 //  - A default per sport (`sport`): new activities of that sport get the gear, from the day it is
 //    in use (`from`), so an import of last year's runs does not land on this year's shoes. One
 //    default per sport: setting one takes it from the gear that had it. Retired gear is never a
@@ -31,6 +35,7 @@ export const GEAR_LABEL = { shoes: 'Shoes', bike: 'Bike', other: 'Other gear' }
 export const GEAR_ICON = { shoes: 'figureRun', bike: 'bike', other: 'kettlebell' }
 export const GEAR_NAME_MAX = 40
 export const GEAR_KM_MAX = 100000 // exclusive
+export const GEAR_MIN_MAX = 10000000 // exclusive, minutes
 export const GEAR_MAX = 40
 
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -44,16 +49,23 @@ const kmOf = v => {
   const n = Number(v)
   return n > 0 && n < GEAR_KM_MAX ? Math.round(n * 1000) / 1000 : 0
 }
+// Minutes, whole ones: the hours life is stored as minutes, as the sums in lib/gear-totals.js
+// count them.
+const minOf = v => {
+  const n = Number(v)
+  return Number.isFinite(n) && n > 0 && n < GEAR_MIN_MAX ? Math.round(n) : 0
+}
 
 /** A link to gear: a plain id (letters, digits, `.`, `_`, `-`), or null. */
 export const gearIdOf = v => (typeof v === 'string' && /^[\w.-]{1,40}$/.test(v) && !(v in Object.prototype) ? v : null)
 
-/** One stored entry read back, `{ name, kind, startKm?, lifeKm?, from?, sport?, retired? }`, or null. */
+/** One stored entry read back, `{ name, kind, startKm?, lifeKm?, startMin?, lifeMin?, from?, sport?, retired? }`, or null. */
 export function readGear(e) {
   if (!isMap(e)) return null
   const name = typeof e.name === 'string' ? e.name.trim().slice(0, GEAR_NAME_MAX).trim() : ''
   if (!name) return null
   const startKm = kmOf(e.startKm), lifeKm = kmOf(e.lifeKm)
+  const startMin = minOf(e.startMin), lifeMin = minOf(e.lifeMin)
   // A sport is one of lib/activities.js SPORTS; checked by shape here (no import, see above), so an
   // unknown one simply never matches a session.
   const sport = typeof e.sport === 'string' && /^[a-z]{2,16}$/.test(e.sport) ? e.sport : null
@@ -61,6 +73,8 @@ export function readGear(e) {
     name, kind: GEAR_KINDS.includes(e.kind) ? e.kind : 'other',
     ...(startKm ? { startKm } : {}),
     ...(lifeKm ? { lifeKm } : {}),
+    ...(startMin ? { startMin } : {}),
+    ...(lifeMin ? { lifeMin } : {}),
     ...(realDay(e.from) ? { from: e.from } : {}),
     ...(sport ? { sport } : {}),
     ...(e.retired === true ? { retired: true } : {}),
