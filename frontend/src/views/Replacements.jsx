@@ -125,10 +125,18 @@ function fieldValue(field, w, ctx) {
   if (field === 'name') return c.name || ''
   if (field === 'gym') return gymNameOf(w, ctx?.profiles)
   if (field === 'exercises') {
+    // The note of the exercise and the note of each set are part of what was trained, and the
+    // comparison counts them: two versions that differ only in a note have to read differently
+    // here too, or the person cannot tell which one is theirs.
     return c.entries.map(e => {
       const name = exerciseLabel(e, ctx?.customEx)
-      const sets = e.sets.map(s => setLabel(e.id, s, null)).filter(Boolean)
-      return sets.length ? name + ': ' + sets.join(', ') : name
+      const head = e.note ? name + ' (' + String(e.note) + ')' : name
+      const sets = e.sets.map(s => {
+        const label = setLabel(e.id, s, null)
+        if (!label) return ''
+        return s.note ? label + ' (' + String(s.note) + ')' : label
+      }).filter(Boolean)
+      return sets.length ? head + ': ' + sets.join(', ') : head
     }).join(' · ')
   }
   if (field === 'note') return c.note || ''

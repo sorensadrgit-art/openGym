@@ -156,6 +156,25 @@ describe('the differences it shows', () => {
     expect(values[0]).not.toEqual(values[1])
   })
 
+  it('shows the note of an exercise and the note of a set', () => {
+    // The comparison counts both notes, so the surface has to show them: two versions that
+    // differ only in a note otherwise read alike and the person cannot tell them apart.
+    mocks.S = record([
+      { key: 'C', at: T + 2000, workout: session('C', {
+        entries: [{ id: '0028', note: 'felt heavy', sets: [{ w: 100, r: 5, done: true, note: 'last set shaky' }] }],
+      }) },
+      { key: 'B', at: T + 1000, workout: session('B', {
+        entries: [{ id: '0028', note: 'felt light', sets: [{ w: 100, r: 5, done: true, note: 'last set steady' }] }],
+      }) },
+    ])
+    const h = render()
+    expect(h.textContent).toContain('felt heavy')
+    expect(h.textContent).toContain('felt light')
+    expect(h.textContent).toContain('last set shaky')
+    expect(h.textContent).toContain('last set steady')
+    expect(h.querySelectorAll('.repl-row.differs').length).toBeGreaterThan(0)
+  })
+
   it('shows the gym a version was trained at', () => {
     mocks.S = {
       ...record([
