@@ -34,6 +34,7 @@ Nothing in this ledger is marked complete because its code was written.
 | B12 all-activity goal scope | P4 | mimo/b12-all-activity-goal | #255 | `1a79eff3` | implemented, tested | frontend 987 files / 11,337 tests, 0 failed |
 | B10 each scheduled routine | P1 | mimo/b10-each-scheduled-routine | #256 | `096384af` | implemented, tested | frontend 986 files / 11,335 tests, 0 failed; api 1,582 tests with the 16 known environment failures |
 | Cross-tab replacement lineage (documentation) | P1 | mimo/cross-tab-replacement-lineage | #257 | `a26019a7` | documentation only | no code change; validation of the decision packet |
+| B14b unused animation-pack code | P6 | mimo/b14b-animation-pack-cleanup | #265 | `e946c5779` | implemented, tested | frontend 986 files / 11,336 tests, 0 failed; check-locales 25 packs in sync; check-source-strings --strict clean; npm run build green; the kept release script writes the same manifests as before |
 
 ### Dependencies
 
