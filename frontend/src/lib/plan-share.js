@@ -79,7 +79,10 @@ function convertedBundle(bundle, destinationUnit) {
     unit: destinationUnit,
     routines: (bundle.routines || []).map(r => ({
       ...r,
-      ex: (r.ex || []).map(e => convertedExercise(e, sourceUnit, destinationUnit))
+      ex: (r.ex || []).map(e => convertedExercise(e, sourceUnit, destinationUnit)),
+      ...(Array.isArray(r.variants) ? { variants: r.variants.map(v =>
+        v && Array.isArray(v.ex) ? { ...v, ex: v.ex.map(e => convertedExercise(e, sourceUnit, destinationUnit)) } : v
+      ) } : {}),
     }))
   }
 }
@@ -300,12 +303,19 @@ export function buildPlanBundle(S, name) {
     id: r.id, name: r.name, emoji: r.emoji,
     ...(r.prog ? { prog: r.prog } : {}),
     ...(r.excludeFromProgression === true ? { excludeFromProgression: true } : {}),
-    ex: (r.ex || []).map(e => cleanEx(e, ownIds))
+    ex: (r.ex || []).map(e => cleanEx(e, ownIds)),
+    // The routine's other variants ride in the file too, so a round trip keeps them (B09).
+    ...(Array.isArray(r.variants) && r.variants.length
+      ? { variants: r.variants.map(v => ({ id: v.id, name: v.name, ex: (v.ex || []).map(e => cleanEx(e, ownIds)) })) }
+      : {})
   }))
-  const usedIds = new Set(routines.flatMap(r => r.ex.map(e => e.id)))
+  // An own exercise a variant uses is as much a part of the plan as one the routine itself uses:
+  // left out of the file, the variant's slot would not resolve on the way back in.
+  const everyEx = routines.flatMap(r => [...r.ex, ...(r.variants || []).flatMap(v => v.ex)])
+  const usedIds = new Set(everyEx.map(e => e.id))
   // Your own exercises the plan uses, as a slot or as a backup (N20): their definition, never
   // their photo or video, which stay on your device and server (cleanCustom).
-  const carried = new Set([...usedIds, ...routines.flatMap(r => r.ex.flatMap(e => e.subs || []))])
+  const carried = new Set([...usedIds, ...everyEx.flatMap(e => e.subs || [])])
   const customEx = (S.customEx || [])
     .filter(c => c && carried.has(c.id))
     .map(cleanCustom)
@@ -356,9 +366,10 @@ export function parsePlan(raw, destinationUnit = 'kg') {
   const customEx = (Array.isArray(data.customEx) ? data.customEx : []).filter(c => c && c.id)
   const known = new Set(customEx.map(c => c.id))
   let dropped = 0
-  const routines = data.routines.filter(r => r && Array.isArray(r.ex)).map(r => ({
-    ...r,
-    ex: r.ex.filter(e => {
+  let droppedVariants = 0
+  // One cleaning pass for any exercise list — the routine's own and each variant's — so a variant
+  // arrives exactly as the routine does (B09).
+  const cleanList = list => (Array.isArray(list) ? list : []).filter(e => {
       const ok = !!e && (known.has(e.id) || !!EXIDX[e.id])
       if (!ok) dropped++
       return ok
@@ -392,9 +403,25 @@ export function parsePlan(raw, destinationUnit = 'kg') {
       if (!known.has(passthrough.id)) passthrough.id = canonicalExId(passthrough.id)
       return convertedExercise({ ...passthrough, ...(pyramid.length ? { pyramid } : {}), ...(pyramidRest.length ? { pyramidRest } : {}), ...(pyramidWeight.length ? { pyramidWeight } : {}), ...(warm ? { warmupSets: warm } : {}), ...warmChoice, ...(intens ? { intensifier: intens } : {}), ...(rest ? { restSec: rest } : restOff ? { restOff: true } : {}), ...(warmOff ? { warmupRestOff: true } : warmRest ? { warmupRestSec: warmRest } : {}), ...(sideOff ? { sideRestOff: true } : sideRest ? { sideRestSec: sideRest } : {}), ...(subs.length ? { subs } : {}), ...(sgName ? { sgName } : {}), ...(sgRest ? { sgRest } : {}), ...(sgCircuit ? { sgCircuit } : {}), ...(incline > 0 ? { incline } : {}), ...(level > 0 ? { level } : {}), ...(normalizeTempo(_tempo) ? { tempo: normalizeTempo(_tempo) } : {}), ...(blockOf(e) ? { block: blockOf(e) } : {}) }, sourceUnit || destination, destination)
     })
-  }))
+  // Every routine with its own exercises and, when the file carries them, its variants — each
+  // variant's exercises cleaned by the same pass, so a variant arrives as the routine does (B09).
+  // The file's own `variants` never rides through the spread: a malformed value (an object, a
+  // string, a number) would survive it and break every reader that walks a routine's variants,
+  // taking a perfectly good base routine down with it. A present value that is not a list is
+  // reported as one variant that could not be carried; null or absent means the routine has none.
+  const routines = data.routines.filter(r => r && Array.isArray(r.ex)).map(r => {
+    const { variants, ...rest } = r
+    if (variants != null && !Array.isArray(variants)) droppedVariants++
+    return {
+      ...rest,
+      ex: cleanList(r.ex),
+      ...(Array.isArray(variants)
+        ? { variants: variants.filter(v => { const ok = !!v && typeof v === 'object' && Array.isArray(v.ex); if (!ok) droppedVariants++; return ok }).map(v => ({ ...v, ex: cleanList(v.ex) })) }
+        : {}),
+    }
+  })
   // Exercise units (#657): only kg or lb, and only for exercises the plan still holds.
-  const inPlan = new Set(routines.flatMap(r => r.ex.map(e => e.id)))
+  const inPlan = new Set(routines.flatMap(r => [...r.ex, ...(r.variants || []).flatMap(v => v.ex)].map(e => e.id)))
   const exUnit = Object.fromEntries(Object.entries(data.exUnit && typeof data.exUnit === 'object' && !Array.isArray(data.exUnit) ? data.exUnit : {})
     .map(([id, u]) => [known.has(id) ? id : canonicalExId(id), u])
     .filter(([id, u]) => (u === 'kg' || u === 'lb') && inPlan.has(id)))
@@ -405,6 +432,7 @@ export function parsePlan(raw, destinationUnit = 'kg') {
     exUnit,
     customEx,
     dropped,
+    droppedVariants,
     routineCount: routines.length,
     exerciseCount: routines.reduce((n, r) => n + r.ex.length, 0),
     scheduledDays: WEEK_DAYS.filter(d => data.week?.[d]?.length).length,
@@ -491,18 +519,33 @@ export function mergePlan(s, bundle, { schedule, additive = false } = {}) {
     s.customEx.push({ ...clean, ...(n !== clean.n ? { n } : {}), id: nid, ...(clean.secondaries ? { sm: clean.secondaries } : {}), custom: true })
   })
   const ridMap = {}
+  // What this importer stores on a routine. Anything else a file carries is not written — an
+  // unknown field could be one this app stamps itself (_ts, _f), and storing it would corrupt
+  // the merge — but it is reported rather than dropped in silence (B09).
+  const KEPT = new Set(['id', 'name', 'emoji', 'prog', 'excludeFromProgression', 'ex', 'variants'])
+  const droppedFields = new Set()
+  let droppedVariants = 0
   source.routines.forEach(r => {
+    for (const k of Object.keys(r || {})) if (!KEPT.has(k)) droppedFields.add(k)
+    // Variants ride through as the routine's own do: each variant's exercises are remapped to this
+    // profile's ids exactly like the routine's. A malformed one is counted, never silently lost.
+    const keptVariants = (Array.isArray(r.variants) ? r.variants : [])
+      .filter(v => v && typeof v === 'object' && typeof v.id === 'string' && !!v.id && v.id !== 'base' && Array.isArray(v.ex))
+    droppedVariants += (Array.isArray(r.variants) ? r.variants.length : 0) - keptVariants.length
     const routine = {
       name: r.name || t('Shared routine'),
       emoji: r.emoji,
       ...(r.prog ? { prog: r.prog } : {}),
       ...(r.excludeFromProgression === true ? { excludeFromProgression: true } : {}),
-      ex: (r.ex || []).map(e => remapSlot(e, exIdMap))
+      ex: (r.ex || []).map(e => remapSlot(e, exIdMap)),
+      ...(keptVariants.length ? { variants: keptVariants.map(v => ({ ...v, ex: v.ex.map(e => remapSlot(e, exIdMap)) })) } : {})
     }
     // Ask proposals use fresh source IDs on each visit. Compare the actual prescription
     // in this profile's units and exercise IDs, independent of sync stamps or object key order.
     const mine = new Set(s.customEx.filter(Boolean).map(x => x.id))
-    const same = additive && s.routines.find(existing => existing?.name === routine.name && Array.isArray(existing.ex) &&
+    // A routine that carries variants is never taken for one that does not: reusing it would
+    // drop them in silence.
+    const same = additive && !routine.variants && s.routines.find(existing => existing?.name === routine.name && Array.isArray(existing.ex) &&
       existing.prog === routine.prog && !!existing.excludeFromProgression === !!routine.excludeFromProgression &&
       JSON.stringify(existing.ex.map(e => cleanEx(e, mine))) === JSON.stringify(routine.ex.map(e => cleanEx(e, mine))))
     ridMap[r.id] = same ? same.id : uid()
@@ -537,8 +580,9 @@ export function mergePlan(s, bundle, { schedule, additive = false } = {}) {
     s.programmes = { ...(s.programmes && typeof s.programmes === 'object' ? s.programmes : {}), [got.id]: got }
     programmes++
   }
-  // Return destination IDs in proposal order, including any routine an additive import reused.
-  return { routines: source.routines.length, ids: source.routines.map(r => ridMap[r.id]), programmes }
+  // Return destination IDs in proposal order, including any routine an additive import reused,
+  // and what the file carried that this app does not store, so no import is silent about it.
+  return { routines: source.routines.length, ids: source.routines.map(r => ridMap[r.id]), programmes, droppedFields: [...droppedFields], droppedVariants }
 }
 
 /* ------------------------------- printable PDF ------------------------------- */
