@@ -33,7 +33,7 @@ Facts I confirmed about this host, rather than assumed:
 | 5 | `frontend/`: `node scripts/check-bundle-budget.mjs` | **`first load: 65 files, script 917.1 kB, styles 60.2 kB (gzipped)`** - inside the budget, but see section 8 |
 | 6 | `frontend/`: `node scripts/check-locales.mjs` | `25 locales, 6174 keys each - in sync.` exit 0 |
 | 7 | `frontend/`: `node scripts/check-source-strings.mjs --strict` | `4913 translated strings in src/, all present in the locale packs.` exit 0 |
-| 8 | `scripts/ci/test-audit.mjs frontend/src frontend/scripts api/test mcp/test` | `11599 tests in 1169 files read.` - 9 no-assertion, 3 identical-body groups, 11 duplicate names, 35 source-text files (344 tests) |
+| 8 | `scripts/ci/test-audit.mjs frontend/src frontend/scripts api/test mcp/test` | `11599 tests in 1169 files read.` - scanner flags: 9 possible missing assertions, 3 identical-body groups, 11 duplicate names, 35 source-text files (344 tests) |
 | 9 | `scripts/build-api-docs.mjs --check` | `website\api.html in sync: 178 endpoints, 46 schemas, 569.0 KB` exit 0 |
 | 10 | `scripts/build-coach-assets.mjs --check` | in sync: 5,632 exercises, 1,209 plan exercises, 8 prompts. exit 0 |
 | 11 | `scripts/ci/release-check.mjs` | frontend 1.4.5, api 1.4.5 - exit 0 |
@@ -128,10 +128,11 @@ itself warns *"This might cause false positive tests."*
 
 ### Findings
 
-- **medium - 9 tests have no assertion in their body.** From the audit (`scripts/ci/test-audit.mjs`):
-  4 in `frontend/src/lib/programme-week-parity.test.js`, 1 each in `streak-parity.test.js`,
-  `workout-card.test.js`, `views/Stats.bodyweight.test.jsx`, `api/test/oidc-jwt.test.js` and
-  `api/test/provider-contract.test.js`. A test that asserts nothing cannot fail.
+- **informational - the audit flagged 9 candidates for missing assertions, not 9 confirmed gaps.**
+  The flagged programme parity cases call `agree()`, which asserts the app and Coach results match
+  (`frontend/src/lib/programme-week-parity.test.js:31-33`). The randomized streak parity case throws
+  on a mismatch (`frontend/src/lib/streak-parity.test.js:41-59`). The other scanner flags need manual
+  review before they can support a coverage claim.
 - **medium - 3 groups of tests have an identical body**, i.e. duplicated coverage rather than distinct
   cases: `progression.test.js` (*"adds the increment after a clean session"* = *"advances when the final set
   makes the target"*), `sheets.backfill-decisions.test.jsx` vs `sheets.backfill-multi.test.jsx`, and two
@@ -141,18 +142,18 @@ itself warns *"This might cause false positive tests."*
   `audit.test.js` (27) and 30 more. These break on any reformat and prove nothing about behaviour.
 - **low - 11 test names are used twice within one file**, so a failure report cannot distinguish the two
   (e.g. `api-base.test.js` *"changes nothing at the site root"*, `onerm.test.js` *"rounds to one decimal"*).
-- **medium - all three quality audits are report-only and cannot fail a build.**
-  `.github/workflows/test.yml:220` (*"Untranslated strings in src (report only)"*),
-  `:234` (*"Tests without an assertion, duplicated tests, tests that read source text: report only."*), and
-  the `catalogue` job at `:444` is path-filtered, so a change outside `catalogue/**` or
-  `scripts/catalogue/**` never runs it. The backlog above is visible but not blocking.
+- **informational - the source-string and test-shape reports are non-blocking; catalogue validation
+  is a path-filtered gate.** The `catalogue` job runs `scripts/catalogue/validate.mjs`; a failure
+  fails the required `tests-ok` check (`.github/workflows/test.yml:444-457,702-716`). Its filter covers
+  `catalogue/**` and `scripts/catalogue/**` as well as build and configuration paths including
+  `frontend/package.json`, `frontend/vercel.json`, and `cloudflare/build.sh` (`:136-156`).
 - **informational - there is no flakiness signal.** `frontend/playwright.config.mjs` sets `retries: 0`, and
   the API and MCP suites have no retry or quarantine mechanism. Nothing in the repository tracks a flaky-test
   list, so flake can only ever surface as a red CI run.
 
-**Suggested next step.** Fix the two *consequences* of the Windows gaps rather than the gaps: make
-`mcp/test/state.test.js` skip on a platform without POSIX mode bits (it already skips for root), and make
-the three audit categories fail-able behind an env flag so the backlog stops growing.
+**Suggested next step.** Make `mcp/test/state.test.js` skip where POSIX mode bits cannot enforce the
+permissions being tested (it already skips for root). Validate test-shape flags before using them
+for any new gate; catalogue validation already blocks when it runs and fails.
 
 ---
 
@@ -274,25 +275,21 @@ contains the sync tests (all passing).
   order* - the exact defect found when two phones lifted their clocks from the same stamp, which
   `sync-stamps-parity.test.js` pins with a dedicated test. `resetAt` only ever moves forward, and a reset
   carries `resetIds` so a copy that never saw the reset loses exactly the wiped entries.
-- **medium - the server's half is a hand copy, kept in step only by a partial parity test.**
-  `api/sync-stamps.js:1-3` says so plainly: *"Hand-copied (not imported) from frontend/src/lib/sync-merge.js,
-  like queue.js ... checked against the frontend's copy by frontend/src/lib/sync-stamps-parity.test.js."*
-  That parity test compares `mergeDeletions`, `mergeEdits`, `highestStamp`, `stampEntry` and
-  `stampOptionalCollections` - but the two files also export `mergeOptionalEntries`,
-  `mergeOptionalCollections`, `mergeChallenges`, `mergeCoach`, `mergeStampedMap`, `mergeResetIds`
-  and `mergeStates`, and those are **not** compared by the parity test. `mergeChallenges` and `mergeCoach`
-  are duplicated in both files and have no cross-implementation test.
-- **medium - the same gap, worse, for the reminder rules.** See section 6; `lib/queue.js` and `api/queue.js`
-  are the copy with no parity test at all.
+- **informational - the hand-copied sync helpers already have cross-implementation tests.**
+  In addition to the stamp helpers, `frontend/src/lib/sync-stamps-parity.test.js:229-240` compares
+  `mergeOptionalEntries` and `mergeOptionalCollections`. `frontend/src/lib/sync-merge.coach.test.js:155-170`
+  compares `mergeCoach`, and `frontend/src/lib/challenges.test.js:284-298` compares `mergeChallenges`.
+  These are helper-level checks, not a claim of full end-to-end sync parity.
+- **medium - the reminder-rule copies have no cross-implementation parity test.** See section 6 for
+  the comparison of `lib/queue.js` and `api/queue.js`.
 - **informational - the known sync defects are fixed and pinned, not open.**
   `docs/next/FINALIZATION-LEDGER.md` section 2 records three reproduced defects (a cancelled same-day
   question keeping its answer; keeping its day anchor; a corrected day lost after a sets edit), each
   *"fixed with a test that failed first"*. The repository carries no `TODO`/`FIXME`/`XXX`/`KNOWN` defect
   marker in `api/` or `frontend/src/lib/` at all - I searched for all of them and found none.
 
-**Suggested next step.** Extend `sync-stamps-parity.test.js` to the four duplicated merge functions it
-does not compare (`mergeChallenges`, `mergeCoach`, `mergeOptionalEntries`, `mergeOptionalCollections`).
-The seeded-random harness already in that file makes this cheap.
+**Suggested next step.** Use the existing helper parity checks for future changes in those areas.
+The separate reminder-rule parity gap is discussed in section 6.
 
 ---
 
@@ -630,8 +627,8 @@ Ranked by correctness and maintenance risk. "Verified" means I measured it on th
 | 1 | **high** | **The first-load bundle budget is 96.5% consumed and CSS has 1.8 kB of headroom.** The next ordinary UI change forces a budget negotiation. | `node scripts/check-bundle-budget.mjs` -> *"first load: 65 files, script 917.1 kB, styles 60.2 kB (gzipped)"*; `frontend/bundle-budget.json` -> 950000 / 62000 | Raise the numbers in one PR with the reason recorded (the budget file requires it), or find the 1.8 kB |
 | 2 | **high** | **The queue rules are implemented twice with no parity test**, and the project says so in writing. The app and the reminder server can disagree about which session is next, with nothing failing. | `CLAUDE.md:142-143` *"mirrored test cases only, nothing compares the code"*; `docs/ARCHITECTURE.md:105`; `frontend/src/lib/queue.js` (8 exports) vs `api/queue.js` (3 exports) | Add a parity test in the seeded-random shape of `sync-stamps-parity.test.js` |
 | 3 | **high** | **The E2E gate has already been cancelled twice by the browser install.** 16m44s and 19m48s against a 20-minute job timeout, on a 34-44 s baseline. | `docs/acceptance/FEATURE-INVENTORY-2026-12-11.md` section 9; `.github/workflows/test.yml:297`, `:328` | Move `npx playwright install` into its own job with its own timeout |
-| 4 | **medium** | **Four duplicated sync-merge functions are not covered by the parity test** (`mergeChallenges`, `mergeCoach`, `mergeOptionalEntries`, `mergeOptionalCollections`), on top of #2. | `api/sync-stamps.js:1-3`; `frontend/src/lib/sync-stamps-parity.test.js` compares only `mergeDeletions`, `mergeEdits`, `highestStamp`, `stampEntry`, `stampOptionalCollections` | Extend the existing seeded-random harness |
-| 5 | **medium** | **Three quality audits cannot fail a build**, so a known test-quality backlog grows silently: 9 tests with no assertion, 3 identical-body groups, 11 duplicate names, 35 files asserting on source text. | `.github/workflows/test.yml:220`, `:234`; `scripts/ci/test-audit.mjs` output | Put the audit behind an env flag that CI can turn into a gate |
+| 4 | **informational** | **The four audited sync-merge helpers already have cross-implementation coverage.** | `sync-stamps-parity.test.js:229-240`, `sync-merge.coach.test.js:155-170`, `challenges.test.js:284-298` | No new parity test needed for these four claims |
+| 5 | **informational** | **Source-string and test-shape checks report findings; catalogue validation already blocks on failure when selected.** Scanner flags are not a verified backlog. | `.github/workflows/test.yml:220,234,444-457,702-716`; `scripts/ci/test-audit.mjs` output | Verify scanner candidates before proposing a new test-quality gate |
 | 6 | **medium** | **The acceptance documentation states three endpoint counts, none of them correct** (175/162/182 vs the measured 171/158/178), while `docs/CAPABILITIES.md` states the right ones. | `docs/acceptance/API_COVERAGE.md:3` vs `docs/CAPABILITIES.md:352`, `:677`; `build-api-docs.mjs --check` -> 178 endpoints | Fix the sentence; add a count assertion to `api/test/endpoint-inventory.test.js` |
 | 7 | **medium** | **Localization is four tiers deep and the tiers are not visible to users or developers**: 25 UI / 22 exercise-name / 17 instruction / 5 description packs. id, lt and vi have a translated UI but no exercise names. | Measured pack counts; `frontend/src/lib/catalogue-langs.js` | Publish the matrix in the repo; decide the id/lt/vi policy explicitly |
 | 8 | **medium** | **`docs/next/a11y.md` documents a suppression that no longer exists**, and axe covers 5 of 36 views. | `frontend/e2e/a11y.e2e.mjs:11-13` (`UPSTREAM_BASELINE = {}`) vs `docs/next/a11y.md:19` | Correct the doc; extend `SCREENS` in the axe spec |
