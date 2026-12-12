@@ -17,15 +17,14 @@ storage bucket, scheduled job, environment variable, deployment or user data was
 
 ## 2. Cloudflare
 
-Account `Sorensadr@gmail.com's Account` (`2a8e1f13e51e53231b56cfdca5207cb4`), authenticated as
-`sorensadr@gmail.com`.
+The connected Cloudflare account was inspected; account identifiers and login identity are omitted from this public audit.
 
 ### Workers
 
 | Worker | Deployment | Entry points | Bindings |
 |---|---|---|---|
 | `ironvane-preview` | version `20f08d6f`, deployment created 2026-12-11T14:42:18Z, 100% of traffic | custom domain `ironvane.sorensadr.com` (on), `ironvane-preview.sorensadr.workers.dev` (on), version preview URL | `ASSETS` only |
-| `soren-ide-password-gate` | not inspected | not inspected | not inspected |
+| Other unrelated Workers | not inspected | not inspected | not inspected |
 
 `ironvane-preview` has logs enabled, traces off, no schedules, no queues, no D1, no KV, no durable
 objects and no service bindings. Its only binding is static assets, so any API call it serves is
@@ -36,8 +35,7 @@ proxied from inside the Worker rather than bound to a Cloudflare resource.
 | Project | Created | Deployments | Custom domains |
 |---|---|---|---|
 | `ironvane-preview` | 2026-12-09T18:02:36Z | **none** (`latest_deployment` and `canonical_deployment` are null, and the deployment list is empty) | none |
-| `kinelab-anatomy-preview` | not inspected | not inspected | not inspected |
-| `kinelab-motion-preview` | not inspected | not inspected | not inspected |
+| Unrelated Pages projects | not inspected | not inspected | not inspected |
 
 ### Storage and data
 
@@ -55,11 +53,9 @@ Zone `sorensadr.com` (4 records):
 | Name | Type | Target | Proxied |
 |---|---|---|---|
 | `ironvane.sorensadr.com` | AAAA | `100::` (Worker custom-domain record, read-only, created 2026-12-11T14:42:44Z) | yes |
-| `sorensadr.com`, `www.sorensadr.com`, `hermes.sorensadr.com` | CNAME | `4ab118e3-...cfargotunnel.com` | yes |
+| Other unrelated records | — | omitted | — |
 
-Zone `sorensadr.cloud` (17 records): personal infrastructure only (Cloudflare Tunnels, Access
-protected dashboards, mail records for `mail.sorensadr.cloud`). **No IronVane record is in this
-zone.**
+The other inspected zone contained no IronVane records; unrelated personal infrastructure is omitted.
 
 No record in either zone points at Railway, Render, Vercel or Supabase.
 
@@ -108,7 +104,9 @@ These are the intended services, read from the repository. None of them could be
 | Render `ironvane-mcp` | the remote MCP server, port 3100, health `/mcp/health` | `render.yaml` |
 | Vercel (frontend) | the web app, with rewrites sending `/api/*` to `ironvane-api.onrender.com`, `/mcp` to `ironvane-mcp.onrender.com`, and the OAuth discovery paths to the API | `frontend/vercel.json` |
 | Supabase | the OIDC issuer for hosted sign-in (`OIDC_ISSUER` is `https://<project-ref>.supabase.co/auth/v1`), plus Edge Functions for Stripe checkout, portal, webhook, entitlement token, account deletion and account export | `render.yaml`, `supabase/functions/` |
-| Cloudflare `ironvane-preview` | the preview surface at `ironvane.sorensadr.com` | `cloudflare/worker.js`, `cloudflare/wrangler.jsonc`, live Worker |
+| Cloudflare `ironvane-preview` | the observed Worker serving `ironvane.sorensadr.com` | live Worker inventory only; matching preview deployment configuration unavailable in this checkout |
+
+The repository's `cloudflare/wrangler.jsonc` names the separate upstream `opengym` failover Worker, with the `opengym.ch` health-check schedule. `cloudflare/build.sh` builds its fallback assets. These are not the IronVane preview configuration and must not be used to deploy it. The missing preview config is a release blocker recorded in `docs/next/FINALIZATION-LEDGER.md` §5; the live preview deployment's source and exact deployment command remain unverified.
 
 The Supabase project reference is deliberately not in the repository; it is typed into Render when
 the blueprint is created.
@@ -148,8 +146,7 @@ provider's own login, never by sending a token.
 ## 7. What was not audited
 
 - Live state of Railway, Render, Supabase and Vercel (no access, above).
-- Cloudflare R2 (not enabled), and the two kinelab Pages projects and the
-  `soren-ide-password-gate` Worker, which are not IronVane services.
+- Cloudflare R2 (not enabled) and unrelated Pages projects and Workers.
 - Costs in currency: only request counts were readable.
 - Whether the preview Worker's build corresponds to any commit in this repository; the deployed
   version is `20f08d6f`, created 2026-12-11T14:42:18Z, and is not attributable to a commit from
