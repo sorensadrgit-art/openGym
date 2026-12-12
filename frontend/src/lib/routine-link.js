@@ -93,7 +93,7 @@ const inflate = bytes => pipe(new DecompressionStream('deflate-raw'), bytes, MAX
 export const cleanFrom = v => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, FROM_MAX) : '')
 
 const stripWeights = e => {
-  const { weight, pyramidWeight, ...rest } = e
+  const { weight, pyramidWeight, tm, ...rest } = e
   return rest
 }
 
@@ -108,9 +108,12 @@ export function routineLinkBundle(S, routine, { weights = false, from = '' } = {
   const out = { opengym_plan: b.opengym_plan, name: b.name, unit: b.unit, routines: b.routines, customEx: b.customEx }
   if (!out.customEx.length) delete out.customEx
   if (b.exUnit) out.exUnit = b.exUnit
-  if (!weights) out.routines = out.routines.map(r => ({ ...r, ex: r.ex.map(stripWeights) }))
+  if (!weights) out.routines = out.routines.map(r => ({
+    ...r, ex: r.ex.map(stripWeights),
+    ...(Array.isArray(r.variants) ? { variants: r.variants.map(v => ({ ...v, ex: v.ex.map(stripWeights) })) } : {}),
+  }))
   const names = {}
-  for (const e of out.routines[0].ex) {
+  for (const e of routineSlots(out.routines[0])) {
     const ex = EXIDX[e.id]
     if (ex && !isCustomEx(ex) && ex.n) names[e.id] = ex.n
   }
@@ -221,6 +224,8 @@ export function routinePayloadFromUrl(raw) {
  * A decoded bundle, checked the way a plan file is (parsePlan), plus who sent it. Exactly one
  * routine with at least one exercise this app knows, or it throws { code: 'bad-link' | 'empty' }.
  */
+const routineSlots = r => [...r.ex, ...(r.variants || []).flatMap(v => v.ex)]
+
 export function readRoutineBundle(data, unit = 'kg') {
   let parsed
   try { parsed = parsePlan(data, unit) } catch { throw linkError('bad-link') }
@@ -229,7 +234,7 @@ export function readRoutineBundle(data, unit = 'kg') {
   if (!r || !r.ex.length) throw linkError('empty')
   // Only the exercises of your own that routine uses, as a slot or a backup (N20): a hand-made
   // link's other routines are left out, and so are theirs.
-  const used = new Set(r.ex.flatMap(e => [e.id, ...(Array.isArray(e.subs) ? e.subs : [])]))
+  const used = new Set(routineSlots(r).flatMap(e => [e.id, ...(Array.isArray(e.subs) ? e.subs : [])]))
   parsed.customEx = parsed.customEx.filter(c => used.has(c.id))
   parsed.routineCount = 1
   parsed.exerciseCount = r.ex.length
