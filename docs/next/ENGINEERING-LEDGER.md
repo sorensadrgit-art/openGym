@@ -56,15 +56,17 @@ Heads and states are as last observed; re-check before acting on any row.
 | Item | Priority | PR | Head | State | Evidence |
 |---|---|---|---|---|---|
 | B08 gear lifespan in hours | P3 | #254 | `894d9d0f6` | implemented, tested, mergeable (CLEAN), merge held on the deployment question | `tests-ok` green; full frontend 991 files / 11,356 tests, 0 failed; review threads resolved |
-| B12 all-activity goal scope | P4 | #255 | `48643e13` | implemented, tested, CI running | frontend 987 files / 11,337 tests, 0 failed |
-| B10 each scheduled routine | P1 | #256 | `5a6032c1` | implemented, tested, CI running | frontend 986 files / 11,335 tests, 0 failed; mcp 180 passed with 1 known environment failure; the MCP schema finding fixed in `ffd401eab` and its thread resolved |
+| B12 all-activity goal scope | P4 | #255 | `3f2311aa4` | implemented, tested, mergeable (CLEAN), merge held on the deployment question | two review findings fixed test-first (`93e5095af` period-scoped suppression, `3f2311aa4` duration dedup); both threads resolved; full frontend 991 files / 11,374 tests, 0 failed |
+| B10 each scheduled routine | P1 | #256 | `5a6032c1` | implemented, tested, mergeable (CLEAN), merge held on the deployment question | `tests-ok` green; mcp 180 passed with 1 known environment failure; the MCP schema finding fixed in `ffd401eab` and its thread resolved |
 | Cross-tab lineage validation (docs) | P1 | #257 | `6b630e68` | documentation only | docs/next/VALIDATION-REPLACEMENT-LINEAGE.md |
 | Wrangler config and security headers | P3 | #259 | `02fcb228` | not part of this programme | opened outside this session |
 | B14a test-only export removal | P6 | #260 | `c15e963b` | implemented, tested, marked ready | full frontend 984 files / 11,319 tests, 0 failed |
-| Cross-tab lineage implementation | P1 | #261 | `4d128d38` | implemented, tested, **five unresolved review findings** | frontend 990 files / 11,388 tests, 0 failed; 79 tests re-run independently |
+| Cross-tab lineage implementation | P1 | #261 | `5c3893de8` | implemented, tested, CI green, **13 review threads answered and none resolved** | frontend 991 files / 11,433 tests, 0 failed; api 1,566 tests with the same 16 environment failures re-measured against the pre-work tree; five owner findings and five real reviewer findings fixed, three reviewer findings answered with citations |
 | Infrastructure inventory and acceptance plan | P2 | #262 | draft | documentation only | docs/next/INFRASTRUCTURE-INVENTORY.md, docs/next/HOSTED-ACCEPTANCE-PLAN.md |
 | B14d/e/f inventory, impact and blockers | P6 | #263 | `83df4239` | documentation only | docs/next/B14-DEF-ANALYSIS.md |
 | Engineering health assessment | P2 | #264 | `591a0987` | documentation only | docs/next/ENGINEERING-HEALTH.md |
+| B14b unused animation-pack cleanup | P6 | #265 | `adb62eae8` | implemented, tested | four verified-unused files removed; Pro content packs, entitlements, billing and user data untouched; release script output byte-identical; frontend 986 files / 11,336 tests, 0 failed |
+| WebKit navigator race fix | P3 | #267 | `88a2eeccc` | implemented, tested, CI green | test-only: the key is pressed on the locator, not the page; no retry added; no application change |
 
 ## 3. Items that are not open pull requests
 
