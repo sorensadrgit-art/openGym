@@ -6194,6 +6194,8 @@ export default {
   "Other gear": "อุปกรณ์อื่น",
   "Distance already on it": "ระยะทางที่มีอยู่แล้ว",
   "Expected life (optional)": "อายุการใช้งานที่คาดไว้ (ไม่บังคับ)",
+  "Time already on it": "เวลาที่ใช้ไปแล้ว",
+  "Expected life in hours (optional)": "อายุการใช้งานที่คาดไว้เป็นชั่วโมง (ไม่บังคับ)",
   "In use since": "เริ่มใช้ตั้งแต่",
   "Default for new activities": "ค่าเริ่มต้นสำหรับกิจกรรมใหม่",
   "New activities of this sport get it, from the day it is in use.": "กิจกรรมใหม่ของกีฬานี้จะได้อุปกรณ์นี้ ตั้งแต่วันที่เริ่มใช้",

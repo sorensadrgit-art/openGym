@@ -6183,6 +6183,8 @@ export default {
   "Other gear": "Diğer ekipman",
   "Distance already on it": "Önceden yapılan mesafe",
   "Expected life (optional)": "Beklenen ömür (isteğe bağlı)",
+  "Time already on it": "Daha önce kullanılan süre",
+  "Expected life in hours (optional)": "Beklenen ömür (saat cinsinden, isteğe bağlı)",
   "In use since": "Kullanım başlangıcı",
   "Default for new activities": "Yeni aktiviteler için varsayılan",
   "New activities of this sport get it, from the day it is in use.": "Bu sporun yeni aktiviteleri, kullanılmaya başlandığı günden itibaren bunu alır.",
