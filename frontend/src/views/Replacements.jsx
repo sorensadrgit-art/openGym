@@ -134,7 +134,7 @@ export default function Replacements() {
   const done = records.filter(r => r?.kept != null)
   return <>
     <div className="hdr">
-      <button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="chevronLeft" /></button>
+      <button className="iconbtn" data-back="/history" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Replaced workouts')}</h1></div>
     </div>
     {usage.over && <div className="repl-over" role="status">
