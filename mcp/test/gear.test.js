@@ -32,8 +32,8 @@ describe('list_gear (R13)', () => {
     expect(r.distance_unit).toBe('km')
     expect(r.profile_distance_unit).toBe('mi')
     expect(r.gear).toEqual([
-      { id: 'road', name: 'Road shoes', kind: 'shoes', distance_km: 117, time_min: 80, sessions: 2, starting_km: 100, expected_life_km: 700, in_use_since: '2026-10-01', default_for: 'run', retired: false },
-      { id: 'old', name: 'Old trail shoes', kind: 'shoes', distance_km: 20, time_min: 70, sessions: 1, starting_km: 0, expected_life_km: null, in_use_since: null, default_for: null, retired: true },
+      { id: 'road', name: 'Road shoes', kind: 'shoes', distance_km: 117, time_min: 80, sessions: 2, starting_km: 100, starting_min: 0, expected_life_km: 700, expected_life_min: null, in_use_since: '2026-10-01', default_for: 'run', retired: false },
+      { id: 'old', name: 'Old trail shoes', kind: 'shoes', distance_km: 20, time_min: 70, sessions: 1, starting_km: 0, starting_min: 0, expected_life_km: null, expected_life_min: null, in_use_since: null, default_for: null, retired: true },
     ])
   })
   test('leaves retired gear out when asked', () => {
