@@ -6219,4 +6219,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "Sesi terjadwal mana pun",
+  "Each Scheduled Routine": "Setiap rutinitas terjadwal",
+  "{0} ×{1} remaining": "{0} ×{1} tersisa",
+  "All scheduled routines completed": "Semua rutinitas terjadwal selesai",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Sesi per minggu: {0}. Satu minggu berakhir setelah setiap rutinitas terjadwal dilakukan sebanyak yang diminta jadwal, jadi sesi yang terlewat menunggu Anda. Jeda menahannya.",
 };
