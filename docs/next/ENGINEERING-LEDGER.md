@@ -23,13 +23,13 @@ Nothing in this ledger is marked complete because its code was written.
 | B11 exclusion contract and copy | P1 | #250 | `8a66068c` | merged | independently reviewed: no runtime behaviour change |
 | Phase B implementation plans | P2 | #251 | `a94a656f` | merged | docs/next/PHASE-B-IMPLEMENTATION-PLANS.md |
 | Feature inventory | P2 | #249 | `e00607a7` | merged | two Codex threads answered and resolved before the merge |
+| B13 uploaded activity titles | P2 | #253 | `7c8e70d9` | merged by the owner | frontend 988 files / 11,338 tests, 0 failed before the merge |
 
 ## 2. Open pull requests (all drafts; none merged without owner authorization)
 
 | Item | Priority | Branch | PR | Head | State | Test evidence |
 |---|---|---|---|---|---|---|
-| B09 routine variants in plan files | P0 | mimo/b09-variant-preservation | #252 | `3b0a13d0` | implemented, tested; merge authorized by the owner and waiting on CI | local 984 files / 11,331 tests, 0 failed; CI green on the previous head, e2e (2) red twice on this head (see section 5) |
-| B13 uploaded activity titles | P2 | mimo/b13-activity-titles | #253 | `97132f42` | implemented, tested | frontend 988 files / 11,338 tests, 0 failed; locales 25 packs, 6,174 keys |
+| B09 routine variants in plan files | P0 | mimo/b09-variant-preservation | #252 | `0983ede3` (the fix `3b0a13d0` plus a merge of `main`) | implemented, tested, marked ready by the owner; merge authorized and waiting on CI | local 984 files / 11,331 tests, 0 failed; the P1 review thread answered and resolved; CI running on the current head |
 | B08 gear lifespan in hours | P3 | mimo/b08-gear-hours | #254 | `436402b5` | implemented, tested | frontend 987 files / 11,336 tests, 0 failed; mcp 206 tests, 1 environment failure |
 | B12 all-activity goal scope | P4 | mimo/b12-all-activity-goal | #255 | `1a79eff3` | implemented, tested | frontend 987 files / 11,337 tests, 0 failed |
 | B10 each scheduled routine | P1 | mimo/b10-each-scheduled-routine | #256 | `096384af` | implemented, tested | frontend 986 files / 11,335 tests, 0 failed; api 1,582 tests with the 16 known environment failures |
