@@ -1599,11 +1599,13 @@ export const useStore = create((set, get) => {
         }
         // The versions that were not kept are out of it.
         if (others.length) S.workouts = (S.workouts || []).filter(w => !others.includes(workoutKeyOf(w)))
-        // The lineage keeps only the kept version's claim of this original: the others are not
-        // replacements of it any more, so a merge does not drop the one that was kept.
+        // The lineage keeps every claim it has. A claim says what was filed, and the choice in
+        // the conflict record says which version won: deleting a claim here undid nothing,
+        // because the merge joins the claim back from the copy that still holds it, and the
+        // choice with it. The kept version gets a claim of its own only when it has none: a
+        // claim it already has names the record it replaced, and that is not ours to change.
         const lineage = { ...(S.replaceLineage || {}) }
-        for (const k of others) if (lineage[k]?.replaces === target) delete lineage[k]
-        if (key !== target && lineage[key]?.replaces !== target) lineage[key] = { replaces: target, at: Number(kept?.at) || now }
+        if (key !== target && !lineage[key]) lineage[key] = { replaces: target, at: Number(kept?.at) || now }
         S.replaceLineage = lineage
         S.replaceConflicts = { ...(S.replaceConflicts || {}), [target]: { ...rec, kept: key, resolvedAt: now } }
       })

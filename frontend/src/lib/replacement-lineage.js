@@ -40,16 +40,42 @@
 //       "<replacedKey>": {
 //         target: "<replacedKey>",
 //         at: <stamp>,
-//         winner: "<key>",            // the version the rules pick, before the person chooses
+//         winner: "<key>",            // the version that stays in the history
 //         kept: "<key>" | null,       // what the person chose; null while unresolved
 //         resolvedAt: <stamp> | null,
 //         versions: [ { key, at, workout } ],
 //       },
 //     }
 //
-// One record per original, so a second device that knows nothing of the conflict cannot erase
-// it (the merge unions the records) and a resolved conflict cannot come back because a stale
-// device re-asserts the old version (the resolution is kept: `kept` and `resolvedAt`).
+// One record per FAMILY: the original and everything that descends from it, so a chain A -> B ->
+// C and a pair of rivals A -> B, A -> C are both one record about one original. The person is
+// asked about the family, and the answer settles all of it.
+//
+// A second device that knows nothing of the conflict cannot erase it (the merge unions the
+// records) and a resolved conflict cannot come back because a stale device re-asserts the old
+// version (the resolution is kept: `kept` and `resolvedAt`).
+//
+// ---- The choice is the answer ------------------------------------------------------------------
+//
+// `kept` is not a note about what happened: it decides. The version the person chose is the
+// one that stays in the history, whatever the claims say and whatever a stale device still
+// holds, and it is put back into the history when the merge had dropped it and only the
+// record still holds it. The claims of the versions that were not chosen STAY in the map: a
+// claim says what was filed, the record says which version won, and a claim that is deleted
+// comes back from the copy that still holds it.
+//
+// The choice holds until a replacement filed after it supersedes the version that was chosen:
+// that one is a genuinely new replacement and it wins. A rival filed later that the person
+// never saw does not: it does not supersede the version they chose, and their answer stands.
+//
+// ---- What a version is -----------------------------------------------------------------------
+//
+// A version is one workout as it was at one time. Two versions of one workout that hold
+// different training are two versions and not one written twice, so the identity of a version
+// carries a digest of what it holds: the same training written the same way has the same
+// digest, and two versions that differ in anything that was trained do not. The time alone was
+// not enough: a winner edited after its claim kept the claim's time, so the later edit had the
+// identity of the earlier one and was thrown away as a duplicate.
 //
 // ---- What this module does not do --------------------------------------------------------------
 //
@@ -122,9 +148,16 @@ function canonicalSide(side) {
   return out
 }
 
+/** The hashes of a set's own media: the form video filmed for it (lib/set-videos.js). */
+const setMediaHashes = set => {
+  const seen = new Set()
+  for (const m of list(set?.media)) if (isMap(m) && typeof m.hash === 'string' && m.hash) seen.add(m.hash)
+  return [...seen].sort()
+}
+
 function canonicalSet(set) {
   if (!isMap(set)) return null
-  const out = {}
+  const out = { media: setMediaHashes(set) }
   for (const f of SET_NUMBERS) out[f] = Number(set[f]) || 0
   out.done = set.done === true
   out.rir = set.rir == null ? null : Number(set.rir)
@@ -147,12 +180,20 @@ function canonicalEntry(entry) {
   }
 }
 
-/** The hashes of a workout's photos and videos: which media, not in which order. */
+/**
+ * The hashes of a workout's photos and videos: which media, not in which order.
+ *
+ * The session's own list and the form video of each of its sets (lib/set-videos.js): a form
+ * video is media of the session too, so two versions that differ only in one are two
+ * trainings and not one written twice. Without the sets a conflict-only form video was
+ * invisible to the comparison, and the version that held it was dropped as a copy of the
+ * other one.
+ */
 export function mediaHashesOf(w) {
   const seen = new Set()
-  for (const m of list(w?.media)) {
-    if (isMap(m) && typeof m.hash === 'string' && m.hash) seen.add(m.hash)
-  }
+  const add = m => { if (isMap(m) && typeof m.hash === 'string' && m.hash) seen.add(m.hash) }
+  for (const m of list(w?.media)) add(m)
+  for (const e of list(w?.entries)) for (const s of list(e?.sets)) for (const m of list(s?.media)) add(m)
   return [...seen].sort()
 }
 
@@ -210,12 +251,60 @@ export function mergeReplaceLineage(a, b) {
 
 // ---- The conflict records ---------------------------------------------------------------------
 
-const versionKey = v => `${v.key}#${v.at}`
-const versionSort = (a, b) => (a.key === b.key ? a.at - b.at : a.key < b.key ? -1 : 1)
-
 function normalizeVersion(v) {
   if (!isMap(v) || v.key == null || !isMap(v.workout)) return null
   return { key: String(v.key), at: Number(v.at) || 0, workout: clone(v.workout) }
+}
+
+// ---- The identity of a version ----------------------------------------------------------------
+//
+// A version is one workout as it was at one time. Two versions of one workout that hold
+// different training are two versions and not one written twice, so the identity carries a
+// digest of what the version holds: the same training written the same way has the same
+// digest, and two versions that differ in anything that was trained do not. The time alone
+// was not enough: a winner edited after its claim kept the claim's time, so the later edit
+// had the identity of the earlier one and was thrown away as a duplicate.
+//
+// The digest is short and stable (FNV-1a over the canonical form, twice with different
+// seeds), so it says nothing about the files and does not grow with them.
+const FNV0 = 0x811c9dc5
+const fnv = (h, s) => { for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h }
+const digestCache = new WeakMap()
+const digestOf = w => {
+  if (isMap(w)) {
+    const hit = digestCache.get(w)
+    if (hit != null) return hit
+  }
+  const s = JSON.stringify(canonicalWorkout(w)) ?? ''
+  const d = `${fnv(FNV0, s).toString(36)}.${fnv(0x1b873593, s).toString(36)}`
+  if (isMap(w)) digestCache.set(w, d)
+  return d
+}
+
+/** The identity of a version: the workout it is, and what it holds. */
+const versionId = v => `${v.key}#${digestOf(v.workout)}`
+
+/** The versions of one record in a fixed order: by workout, then by time, then by digest. */
+const versionSort = (a, b) => {
+  if (a.key !== b.key) return a.key < b.key ? -1 : 1
+  if (a.at !== b.at) return a.at - b.at
+  const da = digestOf(a.workout), db = digestOf(b.workout)
+  return da < db ? -1 : da > db ? 1 : 0
+}
+
+/** The payload of a version in a fixed order: the same copy written two ways gives one text. */
+const stableJson = o => JSON.stringify(o, (_k, v) => (isMap(v) && !Array.isArray(v)
+  ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]]))
+  : v))
+
+/** The version of one identity that is kept: the later one, and on a tie the greater payload. */
+const betterVersion = (a, b) => (b.at > a.at || (b.at === a.at && stableJson(b.workout) > stableJson(a.workout)) ? b : a)
+
+/** One version of one identity in a map, the better of the two kept. */
+const putVersion = (map, nv) => {
+  const id = versionId(nv)
+  const cur = map.get(id)
+  map.set(id, cur ? betterVersion(cur, nv) : nv)
 }
 
 /**
@@ -223,31 +312,43 @@ function normalizeVersion(v) {
  * resolution taken from the side that resolved it later. A stale device that knows nothing of
  * the conflict therefore cannot erase it, and two devices that resolved it differently settle
  * on the same answer: the later resolution wins, and a tie goes to the greater key.
+ *
+ * The whole record is compared, not only the choice in it, so the answer does not depend on
+ * which copy was merged into which: the winner is the one the record written later names, and
+ * a tie goes to the greater key; two versions of one workout that hold different training are
+ * two versions and neither is dropped.
  */
 export function mergeReplaceConflicts(a, b) {
   const x = isMap(a) ? a : {}, y = isMap(b) ? b : {}
   const out = {}
-  for (const [target, rec] of Object.entries({ ...x, ...y })) {
+  for (const target of [...new Set([...Object.keys(x), ...Object.keys(y)])].sort()) {
     const versions = new Map()
     let at = 0
     let winner = null
+    let winnerAt = -1
     let kept = null
-    let resolvedAt = null
+    let keptAt = -1
     for (const src of [x[target], y[target]]) {
       if (!isMap(src)) continue
       for (const v of list(src.versions)) {
         const nv = normalizeVersion(v)
         if (!nv) continue
-        const id = versionKey(nv)
-        const cur = versions.get(id)
-        if (!cur) versions.set(id, nv)
+        putVersion(versions, nv)
       }
       at = Math.max(at, Number(src.at) || 0)
-      if (src.winner != null) winner = String(src.winner)
-      const rAt = Number(src.resolvedAt) || 0
-      if (src.kept != null && (rAt > resolvedAt || (rAt === resolvedAt && String(src.kept) > String(kept)))) {
-        kept = String(src.kept)
-        resolvedAt = rAt
+      // The version the rules pick: the record written later names it, and a tie goes to the
+      // greater key. Which copy is merged into which cannot change the answer.
+      const w = src.winner != null ? String(src.winner) : null
+      if (w != null) {
+        const sa = Number(src.at) || 0
+        if (winner == null || sa > winnerAt || (sa === winnerAt && w > winner)) { winner = w; winnerAt = sa }
+      }
+      // What the person chose: the later resolution wins, and a tie goes to the greater key.
+      // A record that resolves nothing never erases one that did.
+      const k = src.kept != null ? String(src.kept) : null
+      if (k != null) {
+        const sa = Number(src.resolvedAt) || 0
+        if (kept == null || sa > keptAt || (sa === keptAt && k > kept)) { kept = k; keptAt = sa }
       }
     }
     if (!versions.size && !winner) continue
@@ -256,7 +357,7 @@ export function mergeReplaceConflicts(a, b) {
       at,
       winner: winner ?? null,
       kept,
-      resolvedAt: kept ? resolvedAt : null,
+      resolvedAt: kept ? keptAt : null,
       versions: [...versions.values()].sort(versionSort),
     }
   }
@@ -264,26 +365,6 @@ export function mergeReplaceConflicts(a, b) {
 }
 
 // ---- The merge step ----------------------------------------------------------------------------
-
-/** The replacements of one target, and of everything those replaced, without looping forever. */
-function transitiveSuccessors(target, succ) {
-  const seen = new Set()
-  const out = []
-  let frontier = [target]
-  for (let depth = 0; depth < MAX_CHAIN_DEPTH && frontier.length; depth++) {
-    const next = []
-    for (const node of frontier) {
-      for (const s of succ.get(node) || []) {
-        if (seen.has(s)) continue
-        seen.add(s)
-        out.push(s)
-        next.push(s)
-      }
-    }
-    frontier = next
-  }
-  return out
-}
 
 const claimAt = (claims, key) => Number(claims?.[key]?.at) || 0
 
@@ -296,6 +377,139 @@ function pickWinner(keys, claims) {
     if (a > b || (a === b && k > best)) best = k
   }
   return best
+}
+
+/**
+ * The families of the lineage: one original and everything that descends from it.
+ *
+ * Two records are one family when the map links them, whichever way the link points: a chain
+ * A -> B -> C and a pair of rivals A -> B, A -> C are both one family of one original, and a
+ * family is settled as a whole, so a choice made about one of them settles all of them. The
+ * grouping is a union over the undirected relation, so it does not depend on the order the
+ * claims were read in.
+ */
+function familyGroups(pred) {
+  const up = new Map()
+  const find = k => {
+    let r = k
+    while (up.has(r)) r = up.get(r)
+    let c = k
+    while (up.has(c)) { const n = up.get(c); up.set(c, r); c = n }
+    return r
+  }
+  const union = (a, b) => {
+    const ra = find(a), rb = find(b)
+    if (ra === rb) return
+    if (ra < rb) up.set(ra, rb); else up.set(rb, ra)
+  }
+  const nodes = new Set()
+  for (const [k, p] of pred) { nodes.add(k); nodes.add(p); union(k, p) }
+  const groups = new Map()
+  for (const n of [...nodes].sort()) {
+    const r = find(n)
+    const arr = groups.get(r) || []
+    arr.push(n)
+    groups.set(r, arr)
+  }
+  return [...groups.values()].map(m => m.slice().sort())
+}
+
+/**
+ * The original of a family: the member that replaces nothing. A family whose members all
+ * replace something is a cycle (a document nobody controls), and the earliest claim names it.
+ */
+function familyRoot(members, pred, claims) {
+  const tops = members.filter(m => !pred.has(m))
+  const pool = tops.length ? tops : members
+  let best = null
+  let bestAt = 0
+  for (const m of pool) {
+    const at = claimAt(claims, m)
+    if (best == null || at < bestAt || (at === bestAt && m > best)) { best = m; bestAt = at }
+  }
+  return best
+}
+
+/** Whether `m` descends from `ancestor` in the map, without looping forever. */
+function descendsFrom(m, ancestor, pred) {
+  let cur = m
+  let steps = 0
+  while (cur != null && steps++ < MAX_CHAIN_DEPTH) {
+    if (cur === ancestor) return true
+    cur = pred.get(cur)
+  }
+  return false
+}
+
+/**
+ * What the person chose for a family, and when: the record of the original decides, and the
+ * record of one of its branches is used when the original has none. The later resolution wins,
+ * and a tie goes to the greater key.
+ */
+function familyResolution(members, recs, root) {
+  let best = null
+  for (const m of members) {
+    const rec = recs.get(m)
+    if (!isMap(rec) || rec.kept == null) continue
+    const kept = String(rec.kept)
+    const at = Number(rec.resolvedAt) || 0
+    const rank = m === root ? 1 : 0
+    if (!best || rank > best.rank || (rank === best.rank && (at > best.at || (at === best.at && kept > best.kept)))) {
+      best = { kept, at, rank, from: m }
+    }
+  }
+  return best
+}
+
+/**
+ * The version of a family that stays in the history.
+ *
+ * The person's explicit choice decides, and it decides until a replacement filed after it
+ * supersedes the version they chose: that one is a genuinely new replacement, and it wins.
+ * Without a choice the rules pick: the end of the latest branch.
+ */
+function familyWinner(members, pred, claims, res) {
+  // The ends of the branches: the members nothing else in the family replaces.
+  const tips = members.filter(m => !members.some(o => o !== m && pred.get(o) === m))
+  const pool = tips.length ? tips : members
+  if (res && members.includes(res.kept)) {
+    const kept = res.kept
+    if (res.at > 0) {
+      const after = pool.filter(m => m !== kept && claimAt(claims, m) > res.at && descendsFrom(m, kept, pred))
+      if (after.length) return pickWinner(after, claims)
+    }
+    return kept
+  }
+  return pickWinner(pool, claims)
+}
+
+/** The newest version of one workout the family's records still hold. */
+function latestVersionOf(members, recs, key) {
+  let best = null
+  for (const m of members) {
+    const rec = recs.get(m)
+    if (!isMap(rec)) continue
+    for (const v of list(rec.versions)) {
+      const nv = normalizeVersion(v)
+      if (!nv || nv.key !== key) continue
+      if (!best || nv.at > best.at) best = nv
+    }
+  }
+  return best
+}
+
+/** Where a workout belongs in a list ordered by day and start. */
+const insertSorted = (list, w) => {
+  const key = x => [x?.d || '', Number(x?.start) || 0]
+  const [d, s] = key(w)
+  let i = list.length
+  while (i > 0) {
+    const [pd, ps] = key(list[i - 1])
+    if (pd < d || (pd === d && ps <= s)) break
+    i--
+  }
+  list.splice(i, 0, w)
+  return list
 }
 
 /**
@@ -319,75 +533,95 @@ export function lineagePlan(workouts, lineage, conflicts) {
     if (k == null || byKey.has(k)) continue
     byKey.set(k, w)
   }
-  // predecessor -> the replacements that claim it
-  const succ = new Map()
+  // The claim graph: who replaces whom.
+  const pred = new Map()
   for (const [k, raw] of Object.entries(claims)) {
     const c = normalizeClaim(raw)
     if (!c) continue
-    const arr = succ.get(c.replaces) || []
-    if (!arr.includes(k)) arr.push(k)
-    succ.set(c.replaces, arr)
+    pred.set(k, c.replaces)
   }
-  // The records as they are, before anything is dropped, so the answer does not depend on the
-  // order the targets are walked in.
-  const winners = new Map()
-  const losers = new Set()
-  for (const target of [...succ.keys()].sort()) {
-    const descendants = transitiveSuccessors(target, succ)
-    const live = descendants.filter(k => byKey.has(k))
-    if (!live.length) continue
-    const winner = pickWinner(live, claims)
-    winners.set(target, winner)
-    for (const k of live) if (k !== winner) losers.add(k)
+  const recs = new Map()
+  for (const [target, rec] of Object.entries(isMap(conflicts) ? conflicts : {})) {
+    if (isMap(rec)) recs.set(target, rec)
   }
-  const dropped = new Set(losers)
-  for (const [target, winner] of winners) {
-    if (target !== winner && byKey.has(target)) dropped.add(target)
+  // The families, each settled as a whole: the choice the person made about an original is the
+  // choice about everything that descends from it.
+  const dropped = new Set()
+  const restored = new Map()
+  const families = []
+  for (const members of familyGroups(pred)) {
+    const root = familyRoot(members, pred, claims)
+    const res = familyResolution(members, recs, root)
+    let winner = familyWinner(members, pred, claims, res)
+    // The chosen version has to be somewhere: in the history, or in the record that holds it.
+    // A choice that names a version nobody holds any more cannot empty the history, so the
+    // rules pick instead and the record keeps saying what the person chose.
+    if (winner != null && !byKey.has(winner) && !latestVersionOf(members, recs, winner)) {
+      winner = familyWinner(members, pred, claims, null)
+    }
+    if (winner == null) continue
+    families.push({ root, members, res, winner })
+    for (const m of members) if (m !== winner) dropped.add(m)
+    // The chosen version goes back into the history when the merge had dropped it and only the
+    // conflict record still holds it: the person's choice is what the history shows.
+    if (!byKey.has(winner)) {
+      const v = latestVersionOf(members, recs, winner)
+      if (v) { byKey.set(winner, v.workout); restored.set(winner, v.workout) }
+    }
   }
-  // The conflict records: the ones already there, plus a record for every original whose
+  // The conflict records: the ones already there, plus a record for every family whose
   // versions disagree.
   const out = {}
-  for (const [target, rec] of Object.entries(isMap(conflicts) ? conflicts : {})) {
-    if (isMap(rec)) out[target] = clone(rec)
-  }
-  for (const [target, winner] of winners) {
-    const live = [...transitiveSuccessors(target, succ)].filter(k => byKey.has(k))
+  for (const [target, rec] of recs) out[target] = clone(rec)
+  for (const fam of families) {
+    const { root, members, res, winner } = fam
     const versions = []
-    const add = (key, at) => {
-      const w = byKey.get(key)
-      if (!w) return
-      versions.push({ key, at: at || workoutTimeOf(w), workout: clone(w) })
+    for (const m of members) {
+      const w = byKey.get(m)
+      if (!w) continue
+      // The record's own stamp, the time the version was edited: the winner included. A winner
+      // edited after its claim is a version of its own, and the one before it stays in the
+      // record instead of being overwritten by it.
+      versions.push({ key: m, at: workoutTimeOf(w), workout: clone(w) })
     }
-    add(winner, claimAt(claims, winner))
-    for (const k of live) {
-      if (k === winner) continue
-      // The record's own stamp, not the claim's: a version edited since is a version of its own,
-      // and the one before it stays in the record instead of being overwritten by it.
-      add(k, 0)
-    }
-    if (byKey.has(target)) add(target, 0)
-    const winnerRecord = versions.find(v => v.key === winner)
-    const differs = versions.some(v => v.key !== winner && materiallyDifferent(v.workout, winnerRecord?.workout))
-    const prev = out[target]
     const merged = new Map()
-    for (const v of list(prev?.versions)) { const nv = normalizeVersion(v); if (nv) merged.set(versionKey(nv), nv) }
-    for (const v of versions) { const id = versionKey(v); if (!merged.has(id)) merged.set(id, v) }
+    let prev = null
+    for (const m of members) {
+      const rec = recs.get(m)
+      if (!isMap(rec)) continue
+      if (!prev) prev = rec
+      for (const v of list(rec.versions)) {
+        const nv = normalizeVersion(v)
+        if (nv) putVersion(merged, nv)
+      }
+    }
+    for (const v of versions) putVersion(merged, v)
     const all = [...merged.values()].sort(versionSort)
+    const winnerRecord = all.find(v => v.key === winner)
+    const differs = all.some(v => v.key !== winner && materiallyDifferent(v.workout, winnerRecord?.workout))
     const at = Math.max(Number(prev?.at) || 0, ...all.map(v => v.at || 0), claimAt(claims, winner))
     if (!differs && !prev) continue
-    out[target] = {
-      target,
+    // One record for the family: the original's. The records of its branches are folded in, so
+    // nothing they held is lost and nothing is shown twice.
+    for (const m of members) if (m !== root) delete out[m]
+    out[root] = {
+      target: root,
       at,
       winner,
-      kept: prev?.kept ?? null,
-      resolvedAt: prev?.resolvedAt ?? null,
+      kept: res ? res.kept : null,
+      resolvedAt: res ? res.at : null,
       versions: all,
     }
   }
-  const kept = list(workouts).filter(w => {
+  const kept = []
+  for (const w of list(workouts)) {
     const k = workoutKeyOf(w)
-    return k == null || !dropped.has(k)
-  })
+    if (k == null || !dropped.has(k)) kept.push(w)
+  }
+  for (const w of restored.values()) {
+    if (dropped.has(workoutKeyOf(w))) continue
+    insertSorted(kept, w)
+  }
   return { workouts: kept, conflicts: Object.keys(out).length ? out : null, dropped: [...dropped] }
 }
 

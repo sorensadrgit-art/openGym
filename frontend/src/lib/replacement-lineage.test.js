@@ -228,7 +228,12 @@ describe('the reconciliation record', () => {
     const stale = device([session('C', { entries: bench(80, 3) })], claim('C', 'A', T + 2000), { A: T + 2000 }, T + 2000)
     const merged = mergeStates(stale, { _ts: T + 5000, workouts: [], replaceLineage: claim('B', 'A', T + 1000), replaceConflicts: resolved })
     expect(merged.replaceConflicts.A.kept).toBe('B')
-    expect(ids(merged.workouts)).toEqual(['C'])
+    // CORRECTED (2026-12-11, the review of PR #261): this expected ['C'], which is the defect
+    // the reviewer named. The record says the person kept B, and the history showed C: the
+    // choice was not authoritative over the workout list. The choice is the authoritative one,
+    // so B is the only active version, and it is put back into the history from the conflict
+    // record: the copy that still holds only C is the stale one.
+    expect(ids(merged.workouts)).toEqual(['B'])
   })
 })
 
@@ -338,6 +343,133 @@ describe('the payload and the round trip', () => {
     expect(merged.workouts[0].vol).toBe(240)
   })
 });
+
+describe('the conflict records merge the same way whichever copy comes first', () => {
+  const rec = (over = {}) => ({
+    target: 'A', at: T, winner: 'B', kept: null, resolvedAt: null,
+    versions: [
+      { key: 'B', at: T + 1000, workout: session('B') },
+      { key: 'C', at: T + 2000, workout: session('C', { entries: bench(80, 3) }) },
+    ],
+    ...over,
+  })
+  const other = (over = {}) => ({
+    target: 'A', at: T + 3000, winner: 'C', kept: 'C', resolvedAt: T + 3000,
+    versions: [
+      { key: 'C', at: T + 2000, workout: session('C', { entries: bench(80, 3) }) },
+      { key: 'D', at: T + 4000, workout: session('D', { entries: bench(60, 2) }) },
+    ],
+    ...over,
+  })
+
+  it('gives the same record whichever copy is merged into which', () => {
+    // The whole record, not only the choice in it: the winner, the resolution and every
+    // version have to be the same, or two devices settle on two different answers.
+    expect(mergeReplaceConflicts({ A: rec() }, { A: other() })).toEqual(mergeReplaceConflicts({ A: other() }, { A: rec() }))
+  })
+
+  it('settles the same way whichever of three copies arrives first', () => {
+    const a = { A: rec() }
+    const b = { A: other() }
+    const c = { A: rec({ at: T + 5000, winner: 'D', versions: [{ key: 'D', at: T + 4000, workout: session('D', { entries: bench(60, 2) }) }] }) }
+    const orders = [
+      mergeReplaceConflicts(mergeReplaceConflicts(a, b), c),
+      mergeReplaceConflicts(mergeReplaceConflicts(a, c), b),
+      mergeReplaceConflicts(mergeReplaceConflicts(b, c), a),
+      mergeReplaceConflicts(c, mergeReplaceConflicts(b, a)),
+    ]
+    for (const o of orders) expect(o).toEqual(orders[0])
+    expect(orders[0].A.winner).toBe('D')
+    expect(orders[0].A.kept).toBe('C')
+    expect(orders[0].A.versions.map(v => v.key)).toEqual(['B', 'C', 'D'])
+  })
+
+  it('keeps both payloads when two versions of one workout share a time and differ', () => {
+    const one = { A: rec({ versions: [{ key: 'B', at: T + 1000, workout: session('B') }] }) }
+    const two = { A: rec({ versions: [{ key: 'B', at: T + 1000, workout: session('B', { entries: bench(120, 4) }) }] }) }
+    const merged = mergeReplaceConflicts(one, two)
+    const versions = merged.A.versions.filter(v => v.key === 'B')
+    expect(versions).toHaveLength(2)
+    expect(versions.map(v => v.workout.entries[0].sets[0].w).sort()).toEqual([100, 120])
+    expect(mergeReplaceConflicts(two, one)).toEqual(merged)
+  })
+
+  it('is not changed by a repeated merge', () => {
+    const once = mergeReplaceConflicts({ A: rec() }, { A: other() })
+    expect(mergeReplaceConflicts(once, { A: other() })).toEqual(once)
+    expect(mergeReplaceConflicts(once, once)).toEqual(once)
+  })
+})
+
+describe('a version that differs only in a form video', () => {
+  const withVideo = (id, over = {}) => session(id, {
+    entries: [{ id: '0028', sets: [{ ...set(100, 5), media: [{ kind: 'video', hash: 'form-video-1' }] }] }],
+    ...over,
+  })
+
+  it('is a different training, so the two versions are not one session', () => {
+    expect(materiallyDifferent(withVideo('A'), session('B'))).toBe(true)
+    expect(materiallyDifferent(withVideo('A'), withVideo('B'))).toBe(false)
+  })
+
+  it('keeps the version that holds the form video, whole, so the file is not lost', () => {
+    const merged = mergeStates(
+      device([withVideo('B', { _ts: T + 1000 })], claim('B', 'A', T + 1000), { A: T + 1000 }, T + 1000),
+      device([session('C', { entries: bench(100, 5), _ts: T + 2000 })], claim('C', 'A', T + 2000), { A: T + 2000 }, T + 2000))
+    const rec = merged.replaceConflicts.A
+    expect(rec).toBeTruthy()
+    expect(rec.versions.map(v => v.key).sort()).toEqual(['B', 'C'])
+    expect(rec.versions.find(v => v.key === 'B').workout.entries[0].sets[0].media[0].hash).toBe('form-video-1')
+  })
+})
+
+describe('a winner edited after its claim', () => {
+  const winner = (weight, at) => session('B', { entries: bench(weight, 5), _ts: at })
+  const rival = () => session('C', { entries: bench(80, 3), _ts: T + 2000 })
+
+  it('keeps the later edit of the winner beside the one before it', () => {
+    const first = mergeStates(
+      device([winner(100, T + 1000)], claim('B', 'A', T + 1000), { A: T + 1000 }, T + 1000),
+      device([rival()], claim('C', 'A', T + 2000), { A: T + 2000 }, T + 2000))
+    expect(first.replaceConflicts.A.versions.filter(v => v.key === 'B')).toHaveLength(1)
+    // The person corrects the loads of the winner: that is a version of its own, and the one
+    // before it stays in the record instead of being overwritten by it.
+    const second = mergeStates(first, device([winner(120, T + 5000)], {}, {}, T + 5000))
+    const versions = second.replaceConflicts.A.versions.filter(v => v.key === 'B')
+    expect(versions).toHaveLength(2)
+    expect(versions.map(v => v.workout.entries[0].sets[0].w).sort()).toEqual([100, 120])
+    // The later one is the one the surface restores.
+    const latest = versions.slice().sort((a, b) => b.at - a.at)[0]
+    expect(latest.workout.entries[0].sets[0].w).toBe(120)
+  })
+
+  it('keeps it when a stale device brings the rival back, and the person chooses it again', () => {
+    const first = mergeStates(
+      device([winner(100, T + 1000)], claim('B', 'A', T + 1000), { A: T + 1000 }, T + 1000),
+      device([rival()], claim('C', 'A', T + 2000), { A: T + 2000 }, T + 2000))
+    const edited = mergeStates(first, device([winner(120, T + 5000)], {}, {}, T + 5000))
+    const stale = device([rival()], claim('C', 'A', T + 2000), { A: T + 2000 }, T + 2000)
+    const back = mergeStates(edited, stale)
+    const versions = back.replaceConflicts.A.versions.filter(v => v.key === 'B')
+    expect(versions).toHaveLength(2)
+    expect(versions.map(v => v.workout.entries[0].sets[0].w).sort()).toEqual([100, 120])
+    // The person chooses the version they corrected: it is the one that is restored.
+    const chosen = versions.slice().sort((a, b) => b.at - a.at)[0]
+    expect(chosen.workout.entries[0].sets[0].w).toBe(120)
+  })
+})
+
+describe('a choice that names a version nobody holds any more', () => {
+  it('does not empty the history: the rules pick instead', () => {
+    // The record names a version that neither the history nor the record holds any more.
+    const rec = { A: { target: 'A', at: T, winner: 'C', kept: 'B', resolvedAt: T + 5000, versions: [{ key: 'C', at: T + 2000, workout: session('C', { entries: bench(80, 3) }) }] } }
+    const lineage = { B: { replaces: 'A', at: T + 1000 }, C: { replaces: 'A', at: T + 2000 } }
+    const plan = lineagePlan([session('C', { entries: bench(80, 3), _ts: T + 2000 })], lineage, rec)
+    expect(ids(plan.workouts)).toEqual(['C'])
+    // The record still says what the person chose: nothing is lost.
+    expect(plan.conflicts.A.kept).toBe('B')
+  })
+})
 
 describe('the pure helpers', () => {
   it('canonicalises a workout without its identity or its stamps', () => {
