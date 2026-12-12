@@ -6,19 +6,19 @@
 // Run: node --test cloudflare/ironvane-preview/worker.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { routeFor, handle, DISCOVERY_PATHS, isPlaceholderOrigin } from './src/router.js'
+import { routeFor, handle, DISCOVERY_PATHS, isPlaceholderOrigin, HSTS, PROXIED_CSP } from './src/router.js'
 
 const API = 'https://preview-api.example'
 const MCP = 'https://preview-mcp.example'
 const HOST = 'https://ironvane-preview.example'
 
-function rig({ apiStatus = 200, assetStatus = 404 } = {}) {
+function rig({ apiStatus = 200, assetStatus = 404, upstreamHeaders = {} } = {}) {
   const calls = []
   const fetchImpl = async (url, init = {}) => {
     calls.push({ url: String(url), init })
     return new Response(JSON.stringify({ ok: true }), {
       status: apiStatus,
-      headers: { 'content-type': 'application/json', 'set-cookie': 'session=abc; HttpOnly; SameSite=Lax' },
+      headers: { 'content-type': 'application/json', 'set-cookie': 'session=abc; HttpOnly; SameSite=Lax', ...upstreamHeaders },
     })
   }
   const env = {
@@ -115,4 +115,66 @@ test('proxied paths are never answered by the SPA fallback', async () => {
   const { env, fetchImpl } = rig({ apiStatus: 401 })
   const res = await handle(new Request(`${HOST}/mcp`, { method: 'POST' }), env, fetchImpl)
   assert.equal(res.status, 401)
+})
+
+test('proxied responses carry HSTS and security headers (api, mcp, discovery)', async () => {
+  const { env, fetchImpl } = rig()
+  for (const path of ['/api/health', '/mcp/health', '/.well-known/openid-configuration']) {
+    const res = await handle(new Request(`${HOST}${path}`), env, fetchImpl)
+    assert.equal(res.headers.get('strict-transport-security'), HSTS, path)
+    assert.equal(res.headers.get('x-frame-options'), 'DENY', path)
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff', path)
+    assert.equal(res.headers.get('referrer-policy'), 'same-origin', path)
+    assert.equal(res.headers.get('content-security-policy'), PROXIED_CSP, path)
+    // Headers are additive: cookie passthrough and no-CORS still hold.
+    assert.match(res.headers.get('set-cookie') || '', /session=abc/, path)
+    assert.equal(res.headers.get('access-control-allow-origin'), null, path)
+  }
+  assert.match(HSTS, /^max-age=31536000; includeSubDomains$/)
+  assert.doesNotMatch(HSTS, /preload/)
+})
+
+test('upstream CSP and Referrer-Policy are preserved, never weakened', async () => {
+  // Media responses send a sandbox CSP; OIDC sends Referrer-Policy:
+  // no-referrer on its 302. The Worker must not overwrite either.
+  const { env, fetchImpl } = rig({
+    apiStatus: 302,
+    upstreamHeaders: {
+      'content-security-policy': "default-src 'none'; sandbox",
+      'referrer-policy': 'no-referrer',
+      location: 'https://idp.example/authorize',
+    },
+  })
+  const res = await handle(new Request(`${HOST}/api/oidc/start`), env, fetchImpl)
+  assert.equal(res.status, 302)
+  assert.equal(res.headers.get('location'), 'https://idp.example/authorize')
+  assert.equal(res.headers.get('content-security-policy'), "default-src 'none'; sandbox")
+  assert.equal(res.headers.get('referrer-policy'), 'no-referrer')
+  assert.equal(res.headers.get('strict-transport-security'), HSTS)
+  assert.equal(res.headers.get('x-frame-options'), 'DENY')
+})
+
+test('HSTS is https-only; Worker error responses still get security headers', async () => {
+  const { env, fetchImpl } = rig()
+  let res = await handle(new Request('http://127.0.0.1:8787/api/health'), env, fetchImpl)
+  assert.equal(res.headers.get('strict-transport-security'), null)
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff')
+
+  env.PREVIEW_API_ORIGIN = 'https://REPLACE-WITH-STAGING-API-ORIGIN.invalid'
+  res = await handle(new Request(`${HOST}/api/health`), env, fetchImpl)
+  assert.equal(res.status, 503)
+  assert.equal(res.headers.get('strict-transport-security'), HSTS)
+  assert.equal(res.headers.get('x-frame-options'), 'DENY')
+  assert.equal(res.headers.get('content-security-policy'), PROXIED_CSP)
+})
+
+test('SPA fallback and asset 404 carry HSTS over https', async () => {
+  const { env, fetchImpl } = rig()
+  let res = await handle(new Request(`${HOST}/plan`), env, fetchImpl)
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('strict-transport-security'), HSTS)
+  res = await handle(new Request(`${HOST}/assets/missing-123.js`), env, fetchImpl)
+  assert.equal(res.status, 404)
+  assert.equal(res.headers.get('strict-transport-security'), HSTS)
+  assert.equal(res.headers.get('x-frame-options'), 'DENY')
 })

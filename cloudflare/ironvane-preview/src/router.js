@@ -33,6 +33,23 @@ export const DISCOVERY_PATHS = [
 // The inline-script hash was re-verified against the built index.html.
 export const CSP = "default-src 'self'; script-src 'self' 'sha256-OUK6dHvh5Q1gdM6i79uVScdmnlIShIbs7qM60Q5tsxc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https: http:; worker-src 'self'; manifest-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
+// HSTS: one year, subdomains included, NO preload (preload is a
+// one-way door via a browser-shipped list; it can be added later once
+// this value has soaked). Sent only on https responses — browsers
+// ignore HSTS over plain http, and local dev stays clean. Static-asset
+// hits never invoke this Worker, so frontend/public/_headers carries
+// the same value for them; keep the two in sync. Rationale, deploy
+// verification and rollback caveats: ../SECURITY-HEADERS.md.
+export const HSTS = 'max-age=31536000; includeSubDomains'
+
+// CSP for proxied (API/MCP/discovery) responses, applied only when the
+// upstream sent none: frame-ancestors alone, so nothing about how a
+// JSON/OAuth/MCP response is fetched or parsed changes — it only
+// forbids framing it, matching X-Frame-Options: DENY for modern
+// browsers. Upstream CSPs (e.g. media's "default-src 'none'; sandbox")
+// are never overwritten.
+export const PROXIED_CSP = "frame-ancestors 'none'"
+
 export function routeFor(pathname) {
   if (pathname === '/mcp' || pathname === '/mcp/health') return 'mcp'
   if (DISCOVERY_PATHS.includes(pathname)) return 'discovery'
@@ -54,19 +71,43 @@ export function isPlaceholderOrigin(origin) {
   }
 }
 
-function notConfigured(kind) {
-  return new Response(
-    JSON.stringify({
+// Security headers for a proxied response, mutated in place. Upstream
+// values that are stricter or load-bearing win: an upstream CSP (media
+// sandbox) and an upstream Referrer-Policy (OIDC's no-referrer) are
+// preserved, never weakened. X-Frame-Options/nosniff are set outright —
+// API/MCP/discovery responses are never meant to be framed or sniffed.
+function applyProxiedSecurityHeaders(headers, { https }) {
+  if (https) headers.set('strict-transport-security', HSTS)
+  headers.set('x-frame-options', 'DENY')
+  headers.set('x-content-type-options', 'nosniff')
+  if (!headers.has('referrer-policy')) headers.set('referrer-policy', 'same-origin')
+  if (!headers.has('content-security-policy')) headers.set('content-security-policy', PROXIED_CSP)
+  return headers
+}
+
+function workerError(status, body, https) {
+  const headers = applyProxiedSecurityHeaders(
+    new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' }),
+    { https },
+  )
+  return new Response(JSON.stringify(body), { status, headers })
+}
+
+function notConfigured(kind, https) {
+  return workerError(
+    503,
+    {
       error: kind === 'mcp' ? 'preview-mcp-not-configured' : 'preview-api-not-configured',
-      detail: 'No isolated preview API/MCP origin is configured for this preview yet. Production is deliberately not used as a fallback.',
-    }),
-    { status: 503, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } },
+      detail: 'No isolated staging API/MCP origin is configured for this environment yet. Production is deliberately not used as a fallback.',
+    },
+    https,
   )
 }
 
 async function proxy(request, origin, kind, fetchImpl) {
-  if (isPlaceholderOrigin(origin)) return notConfigured(kind)
   const url = new URL(request.url)
+  const https = url.protocol === 'https:'
+  if (isPlaceholderOrigin(origin)) return notConfigured(kind, https)
   const target = new URL(url.pathname + url.search, origin)
   const headers = new Headers(request.headers)
   headers.delete('host')
@@ -85,22 +126,21 @@ async function proxy(request, origin, kind, fetchImpl) {
   try {
     upstream = await fetchImpl(target.toString(), init)
   } catch {
-    return new Response(JSON.stringify({ error: 'preview-upstream-unreachable' }), {
-      status: 502,
-      headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
-    })
+    return workerError(502, { error: 'upstream-unreachable' }, https)
   }
   const resHeaders = new Headers(upstream.headers)
   // Discovery is always no-store (upstream already sends it; enforce anyway).
   // Other proxied responses keep upstream cache headers; if upstream sent
   // none, default to no-store so nothing proxied is edge-cached.
   if (kind === 'discovery' || !resHeaders.has('cache-control')) resHeaders.set('cache-control', 'no-store')
+  applyProxiedSecurityHeaders(resHeaders, { https })
   // Set-Cookie passes through unchanged (host-only session cookie).
   return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: resHeaders })
 }
 
-function withSecurityHeaders(res, { html = false } = {}) {
+function withSecurityHeaders(res, { html = false, https = false } = {}) {
   const headers = new Headers(res.headers)
+  if (https) headers.set('strict-transport-security', HSTS)
   headers.set('x-frame-options', 'DENY')
   headers.set('x-content-type-options', 'nosniff')
   headers.set('referrer-policy', 'same-origin')
@@ -110,19 +150,20 @@ function withSecurityHeaders(res, { html = false } = {}) {
 
 async function serveAssets(request, env) {
   const url = new URL(request.url)
+  const https = url.protocol === 'https:'
   const assetRes = await env.ASSETS.fetch(request)
   if (assetRes.status !== 404) {
     const isHtml = (assetRes.headers.get('content-type') || '').includes('text/html')
-    return withSecurityHeaders(assetRes, { html: isHtml })
+    return withSecurityHeaders(assetRes, { html: isHtml, https })
   }
   // SPA fallback: extensionless paths are client routes (the app itself
   // uses hash routes, so this mainly covers refreshes/deep links).
   // A missing file with an extension is a real 404, not the SPA shell.
   if (/\.[a-z0-9]+$/i.test(url.pathname)) {
-    return withSecurityHeaders(new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } }))
+    return withSecurityHeaders(new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } }), { https })
   }
   const indexRes = await env.ASSETS.fetch(new Request(new URL('/index.html', url.origin), { method: 'GET' }))
-  const res = withSecurityHeaders(indexRes, { html: true })
+  const res = withSecurityHeaders(indexRes, { html: true, https })
   const headers = new Headers(res.headers)
   headers.set('cache-control', 'no-cache, must-revalidate')
   return new Response(res.body, { status: 200, headers })

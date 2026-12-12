@@ -1,12 +1,17 @@
-# Cloudflare Workers/Pages Static Assets headers for the IronVane preview.
-# Mirrors the production contracts: security headers + CSP from
-# web/nginx.conf.template / web/Dockerfile (same value Vercel sends as
-# Content-Security-Policy-Report-Only in frontend/vercel.json), cache
-# rules from frontend/vercel.json and the nginx template.
-# Vercel and the Docker/nginx build ignore this file; the preview Worker
-# also sets the same security headers on responses it serves itself.
+# Cloudflare Workers Static Assets headers for IronVane production
+# (ironvane.sorensadr.com, Worker ironvane-preview — see
+# cloudflare/ironvane-preview/README.md).
+# Security headers + CSP mirror web/nginx.conf.template / web/Dockerfile
+# (the CSP value frontend/vercel.json sent as Report-Only; here it is
+# enforcing), cache rules mirror the old vercel.json / nginx template.
+# The Docker/nginx build ignores this file. Asset hits are served by
+# the platform without invoking the Worker, so this file is the only
+# place headers on them can be set; the Worker sets the same set
+# (incl. the same HSTS value) on proxied and Worker-served responses —
+# keep the two in sync (cloudflare/ironvane-preview/SECURITY-HEADERS.md).
 
 /*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
