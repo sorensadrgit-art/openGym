@@ -17,9 +17,7 @@ schema change before the decisions are approved.
 ## 1. The short answer
 
 The packet's four recommended defaults are sound in direction. Three of them (Q1, Q2, Q3) need
-one precision each before they can be implemented, and Q4 is offered as a choice that the code
-makes unnecessary: the chain can be resolved from the single `replaces` marker, so the
-"immediate predecessor only" option and the "full chain" option differ only in wording.
+one precision each before they can be implemented, and Q4 needs a durable representation of intermediate lineage edges: the active workout list alone cannot recover a removed predecessor. The options are not equivalent without that additional information.
 
 Two things in the packet and the design are not how the code behaves today, and both matter
 before anything is built:
@@ -188,8 +186,7 @@ one changes an answer in section 5.
 5. **The removal stamp is written once, by the store, not by the merge.** `stampDeletions` only
    stamps entries the change actually removed (`frontend/src/lib/sync-merge.js:730-731`), and
    the merge result is written back through the store's `update`
-   (`frontend/src/store/useStore.js:1532`). The suppression of a losing claimant should go the
-   same way: the merge decides what to drop, the store records the removal.
+   (`frontend/src/store/useStore.js:1532`). This is not true of every merge path: `mergeInto` calls `mergeStates` then `persist(merged, false)` (`frontend/src/store/useStore.js:816-823`); cross-tab merges also occur after stamping. A remote-only loser is absent from the pre-change local list. Derive deterministic suppression metadata from both merge inputs and return it in the merge result, rather than relying on `update` or a fresh clock.
 
 6. **A retried push merges at most twice.** A 409 is merged and pushed again, up to two retries
    (`frontend/src/store/useStore.js:895-906`); after that the copy stays owed and the next
@@ -222,12 +219,8 @@ option that satisfies "no silent loss", and B and C both lose the losing version
 no trace, which the principles forbid. Two precisions make A implementable and keep it
 deterministic:
 
-- Compare the logged content only: the exercises and their sets, the note, the media hashes, the
-  start and the end. Do not compare the record's identity or its derived fields. The two
-  claimants of one original always differ in `id` and `_ts` by construction, and `vol`,
-  `prs` and `routineIds` are worked out from the entries
-  (`frontend/src/lib/history.js:962`), so a comparison that includes them reports a difference
-  on every replacement, even of the same session twice.
+- Compare canonical user-authored logged content, including exercises and ordered sets, the note, the session name, body weight (`SESSION_FIELDS` in `frontend/src/lib/session-edit.js:28-35`), media identity, date, start/end, gym and meaningful routine attribution. Do not discard meaningful ordering or edited session fields. Do not compare the record's identity or its derived fields. The two
+  claimants of one original always differ in `id` and `_ts` by construction, and derived `vol` and `prs` must not by themselves create conflicts. Compare meaningful user-authored fields rather than identity, stamps, or derived metadata.
 - Compare on a canonical form. The merge's own comparison of two entries is order-sensitive
   (`frontend/src/lib/sync-merge.js:331`), while the server already has an order-independent
   form for the same purpose (`api/sync-stamps.js:74-76`). Use the order-independent one, or
@@ -314,20 +307,16 @@ A.
 **Options as the packet lists them.** A, keep until resolved and drop the oldest at the cap. B,
 keep for a fixed period. C, refuse new conflicts at the cap.
 
-**Recommended resolution: keep A, with the bound stated over the whole map and the drop rule
-stated as a pure function of the entries.** A matches the existing cap
+**Recommended resolution: modified A, with a global deterministic count and serialized-byte budget.** Prefer resolved records for eviction; unresolved payloads must not be silently lost. The overflow policy and durable suppression/resolution metadata remain explicit product decisions before implementation. A matches the existing cap
 (`frontend/src/lib/sync-merge.js:625-633`) and never refuses to record a conflict, which would
 be a silent loss of the newest one, the worst case. B is not order-independent, as the packet
 itself says, and a clock is exactly what a stale device gets wrong. The two precisions the
 packet leaves open are in section 3.5: the bound is over the total entries, not per target, and
-the drop sorts by the entry's own stamp with the target id as the tie-break, the way
-`capStamps` sorts by stamp value (`frontend/src/lib/sync-merge.js:629`).
+the drop sorts by the entry's own stamp, target key, and unique stable claimant/conflict identity as the final tie-break. Target key alone is insufficient when multiple claimants have the same stamp.
 
 **Exact implications of choosing A.**
 
-- *Data.* The oldest conflicts go first once the map is full. The losing data of a dropped
-  conflict is gone for good, which is the one loss A accepts; it is bounded and it is the same
-  bargain the deletion map already makes.
+- *Data.* Resolved conflicts may be evicted first, with durable suppression/resolution metadata retained. Unresolved conflict overflow needs an explicit recoverable or user-visible workflow; do not silently discard its workout or media.
 - *Sync algorithm.* The cap is applied after the two sides are merged, the way
   `mergeDeletions` applies it (`frontend/src/lib/sync-merge.js:787`), so both sides reach
   the same set. If it is applied before, two devices can end up with different sets.
@@ -354,18 +343,12 @@ predecessor.
 **Options as the packet lists them.** A, immediate predecessor only. B, full chain, as a
 `supersedes` array.
 
-**Recommended resolution: A, but resolved transitively.** Keep the single `replaces` marker and
-resolve the chain at merge time by following the markers. This closes the residual case the
-packet names, because a chain is followed from any of its nodes, and it does so without a second
-field, without a migration of existing records, and without the chain computation the design
-worries about in Option 2. The chain has to be walked with a visited set, because a cycle
+**Recommended resolution: A only with durable lineage metadata; resolve transitively over retained edges.** `completeBackfill` removes predecessors from the active list. After A replaces O and B replaces A, a stale C replacing O cannot be connected to B if the A→O edge has been discarded. Retain intermediate edges independently of active workouts, or carry sufficient ancestor identity forward; select the smallest representation that proves convergence under deletion, stale devices and chain retention. No schema is approved by this validation. The chain has to be walked with a visited set, because a cycle
 (`a` replaces `b`, `b` replaces `a`) is possible in a document nobody controls, and a cycle
 would otherwise never end. When a cycle is found, the deterministic winner rule of the design
 applies to the nodes in the cycle.
 
-The packet's framing of B as a later option is therefore a false choice: a chain resolved
-transitively over one marker gives B's outcome, and B's separate `supersedes` array would be a
-second field with a second rule and no extra reach. The packet's own line that "A is a strict
+A single immediate marker on live workouts is not equivalent to a full chain. The design must preserve the information necessary for transitive ancestry before adopting either representation. The packet's own line that "A is a strict
 subset: B can be adopted later without a migration" is true of the data and misleading about the
 work: adopting B as a new field later means the merge has to read both `replaces` and
 `supersedes`, and the records already written carry only `replaces`.
@@ -374,9 +357,8 @@ work: adopting B as a new field later means the merge has to read both `replaces
 
 - *Data.* One new optional field on a workout. A record with no `replaces` is not in any chain
   and is untouched, which is the whole of the backward compatibility for existing records.
-  The chain is derivable from the records themselves, so nothing extra is stored.
-- *Sync algorithm.* The chain is built from the merged workout list, so both copies contribute
-  their links and the result does not depend on which side was merged into which. The winner of
+  The chain is not necessarily derivable from active records; durable edge or ancestor information is required. Validate its retention, server compatibility and size before implementation.
+- *Sync algorithm.* The chain is built from both merged inputs and retained lineage metadata, not the active list alone, so both copies contribute their links and the result does not depend on which side was merged into which. The winner of
   each target is chosen by the total order the design names, highest `_ts` first, then the
   greatest id, which is already the shape of the existing tie-breaks
   (`frontend/src/lib/sync-merge.js:445-446`, `frontend/src/lib/sync-merge.js:773-776`).
@@ -393,8 +375,7 @@ work: adopting B as a new field later means the merge has to read both `replaces
 - *Repeated retries.* The chain and the winner are a pure function of the merged inputs, so
   merging the same pair again changes nothing (`frontend/src/store/useStore.js:895-906`).
 - *A stale device.* A stale device holds a replacement that the profile has already resolved
-  against. The merge drops it, and the suppression is recorded by the store
-  (`frontend/src/lib/sync-merge.js:731`), so it does not come back.
+  against. The merge drops it, and the suppression is represented in the pure merge result using both inputs, including remote-only losers, so it does not come back.
 
 ## 6. Where the packet's default conflicts with the principles
 
@@ -415,16 +396,12 @@ work: adopting B as a new field later means the merge has to read both `replaces
    cap, and the packet already states it. It should be stated in the record itself, so a person
    can see that the oldest conflict was dropped rather than never existed.
 
-4. **The design's suppression step conflicts with "prevent duplicate writes and event feedback
-   loops" if it stamps inside the merge.** The merge is pure today
+4. **The design's suppression step conflicts with "prevent duplicate writes and event feedback loops" if it uses a new wall-clock time inside the merge.** The merge is pure today
    (`frontend/src/lib/sync-merge.js:1450` is where the clock enters, and the store calls it),
    so a stamp written inside the merge with the current time would make every merge a change,
-   and every change a push, and every push a merge. The stamp has to be derived from the merged
-   inputs, and the removal has to be recorded by the store
-   (`frontend/src/lib/sync-merge.js:730-731`).
+   and every change a push, and every push a merge. The suppression stamp or equivalent durable metadata has to be derived deterministically from both merge inputs and included in the merged result, including persistence paths that bypass `update`.
 
-5. **Q4's B is not needed and is not free.** The chain is derivable from one marker, so a second
-   field would be a second rule for the same reach.
+5. **Q4 requires durable ancestry.** A live marker alone cannot recover a removed intermediate edge. Compare the minimal retained-edge and carried-ancestry designs before approval.
 
 ## 7. What an implementation would have to touch, and nothing else
 
@@ -440,9 +417,20 @@ to, so that the owner can see the size of it before approving anything.
 | `frontend/src/store/useStore.js:108` | the state default | the map has to exist on a fresh profile |
 | `api/sync-stamps.js:250` | the entry list, if the conflict record is treated as an entry | the server's own copy of the rules |
 | a reconciliation screen | a new surface | only if Q2 option B is approved |
+| `frontend/src/lib/media-refs.js:129-155` and `api/media.js:310-347` | include conflict-retained workout media in reference tracking, sync and backups; cover server sweep | otherwise a suppressed version can retain JSON but lose its files |
+| `frontend/src/store/useStore.js:816-823` and cross-tab persistence | test suppression from both merge inputs even when no store update runs | remote-only losers otherwise lack durable suppression |
+| durable lineage metadata | retain the intermediate edges/ancestor identity independently of active workouts | replacement chains must remain resolvable after intermediate deletion |
 | `frontend/src/lib/sync-stamps-parity.test.js` | the new rules on both sides | the parity test compares the two copies |
 
-## 8. What could not be verified
+## 8. Additional implementation gates from review
+
+- Preserve complete losing workouts and their referenced media until the retention decision permits removal. Add client/server media walker parity and a server sweep regression where only a conflict holds the reference.
+- Test a replacement chain with a removed intermediate and a stale competing replacement; test cycles, missing legacy identity, remote-only losers, repeated joins and opposite merge directions.
+- Test differences in name and body weight even when exercises are identical, and equal timestamps on multiple claimants for the same target at a retention boundary.
+- Define deterministic concurrent resolution handling and retain sufficient metadata to prevent stale-device resurrection; do not assert these guarantees until executable tests pass.
+- This document remains a design review. It does not authorize schema changes, a migration, or implementation before product decisions are settled.
+
+## 9. What could not be verified
 
 1. **The behaviour was not run.** The analysis is from reading the code at `79b5199d`. The test
    suite was not executed, and no reproduction of A-1 or A-2 was written, because the task
@@ -456,7 +444,7 @@ to, so that the owner can see the size of it before approving anything.
    an old build.** `api/sync-stamps.js:1-40` describes what an app of v1.3.9 and before does,
    and the rules that implement it are at `api/sync-stamps.js:717-726` and
    `api/sync-stamps.js:730-743`. No old build was run.
-4. **The cost of the conflict record in the sync body was not measured.** The body has a size
+4. **The cost of conflict records and durable lineage metadata in the sync body was not measured.** The body has a size
    limit (`frontend/src/store/useStore.js:42`), and a bounded map adds to it. How much
    depends on how many conflicts a profile accumulates, which is not known.
 5. **Whether a reader outside the app reads the new field was not checked.** The exported data
