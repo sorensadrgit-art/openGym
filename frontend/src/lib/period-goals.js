@@ -155,12 +155,13 @@ export function periodTotals(S, start, end) {
   const by = {}
   const add = (kind, min, km, n) => { const o = by[kind] || (by[kind] = { min: 0, km: 0, n: 0 }); o.min += min; o.km += km; o.n += n }
   const counted = []
+  const timeCounted = []
   for (const w of Array.isArray(S?.workouts) ? S.workouts : []) {
     if (!w || !inside(workoutDay(w))) continue
     counted.push(w)
     workouts++
     const dur = workoutDuration(w)
-    if (dur >= 60000 && dur <= LONGEST_MS) ms += dur
+    if (dur >= 60000 && dur <= LONGEST_MS) { ms += dur; timeCounted.push(w) }
     vol += sessionVolume(w, S)
     const seen = new Set()
     for (const e of Array.isArray(w.entries) ? w.entries : []) {
@@ -175,14 +176,20 @@ export function periodTotals(S, start, end) {
   }
   // Only a workout this period counts can make an activity the same session: one that falls
   // outside it (a session that started the night before and ran past midnight) would otherwise
-  // drop an activity with nothing counted in its place.
+  // drop an activity with nothing counted in its place. The minutes are dropped only by a
+  // workout whose time the period actually counts: a timer left running past LONGEST_MS adds a
+  // session but no time, and must not take the activity's minutes with it.
   const inThisPeriod = { ...S, workouts: counted }
+  const timeInThisPeriod = { ...S, workouts: timeCounted }
   for (const a of activitiesOf(S)) {
     const kind = kindOfSport(a.sport)
     const inPeriod = inside(a.d)
     // The all-activity count: every activity of the period, whatever its sport (yoga and
     // climbing included, they count nowhere else), unless it lies over a workout logged here.
-    if (inPeriod && !overlapsActivity(inThisPeriod, a)) { actN++; actMin += a.min }
+    if (inPeriod) {
+      if (!overlapsActivity(inThisPeriod, a)) actN++
+      if (!overlapsActivity(timeInThisPeriod, a)) actMin += a.min
+    }
     if (!kind || !inPeriod) continue
     add('any', a.min, a.km || 0, 1)
     if (kind !== 'any') add(kind, a.min, a.km || 0, 1)

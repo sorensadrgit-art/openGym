@@ -103,6 +103,22 @@ describe('the all-activity scope across a period boundary', () => {
     expect(T.all.min).toBe(30)
     expect(T.by.run).toEqual({ min: 30, km: 5, n: 1 })
   })
+  it('keeps an activity\'s minutes when the workout it lies over contributes none', () => {
+    // A timer left running for eight hours: the session counts, its duration does not. The run
+    // that lies over it is the same session, so it adds no session, but its minutes are the only
+    // time the period has and must not be dropped with nothing counted in their place.
+    const S = {
+      unit: 'kg',
+      workouts: [{ id: 'w', d: '2027-01-05', start: at('2027-01-05', 10), end: at('2027-01-05', 10) + 8 * 3600000, entries: lift }],
+      activities: { r1: { d: '2027-01-05', sport: 'run', min: 30, km: 5, at: at('2027-01-05', 10, 30), src: 'hc', _ts: 1 } },
+    }
+    const T = periodTotals(S, ...JAN)
+    expect(T.workouts).toBe(1)
+    expect(T.min).toBe(0)
+    expect(T.all.n).toBe(1)
+    expect(T.all.min).toBe(30)
+    expect(T.by.run).toEqual({ min: 30, km: 5, n: 1 })
+  })
   it('still does not count an activity twice when the workout it lies over is counted', () => {
     const T = periodTotals(S1(), ...JAN)
     expect(T.workouts).toBe(3)
