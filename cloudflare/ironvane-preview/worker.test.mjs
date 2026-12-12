@@ -6,6 +6,7 @@
 // Run: node --test cloudflare/ironvane-preview/worker.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { routeFor, handle, DISCOVERY_PATHS, isPlaceholderOrigin, HSTS, PROXIED_CSP } from './src/router.js'
 
 const API = 'https://preview-api.example'
@@ -130,7 +131,7 @@ test('proxied responses carry HSTS and security headers (api, mcp, discovery)', 
     assert.match(res.headers.get('set-cookie') || '', /session=abc/, path)
     assert.equal(res.headers.get('access-control-allow-origin'), null, path)
   }
-  assert.match(HSTS, /^max-age=31536000; includeSubDomains$/)
+  assert.match(HSTS, /^max-age=86400; includeSubDomains$/)
   assert.doesNotMatch(HSTS, /preload/)
 })
 
@@ -177,4 +178,13 @@ test('SPA fallback and asset 404 carry HSTS over https', async () => {
   assert.equal(res.status, 404)
   assert.equal(res.headers.get('strict-transport-security'), HSTS)
   assert.equal(res.headers.get('x-frame-options'), 'DENY')
+})
+
+test('_headers HSTS stays in sync with the router (asset hits bypass the Worker)', () => {
+  // _headers does not cover Worker/proxied responses and the router does
+  // not cover platform-served asset hits, so the two HSTS values must
+  // move together at every rollout step (86400 -> 31536000).
+  const headers = readFileSync(new URL('../../frontend/public/_headers', import.meta.url), 'utf8')
+  assert.ok(headers.includes(`Strict-Transport-Security: ${HSTS}`), '_headers HSTS must equal router HSTS')
+  assert.doesNotMatch(headers, /Strict-Transport-Security:[^\n]*preload/)
 })

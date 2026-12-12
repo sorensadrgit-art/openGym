@@ -11,7 +11,7 @@
 # keep the two in sync (cloudflare/ironvane-preview/SECURITY-HEADERS.md).
 
 /*
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Strict-Transport-Security: max-age=86400; includeSubDomains
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin

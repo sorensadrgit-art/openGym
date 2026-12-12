@@ -22,7 +22,7 @@ Two places, because asset hits never invoke the Worker
 (`run_worker_first` covers only proxied paths):
 
 1. **`src/router.js`** — every Worker-touched response gains:
-   - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
+   - `Strict-Transport-Security: max-age=86400; includeSubDomains` (rollout step 1, below)
      (https requests only; local http dev is untouched).
    - Proxied responses additionally: `X-Frame-Options: DENY`,
      `X-Content-Type-Options: nosniff`,
@@ -43,25 +43,35 @@ Nothing else changes: routing, origins, status codes, bodies,
 The 502 body error string changes from `preview-upstream-unreachable`
 to `upstream-unreachable` (no client reads it; verified by grep).
 
-## HSTS value, justified
+## HSTS rollout ladder (owner decision, 2026-12-11)
 
-- `max-age=31536000` (1 year) is the standard production value and the
-  minimum preload lists accept, should preload ever be wanted.
+First production rollout starts **short**, then raises:
+
+1. **Step 1 (this change): `max-age=86400; includeSubDomains`, no
+   preload** — in both `src/router.js` and `frontend/public/_headers`.
+   Deploy, run the verification below plus the owner's sign-in
+   round-trip, and soak at least 24 hours (one full max-age) with no
+   https/subdomain breakage.
+2. **Step 2 (separate change + separate deploy approval): raise both
+   files together to `max-age=31536000; includeSubDomains`**, still no
+   preload. `31536000` is the standard production value and the minimum
+   preload lists accept, should preload ever be wanted.
+3. **Preload: not planned.** It bakes the host into browser-shipped
+   lists and is effectively irreversible on any useful timescale. It is
+   not needed for HSTS to work; revisit only after step 2 has soaked
+   for months, as its own decision.
+
+Why start short: HSTS is cached by each browser for `max-age` from the
+last response it saw. Rolling back the Worker does **not** un-send
+HSTS to browsers that already received it — they keep forcing https
+(which production serves anyway). A 1-day first step bounds that
+exposure while the header set is new in production.
+
 - `includeSubDomains`: covers any `*.ironvane.sorensadr.com` host.
   Before deploying, confirm no http-only service lives on a subdomain
   of `ironvane.sorensadr.com` (none is known; the zone's other hosts
   are outside this subdomain and unaffected). Note HSTS is per-host:
   this does not force https on `sorensadr.com` itself or siblings.
-- **No `preload`**, deliberately: preload bakes the host into
-  browser-shipped lists and is effectively irreversible on any useful
-  timescale. It can be added later once the 1-year value has soaked
-  without incident; it is not needed for HSTS to work.
-- Caveat: HSTS is cached by each browser for `max-age` from the last
-  response it saw. Rolling back the Worker does **not** un-send HSTS
-  to browsers that already received it — they keep forcing https
-  (which production serves anyway, so this is benign unless https
-  itself breaks). If a shorter first step is preferred, deploy
-  `max-age=86400` first, verify, then raise to 31536000 in both files.
 
 ## Risks
 
@@ -81,9 +91,6 @@ to `upstream-unreachable` (no client reads it; verified by grep).
   from upstream; media already sent nosniff. A mislabelled upstream
   response would now be blocked instead of sniffed — that is the
   point, and no such route is known.
-- **workers.dev host:** the production Worker also answers on its
-  workers.dev hostname; HSTS there applies to that subdomain only
-  (`workers.dev` is a public suffix), no cross-tenant effect.
 
 ## Verification after deploy
 
@@ -124,7 +131,6 @@ headers are all covered).
   (previous version) or redeploy the named prior version from the
   dashboard. Custom domain and origins are untouched by rollback.
 - HSTS caveat above: rollback stops *new* HSTS headers; browsers that
-  already cached the policy keep it until `max-age` expires. Since
-  production is https-only already, this should never need undoing —
-  the staged `max-age=86400` first step exists if that assurance
-  isn't enough.
+  already cached the policy keep it until `max-age` expires — at most
+  1 day at step 1, which is exactly why step 1 is 86400. Since
+  production is https-only already, this should never need undoing.

@@ -33,14 +33,18 @@ export const DISCOVERY_PATHS = [
 // The inline-script hash was re-verified against the built index.html.
 export const CSP = "default-src 'self'; script-src 'self' 'sha256-OUK6dHvh5Q1gdM6i79uVScdmnlIShIbs7qM60Q5tsxc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https: http:; worker-src 'self'; manifest-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
-// HSTS: one year, subdomains included, NO preload (preload is a
-// one-way door via a browser-shipped list; it can be added later once
-// this value has soaked). Sent only on https responses — browsers
+// HSTS rollout step 1 of 2: max-age=86400 (one day), subdomains
+// included, NO preload. First production rollout deliberately starts
+// short: browsers cache HSTS for max-age and a Worker rollback cannot
+// un-send it, so verify https + sign-in for at least a day, then raise
+// to max-age=31536000 here AND in frontend/public/_headers in the same
+// change (step 2). Preload stays off at both steps (one-way door via a
+// browser-shipped list). Sent only on https responses — browsers
 // ignore HSTS over plain http, and local dev stays clean. Static-asset
 // hits never invoke this Worker, so frontend/public/_headers carries
 // the same value for them; keep the two in sync. Rationale, deploy
 // verification and rollback caveats: ../SECURITY-HEADERS.md.
-export const HSTS = 'max-age=31536000; includeSubDomains'
+export const HSTS = 'max-age=86400; includeSubDomains'
 
 // CSP for proxied (API/MCP/discovery) responses, applied only when the
 // upstream sent none: frame-ancestors alone, so nothing about how a
