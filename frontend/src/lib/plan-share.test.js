@@ -114,6 +114,37 @@ describe('an import keeps the routine metadata a plan file carries', () => {
     mergePlan(s, parsePlan(bundle, 'kg'))
     expect(s.routines[0].variants).toBeUndefined()
   })
+
+  // A malformed container is not a list of variants: the routine itself is still a valid routine,
+  // so the import must not crash on it — and must say what it could not carry.
+  it.each([
+    ['an object', { id: 'vB', name: 'B', ex: [] }],
+    ['a string', 'vB'],
+    ['a number', 3],
+  ])('imports the valid base routine when variants is %s', (_label, variants) => {
+    const bundle = withVariants()
+    bundle.routines[0].variants = variants
+    const parsed = parsePlan(bundle, 'kg')
+    expect(parsed.routines[0].ex, 'the base routine still arrives').toHaveLength(1)
+    expect(parsed.routines[0].variants, 'the malformed value is not kept').toBeUndefined()
+    expect(parsed.droppedVariants, 'a malformed variants value is reported').toBe(1)
+    const s = target()
+    mergePlan(s, parsed)
+    expect(s.routines[0].ex[0]).toMatchObject({ id: '0025', sets: 3, reps: 5, weight: 100 })
+    expect(s.routines[0].variants).toBeUndefined()
+  })
+
+  it('reads a null variants value as no variants, and reports nothing', () => {
+    const bundle = withVariants()
+    bundle.routines[0].variants = null
+    const parsed = parsePlan(bundle, 'kg')
+    expect(parsed.routines[0].variants).toBeUndefined()
+    expect(parsed.droppedVariants).toBe(0)
+    const s = target()
+    const out = mergePlan(s, parsed)
+    expect(s.routines[0].ex).toHaveLength(1)
+    expect(out.droppedVariants).toBe(0)
+  })
 })
 
 describe('plan-share units', () => {

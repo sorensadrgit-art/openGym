@@ -402,13 +402,21 @@ export function parsePlan(raw, destinationUnit = 'kg') {
     })
   // Every routine with its own exercises and, when the file carries them, its variants — each
   // variant's exercises cleaned by the same pass, so a variant arrives as the routine does (B09).
-  const routines = data.routines.filter(r => r && Array.isArray(r.ex)).map(r => ({
-    ...r,
-    ex: cleanList(r.ex),
-    ...(Array.isArray(r.variants)
-      ? { variants: r.variants.filter(v => { const ok = !!v && typeof v === 'object' && Array.isArray(v.ex); if (!ok) droppedVariants++; return ok }).map(v => ({ ...v, ex: cleanList(v.ex) })) }
-      : {}),
-  }))
+  // The file's own `variants` never rides through the spread: a malformed value (an object, a
+  // string, a number) would survive it and break every reader that walks a routine's variants,
+  // taking a perfectly good base routine down with it. A present value that is not a list is
+  // reported as one variant that could not be carried; null or absent means the routine has none.
+  const routines = data.routines.filter(r => r && Array.isArray(r.ex)).map(r => {
+    const { variants, ...rest } = r
+    if (variants != null && !Array.isArray(variants)) droppedVariants++
+    return {
+      ...rest,
+      ex: cleanList(r.ex),
+      ...(Array.isArray(variants)
+        ? { variants: variants.filter(v => { const ok = !!v && typeof v === 'object' && Array.isArray(v.ex); if (!ok) droppedVariants++; return ok }).map(v => ({ ...v, ex: cleanList(v.ex) })) }
+        : {}),
+    }
+  })
   // Exercise units (#657): only kg or lb, and only for exercises the plan still holds.
   const inPlan = new Set(routines.flatMap(r => [...r.ex, ...(r.variants || []).flatMap(v => v.ex)].map(e => e.id)))
   const exUnit = Object.fromEntries(Object.entries(data.exUnit && typeof data.exUnit === 'object' && !Array.isArray(data.exUnit) ? data.exUnit : {})
