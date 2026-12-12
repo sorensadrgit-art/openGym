@@ -7,9 +7,9 @@
 // side by side, what differs between them marked, and one tap to keep the one to keep.
 //
 // The choice is ONE change (store/useStore.js resolveReplacementConflict): the version kept goes
-// back into the history if the merge had dropped it, the other is taken out, and the lineage
-// keeps only the kept version's claim — so a device that still holds the other one cannot bring
-// it back, and no device ever sees a moment with two sessions or with none.
+// back into the history if the merge had dropped it, the other is taken out, and the record
+// says which version won — so a device that still holds another one cannot bring it back, and
+// no device ever sees a moment with two sessions or with none.
 //
 // Everything here reads the local copy, so it works with no connection. The choice is an
 // ordinary change and is owed to the server until it lands.
@@ -27,11 +27,12 @@ import EmptyState from '../components/EmptyState.jsx'
 import './Replacements.css'
 
 // What can differ between two versions of one session, and what each is called on the screen.
-const FIELDS = ['day', 'time', 'name', 'exercises', 'note', 'media', 'bodyweight']
+const FIELDS = ['day', 'time', 'name', 'gym', 'exercises', 'note', 'media', 'bodyweight']
 const FIELD_LABEL = {
   day: () => t('Day'),
   time: () => t('Time'),
   name: () => t('Name'),
+  gym: () => t('Gym'),
   exercises: () => t('Exercises'),
   note: () => t('Note'),
   media: () => t('Photos and videos'),
@@ -49,6 +50,46 @@ export function versionsOf(rec) {
   return [...byKey.values()]
 }
 
+/**
+ * The photos and videos of one version: the ones on the session and the form video of each of
+ * its sets. Each with its kind and the first few characters of the file's own hash, so that two
+ * versions holding the same number of different files can be told apart — a count alone says
+ * "1" on both sides and hides the difference. The hash is the content of the file, not a path
+ * into anybody's storage, and no more of it is shown than the account's own state already holds.
+ */
+export function mediaOf(w) {
+  const refs = []
+  for (const m of w?.media || []) if (m && typeof m === 'object') refs.push(m)
+  for (const e of w?.entries || []) for (const s of e?.sets || []) for (const m of s?.media || []) if (m && typeof m === 'object') refs.push(m)
+  return refs.map(m => ({
+    kind: m?.kind === 'video' ? 'video' : m?.kind === 'audio' ? 'sound' : 'photo',
+    id: typeof m?.hash === 'string' ? m.hash.slice(0, 6) : '',
+  }))
+}
+
+const mediaKindLabel = kind => (kind === 'video' ? t('Video') : kind === 'sound' ? t('Sound') : t('Photo'))
+
+/**
+ * The gym a session was trained at, by name: the session holds the gym's id, and the account
+ * holds the names. Without the name two versions trained at two gyms read alike.
+ */
+export function gymNameOf(w, profiles) {
+  const g = w?.gym
+  if (g == null || g === '') return ''
+  const id = g && typeof g === 'object' ? (g.id ?? g.name ?? '') : g
+  if (id === '' || id == null) return ''
+  const p = (profiles || []).find(x => x && x.id === id)
+  return String(p?.name || (typeof g === 'string' ? g : id))
+}
+
+/** The name of an exercise, of the catalogue or of the person's own ones. */
+function exerciseLabel(entry, customEx) {
+  const built = exerciseNameFor(EXIDX[entry.id])
+  if (built) return built
+  const own = (customEx || []).find(x => x && x.id === entry.id)
+  return String(own?.n || own?.name || entry.id || '')
+}
+
 /** What differs between two versions of one session, in the order a person reads it. */
 export function differenceFields(a, b) {
   const ca = canonicalWorkout(a), cb = canonicalWorkout(b)
@@ -57,6 +98,7 @@ export function differenceFields(a, b) {
   if (ca.d !== cb.d) out.push('day')
   if (ca.start !== cb.start || ca.end !== cb.end) out.push('time')
   if (ca.name !== cb.name) out.push('name')
+  if (ca.gym !== cb.gym) out.push('gym')
   if (JSON.stringify(ca.entries) !== JSON.stringify(cb.entries)) out.push('exercises')
   if (ca.note !== cb.note) out.push('note')
   if (JSON.stringify(ca.media) !== JSON.stringify(cb.media)) out.push('media')
@@ -65,7 +107,7 @@ export function differenceFields(a, b) {
 }
 
 /** The fields on which any two of the versions differ. */
-function differingFields(versions) {
+function differingFields(versions, ctx) {
   const out = new Set()
   for (let i = 0; i < versions.length; i++) {
     for (let j = i + 1; j < versions.length; j++) {
@@ -75,29 +117,30 @@ function differingFields(versions) {
   return FIELDS.filter(f => out.has(f))
 }
 
-function fieldValue(field, w) {
+function fieldValue(field, w, ctx) {
   const c = canonicalWorkout(w)
   if (!c) return ''
   if (field === 'day') return c.d ? fmtDate(c.d) : ''
   if (field === 'time') return fmtClock(c.start) + ' - ' + fmtClock(c.end)
   if (field === 'name') return c.name || ''
+  if (field === 'gym') return gymNameOf(w, ctx?.profiles)
   if (field === 'exercises') {
     return c.entries.map(e => {
-      const name = exerciseNameFor(EXIDX[e.id]) || e.id
+      const name = exerciseLabel(e, ctx?.customEx)
       const sets = e.sets.map(s => setLabel(e.id, s, null)).filter(Boolean)
       return sets.length ? name + ': ' + sets.join(', ') : name
     }).join(' · ')
   }
   if (field === 'note') return c.note || ''
-  if (field === 'media') return String(c.media.length)
+  if (field === 'media') return mediaOf(w).map(m => (mediaKindLabel(m.kind) + ' ' + m.id).trim()).join(', ')
   if (field === 'bodyweight') return c.bw == null ? '' : fmtNum(c.bw)
   return ''
 }
 
-function ConflictCard({ rec, resolve }) {
+function ConflictCard({ rec, resolve, ctx }) {
   const versions = versionsOf(rec)
   if (versions.length < 2) return null
-  const fields = differingFields(versions)
+  const fields = differingFields(versions, ctx)
   const kept = rec.kept ?? null
   const day = canonicalWorkout(versions[0].workout)?.d
   return <div className="repl-card" data-repl-target={rec.target}>
@@ -109,8 +152,8 @@ function ConflictCard({ rec, resolve }) {
     <div className="repl-cols">
       {versions.map(v => <div className="repl-col" key={v.key} data-repl-version={v.key}>
         {fields.map(f => {
-          const value = fieldValue(f, v.workout)
-          const differs = versions.some(o => o.key !== v.key && fieldValue(f, o.workout) !== value)
+          const value = fieldValue(f, v.workout, ctx)
+          const differs = versions.some(o => o.key !== v.key && fieldValue(f, o.workout, ctx) !== value)
           return <div className={'repl-row' + (differs ? ' differs' : '')} key={f}>
             <span className="repl-lbl">{FIELD_LABEL[f]()}</span>
             <span className="repl-val">{value}</span>
@@ -130,6 +173,12 @@ export default function Replacements() {
   const resolve = useStore(s => s.resolveReplacementConflict)
   const records = Object.values(S.replaceConflicts || {})
   const usage = useMemo(() => conflictUsage(S.replaceConflicts), [S.replaceConflicts])
+  // The names the differences are shown with: the gyms of the account and the person's own
+  // exercises. Both are read from the local copy, so the screen works with no connection.
+  const ctx = useMemo(() => ({
+    profiles: S.equipProfiles || [],
+    customEx: S.customEx || [],
+  }), [S.equipProfiles, S.customEx])
   const open = records.filter(r => r?.kept == null)
   const done = records.filter(r => r?.kept != null)
   return <>
@@ -141,9 +190,9 @@ export default function Replacements() {
       {t('The conflict records are over their limit. Nothing was deleted, but older records may not fit in a sync.')}
     </div>}
     {records.length ? <>
-      {open.map(r => <ConflictCard key={r.target} rec={r} resolve={resolve} />)}
+      {open.map(r => <ConflictCard key={r.target} rec={r} resolve={resolve} ctx={ctx} />)}
       {done.length > 0 && <div className="repl-done">{t('Kept')}</div>}
-      {done.map(r => <ConflictCard key={r.target} rec={r} resolve={resolve} />)}
+      {done.map(r => <ConflictCard key={r.target} rec={r} resolve={resolve} ctx={ctx} />)}
       <p className="repl-note">{t('The version you did not keep stays here until the records are cleared.')}</p>
     </> : <EmptyState icon="history" text={t('There is nothing to reconcile.')} />}
   </>

@@ -116,12 +116,69 @@ describe('the reconciliation surface', () => {
   })
 })
 
+describe('the differences it shows', () => {
+  const photo = hash => ({ kind: 'image', hash, mime: 'image/webp', size: 100, width: 8, height: 6, at: 1 })
+  // What the media row of one column says.
+  const mediaValue = col => [...col.querySelectorAll('.repl-row')]
+    .find(r => r.querySelector('.repl-lbl')?.textContent === 'Photos and videos')
+    ?.querySelector('.repl-val')?.textContent
+  const record = (versions) => ({
+    unit: 'kg', workouts: [], replaceLineage: {},
+    replaceConflicts: { A: { target: 'A', at: T, winner: 'C', kept: null, resolvedAt: null, versions } },
+  })
+
+  it('shows two versions with the same number of different photos as different', () => {
+    // A count alone reads "1" on both sides and hides the difference: the person cannot tell
+    // which of the two photos is theirs.
+    mocks.S = record([
+      { key: 'C', at: T + 2000, workout: session('C', { media: [photo('a'.repeat(64))] }) },
+      { key: 'B', at: T + 1000, workout: session('B', { media: [photo('b'.repeat(64))] }) },
+    ])
+    const h = render()
+    const values = [...h.querySelectorAll('.repl-col')].map(c => mediaValue(c))
+    expect(values).toHaveLength(2)
+    expect(values[0]).not.toEqual(values[1])
+    expect(values[0]).toContain('a'.repeat(6))
+    expect(values[1]).toContain('b'.repeat(6))
+    expect(h.querySelectorAll('.repl-row.differs').length).toBeGreaterThan(0)
+  })
+
+  it('shows the form video of a set as well as the photo of the session', () => {
+    mocks.S = record([
+      { key: 'C', at: T + 2000, workout: session('C') },
+      { key: 'B', at: T + 1000, workout: session('B', {
+        entries: [{ id: '0028', sets: [{ w: 100, r: 5, done: true, media: [{ kind: 'video', hash: 'c'.repeat(64), mime: 'video/mp4', size: 10, width: 8, height: 6, at: 1 }] }] }],
+      }) },
+    ])
+    const h = render()
+    const values = [...h.querySelectorAll('.repl-col')].map(c => mediaValue(c))
+    expect(values[1]).toContain('c'.repeat(6))
+    expect(values[0]).not.toEqual(values[1])
+  })
+
+  it('shows the gym a version was trained at', () => {
+    mocks.S = {
+      ...record([
+        { key: 'C', at: T + 2000, workout: session('C', { gym: 'g2' }) },
+        { key: 'B', at: T + 1000, workout: session('B', { gym: 'g1' }) },
+      ]),
+      equipProfiles: [{ id: 'g1', name: 'Home gym' }, { id: 'g2', name: 'City gym' }],
+    }
+    const h = render()
+    expect(h.textContent).toContain('Gym')
+    expect(h.textContent).toContain('Home gym')
+    expect(h.textContent).toContain('City gym')
+    expect(h.querySelectorAll('.repl-row.differs').length).toBeGreaterThan(0)
+  })
+})
+
 describe('the comparison itself', () => {
   it('names what differs between two versions, and nothing else', () => {
     expect(differenceFields(session('A'), session('B', { _ts: T + 1 }))).toEqual([])
     expect(differenceFields(session('A'), session('B', { note: 'knee' }))).toEqual(['note'])
     expect(differenceFields(session('A'), session('B', { d: '2026-03-04' }))).toEqual(['day'])
     expect(differenceFields(session('A'), session('B', { entries: [{ id: '0028', sets: [{ w: 60, r: 3, done: true }] }] }))).toEqual(['exercises'])
+    expect(differenceFields(session('A'), session('B', { gym: 'g1' }))).toEqual(['gym'])
   })
 
   it('reads one version per key, the latest of them', () => {
