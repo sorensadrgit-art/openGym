@@ -112,3 +112,9 @@ test('nobody becomes the admin by arriving first: the admin is named by id, in t
   assert.equal(env.ADMIN_UIDS?.sync, 'false');
   assert.equal(env.ADMIN_UIDS.value, undefined);
 });
+
+test('production API and MCP deployments require explicit release approval', () => {
+  for (const name of ['ironvane-api', 'ironvane-mcp']) {
+    assert.equal(service(read(file), name).scalars.autoDeployTrigger, 'off', `${name} must not auto-deploy`);
+  }
+});
