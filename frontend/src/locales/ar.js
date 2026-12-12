@@ -6238,6 +6238,8 @@ export default {
   "Other gear": "معدات أخرى",
   "Distance already on it": "المسافة المقطوعة سابقًا",
   "Expected life (optional)": "العمر المتوقع (اختياري)",
+  "Time already on it": "الوقت المستغرق مسبقًا",
+  "Expected life in hours (optional)": "العمر المتوقع بالساعات (اختياري)",
   "In use since": "قيد الاستخدام منذ",
   "Default for new activities": "افتراضي للأنشطة الجديدة",
   "New activities of this sport get it, from the day it is in use.": "تحصل عليها الأنشطة الجديدة من هذه الرياضة، بدءًا من يوم استخدامها.",
@@ -6307,4 +6309,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "أي جلسة مجدولة",
+  "Each Scheduled Routine": "كل روتين مجدول",
+  "{0} ×{1} remaining": "{0} ×{1} متبقية",
+  "All scheduled routines completed": "اكتملت جميع الروتينات المجدولة",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "جلسات في الأسبوع: {0}. ينتهي الأسبوع عند إتمام كل روتين مجدول بعدد المرات التي يطلبها الجدول، لذا ينتظرك ما فاتك. الإيقاف المؤقت يوقفه.",
 }

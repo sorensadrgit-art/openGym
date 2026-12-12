@@ -6186,6 +6186,8 @@ export default {
   "Other gear": "Egyéb felszerelés",
   "Distance already on it": "Eddigi táv",
   "Expected life (optional)": "Várható élettartam (nem kötelező)",
+  "Time already on it": "Már használt idő",
+  "Expected life in hours (optional)": "Várható élettartam órákban (nem kötelező)",
   "In use since": "Használatban ekkortól",
   "Default for new activities": "Alapértelmezett az új tevékenységekhez",
   "New activities of this sport get it, from the day it is in use.": "Ennek a sportnak az új tevékenységei ezt kapják, attól a naptól, hogy használatban van.",
@@ -6255,4 +6257,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "Bármelyik ütemezett edzés",
+  "Each Scheduled Routine": "Minden ütemezett rutin",
+  "{0} ×{1} remaining": "{0} ×{1} van hátra",
+  "All scheduled routines completed": "Minden ütemezett rutin teljesítve",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Edzések hetente: {0}. A hét akkor ér véget, ha minden ütemezett rutin annyiszor készült el, ahányszor a terv kéri, így a kihagyott edzés megvár. A szünet megállítja.",
 }

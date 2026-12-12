@@ -6180,6 +6180,8 @@ export default {
   "Other gear": "Інше спорядження",
   "Distance already on it": "Уже пройдено",
   "Expected life (optional)": "Очікуваний ресурс (необов’язково)",
+  "Time already on it": "Уже відпрацьовано",
+  "Expected life in hours (optional)": "Очікуваний ресурс у годинах (необов’язково)",
   "In use since": "Використовується з",
   "Default for new activities": "Типово для нових активностей",
   "New activities of this sport get it, from the day it is in use.": "Нові активності цього виду спорту отримують його від дня, коли воно почало використовуватися.",
@@ -6249,4 +6251,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "Будь-яке заплановане заняття",
+  "Each Scheduled Routine": "Кожна запланована програма",
+  "{0} ×{1} remaining": "Залишилось {0} ×{1}",
+  "All scheduled routines completed": "Усі заплановані програми виконано",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Занять на тиждень: {0}. Тиждень завершується, коли кожну заплановану програму виконано стільки разів, скільки просить розклад, тож пропущене заняття на вас чекає. Пауза його зупиняє.",
 }

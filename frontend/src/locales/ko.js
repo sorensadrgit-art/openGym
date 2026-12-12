@@ -6183,6 +6183,8 @@ export default {
   "Other gear": "기타 장비",
   "Distance already on it": "이미 사용한 거리",
   "Expected life (optional)": "예상 수명 (선택)",
+  "Time already on it": "이미 사용한 시간",
+  "Expected life in hours (optional)": "시간 기준 예상 수명 (선택)",
   "In use since": "사용 시작일",
   "Default for new activities": "새 활동의 기본값",
   "New activities of this sport get it, from the day it is in use.": "이 종목의 새 활동에 사용 시작일부터 자동으로 연결됩니다.",
@@ -6252,4 +6254,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "예정된 세션 아무거나",
+  "Each Scheduled Routine": "예정된 루틴 각각",
+  "{0} ×{1} remaining": "{0} ×{1} 남음",
+  "All scheduled routines completed": "예정된 루틴을 모두 완료했습니다",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "주간 세션: {0}. 일정에 적힌 횟수만큼 예정된 루틴을 모두 완료하면 한 주가 끝나므로, 놓친 세션은 기다려 줍니다. 일시 중지하면 멈춥니다.",
 }

@@ -6183,6 +6183,8 @@ export default {
   "Other gear": "Diğer ekipman",
   "Distance already on it": "Önceden yapılan mesafe",
   "Expected life (optional)": "Beklenen ömür (isteğe bağlı)",
+  "Time already on it": "Daha önce kullanılan süre",
+  "Expected life in hours (optional)": "Beklenen ömür (saat cinsinden, isteğe bağlı)",
   "In use since": "Kullanım başlangıcı",
   "Default for new activities": "Yeni aktiviteler için varsayılan",
   "New activities of this sport get it, from the day it is in use.": "Bu sporun yeni aktiviteleri, kullanılmaya başlandığı günden itibaren bunu alır.",
@@ -6252,4 +6254,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "Planlanmış herhangi bir seans",
+  "Each Scheduled Routine": "Planlanmış her rutin",
+  "{0} ×{1} remaining": "{0} ×{1} kaldı",
+  "All scheduled routines completed": "Planlanmış tüm rutinler tamamlandı",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Haftada seans: {0}. Bir hafta, planlanmış her rutin programın istediği kadar yapıldığında biter, bu yüzden kaçırdığın seans seni bekler. Duraklatma onu tutar.",
 }

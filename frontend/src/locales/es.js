@@ -6183,6 +6183,8 @@ export default {
   "Other gear": "Otro equipo",
   "Distance already on it": "Distancia que ya tiene",
   "Expected life (optional)": "Vida útil prevista (opcional)",
+  "Time already on it": "Tiempo ya recorrido",
+  "Expected life in hours (optional)": "Vida útil prevista en horas (opcional)",
   "In use since": "En uso desde",
   "Default for new activities": "Predeterminado para nuevas actividades",
   "New activities of this sport get it, from the day it is in use.": "Las nuevas actividades de este deporte lo reciben, desde el día en que está en uso.",
@@ -6252,4 +6254,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "Cualquier sesión programada",
+  "Each Scheduled Routine": "Cada rutina programada",
+  "{0} ×{1} remaining": "Quedan {0} ×{1}",
+  "All scheduled routines completed": "Todas las rutinas programadas están completadas",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Sesiones por semana: {0}. Una semana termina cuando cada rutina programada se ha hecho tantas veces como pide el plan, así que la que te saltes te espera. Una pausa la detiene.",
 }

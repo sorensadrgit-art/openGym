@@ -6123,6 +6123,8 @@ export default {
   "Other gear": "Andet udstyr",
   "Distance already on it": "Distance i forvejen",
   "Expected life (optional)": "Forventet levetid (valgfri)",
+  "Time already on it": "Tid brugt i forvejen",
+  "Expected life in hours (optional)": "Forventet levetid i timer (valgfri)",
   "In use since": "I brug siden",
   "Default for new activities": "Standard for nye aktiviteter",
   "New activities of this sport get it, from the day it is in use.": "Nye aktiviteter i denne sport får det, fra den dag det er i brug.",
@@ -6192,4 +6194,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "Enhver planlagt træning",
+  "Each Scheduled Routine": "Hver planlagt rutine",
+  "{0} ×{1} remaining": "{0} ×{1} tilbage",
+  "All scheduled routines completed": "Alle planlagte rutiner er gennemført",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Træninger om ugen: {0}. Ugen slutter, når hver planlagt rutine er gennemført så mange gange, som skemaet beder om, så en oversprunget træning venter på dig. En pause holder den.",
 }
