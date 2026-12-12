@@ -223,6 +223,58 @@ describe('the write ids are no setting', () => {
 })
 
 
+describe('the replacement-lineage rules match on both sides', () => {
+  // The server's copy of the rules (api/sync-stamps.js) is a hand copy of the app's
+  // (lib/replacement-lineage.js): the same training compared the same way, the same lineage
+  // merged, the same conflict records, the same suppression planned.
+  it('sees the same workout as the same training', async () => {
+    const C = await import('./replacement-lineage.js')
+    const w = over => ({ id: 'w', d: '2026-03-03', start: 1, end: 2, name: 'Bench', media: [{ hash: 'h1' }, { hash: 'h2' }],
+      entries: [{ id: '0028', sets: [{ w: 100, r: 5, done: true }] }], ...over })
+    for (let seed = 1; seed <= 40; seed++) {
+      const a = w({ id: `a${seed}`, _ts: seed * 10, vol: 500 })
+      const b = w({ id: `b${seed}`, _ts: seed * 20, entries: [{ id: '0028', sets: [{ w: 80, r: 3, done: true }] }] })
+      expect(S.canonicalWorkout(a)).toEqual(C.canonicalWorkout(a))
+      expect(S.canonicalWorkout(b)).toEqual(C.canonicalWorkout(b))
+      expect(S.mediaHashesOf(a)).toEqual(C.mediaHashesOf(a))
+      expect(S.workoutKeyOf(a)).toBe(C.workoutKeyOf(a))
+      expect(S.materiallyDifferent(a, b)).toBe(C.materiallyDifferent(a, b))
+      expect(S.materiallyDifferent(a, w({ id: 'c', _ts: seed * 30 }))).toBe(C.materiallyDifferent(a, w({ id: 'c', _ts: seed * 30 })))
+    }
+  })
+
+  it('merges the lineage and the conflict records the same way', async () => {
+    const C = await import('./replacement-lineage.js')
+    for (let seed = 1; seed <= 60; seed++) {
+      const at = seed * 1000
+      const a = { B: { replaces: 'A', at } }
+      const b = { C: { replaces: 'A', at: at + 1 } }
+      expect(S.mergeReplaceLineage(a, b)).toEqual(C.mergeReplaceLineage(a, b))
+      expect(S.mergeReplaceLineage(b, a)).toEqual(C.mergeReplaceLineage(b, a))
+      const ca = { A: { target: 'A', at, winner: 'B', kept: null, resolvedAt: null, versions: [{ key: 'B', at, workout: { id: 'B' } }] } }
+      const cb = { A: { target: 'A', at: at + 1, winner: 'C', kept: 'C', resolvedAt: at + 1, versions: [{ key: 'C', at: at + 1, workout: { id: 'C' } }] } }
+      expect(S.mergeReplaceConflicts(ca, cb)).toEqual(C.mergeReplaceConflicts(ca, cb))
+      expect(S.mergeReplaceConflicts(cb, ca)).toEqual(C.mergeReplaceConflicts(cb, ca))
+    }
+  })
+
+  it('plans the same suppression, and measures the same room', async () => {
+    const C = await import('./replacement-lineage.js')
+    const workouts = [
+      { id: 'A', d: '2026-03-03', start: 1, end: 2, entries: [{ id: '0028', sets: [{ w: 100, r: 5, done: true }] }] },
+      { id: 'B', d: '2026-03-03', start: 1, end: 2, entries: [{ id: '0028', sets: [{ w: 80, r: 3, done: true }] }] },
+      { id: 'C', d: '2026-03-03', start: 1, end: 2, entries: [{ id: '0028', sets: [{ w: 60, r: 2, done: true }] }] },
+    ]
+    const lineage = { B: { replaces: 'A', at: 10 }, C: { replaces: 'A', at: 20 } }
+    expect(S.lineagePlan(workouts, lineage, {})).toEqual(C.lineagePlan(workouts, lineage, {}))
+    const chained = { ...lineage, D: { replaces: 'B', at: 30 } }
+    expect(S.lineagePlan(workouts, chained, {})).toEqual(C.lineagePlan(workouts, chained, {}))
+    expect(S.conflictUsage({})).toEqual(C.conflictUsage({}))
+    expect(S.conflictUsage({ A: { target: 'A', at: 1, winner: 'B', kept: null, resolvedAt: null, versions: [] } }))
+      .toEqual(C.conflictUsage({ A: { target: 'A', at: 1, winner: 'B', kept: null, resolvedAt: null, versions: [] } }))
+  })
+})
+
 describe('optional collection helper parity', () => {
   it('uses identical field merge, deletion, stamping and projection rules on both sides', async () => {
     const C = await import('./sync-merge.js')
