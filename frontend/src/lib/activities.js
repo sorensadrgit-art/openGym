@@ -50,7 +50,7 @@ export const SPORT_PRESETS = [30, 60, 90]
 export const ACTIVITY_MIN_MAX = 24 * 60
 export const ACTIVITY_KM_MAX = 1000 // exclusive
 export const SOURCES = ['hc', 'ah', 'import', 'manual', 'or']
-const TITLE_MAX = 80
+export const TITLE_MAX = 80
 
 // What a sport asks of the muscles, for the recovery model: per 30 minutes, in hard-set
 // equivalents, spread over the muscles by weight (the way musclesOf weights an exercise). Rough on
@@ -77,6 +77,13 @@ export const SPORT_LOAD = {
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 const roundKm = v => Math.round(v * 100) / 100
+
+// A title as display text: the person's own words, or a file's (B13). Trimmed, without control
+// characters, and never longer than TITLE_MAX. Text that is not a title is no title ('').
+export const activityTitle = raw => {
+  const s = String(raw ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim()
+  return s ? s.slice(0, TITLE_MAX).trim() : ''
+}
 
 /** One stored entry read back: { d, sport, min, km?, at?, title?, src } or null for a cleared or broken one. */
 export function readActivity(entry) {

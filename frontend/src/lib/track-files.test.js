@@ -49,7 +49,7 @@ describe('GPX', () => {
     expect(source).toBe('gpx')
     expect(records).toHaveLength(1)
     const [r] = records
-    expect(r).toMatchObject({ kind: 'session', source: 'gpx', sport: 'run', start: Date.UTC(2026, 10, 10, 6, 0), durS: 1800, hr: { avg: 144, max: 149 }, title: 'run' })
+    expect(r).toMatchObject({ kind: 'session', source: 'gpx', sport: 'run', start: Date.UTC(2026, 10, 10, 6, 0), durS: 1800, hr: { avg: 144, max: 149 }, title: 'Morning Run' })
     expect(r.km).toBeCloseTo(5.54, 1)
   })
 
@@ -161,7 +161,10 @@ describe('the same file the Addons importer took before N23', () => {
   ))
   const S0 = () => ({ unit: 'kg', workouts: [], bodyweight: [], measurements: [], activities: {}, vitals: {} })
 
-  for (const [kind, text, name] of [['GPX', gpx(), 'Morning run.gpx'], ['TCX', tcx({ sport: 'Running' }), 'Evening.tcx']]) {
+  // The title is display text: since B13 the reader prefers the name the file gives itself (the
+  // GPX track's name), so it is no longer the file's name the old importer had to use. The id is
+  // what keeps the file one entry, and it is the same one.
+  for (const [kind, text, name, title] of [['GPX', gpx(), 'Morning run.gpx', 'Morning Run'], ['TCX', tcx({ sport: 'Running' }), 'Evening.tcx', 'Evening']]) {
     it(`${kind}: the same id, day, start, sport and minutes, the distance within 50 m`, async () => {
       process.env.TZ = 'Europe/Zurich'
       const old = await before(text, name)
@@ -169,7 +172,7 @@ describe('the same file the Addons importer took before N23', () => {
       importRecords(S, trackRecords(text, { name }).records, { now: 1 })
       const now = S.activities[old.id]
       expect(now).toBeTruthy()
-      expect({ d: now.d, at: now.at, sport: now.sport, min: now.min, title: now.title }).toEqual({ d: old.d, at: old.at, sport: old.sport, min: old.min, title: old.title })
+      expect({ d: now.d, at: now.at, sport: now.sport, min: now.min, title: now.title }).toEqual({ d: old.d, at: old.at, sport: old.sport, min: old.min, title })
       expect(Math.abs(now.km - old.km)).toBeLessThan(0.05)
     })
   }
