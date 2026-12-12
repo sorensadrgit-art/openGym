@@ -6257,4 +6257,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "Qualquer sessão agendada",
+  "Each Scheduled Routine": "Cada rotina agendada",
+  "{0} ×{1} remaining": "Faltam {0} ×{1}",
+  "All scheduled routines completed": "Todas as rotinas agendadas concluídas",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "Sessões por semana: {0}. Uma semana termina quando cada rotina agendada for feita tantas vezes quantas o plano pede, por isso a que falhar fica à tua espera. Uma pausa segura-a.",
 }

@@ -6223,4 +6223,9 @@ export default {
   "Unchanged": "Unchanged",
   "Workout to replace": "Workout to replace",
   "A workout to replace no longer exists. Nothing was written.": "A workout to replace no longer exists. Nothing was written.",
+  "Any Scheduled Session": "هر جلسه زمان‌بندی‌شده",
+  "Each Scheduled Routine": "هر روتین زمان‌بندی‌شده",
+  "{0} ×{1} remaining": "{0} ×{1} باقی‌مانده",
+  "All scheduled routines completed": "همه روتین‌های زمان‌بندی‌شده کامل شدند",
+  "Sessions a week: {0}. A week ends once every scheduled routine has been done as often as the schedule asks for it, so a missed one waits for you. A pause holds it.": "جلسه در هفته: {0}. هفته زمانی تمام می‌شود که هر روتین زمان‌بندی‌شده به همان تعدادی که برنامه می‌خواهد انجام شده باشد، پس جلسه‌ای که از دست بدهید منتظرتان می‌ماند. توقف موقت آن را نگه می‌دارد.",
 }
