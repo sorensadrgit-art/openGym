@@ -156,7 +156,9 @@ The same sentence is repeated at `docs/CAPABILITIES.md:541`.
 > inventory with dynamic-import resolution before making any B14d removal decision.
 > B14d remains blocked; the old appendix is preserved only as an audit trail.
 
-### 1.1 Inventory
+### 1.1 Historical inventory (not actionable)
+
+The old scan missed dynamic imports. Confirmed counterexamples reported in review include `exportBackupZip`, `readBackupFile` and `backupImportError` (Settings), `scanQrCode` (Plan), and `watchAccount` (App). They are runtime exports, not dead code. The historical counts and appendix below must not be treated as a verified list of test-only exports.
 
 #### 1.1.1 Method
 
@@ -179,11 +181,11 @@ The scan was **validated against hand greps** on 15 sampled candidates across
 `ROUTINE_GLYPHS`, `LEGACY_ROUTINE_GLYPHS`, `OPENROUTER_KEYS`, `REVIEW_SCHEMA`,
 `CREATE_SCHEMA`). All 15 matched the grep evidence exactly.
 
-#### 1.1.2 The count does not reproduce
+#### 1.1.2 Historical static-only results (not a verified inventory)
 
 | Definition | Exports | Files |
 |---|---|---|
-| **A. only test importers (any number)** - the candidate set | **942** | **344** |
+| **A. only test importers found by the static scan** - provisional candidates | **942** | **344** |
 | B. A, with exactly one test importer | 771 | - |
 | C. A, and the symbol is not used inside its own module (T1) | 159 | 101 |
 | D. C, and the defining file is byte-identical to upstream | 56 | 29 |
@@ -195,10 +197,10 @@ definition D (56 exports / 29 files); the closest in export count is F (19) - ne
 119/80. The ledger figure therefore cannot be used as the denominator of any bulk
 operation, and the packet's own hedge ("treat the number as ledger-carried",
 `OWNER-DECISION-PACKET.md:617-618`) is correct and should now be replaced by a number
-with a stated method.
+only after a dynamic-import-aware rescan.
 
 A second correction: **"across 80 files that are mostly upstream's"**
-(`NEXT-STEPS.md:143`) is not true of the candidate set as it stands. Compared with
+(`NEXT-STEPS.md:143`) was not supported by this historical static-only candidate set. Compared with
 upstream `DuarteSantos8/openGym` `main` @ `97f0c919`, only **105 of the 344**
 candidate files (272 of the 942 exports) are byte-identical to upstream; the other 239
 files were changed by this fork. The merge-friction argument that justified keeping them
@@ -206,12 +208,11 @@ files were changed by this fork. The merge-friction argument that justified keep
 
 #### 1.1.3 The candidate set, per tier
 
-The plans treat "test-only export" as one thing. It is three, and the difference decides
-what removal can even mean.
+These are historical scan labels, not deletion eligibility. None establishes that an export is safe to remove.
 
 | Tier | Meaning | Exports | Files | In upstream-identical files | Re-exported by another module | Test importer in another directory |
 |---|---|---|---|---|---|---|
-| **T1 dead** | exported, imported only by tests, **not used inside its own module** | 159 | 101 | 56 | 6 | 28 |
+| **T1 provisional** | no static app importer or in-module use found; dynamic references not yet excluded | 159 | 101 | 56 | 6 | 28 |
 | **T2 helper** | used inside its own module by app code; only the *export* is test-only | 757 | 297 | 210 | 65 | 180 |
 | **T3 component** | same, but the symbol is rendered as a component in app code | 26 | 19 | 6 | 0 | 1 |
 | | **total** | **942** | **344** | 272 | 71 | 209 |
@@ -220,29 +221,9 @@ The per-export inventory (all 942, with defining file, line, test-importer count
 app-importer count, in-module flag, JSX flag, re-export count, upstream identity and
 tier) is **Appendix A1**; the per-file roll-up is **Appendix A2**.
 
-#### 1.1.4 Per-export attributes the owner asked for
+#### 1.1.4 Required corrected analysis
 
-For every one of the 942 candidates, the requested attributes resolve as follows.
-
-| Attribute | Value | How it was established |
-|---|---|---|
-| **What it exports** | a named export of a module (function, const, class) | Appendix A1 rows 1-942 |
-| **Where it is reachable in the UI / API** | **nowhere.** No candidate has a single non-test importer, so no UI route, API route, MCP tool, Coach path, sync path or background job imports any of them | import graph over 2,063 files |
-| **How many places call it** | 0 app call sites; 771 have exactly one test importer, 171 have two or more | Appendix A1, "Tests" / "App imp." |
-| **Whether tests cover it** | yes - every candidate has at least one test importer, otherwise it would not be a candidate | Appendix A1, "Tests" >= 1 |
-| **Whether persisted data depends on it** | **no.** The persisted sync keys are `STAMPED_MAPS` (`frontend/src/lib/sync-merge.js:101`), `OPTIONAL_COLLECTIONS` (`frontend/src/lib/sync-merge.js:826`) and the key union at `frontend/src/lib/sync-merge.js:992`; none of the 942 candidate names appears in any of them. The server's own state document is the user's `state-<uid>.json`, served by `GET /api/data` (`api/server.js:3042`), which is app code and therefore cannot import a test-only export | name intersection, zero hits |
-| **Whether an external consumer depends on it** | **no npm consumer exists.** `api/package.json:4`, `mcp/package.json:4` and `frontend/package.json:3` are all `"private": true`; the repository publishes no package. The packet's "some may be imported by downstream tooling" (`OWNER-DECISION-PACKET.md:623`) has no npm surface to point at. The real coupling is internal: **71** candidates are re-exported by another module in this repository, so removing the export breaks that module at parse time | re-export graph; package.json |
-
-Two structural facts the plans do not record and that decide the removal mechanics:
-
-1. **"Test-only export" is not "dead code".** 783 of the 942 (T2 + T3) symbols are still
-   used inside their own module by app code. For those, deleting the *symbol* changes app
-   behaviour; only the `export` keyword can go. Only the 159 T1 symbols are candidates
-   for deletion outright.
-2. **71 candidates are re-exported elsewhere** (e.g. `ROUTINE_GLYPHS`,
-   `api/coach/core/glyphs.js:13`, re-exported at `api/coach/core/validate.js:142`).
-   Removing the export in the defining file breaks the re-exporting module at parse
-   time. These must be handled as a pair, not per file.
+Resolve static and dynamic imports, including destructured bindings, aliases, namespace/property reads, literal dynamic-import paths and transitive re-exports. Treat unresolved computed imports and external consumers as unknown, not absent. Check runtime UI/API/MCP/Coach call sites and internal references before classifying each symbol. Cloud modules must retain their dynamic import boundary under AGENTS.md. Add fixtures for the five counterexamples above, then rerun against the current main SHA and publish the revised counts, uncertainty and reproducible scan method. No candidate is cleared for removal by this document.
 
 #### 1.1.5 The ledger's own worked example has drifted
 
@@ -265,75 +246,24 @@ moved - which is itself the argument for the per-export re-check B14d asks for.
 
 ### 1.2 Impact analysis
 
-**If a candidate export is removed (the `export` keyword only):**
-
-- App behaviour: unchanged. The symbol keeps existing and keeps its internal uses.
-- Build/parse: breaks only if another module re-exports it - 71 candidates - or if the
-  module is imported by namespace and the property is read (none of the 942 are read as
-  a namespace property by app code).
-- Tests: the importing test file fails to resolve the name. The test must be rewritten
-  to reach the behaviour another way, or the export kept. This is the whole cost of the
-  item, and it is paid per test file.
-- Sync, MCP, Coach, backup/import formats: unaffected. No candidate name is a persisted
-  key and no candidate is imported by app code.
-- User data: no risk. Nothing is written, read or removed.
-
-**If a candidate symbol is deleted outright:**
-
-- Safe only for the 159 T1 symbols, and even there only after confirming no dynamic
-  reference exists. For the 783 T2/T3 symbols this would remove live app behaviour.
-- Irreversible in the sense that the behaviour must be restored by re-writing it; but
-  it is a code change, so a revert restores it. No user data is at risk.
-
-**Reversibility:** per file, a git revert (the repository merges with merge commits so
-each change is one revert point, `docs/next/NEXT-STEPS.md:3` section 2). The plan's
-"Rollback - per file" (`PHASE-B-IMPLEMENTATION-PLANS.md:238`) is correct.
-
-**Cost:** the plans call it "Size S per batch" (`OWNER-DECISION-PACKET.md:626`). For
-771 of the 942 candidates the entire cost is rewriting one colocated test file. That is
-mechanical, but it is 771 files, not 119, and each rewrite has to preserve what the test
-was actually asserting. A bulk run risks turning a mechanical change into a semantic
-one, which is why the "no bulk removal" acceptance criterion
-(`PHASE-B-IMPLEMENTATION-PLANS.md:238`) is right.
+Removing an export can break dynamically loaded runtime functionality or re-exporting modules even if the symbol remains. Deleting an internally used symbol changes app behavior. Name intersection with persisted state keys does not prove backup, import, sync or other runtime behavior is unaffected. A private package can still have external consumers. No removal, test rewrite, or data change is justified by the historical counts alone.
 
 ### 1.3 Exact blockers and prerequisites
 
-| Blocker | Missing input | Evidence that would satisfy it | Who supplies it |
-|---|---|---|---|
-| **The candidate count is wrong and unanchored** | a number with a stated method | the table in 1.1.2, or a re-run of the same scan | agent (this document) |
-| **"Test-only" is not "removable"** | a per-export decision that separates "drop the export" from "delete the symbol" | Appendix A1's tier and in-module columns | owner rule, applied per file |
-| **No per-file rule exists** | ON-TOUCH or FROZEN | the owner's answer to the packet question | owner |
-| **"Downstream tooling" is undefined** | proof that a consumer outside this repository imports one of the 942 | there is none: all three packages are `"private": true`. If the owner knows of a consumer the repository does not contain, that must be named | owner |
-| **Merge-friction rationale is stale for two thirds of the set** | a re-decision on the 239 fork-changed files | the upstream comparison in 1.1.2 | agent (done) |
+| Blocker | Required evidence |
+|---|---|
+| Incomplete reference analysis | A reproducible scan that includes dynamic imports and passes counterexample fixtures, with unresolved references marked unknown |
+| Removal eligibility | Per-export runtime, re-export, internal-use and external-consumer review at the pinned current SHA |
+| Cleanup policy | Owner selects ON-TOUCH or FROZEN |
+| Ledger correction | Verified revised counts and method, then owner approval |
 
 ### 1.4 Smallest viable resolution
 
-**Do this now (no owner decision needed, no production change):**
-
-1. Correct the ledger: "119 across 80 files" -> "942 across 344 files" with the method in
-   1.1.1, and correct "mostly upstream's" to "105 of 344 files are byte-identical to
-   upstream".
-2. Adopt the tier vocabulary (T1/T2/T3) so that a later removal cannot silently turn a
-   "drop the export" into a "delete live code".
-3. Run the rule on **one** file as a pilot - a T1 candidate in a file this fork already
-   touches, so the diff is reviewable - and record the real cost per file.
-
-**Must NOT be done yet:**
-
-- No bulk removal. No script that edits more than one file.
-- No deletion of a T2/T3 symbol (that removes live app behaviour).
-- No removal of an export that another module re-exports (71 candidates), unless the
-  re-export is removed in the same change.
-- No removal of an export in a file this fork has not touched, until the owner has
-  answered, because that is exactly the merge-friction case.
+First regenerate and independently review the inventory. Until then do not change the ledger to 942/344, do not run a removal pilot, and do not edit exports or tests. After owner approval, any ON-TOUCH change is restricted to one fork-touched file at a time, with behavior-preserving regression coverage and a full build/test run. Do not delete symbols, and do not introduce static imports of Cloud modules.
 
 ### 1.5 Recommendation
 
-**Needs owner decision** - one question, unchanged in shape but with a corrected number:
-*"B14d: ON-TOUCH (remove a test-only export only in a file this fork already touches,
-one file per change, export keyword only, never the symbol) or FROZEN?"* Default until
-answered: **FROZEN** (which is today's de facto state - nothing has been removed, per
-the ledger).
+Keep B14d FROZEN pending the corrected inventory and owner decision. B14e and B14f are independent and remain subject to their own explicit gates.
 
 ---
 
@@ -629,10 +559,8 @@ B14e and B14f code verification is recorded here; their owner decisions remain o
 - Every `path:line` cited for B14d, B14e and B14f, including all of the plan's and the
   packet's code citations (B14d's pattern, B14e's four sites, B14f's seven sites and
   the four `openapi.yaml` references).
-- The B14d candidate set, rebuilt by import-graph analysis and validated against 15
-  hand greps.
-- That no B14d candidate has a persisted-key dependency, and that no package in the
-  repository is published.
+- The historical B14d static scan and its 15 sampled greps were recorded; they do not establish complete runtime reachability.
+- The historical name intersection with persisted keys and private package declarations; neither establishes absence of runtime or external dependencies.
 - That `db.watchLinks` holds only SHA-256 hashes, and what `watch-<uid>.json`
   contained, from the removed relay code (`d9278f245^`).
 - That no route issues a new bearer, and that the pairing routes are gone.
@@ -640,6 +568,8 @@ B14e and B14f code verification is recorded here; their owner decisions remain o
   itself.
 
 **Not verified (marked as such above):**
+
+- A complete dynamic-import-aware B14d inventory, corrected counts, and removal eligibility.
 
 - Whether the live production server has a current, verified `DATA_DIR` archive. No
   live manifest, backup receipt or restore-test record is in this repository.
@@ -658,9 +588,9 @@ B14e and B14f code verification is recorded here; their owner decisions remain o
 
 ---
 
-## Appendix A - the B14d inventory
+## Appendix A - historical static-only scan (audit trail; do not use for removal)
 
-### A1. Full per-export inventory (all 942 candidates)
+### A1. Historical per-export candidates (942 static-scan rows, not verified test-only)
 
 One row per export. `Tests` is the number of test files importing it; `App imp.` is the number of non-test importers (0 on every row, by definition of this list). `In module` says whether the symbol is still used inside its own file: if yes, deleting the symbol would change app behaviour, so only the `export` keyword can go. `Re-exp.` counts other modules that re-export the name, which would break at parse time if the export were removed. `Upstr.` says whether the defining file is byte-identical to upstream `main` (`DuarteSantos8/openGym` @ `97f0c919`).
 
@@ -1609,7 +1539,7 @@ One row per export. `Tests` is the number of test files importing it; `App imp.`
 | 941 | `ExerciseTimeCard` | `frontend/src/views/Stats.jsx` | 537 | 1 | 0 | yes | yes | 0 | fork | T3-component |
 | 942 | `TimeOfDayCard` | `frontend/src/views/Stats.jsx` | 565 | 1 | 0 | yes | yes | 0 | fork | T3-component |
 
-### A2. Per-file roll-up
+### A2. Historical per-file roll-up (provisional)
 
 | File | Candidates | T1 dead | T2 helper | T3 component | Upstream-identical | Cross-module test importers | Re-exported elsewhere |
 |---|---|---|---|---|---|---|---|
