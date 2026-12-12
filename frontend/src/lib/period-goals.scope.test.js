@@ -87,6 +87,29 @@ describe('the all-activity scope', () => {
   })
 })
 
+describe('the all-activity scope across a period boundary', () => {
+  it('does not drop an activity because of a workout the period does not count', () => {
+    // A workout logged on 31 January that runs past midnight, and a run imported for 1 February
+    // that lies over its last half hour. February counts no workout at all, so suppressing the
+    // run would drop a session with nothing counted in its place.
+    const S = {
+      unit: 'kg',
+      workouts: [{ id: 'w', d: '2027-01-31', start: at('2027-01-31', 23, 30), end: at('2027-02-01', 0, 30), entries: lift }],
+      activities: { r1: { d: '2027-02-01', sport: 'run', min: 30, km: 5, at: at('2027-02-01', 0, 0), src: 'hc', _ts: 1 } },
+    }
+    const T = periodTotals(S, '2027-02-01', '2027-02-28')
+    expect(T.workouts).toBe(0)
+    expect(T.all.n).toBe(1)
+    expect(T.all.min).toBe(30)
+    expect(T.by.run).toEqual({ min: 30, km: 5, n: 1 })
+  })
+  it('still does not count an activity twice when the workout it lies over is counted', () => {
+    const T = periodTotals(S1(), ...JAN)
+    expect(T.workouts).toBe(3)
+    expect(T.all.n).toBe(6)
+  })
+})
+
 describe('the flag on the stored goal', () => {
   it('is read back where it means something, and nowhere else', () => {
     expect(readPeriodGoal({ period: 'month', metric: 'workouts', target: 16, scope: 'all-activity', _ts: 1 }))

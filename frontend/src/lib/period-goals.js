@@ -154,8 +154,10 @@ export function periodTotals(S, start, end) {
   let actN = 0, actMin = 0
   const by = {}
   const add = (kind, min, km, n) => { const o = by[kind] || (by[kind] = { min: 0, km: 0, n: 0 }); o.min += min; o.km += km; o.n += n }
+  const counted = []
   for (const w of Array.isArray(S?.workouts) ? S.workouts : []) {
     if (!w || !inside(workoutDay(w))) continue
+    counted.push(w)
     workouts++
     const dur = workoutDuration(w)
     if (dur >= 60000 && dur <= LONGEST_MS) ms += dur
@@ -171,12 +173,16 @@ export function periodTotals(S, start, end) {
       }
     }
   }
+  // Only a workout this period counts can make an activity the same session: one that falls
+  // outside it (a session that started the night before and ran past midnight) would otherwise
+  // drop an activity with nothing counted in its place.
+  const inThisPeriod = { ...S, workouts: counted }
   for (const a of activitiesOf(S)) {
     const kind = kindOfSport(a.sport)
     const inPeriod = inside(a.d)
     // The all-activity count: every activity of the period, whatever its sport (yoga and
     // climbing included, they count nowhere else), unless it lies over a workout logged here.
-    if (inPeriod && !overlapsActivity(S, a)) { actN++; actMin += a.min }
+    if (inPeriod && !overlapsActivity(inThisPeriod, a)) { actN++; actMin += a.min }
     if (!kind || !inPeriod) continue
     add('any', a.min, a.km || 0, 1)
     if (kind !== 'any') add(kind, a.min, a.km || 0, 1)
