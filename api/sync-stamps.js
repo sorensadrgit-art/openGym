@@ -315,6 +315,12 @@ function canonicalSide(side) {
   out.rir = side.rir == null ? null : Number(side.rir);
   out.rpe = side.rpe == null ? null : Number(side.rpe);
   out.note = side.note ? String(side.note) : null;
+  // The intensifiers of one side (lib/workout-model.js sideOf): a drop set's weight drops and a
+  // rest-pause set's bursts ride on the side itself, and the volume of the session counts them.
+  // Without them two sides that differ only in their drops compared as one training.
+  out.type = typeOf(side);
+  if (Array.isArray(side.drops)) out.drops = side.drops.map(d => [Number(d?.w) || 0, Number(d?.r) || 0]);
+  if (Array.isArray(side.clusters)) out.clusters = side.clusters.map(c => [Number(c?.r) || 0, Number(c?.restSec) || 0]);
   return out;
 }
 

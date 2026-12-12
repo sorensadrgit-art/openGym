@@ -241,6 +241,18 @@ describe('the replacement-lineage rules match on both sides', () => {
       expect(S.materiallyDifferent(a, b)).toBe(C.materiallyDifferent(a, b))
       expect(S.materiallyDifferent(a, w({ id: 'c', _ts: seed * 30 }))).toBe(C.materiallyDifferent(a, w({ id: 'c', _ts: seed * 30 })))
     }
+    // A per-side set carries its own intensifiers on the side (issue #60): the drops of a drop
+    // set and the bursts of a rest-pause set are what was trained, and the two copies of the
+    // rules have to read them the same way.
+    const sides = (drop) => ({ id: 's', d: '2026-03-03', start: 1, end: 2, entries: [{ id: '0028', sets: [{
+      w: 100, r: 10, done: true, type: 'dropset',
+      sides: { L: { w: 100, r: 5, done: true, type: 'dropset', drops: [{ w: drop, r: 5 }] }, R: { w: 100, r: 5, done: true } },
+    }] }] })
+    expect(S.canonicalWorkout(sides(80))).toEqual(C.canonicalWorkout(sides(80)))
+    expect(S.mediaHashesOf(sides(80))).toEqual(C.mediaHashesOf(sides(80)))
+    expect(S.materiallyDifferent(sides(80), sides(60))).toBe(true)
+    expect(S.materiallyDifferent(sides(80), sides(80))).toBe(false)
+    expect(S.materiallyDifferent(sides(80), sides(60))).toBe(C.materiallyDifferent(sides(80), sides(60)))
   })
 
   it('merges the lineage and the conflict records the same way', async () => {

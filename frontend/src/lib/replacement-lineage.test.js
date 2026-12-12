@@ -423,6 +423,42 @@ describe('a version that differs only in a form video', () => {
   })
 })
 
+describe("a side's own intensifiers", () => {
+  // A per-side set carries its own drop-set or rest-pause shape on the side (issue #60,
+  // lib/workout-model.js sideOf): the drops and the bursts are what was trained, and the
+  // volume of the session counts them.
+  const sideSet = (id, side = {}, over = {}) => session(id, {
+    entries: [{ id: '0028', sets: [{
+      w: 100, r: 10, done: true, type: side.type || 'straight',
+      sides: { L: { w: 100, r: 5, done: true, ...side }, R: { w: 100, r: 5, done: true } },
+    }] }],
+    ...over,
+  })
+
+  it('a drop set on one side and another drop set on that side are two trainings', () => {
+    const dropped = (id, w) => sideSet(id, { type: 'dropset', drops: [{ w, r: 5 }] })
+    expect(materiallyDifferent(dropped('A', 80), dropped('B', 60))).toBe(true)
+    expect(materiallyDifferent(dropped('A', 80), dropped('C', 80))).toBe(false)
+  })
+
+  it('the bursts of a rest-pause set on one side are a training of their own', () => {
+    const burst = (id, r) => sideSet(id, { type: 'restpause', clusters: [{ r, restSec: 90 }] })
+    expect(materiallyDifferent(burst('A', 5), burst('B', 6))).toBe(true)
+    expect(materiallyDifferent(burst('A', 5), burst('C', 5))).toBe(false)
+  })
+
+  it('keeps the version that holds the drops, whole, so the set is not lost', () => {
+    const dropped = (id, w, at) => sideSet(id, { type: 'dropset', drops: [{ w, r: 5 }] }, { _ts: at })
+    const merged = mergeStates(
+      device([dropped('B', 80, T + 1000)], claim('B', 'A', T + 1000), { A: T + 1000 }, T + 1000),
+      device([dropped('C', 60, T + 2000)], claim('C', 'A', T + 2000), { A: T + 2000 }, T + 2000))
+    const rec = merged.replaceConflicts.A
+    expect(rec).toBeTruthy()
+    expect(rec.versions.map(v => v.key).sort()).toEqual(['B', 'C'])
+    expect(rec.versions.find(v => v.key === 'B').workout.entries[0].sets[0].sides.L.drops[0].w).toBe(80)
+  })
+})
+
 describe('a winner edited after its claim', () => {
   const winner = (weight, at) => session('B', { entries: bench(weight, 5), _ts: at })
   const rival = () => session('C', { entries: bench(80, 3), _ts: T + 2000 })
