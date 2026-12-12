@@ -148,6 +148,14 @@ The same sentence is repeated at `docs/CAPABILITIES.md:541`.
 
 ## 1. B14d - test-only exports
 
+> **Review correction (B14d):** The historical static-only scan below omits dynamic
+> import property accesses and destructuring. Its counts and tiers are provisional
+> and must not be used to remove exports or update the ledger. Examples requiring
+> reclassification include the backup functions loaded in Settings, the QR scanner
+> loaded in Plan, and the Cloud account watcher loaded in App. Regenerate the full
+> inventory with dynamic-import resolution before making any B14d removal decision.
+> B14d remains blocked; the old appendix is preserved only as an audit trail.
+
 ### 1.1 Inventory
 
 #### 1.1.1 Method
@@ -561,14 +569,16 @@ a session cookie only, so a bearer cannot revoke itself that way.
    set by the owner. Writing the note costs nothing and is the thing the ledger says is
    missing.
 
-**The smallest change that would actually end it** (later, and only after the announced
-date has passed) is **not** to delete the bearer branches. It is a server-side cut-off:
-refuse to renew or to accept a bearer whose session was minted before the cut-off date.
-That is one guard in `sessionUser`/`sessionOf`, it is reversible by moving the date,
-and it leaves the cookie path and the published contract untouched. Deleting the bearer
-branches (the plan's `Affected files: api/server.js, api/openapi.yaml`) is the larger
-and less reversible option, and should only follow if the cut-off has passed with no
-complaints.
+**The smallest viable END-DATE change** (only after the owner selects and announces
+a deadline) is a server-side wall-clock cut-off for legacy bearer acceptance and renewal.
+At or after the configured UTC deadline, reject legacy bearer authentication and do not
+issue a refreshed legacy bearer, irrespective of when it was issued or last refreshed.
+Before the deadline, preserve existing authentication and renewal behavior. Do not infer
+issuance time from expiry: renewal replaces expiry and historical session lifetimes may
+differ. Verify the shared authentication and renewal paths, including the boundary instant,
+a bearer refreshed before the deadline, and unaffected cookie sessions. Document the
+announced deadline and behavior in the API contract before implementation. Removing the
+legacy branches entirely remains a separate, explicitly approved follow-up.
 
 **Must NOT be done yet:**
 
@@ -601,14 +611,14 @@ action, not a per-device one.
 | # | Item | Exact question | Answer needed from | Blocks |
 |---|---|---|---|---|
 | 1 | **B14d** | ON-TOUCH (export keyword only, one fork-touched file per change, never the symbol) or FROZEN? | owner | any B14d work |
-| 2 | **B14d** | May the ledger's "119 across 80 files" and "mostly upstream's" be corrected to "942 across 344 files" and "105 of 344 files byte-identical to upstream"? | owner | the ledger's accuracy |
+| 2 | **B14d** | After a dynamic-import-aware rescan, may the ledger be updated with the verified counts? | owner | the ledger's accuracy |
 | 3 | **B14e** | PURGE or LEAVE the legacy watch files and `db.watchLinks`? | owner | any B14e work |
 | 4 | **B14e** | Who runs the live `DATA_DIR` backup + restore verification, and by when? (until then PURGE cannot be executed safely) | owner | the purge itself |
 | 5 | **B14f** | END-NOW, KEEP or END-DATE: <date>? | owner | any B14f work |
 | 6 | **B14f** | If END-DATE, where is the end date announced? (no native shells remain - ADR 0016) | owner | the announcement |
 
-Nothing else is owner-gated. The B14d inventory, the B14e code verification and the
-B14f code verification are done and are in this document.
+The B14d inventory remains technically blocked pending a dynamic-import-aware rescan.
+B14e and B14f code verification is recorded here; their owner decisions remain open.
 
 ---
 
