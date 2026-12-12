@@ -17,6 +17,7 @@ import Icon from './Icon.jsx'
 import { Button, Row, Section, Stepper, Switch, TextField } from './ui.jsx'
 
 const distOf = (S, km) => (distUnitOf(S) === 'mi' ? t('{0} mi', fmtNum(toShown(km, 'mi'))) : t('{0} km', fmtNum(toShown(km, 'km'))))
+const hoursShown = min => (min > 0 ? Math.round((min / 60) * 100) / 100 : 0)
 const timeOf = min => {
   const h = Math.floor(min / 60), m = Math.round(min % 60)
   return !h ? t('{0} min', fmtNum(m)) : m ? t('{0} h {1} min', fmtNum(h), fmtNum(m)) : t('{0} h', fmtNum(h))
@@ -64,7 +65,7 @@ function GearEditor({ S, edit, setEdit, update }) {
   const minutes = (v, was) => {
     const n = Number(v)
     if (!(n > 0)) return 0
-    return was > 0 && Math.round(was / 60) === n ? was : Math.round(n * 60)
+    return was > 0 && hoursShown(was) === n ? was : Math.round(n * 60)
   }
   const save = () => {
     if (!ok) return
@@ -132,12 +133,11 @@ export function GearSheet() {
   const [edit, setEdit] = useState(null)
   const unit = distUnitOf(S)
   const shown = km => (km > 0 ? toShown(km, unit) : 0)
-  const hours = min => (min > 0 ? Math.round((min / 60) * 100) / 100 : 0)
   if (edit) return <GearEditor S={S} edit={edit} setEdit={setEdit} update={update} />
   const rows = gearSummary(S)
   const open = g => {
     const raw = readGear(S.gear?.[g.id]) || g
-    setEdit({ id: g.id, raw, name0: raw.name, name: raw.name, kind: raw.kind, start: shown(raw.startKm), life: shown(raw.lifeKm), startH: hours(raw.startMin), lifeH: hours(raw.lifeMin), from: raw.from || null, sport: raw.sport || null, retired: !!raw.retired })
+    setEdit({ id: g.id, raw, name0: raw.name, name: raw.name, kind: raw.kind, start: shown(raw.startKm), life: shown(raw.lifeKm), startH: hoursShown(raw.startMin), lifeH: hoursShown(raw.lifeMin), from: raw.from || null, sport: raw.sport || null, retired: !!raw.retired })
   }
   return <div data-gear-sheet>
     <h3>{t('Shoes and gear')}</h3>

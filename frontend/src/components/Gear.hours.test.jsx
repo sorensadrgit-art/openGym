@@ -68,6 +68,21 @@ describe('the editor', () => {
     const [g] = gearOf(mocks.S)
     expect(g).toMatchObject({ name: 'Treadmill belt', startKm: 100, lifeKm: 700, startMin: 600, lifeMin: 6000, from: today })
   })
+  it('keeps fractional hours unchanged and saves explicit whole-hour edits', () => {
+    mocks.S = { unit: 'kg', gear: { belt: { name: 'Treadmill belt', kind: 'other', startMin: 65, lifeMin: 119, _ts: 1 } } }
+    render(<GearSheet />)
+    click(host.querySelector('.lrow'))
+    expect(stepper('Time already on it').value).toBe('1.08')
+    expect(stepper('Expected life in hours (optional)').value).toBe('1.98')
+    click(button('Save'))
+    expect(mocks.S.gear.belt).toMatchObject({ startMin: 65, lifeMin: 119 })
+    act(() => root.render(<GearSheet />))
+    click(host.querySelector('.lrow'))
+    setValue(stepper('Time already on it'), '1')
+    setValue(stepper('Expected life in hours (optional)'), '2')
+    click(button('Save'))
+    expect(mocks.S.gear.belt).toMatchObject({ startMin: 60, lifeMin: 120 })
+  })
   it('shows the hours it has when a piece is opened, and keeps them on save', () => {
     mocks.S = { unit: 'kg', gear: { belt: { name: 'Treadmill belt', kind: 'other', startMin: 600, lifeMin: 6000, _ts: 1 } } }
     render(<GearSheet />)
