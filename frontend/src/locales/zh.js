@@ -6183,6 +6183,8 @@ export default {
   "Other gear": "其他装备",
   "Distance already on it": "已有里程",
   "Expected life (optional)": "预期寿命（可选）",
+  "Time already on it": "已用时长",
+  "Expected life in hours (optional)": "预期寿命（小时，可选）",
   "In use since": "启用日期",
   "Default for new activities": "新活动的默认装备",
   "New activities of this sport get it, from the day it is in use.": "这项运动的新活动会自动关联它，从启用那天起。",

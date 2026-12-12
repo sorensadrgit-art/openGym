@@ -6183,6 +6183,8 @@ export default {
   "Other gear": "अन्य गियर",
   "Distance already on it": "पहले से तय दूरी",
   "Expected life (optional)": "अनुमानित उम्र (वैकल्पिक)",
+  "Time already on it": "पहले से उपयोग किया गया समय",
+  "Expected life in hours (optional)": "घंटों में अनुमानित उम्र (वैकल्पिक)",
   "In use since": "उपयोग में कब से",
   "Default for new activities": "नई गतिविधियों के लिए डिफ़ॉल्ट",
   "New activities of this sport get it, from the day it is in use.": "इस खेल की नई गतिविधियों को यह मिलता है, जिस दिन से यह उपयोग में है।",

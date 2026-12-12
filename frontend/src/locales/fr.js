@@ -6183,6 +6183,8 @@ export default {
   "Other gear": "Autre équipement",
   "Distance already on it": "Distance déjà parcourue",
   "Expected life (optional)": "Durée de vie prévue (facultatif)",
+  "Time already on it": "Temps déjà utilisé",
+  "Expected life in hours (optional)": "Durée de vie prévue en heures (facultatif)",
   "In use since": "Utilisé depuis le",
   "Default for new activities": "Par défaut pour les nouvelles activités",
   "New activities of this sport get it, from the day it is in use.": "Les nouvelles activités de ce sport le reçoivent, à partir du jour où il est utilisé.",
