@@ -133,10 +133,10 @@ itself warns *"This might cause false positive tests."*
   (`frontend/src/lib/programme-week-parity.test.js:31-33`). The randomized streak parity case throws
   on a mismatch (`frontend/src/lib/streak-parity.test.js:41-59`). The other scanner flags need manual
   review before they can support a coverage claim.
-- **medium - 3 groups of tests have an identical body**, i.e. duplicated coverage rather than distinct
-  cases: `progression.test.js` (*"adds the increment after a clean session"* = *"advances when the final set
-  makes the target"*), `sheets.backfill-decisions.test.jsx` vs `sheets.backfill-multi.test.jsx`, and two
-  `useUI.test.js` rest-timer tests.
+- **informational - the audit flagged 3 groups with identical callback text, not identical coverage.**
+  The two `progression.test.js` cases close over different `cfg.prog` values (`linear` and `greyskull`),
+  so they cover distinct policies even though the callbacks match. Review enclosing fixtures and hooks
+  before classifying the other matches (the two backfill files and the `useUI.test.js` rest-timer tests).
 - **informational - 35 test files were flagged for source-text checks; the 344 tests are the total across
   those files, not a count of source-text assertions.** The scanner matches at file level and counts
   all tests it recognizes in each matched file (`scripts/ci/test-audit.mjs:47-78`). Some files mix
