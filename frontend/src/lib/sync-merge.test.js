@@ -658,6 +658,30 @@ describe('a reset names what it wiped', () => {
     expect(ids(m.customEx)).toEqual(['c-unstamped'])
   })
 
+  // The replacement lineage and the conflict records name workouts that are no longer in the
+  // history: the original a replacement replaced, and the versions a conflict record holds. A
+  // reset wipes those as well, so their names are recorded and filtered like the other names.
+  it('names the replacement maps it wiped, so a conflict about a gone session does not come back', () => {
+    const conflicted = {
+      _ts: R - 1000, unit: 'kg', workouts: [],            // the surviving session was deleted before the reset
+      replaceLineage: { C: { replaces: 'A', at: R - 2000 } },
+      replaceConflicts: { A: { target: 'A', at: R - 2000, winner: 'C', kept: null, resolvedAt: null,
+        versions: [
+          { key: 'B', at: R - 2000, workout: { id: 'B', d: '2026-09-01', start: 1, end: 2, entries: [] } },
+          { key: 'C', at: R - 2000, workout: { id: 'C', d: '2026-09-01', start: 1, end: 2, entries: [] } },
+        ] } },
+    }
+    const resetIds = resetIdsOf(conflicted)
+    expect(resetIds.replaceLineage).toEqual(['C'])
+    expect(resetIds.replaceConflicts).toEqual(['A', 'B', 'C'])
+    const reset = base({ _ts: R, resetAt: R, resetIds })
+    const stale = { ...clone(conflicted), _ts: R + 10 }
+    const m = mergeStates(reset, stale)
+    expect(m.replaceConflicts).toBeUndefined()
+    expect(m.replaceLineage).toBeUndefined()
+    expect(m.workouts).toEqual([])
+  })
+
   it('the stamp only moves forward: kept by a backup merged over it (keepReset), and with a copy that carries none', () => {
     const backup = base({ _ts: 5, workouts: [w('restored', 4)] })
     // with prefer the merge itself keeps the preferred side's stamp (a guest's reset is not the

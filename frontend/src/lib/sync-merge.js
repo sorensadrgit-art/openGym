@@ -507,6 +507,10 @@ const RESET_LISTS = {
   measurements: bodyweightKey, gymCards: x => x?.id, equipProfiles: x => x?.id, favEx: x => x,
 }
 const RESET_MAPS = ['exNotes', 'barWeights', 'exAliases', 'exShownName', 'programmes', ...STAMPED_MAPS]
+// The replacement maps (lib/replacement-lineage.js) name workouts that are no longer in the
+// history: the original a replacement replaced, and the versions a conflict record holds. A
+// reset wipes those as well, so their names are recorded and filtered like the other names.
+const RESET_REPLACEMENT = ['replaceLineage', 'replaceConflicts']
 /** An entry's name in resetIds: a workout's id (or day and start), a weigh-in's day and time, … */
 export const entryKey = (field, x) => String(RESET_LISTS[field](x))
 // Per field, the most names a reset keeps — far more workouts than anyone logs, and a bound on
@@ -517,7 +521,7 @@ const capIds = xs => (xs.length > RESET_ID_MAX ? xs.slice(xs.length - RESET_ID_M
 /** Every field's names from `a` then `b`, each once, capped (see RESET_ID_MAX). */
 export function mergeResetIds(a, b) {
   const out = {}
-  for (const f of [...Object.keys(RESET_LISTS), ...RESET_MAPS, ...OPTIONAL_COLLECTIONS]) {
+  for (const f of [...Object.keys(RESET_LISTS), ...RESET_MAPS, ...OPTIONAL_COLLECTIONS, ...RESET_REPLACEMENT]) {
     const xs = [...new Set([...list(a?.[f]), ...list(b?.[f])].filter(k => k != null).map(String))]
     if (xs.length) out[f] = OPTIONAL_COLLECTIONS.includes(f) ? xs : capIds(xs)
   }
@@ -533,7 +537,23 @@ export function resetIdsOf(...copies) {
     for (const [f, key] of Object.entries(RESET_LISTS)) one[f] = list(S[f]).filter(x => x != null).map(key)
     for (const f of OPTIONAL_COLLECTIONS) if (Array.isArray(S[f])) one[f] = optionalRows(S[f]).map(x => x.id)
     for (const f of RESET_MAPS) one[f] = Object.keys(isMap(S[f]) ? S[f] : {})
+    // The replacement maps: the claim of every replacement, and the original and the versions of
+    // every conflict record. They name workouts that are no longer in the history, so they are
+    // named here too — a reset that does not name them leaves a conflict about a gone session
+    // standing, and that conflict brings the session back.
+    one.replaceLineage = isMap(S.replaceLineage) ? Object.keys(S.replaceLineage) : []
+    one.replaceConflicts = conflictKeysOf(S)
     out = mergeResetIds(out, one)
+  }
+  return out
+}
+
+/** The names a copy's conflict records carry: the original each is about, and its versions. */
+function conflictKeysOf(S) {
+  const out = []
+  for (const [target, rec] of Object.entries(isMap(S?.replaceConflicts) ? S.replaceConflicts : {})) {
+    out.push(target)
+    for (const v of list(rec?.versions)) if (v?.key != null) out.push(String(v.key))
   }
   return out
 }
@@ -578,12 +598,16 @@ export function sinceReset(S, at, ids) {
   // about a workout that is gone says nothing, and a conflict about one cannot be reconciled.
   if (ids && typeof ids === 'object') {
     const gone = new Set(list(ids.workouts).map(String))
+    // The claims and the conflicts the reset wiped are named apart from the workouts: they
+    // name sessions that are no longer in the history, so the workouts alone do not cover them.
+    const goneClaims = new Set(list(ids.replaceLineage).map(String))
+    const goneConflicts = new Set(list(ids.replaceConflicts).map(String))
     if (isMap(out.replaceLineage)) {
-      out.replaceLineage = clone(Object.fromEntries(Object.entries(out.replaceLineage).filter(([k]) => !gone.has(k))))
+      out.replaceLineage = clone(Object.fromEntries(Object.entries(out.replaceLineage).filter(([k]) => !gone.has(k) && !goneClaims.has(k))))
     }
     if (isMap(out.replaceConflicts)) {
       out.replaceConflicts = clone(Object.fromEntries(Object.entries(out.replaceConflicts).filter(([k, rec]) =>
-        !gone.has(k) && !list(rec?.versions).some(v => gone.has(String(v?.key))))))
+        !gone.has(k) && !goneConflicts.has(k) && !list(rec?.versions).some(v => gone.has(String(v?.key)) || goneConflicts.has(String(v?.key))))))
     }
   } else {
     const after = v => (Number(v) || 0) > at
