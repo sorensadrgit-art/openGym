@@ -1,11 +1,14 @@
-// IronVane preview Worker: static SPA + same-origin proxy.
+// IronVane Worker: static SPA + same-origin proxy. PRODUCTION since
+// 2026-12-11: deployed as --env production (Worker "ironvane-preview",
+// https://ironvane.sorensadr.com); see ../README.md and ../wrangler.toml
+// for the env layout. The staging envs run this same code against
+// placeholder origins.
 //
-// Replicates the production Vercel routing contract (frontend/vercel.json)
+// Implements the routing contract frontend/vercel.json used to provide,
 // on Cloudflare Workers + Static Assets, so the SPA, the API, the MCP
 // transport and OAuth discovery share one public origin — the invariant
 // passkeys (RP_ID), the API session cookie, CSRF/origin checks and MCP
-// discovery all depend on. Design: docs in the migration package
-// (worker-proxy-design.md); summary in ../README.md.
+// discovery all depend on.
 //
 // Route order (first match wins):
 //   1. /mcp, /mcp/health                       -> PREVIEW_MCP_ORIGIN
@@ -13,9 +16,10 @@
 //   3. /api, /api/*                            -> PREVIEW_API_ORIGIN
 //   4. everything else                         -> Static Assets, SPA fallback
 //
-// The preview origins are configuration, never production hosts: until a
-// preview API/MCP exists they hold REPLACE-WITH placeholders and proxied
-// paths answer an honest 503 instead of calling production.
+// PREVIEW_* var names are historical. In production their values are
+// the production Render origins; in staging they hold REPLACE-WITH
+// placeholders and proxied paths answer an honest 503 instead of
+// calling production.
 
 export const DISCOVERY_PATHS = [
   '/.well-known/oauth-protected-resource/mcp',
