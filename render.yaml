@@ -16,8 +16,6 @@ services:
     dockerfilePath: ./api/Dockerfile
     dockerContext: ./api
     healthCheckPath: /api/health
-    # Production releases require explicit owner approval; Blueprint sync must keep auto-deploy off.
-    autoDeployTrigger: 'off'
     # Deploy the approved commit manually after CI passes.
     autoDeployTrigger: off
     buildFilter:
@@ -68,7 +66,6 @@ services:
     dockerfilePath: ./mcp/Dockerfile
     dockerContext: .
     healthCheckPath: /mcp/health
-    autoDeployTrigger: 'off'
     autoDeployTrigger: off
     buildFilter:
       paths:
