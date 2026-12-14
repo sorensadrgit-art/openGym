@@ -60,7 +60,7 @@ jobs:
           $task = Get-Content "$env:RUNNER_TEMP\task.md" -Raw
           switch ($env:AGENT) {
             'claude'   { claude -p $task --permission-mode acceptEdits }
-            'codex'    { codex exec --full-auto $task }
+            'codex'    { codex exec -s workspace-write --approve-for-me $task }
             'opencode' { opencode run $task }
             'muse'     { muse exec --prompt-file "$env:RUNNER_TEMP\task.md" }
           }
