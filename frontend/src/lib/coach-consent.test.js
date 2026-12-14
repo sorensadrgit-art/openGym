@@ -32,11 +32,13 @@ describe('a disclosure, as something to ask about', () => {
     expect(consentTarget({ provider: 'claude', host: null, providerLabel: 'Claude (Anthropic)' }, 'server').name).toBe('Anthropic')
   })
 
-  it('names MiniMax for both of its providers, and keeps their answers apart', () => {
+  it('names each MiniMax provider so the two answers can be told apart', () => {
     const api = consentTarget({ provider: 'minimax', host: 'api.minimax.io', providerLabel: 'MiniMax API' }, 'server')
     const plan = consentTarget({ provider: 'minimax-plan', host: 'api.minimax.io', providerLabel: 'MiniMax M Plan (Token Plan)' }, 'server')
     expect(api.name).toBe('MiniMax')
-    expect(plan.name).toBe('MiniMax')
+    expect(plan.name).toBe('MiniMax M Plan')
+    // Two rows in the withdrawal list on the same day must not read the same.
+    expect(plan.name).not.toBe(api.name)
     expect(plan).toMatchObject({ provider: 'minimax-plan', host: 'api.minimax.io', local: false, via: 'server' })
     // Same company and host, but a different key and a different bill: each is asked about on its own.
     expect(plan.key).not.toBe(api.key)
