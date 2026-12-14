@@ -14,6 +14,7 @@ const anthropic = (await import('../coach/core/adapters/anthropic.js')).default;
 const openai = (await import('../coach/core/adapters/openai.js')).default;
 const gemini = (await import('../coach/core/adapters/gemini.js')).default;
 const compatible = (await import('../coach/core/adapters/compatible.js')).default;
+const minimaxPlan = (await import('../coach/core/adapters/minimax-plan.js')).default;
 const { attemptOnce } = await import('../coach/core/pipeline.js');
 const { HTTP_PROVIDERS, validateBaseUrl, validateHeaders } = await import('../coach/core/providers.js');
 const { modelSubstitute } = await import('../coach/core/adapters/http.js');
@@ -290,6 +291,23 @@ test('compatible: MiniMax refusing a union type in the schema is retried once in
   assert.equal(f.calls.length, 2);
   assert.equal(f.calls[0].body.response_format.type, 'json_schema');
   assert.deepEqual(f.calls[1].body.response_format, { type: 'json_object' });
+});
+
+// The subscription plan answers on the same host with the same words, so it steps down the same way.
+test('MiniMax M Plan: refusing a union type in the schema is retried once in plain JSON mode', async () => {
+  const f = fakeFetch(n => n === 1
+    ? { status: 400, body: { error: { message: 'invalid params, Mismatch type string with value array "at index 19932: mismatched type with value"' } } }
+    : ok({ choices: [{ message: { content: ANSWER }, finish_reason: 'stop' }] }));
+  const schema = { type: 'object', properties: { after: { type: ['number', 'string'] } } };
+  const r = await minimaxPlan.invoke({ cfg: {}, prompt: 'P', schema, env: { MINIMAX_PLAN_API_KEY: 'sk-cp-1' }, fetch: f });
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(f.calls.length, 2);
+  assert.equal(f.calls[0].url, 'https://api.minimax.io/v1/chat/completions');
+  assert.equal(f.calls[0].body.model, HTTP_PROVIDERS['minimax-plan'].defaultModel);
+  assert.equal(f.calls[0].body.response_format.type, 'json_schema');
+  assert.deepEqual(f.calls[1].body.response_format, { type: 'json_object' });
+  assert.equal(f.calls[1].headers.authorization, 'Bearer sk-cp-1');
+  assert.ok('max_tokens' in f.calls[1].body, 'the plan keeps max_tokens, the field MiniMax takes');
 });
 
 test('compatible: an "invalid params" 400 that is not a type mismatch keeps the JSON mode', async () => {

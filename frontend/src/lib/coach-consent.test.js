@@ -32,6 +32,16 @@ describe('a disclosure, as something to ask about', () => {
     expect(consentTarget({ provider: 'claude', host: null, providerLabel: 'Claude (Anthropic)' }, 'server').name).toBe('Anthropic')
   })
 
+  it('names MiniMax for both of its providers, and keeps their answers apart', () => {
+    const api = consentTarget({ provider: 'minimax', host: 'api.minimax.io', providerLabel: 'MiniMax API' }, 'server')
+    const plan = consentTarget({ provider: 'minimax-plan', host: 'api.minimax.io', providerLabel: 'MiniMax M Plan (Token Plan)' }, 'server')
+    expect(api.name).toBe('MiniMax')
+    expect(plan.name).toBe('MiniMax')
+    expect(plan).toMatchObject({ provider: 'minimax-plan', host: 'api.minimax.io', local: false, via: 'server' })
+    // Same company and host, but a different key and a different bill: each is asked about on its own.
+    expect(plan.key).not.toBe(api.key)
+  })
+
   it('names a compatible endpoint by its host, and keys on provider and host', () => {
     const a = consentTarget({ provider: 'compatible', host: 'OpenRouter.ai', providerLabel: 'OpenAI-compatible endpoint' }, 'device')
     expect(a).toMatchObject({ name: 'openrouter.ai', local: false, via: 'device' })

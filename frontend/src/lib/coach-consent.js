@@ -3,7 +3,7 @@ const KEY = 'gym_coach_ai_consent'
 
 // The name a person knows the company by. A compatible endpoint is whatever it was pointed at,
 // so it is named by its host; the runtime providers on a server talk to the same companies.
-export const PROVIDER_NAMES = { anthropic: 'Anthropic', openai: 'OpenAI', gemini: 'Google Gemini', minimax: 'MiniMax', openrouter: 'OpenRouter', claude: 'Anthropic', codex: 'OpenAI' }
+export const PROVIDER_NAMES = { anthropic: 'Anthropic', openai: 'OpenAI', gemini: 'Google Gemini', minimax: 'MiniMax', 'minimax-plan': 'MiniMax', openrouter: 'OpenRouter', claude: 'Anthropic', codex: 'OpenAI' }
 // Server providers that send nothing anywhere: the test fixture answers from a file.
 const NOWHERE = new Set(['fixture', 'demo'])
 

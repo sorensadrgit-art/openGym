@@ -26,15 +26,17 @@ rest of this document applies to you.
 | **OpenAI API** | plain HTTPS to `api.openai.com` | an API key | default |
 | **Google Gemini** | plain HTTPS to `generativelanguage.googleapis.com` | an API key | default |
 | **MiniMax API** | plain HTTPS to `api.minimax.io` | an API key | default |
+| **MiniMax M Plan (Token Plan)** | plain HTTPS to `api.minimax.io` | a plan key (`sk-cp-…`) | default |
 | **OpenAI-compatible endpoint** | plain HTTPS to a URL you give it — Ollama, LM Studio, vLLM, OpenRouter, a gateway of your own | an API key, optional | default |
 | **Claude (Anthropic)** | the Claude Agent SDK, inside the container | a `claude setup-token` | `coach` |
 | **Codex (OpenAI)** | the Codex CLI, inside the container | Codex's own device sign-in | `coach` |
 | **ChatGPT plan (preview)** | plain HTTPS to `api.openai.com`, `COACH_CHATGPT_PLAN=on` | Sign in with ChatGPT | default |
 
-The first four spawn nothing. A job is one HTTPS request from the api process, so there is no
-child process to drop privileges on, no runtime to carry in the image, and nothing to install:
-**they work on the image every instance already has.** The `coach` image, the unprivileged
-`coach` user and the `./coach-auth` mount described further down exist for the last two only.
+The providers that talk plain HTTPS spawn nothing. A job is one HTTPS request from the api
+process, so there is no child process to drop privileges on, no runtime to carry in the image,
+and nothing to install: **they work on the image every instance already has.** The `coach`
+image, the unprivileged `coach` user and the `./coach-auth` mount described further down exist
+for Claude (Anthropic) and Codex (OpenAI) only.
 
 A model on your own LAN is the compatible endpoint with no key: point it at
 `http://ollama.lan:11434` and pick a model from the list it serves. That is the whole
@@ -116,6 +118,8 @@ switches to that provider, and **Test it** / **Test the Coach** proves it.
   Pro and Enterprise plans are not included.
 - **Gemini** has a free tier: [Google AI Studio](https://aistudio.google.com/apikey) → Create API
   key, copy, paste. The phone's setup tests a pasted key of the right shape by itself.
+- **A MiniMax M Plan (Token Plan) subscription?** It is its own provider with its own key, not a
+  MiniMax API key: see [MiniMax M Plan](#minimax-m-plan-a-subscription-key) below.
 - **ChatGPT Plus or Pro**: a preview, below ([Your ChatGPT plan](#your-chatgpt-plan-preview)).
 
 Signing in with a Claude *subscription* is not offered, on purpose: Anthropic's terms do not allow
@@ -205,6 +209,29 @@ Coach off themselves — only the admin can, from the card above.
 A key, a model and the account binding described below belong to the provider they were
 entered for. Switching chips does not clear them: the Anthropic key is still there when you
 come back from trying Gemini, and each chip shows a mark when it holds one.
+
+#### MiniMax M Plan (a subscription key)
+
+MiniMax sells its models two ways, and each way has its own key. **MiniMax API** is pay as you
+go. **MiniMax M Plan (Token Plan)** is the subscription: MiniMax called it the Coding Plan, then
+the Token Plan, and now the M Plan, and an existing Token Plan key keeps working. Both answer on
+`api.minimax.io` with the same request, so the Coach treats them as two providers, each with its
+own chip. You can keep both keys and switch between them without pasting either one again.
+
+- **Which key.** Paste the plan key, which starts with `sk-cp-`, from Plan Details on the
+  MiniMax platform ([platform.minimax.io/console/plan](https://platform.minimax.io/console/plan)).
+  MiniMax's docs say a plan key and a pay-as-you-go key are not interchangeable, so paste each
+  on its own chip. There is no group ID to enter.
+- **Model.** The default is `MiniMax-M4`. **List models** shows what else the key can use.
+- **What it spends.** Coach requests count against the plan's quota, which MiniMax measures in
+  5-hour and weekly windows rather than per token. When a window is used up, the Coach tells the
+  person asking that it has run out of AI quota, and it works again once the window resets.
+- **Fit.** MiniMax describes the plan as meant for individual, interactive use and recommends
+  pay as you go for production. The key is stored like any API key, so every profile on the
+  instance shares the one plan, and the daily limits on the card are what keep that in check.
+- **Untested.** This provider has not been tried against the live service. It sends the same
+  request as MiniMax API, so it should behave the same, but treat **Test the Coach** as the
+  real check.
 
 #### Picking and changing models
 
@@ -429,7 +456,7 @@ Off by default, twice: the admin allows it (Advanced → Web research) and each 
 under **What the Coach sees**; on the phone with your own key only the second. Then a chat question
 may use the provider's own search tool: Anthropic's web search server tool (at most three searches
 an answer), OpenAI's `web_search` tool through the Responses API, Gemini's Grounding with Google
-Search, OpenRouter's web plugin. Compatible endpoints and MiniMax have none. The pages it used are
+Search, OpenRouter's web plugin. Compatible endpoints, MiniMax API and MiniMax M Plan have none. The pages it used are
 shown under the answer as links. Most providers bill searches on top of tokens.
 
 ### Streaming and time

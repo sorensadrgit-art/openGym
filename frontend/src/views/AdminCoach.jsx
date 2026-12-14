@@ -52,12 +52,14 @@ export function parseHeadersText(text) {
 // bigger `coach` image; the fixture exists so the whole loop can be walked without any account.
 const RUNTIME_IDS = ['claude', 'codex']
 
-// One line where the key is pasted, for the two providers where a key costs less than people think.
-// Claude Max, Ultra and Team include monthly API credits (support.claude.com/en/articles/17154008);
-// Gemini's key from AI Studio is free to start with.
+// One line where the key is pasted, for the providers where the right key is easy to get wrong or
+// costs less than people think. Claude Max, Ultra and Team include monthly API credits
+// (support.claude.com/en/articles/17154008); Gemini's key from AI Studio is free to start with;
+// MiniMax's subscription plan issues its own key, separate from a pay-as-you-go key.
 export function ProviderHint({ id }) {
   if (id === 'anthropic' || id === 'claude') return <div className="adm-hint adm-tip"><Icon name="lightbulb" /><span><b>Got Claude Max, Ultra or Team?</b> Your plan includes monthly API credits (link the Console organisation once under Settings, Billing on claude.ai). <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Create a key here</a>.</span></div>
   if (id === 'gemini') return <div className="adm-hint adm-tip"><Icon name="lightbulb" /><span><b>A free key in a minute.</b> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Open Google AI Studio</a>, press Create API key, copy it, then Add API key here and Test the Coach.</span></div>
+  if (id === 'minimax-plan') return <div className="adm-hint adm-tip"><Icon name="lightbulb" /><span><b>Use your plan key.</b> Copy the M Plan (or Token Plan) key, which starts with sk-cp-, from Plan Details on the MiniMax platform. A pay-as-you-go key belongs on the MiniMax API chip instead. <a href="https://platform.minimax.io/console/plan" target="_blank" rel="noopener noreferrer">Open Plan Details</a>.</span></div>
   return null
 }
 const TESTING_IDS = ['fixture']

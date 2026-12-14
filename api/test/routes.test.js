@@ -210,6 +210,79 @@ test('the disclosure says which host a job would go to, and nothing more of the 
   assert.equal(r.body.providerLabel, 'Claude (Anthropic)');
 });
 
+test('the disclosure for the MiniMax plan names the plan and the MiniMax host', async () => {
+  fresh({ provider: 'minimax-plan' });
+  const { call } = harness();
+  const r = await call('GET /api/coach/disclosure');
+  assert.equal(r.status, 200);
+  assert.equal(r.body.provider, 'minimax-plan');
+  assert.equal(r.body.providerLabel, 'MiniMax M Plan (Token Plan)');
+  assert.equal(r.body.host, 'api.minimax.io');
+  assert.deepEqual(r.body.categories, ['plan', 'training', 'bodyweight', 'profile', 'prefs']);
+});
+
+test('MiniMax M Plan is offered next to MiniMax API, and the two keep a key each', async () => {
+  fresh();
+  const { call } = harness();
+
+  let r = await call('GET /api/admin/coach');
+  assert.equal(r.status, 200);
+  const ids = r.body.providers.map(p => p.id);
+  assert.equal(ids.indexOf('minimax-plan'), ids.indexOf('minimax') + 1, 'listed right after MiniMax API');
+  let byId = Object.fromEntries(r.body.providers.map(p => [p.id, p]));
+  const plan = byId['minimax-plan'];
+  assert.equal(plan.label, 'MiniMax M Plan (Token Plan)');
+  assert.equal(plan.http, true);
+  assert.equal(plan.apiKey, true, 'it takes an API key');
+  assert.equal(plan.oauth, false);
+  assert.equal(plan.setupToken, false);
+  assert.equal(plan.baseUrl, false, 'a fixed endpoint, like MiniMax API');
+  assert.equal(plan.keyOptional, false);
+  assert.equal(plan.keyPlaceholder, 'sk-cp-…');
+  assert.equal(plan.keyUrl, 'https://platform.minimax.io/console/plan');
+  assert.equal(plan.defaultModel, 'MiniMax-M4');
+  assert.equal(plan.web, false);
+  assert.equal(plan.connected, false);
+  // MiniMax API keeps its own row, key page and model.
+  assert.equal(byId.minimax.label, 'MiniMax API');
+  assert.equal(byId.minimax.defaultModel, 'MiniMax-M3.1-Flash');
+  assert.notEqual(byId.minimax.keyUrl, plan.keyUrl);
+
+  // Both keys are filed while neither provider is active.
+  r = await call('POST /api/admin/coach/connect', { provider: 'minimax', type: 'apikey', token: 'sk-payg-key' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  r = await call('POST /api/admin/coach/connect', { provider: 'minimax-plan', type: 'apikey', token: 'sk-cp-plan-key' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  r = await call('GET /api/admin/coach');
+  byId = Object.fromEntries(r.body.providers.map(p => [p.id, p]));
+  assert.equal(byId.minimax.connected, true);
+  assert.equal(byId['minimax-plan'].connected, true);
+  for (const secret of ['sk-payg-key', 'sk-cp-plan-key']) assert.ok(!JSON.stringify(r.body).includes(secret), 'no key ever comes back');
+
+  // A job is given the key variable of the provider in use, and never the other one's key.
+  await call('POST /api/admin/coach/config', { provider: 'minimax-plan' });
+  let env = cfg.jobEnv('/tmp/job', cfg.credentialFor('alice'));
+  assert.equal(env.MINIMAX_PLAN_API_KEY, 'sk-cp-plan-key');
+  assert.equal(env.MINIMAX_API_KEY, undefined);
+  assert.equal(cfg.modelFor(), 'MiniMax-M4', 'the plan falls back to its own default model');
+  await call('POST /api/admin/coach/config', { provider: 'minimax' });
+  env = cfg.jobEnv('/tmp/job', cfg.credentialFor('alice'));
+  assert.equal(env.MINIMAX_API_KEY, 'sk-payg-key');
+  assert.equal(env.MINIMAX_PLAN_API_KEY, undefined);
+  assert.equal(cfg.modelFor(), 'MiniMax-M3.1-Flash');
+
+  // The plan has a fixed endpoint, and forgetting its key leaves MiniMax API connected.
+  r = await call('POST /api/admin/coach/config', { provider: 'minimax-plan', baseUrl: 'http://x' });
+  assert.equal(r.status, 400);
+  r = await call('POST /api/admin/coach/disconnect', { provider: 'minimax-plan' });
+  assert.equal(r.status, 200);
+  await call('POST /api/admin/coach/config', { provider: 'fixture' });
+  r = await call('GET /api/admin/coach');
+  byId = Object.fromEntries(r.body.providers.map(p => [p.id, p]));
+  assert.equal(byId['minimax-plan'].connected, false);
+  assert.equal(byId.minimax.connected, true);
+});
+
 /* ---------- debrief + cohort routes ---------- */
 test('a debrief is enqueued as its own kind, and the cohort routes gate on the admin switch and the opt-in', async () => {
   fresh({ community: false });

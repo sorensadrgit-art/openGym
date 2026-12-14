@@ -660,6 +660,66 @@ describe('AdminCoach — API key sheet', () => {
   })
 })
 
+describe('AdminCoach: the MiniMax plan', () => {
+  // MiniMax's pay-as-you-go API and its subscription plan (M Plan, once Token Plan) are two
+  // providers with a key each; MiniMax says the keys are not interchangeable, so the card says which to paste.
+  const MINIMAX = { id: 'minimax', label: 'MiniMax API', runtime: false, setupToken: false, deviceLogin: false, apiKey: true, http: true, baseUrl: false, keyOptional: false, keyPlaceholder: 'sk-…', keyUrl: 'https://platform.minimax.io/user-center/basic-information/interface-key', defaultModel: 'MiniMax-M3.1-Flash', connected: false }
+  const MINIMAX_PLAN = { id: 'minimax-plan', label: 'MiniMax M Plan (Token Plan)', runtime: false, setupToken: false, deviceLogin: false, apiKey: true, http: true, baseUrl: false, keyOptional: false, keyPlaceholder: 'sk-cp-…', keyUrl: 'https://platform.minimax.io/console/plan', defaultModel: 'MiniMax-M4', connected: false }
+  const withMiniMax = (provider, over = {}) => status({
+    provider, providers: [...PROVIDERS, MINIMAX, MINIMAX_PLAN], model: null,
+    runtime: { ok: true, version: 'HTTPS · api.minimax.io', error: null, needsKey: true },
+    auth: { state: 'none' }, ...over,
+  })
+  const tip = () => host.querySelector('.adm-tip')
+
+  it('offers the plan as a chip of its own, and posts its id when it is picked', async () => {
+    mocks.routes['/api/admin/coach'] = withMiniMax('anthropic', { auth: { state: 'connected', type: 'apikey', account: null, connectedAt: '2026-09-21T10:00:00Z' } })
+    await mount()
+    expect(chip('MiniMax API')).toBeTruthy()
+    expect(chip('MiniMax M Plan (Token Plan)')).toBeTruthy()
+    // Both are in the "paste an API key" group with the other HTTPS providers.
+    const group = chip('MiniMax M Plan (Token Plan)').closest('.adm-group')
+    expect(group.querySelector('.adm-group-t').textContent).toBe('Paste an API key')
+    expect(group.contains(chip('MiniMax API'))).toBe(true)
+
+    mocks.routes['/api/admin/coach'] = withMiniMax('minimax-plan')
+    await tap(chip('MiniMax M Plan (Token Plan)'))
+    expect(sent('/api/admin/coach/config').at(-1).body).toEqual({ provider: 'minimax-plan' })
+  })
+
+  it('tells someone on the plan to paste the plan key, and links to where it is found', async () => {
+    mocks.routes['/api/admin/coach'] = withMiniMax('minimax-plan')
+    await mount()
+    expect(tip(), 'a hint under the credential step').toBeTruthy()
+    expect(tip().querySelector('b').textContent).toBe('Use your plan key.')
+    expect(tip().textContent).toContain('Plan Details')
+    expect(tip().textContent).toContain('starts with sk-cp-')
+    expect(tip().textContent).toContain('A pay-as-you-go key belongs on the MiniMax API chip instead.')
+    // No em or en dash in what the card says, like every other line on it.
+    expect(tip().textContent).not.toMatch(new RegExp('[' + String.fromCharCode(0x2014, 0x2013) + ']'))
+    const link = tip().querySelector('a')
+    expect(link.getAttribute('href')).toBe('https://platform.minimax.io/console/plan')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+    // The card's own "Get a key" goes to the same page.
+    expect(btn('Get a key')).toBeTruthy()
+  })
+
+  it('shows no plan hint on MiniMax API, whose key is the other one', async () => {
+    mocks.routes['/api/admin/coach'] = withMiniMax('minimax')
+    await mount()
+    expect(tip()).toBeFalsy()
+    expect(host.textContent).not.toContain('Use your plan key.')
+  })
+
+  it('shows no plan hint once the plan holds a key', async () => {
+    mocks.routes['/api/admin/coach'] = withMiniMax('minimax-plan', { auth: { state: 'connected', type: 'apikey', account: null, connectedAt: '2026-09-21T10:00:00Z' } })
+    await mount()
+    expect(tip()).toBeFalsy()
+    expect(host.textContent).toContain('Connected via')
+  })
+})
+
 describe('AdminCoach — what the card refuses to show', () => {
   it('a job log is rendered as counts and outcomes only — no payload, prompt or proposal field is read', async () => {
     mocks.routes['/api/admin/coach'] = status({

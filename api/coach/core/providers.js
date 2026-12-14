@@ -50,6 +50,20 @@ export const HTTP_PROVIDERS = Object.freeze({
     keyPlaceholder: 'sk-…',
     keyUrl: 'https://platform.minimax.io/user-center/basic-information/interface-key'
   }),
+  // MiniMax's subscription plan: once the Coding Plan, then the Token Plan, now the M Plan (an
+  // existing Token Plan key keeps working). The same host and the same Chat Completions request
+  // as MiniMax API, but the plan issues its own key (`sk-cp-…`, from Plan Details), which MiniMax's
+  // docs say is not interchangeable with a pay-as-you-go key, so it is a provider of its own, like
+  // `claude` beside `anthropic`: both keys can be stored and switching never overwrites one. No
+  // GroupId. Requests count against the plan's quota (5-hour and weekly windows).
+  'minimax-plan': Object.freeze({
+    label: 'MiniMax M Plan (Token Plan)', runtime: 'HTTPS', http: true,
+    apiKeyEnv: 'MINIMAX_PLAN_API_KEY', oauthEnv: null,
+    defaultBase: 'https://api.minimax.io/v1',
+    defaultModel: 'MiniMax-M4',
+    keyPlaceholder: 'sk-cp-…',
+    keyUrl: 'https://platform.minimax.io/console/plan'
+  }),
   // One sign-in for Claude, GPT, Gemini and the rest, through OpenRouter's own OAuth PKCE flow:
   // the person approves openGym on openrouter.ai and gets back an API key of their own, billed to
   // their OpenRouter credits (core/openrouter-oauth.js). A pasted key works the same.
