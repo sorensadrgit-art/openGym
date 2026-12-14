@@ -1,0 +1,98 @@
+# KineLab agent dispatcher
+# Add label `agent:<name>` to an issue -> that agent runs on YOUR machine with its existing login,
+# pushes branch agent/<name>/issue-N, and opens a PR "Closes #N". The KineLab board moves the card.
+# Runners: PC (labels: muse, claude, codex, opencode)  |  VPS (label: hermes)
+# Guard: only runs when the repo owner added the label (repo is public).
+
+name: Agent Dispatch
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: agent-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+env:
+  ISSUE_NUMBER: ${{ github.event.issue.number }}
+  ISSUE_TITLE: ${{ github.event.issue.title }}
+  ISSUE_BODY: ${{ github.event.issue.body }}
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  route:
+    if: startsWith(github.event.label.name, 'agent:') && github.event.sender.login == github.repository_owner
+    runs-on: ubuntu-latest
+    outputs:
+      agent: ${{ steps.a.outputs.agent }}
+    steps:
+      - id: a
+        env:
+          LABEL: ${{ github.event.label.name }}
+        run: echo "agent=${LABEL#agent:}" >> "$GITHUB_OUTPUT"
+      - run: gh issue comment "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --body "🤖 \`${{ steps.a.outputs.agent }}\` picked this up — $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  # ---------------- PC runner (Windows) ----------------
+  pc-agent:
+    needs: route
+    if: contains(fromJSON('["claude","codex","opencode","muse"]'), needs.route.outputs.agent)
+    runs-on: [self-hosted, "${{ needs.route.outputs.agent }}"]
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: powershell
+    env:
+      AGENT: ${{ needs.route.outputs.agent }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write task
+        run: |
+          $t = "You are assigned GitHub issue #$env:ISSUE_NUMBER in this repository.`n`nTitle: $env:ISSUE_TITLE`n`n$env:ISSUE_BODY`n`nImplement it in this working tree, run the relevant tests, and summarize evidence. Do NOT push, merge, or deploy."
+          Set-Content -Path "$env:RUNNER_TEMP\task.md" -Value $t -Encoding utf8
+      - name: Run agent
+        run: |
+          $task = Get-Content "$env:RUNNER_TEMP\task.md" -Raw
+          switch ($env:AGENT) {
+            'claude'   { claude -p $task --permission-mode acceptEdits }
+            'codex'    { codex exec --full-auto $task }
+            'opencode' { opencode run $task }
+            'muse'     { muse exec --prompt-file "$env:RUNNER_TEMP\task.md" }
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Open PR
+        run: |
+          $b = "agent/$env:AGENT/issue-$env:ISSUE_NUMBER"
+          git config user.name "kinelab-$env:AGENT"; git config user.email "kinelab-$env:AGENT@users.noreply.github.com"
+          git checkout -B $b; git add -A
+          git diff --cached --quiet; if ($LASTEXITCODE -eq 0) { gh issue comment $env:ISSUE_NUMBER --body "``$env:AGENT`` finished with no changes."; exit 0 }
+          git commit -m "${env:AGENT}: issue #$env:ISSUE_NUMBER"; git push -f origin $b
+          gh pr create --head $b --title "[$env:AGENT] $env:ISSUE_TITLE" --body "Closes #$env:ISSUE_NUMBER`n`nOpened by $env:AGENT via KineLab dispatch."
+
+  # ---------------- VPS runner (Linux) ----------------
+  hermes:
+    needs: route
+    if: needs.route.outputs.agent == 'hermes'
+    runs-on: [self-hosted, hermes]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Hermes
+        run: |
+          printf 'You are assigned GitHub issue #%s in this repository.\n\nTitle: %s\n\n%s\n\nImplement it in this working tree, run the relevant tests, and summarize evidence. Do NOT push, merge, or deploy.\n' "$ISSUE_NUMBER" "$ISSUE_TITLE" "$ISSUE_BODY" > "$RUNNER_TEMP/task.md"
+          hermes --yolo -z "$(cat "$RUNNER_TEMP/task.md")"
+      - name: Open PR
+        run: |
+          b="agent/hermes/issue-$ISSUE_NUMBER"
+          git config user.name kinelab-hermes; git config user.email kinelab-hermes@users.noreply.github.com
+          git checkout -B "$b"; git add -A
+          if git diff --cached --quiet; then gh issue comment "$ISSUE_NUMBER" --body "\`hermes\` finished with no changes."; exit 0; fi
+          git commit -m "hermes: issue #$ISSUE_NUMBER"; git push -f origin "$b"
+          gh pr create --head "$b" --title "[hermes] $ISSUE_TITLE" --body "Closes #$ISSUE_NUMBER
+
+          Opened by hermes via KineLab dispatch."
