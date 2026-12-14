@@ -4,8 +4,9 @@
 
 ### 2026-12-14: the Coach plan findings from the review of #280 (newest; read first)
 
-The merge of PR #280 (`a5c7c86c8`) was reviewed and five findings came out of it. They are fixed
-on branch `fix/coach-plan-integrity-ocr` (a draft PR on the fork; the owner merges or drops it):
+The merge of PR #280 (`a5c7c86c8`) was reviewed on the fork and five findings came out of it. They
+are fixed in PR #284 (branch `fix/coach-plan-integrity-ocr`, a draft PR on the fork; the owner
+merges or drops it):
 
 - **A revision may no longer quietly change the plan it revises.** A revision that answered a
   combined day with one routine id used to be accepted, and the routine it dropped was left in
