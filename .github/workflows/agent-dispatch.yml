@@ -59,9 +59,9 @@ jobs:
         run: |
           $task = Get-Content "$env:RUNNER_TEMP\task.md" -Raw
           switch ($env:AGENT) {
-            'claude'   { claude -p $task --permission-mode acceptEdits }
-            'codex'    { codex exec -s workspace-write --approve-for-me $task }
-            'opencode' { opencode run $task }
+            'claude'   { $null | claude -p $task --permission-mode acceptEdits }
+            'codex'    { $null | codex exec -s workspace-write --approve-for-me -m gpt-6.2-astra $task }
+            'opencode' { $null | opencode run $task }
             'muse'     { muse exec --prompt-file "$env:RUNNER_TEMP\task.md" }
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -85,7 +85,7 @@ jobs:
       - name: Run Hermes
         run: |
           printf 'You are assigned GitHub issue #%s in this repository.\n\nTitle: %s\n\n%s\n\nImplement it in this working tree, run the relevant tests, and summarize evidence. Do NOT push, merge, or deploy.\n' "$ISSUE_NUMBER" "$ISSUE_TITLE" "$ISSUE_BODY" > "$RUNNER_TEMP/task.md"
-          hermes --yolo -z "$(cat "$RUNNER_TEMP/task.md")"
+          hermes --yolo -z "$(cat "$RUNNER_TEMP/task.md")" < /dev/null
       - name: Open PR
         run: |
           b="agent/hermes/issue-$ISSUE_NUMBER"
