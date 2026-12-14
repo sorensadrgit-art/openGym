@@ -59,7 +59,7 @@ jobs:
         run: |
           $task = Get-Content "$env:RUNNER_TEMP\task.md" -Raw
           switch ($env:AGENT) {
-            'claude'   { $null | claude -p $task --permission-mode acceptEdits }
+            'claude'   { $null | & "$env:USERPROFILE\.local\bin\claude.exe" -p $task --permission-mode acceptEdits }
             'codex'    { $null | codex exec -s workspace-write --approve-for-me -m gpt-6.2-astra $task }
             'opencode' { $null | opencode run $task }
             'muse'     { muse exec --prompt-file "$env:RUNNER_TEMP\task.md" }
