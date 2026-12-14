@@ -263,7 +263,23 @@ const COMBINED_REFINE_SCHEMA = {
  *  of a plan with a combined day gets COMBINED_REFINE_SCHEMA. */
 export function schemaFor(task, payload) {
   if (task === 'ask') return askSchema(payload?.nutritionConsent === true);
-  const week = payload && payload.refine && payload.refine.previous && payload.refine.previous.week;
-  if (task === 'refine' && week && typeof week === 'object' && Object.values(week).some(Array.isArray)) return COMBINED_REFINE_SCHEMA;
+  if (task === 'refine' && hasCombinedDay(payload?.refine?.previous)) return COMBINED_REFINE_SCHEMA;
   return SCHEMAS[task] || null;
+}
+
+/* A day holds a list only when it is a combined day: two or more distinct routine ids that are
+ * routines of the plan being revised. A day that holds one id in a list is one routine, and the
+ * union schema costs a provider something for nothing - Gemini declines it and answers
+ * unconstrained, MiniMax refuses it and costs a retry - while the standard schema says the same
+ * thing in a shape every provider accepts. */
+function hasCombinedDay(previous) {
+  const week = previous?.week;
+  if (!week || typeof week !== 'object') return false;
+  const ids = new Set((previous.routines || []).map(r => r && r.id).filter(x => typeof x === 'string' && x));
+  if (!ids.size) return false;
+  return Object.values(week).some(v => {
+    const list = [].concat(v ?? []).filter(x => typeof x === 'string' && x && x !== 'rest');
+    const distinct = new Set(list);
+    return distinct.size >= 2 && [...distinct].every(id => ids.has(id));
+  });
 }

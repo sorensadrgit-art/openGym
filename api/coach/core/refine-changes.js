@@ -11,9 +11,14 @@
  * Only changes that can be placed without guessing are taken. A change names a routine by the
  * id it saw, and the model may have read that id off the plan the person trains today rather
  * than the proposal it is revising; then the routine is the one proposed routine that holds the
- * exercise being changed. Anything that cannot be placed exactly, or a change type that reaches
- * past one exercise (a week move, a new routine), returns null and the answer goes to the
+ * exercise being changed. Anything that cannot be placed exactly (a new routine), or a change
+ * type that reaches past one exercise and past one day, returns null and the answer goes to the
  * repair round as before.
+ *
+ * A `week` change is the one exception: it names the day it moves and why, and it replaces that
+ * day with one routine of the plan (or leaves it empty). That is the only way a revision may
+ * change the schedule, and the validator reads the days it names (core/validate.js
+ * revisionErrors): a whole plan that quietly reshuffles the week is refused instead.
  */
 
 const PLACEABLE = new Set(['swap-exercise', 'remove-exercise', 'add-exercise', 'sets', 'reps', 'repsMin', 'repsMax', 'sec']);
@@ -22,6 +27,12 @@ const PLACEABLE = new Set(['swap-exercise', 'remove-exercise', 'add-exercise', '
 export const isChangeList = data => !!data && typeof data === 'object'
   && Array.isArray(data.changes) && data.changes.length > 0
   && !(Array.isArray(data.routines) && data.routines.length);
+
+/** The weekdays a change list says it changes: a revision may move a routine only by saying so,
+ *  day by day - the one place a schedule change can be stated. */
+export const changedWeekdays = data => (Array.isArray(data?.changes) ? data.changes : [])
+  .filter(c => c && c.type === 'week' && c.target && Number.isInteger(c.target.weekday))
+  .map(c => c.target.weekday);
 
 function routineFor(routines, target) {
   const byId = routines.find(r => r.id === target.routineId);
@@ -38,8 +49,26 @@ function routineFor(routines, target) {
 export function changesOntoPlan(previous, data) {
   if (!previous || !Array.isArray(previous.routines) || !isChangeList(data)) return null;
   const routines = previous.routines.map(r => ({ ...r, ex: (r.ex || []).map(e => ({ ...e })) }));
+  // The week of the plan being revised, day for day: a revision that changes nothing else keeps
+  // it, and a change that names a day replaces that day.
+  const week = { ...(previous.week || {}) };
   for (const c of data.changes) {
-    if (!c || typeof c !== 'object' || !PLACEABLE.has(c.type)) return null;
+    if (!c || typeof c !== 'object') return null;
+    // A week change names the day it moves. It is the one change a revision can make to the
+    // schedule, and it says which day and why - where a whole plan that quietly reshuffles the
+    // week cannot (core/validate.js revisionErrors).
+    if (c.type === 'week') {
+      const day = c.target && Number.isInteger(c.target.weekday) ? c.target.weekday : null;
+      if (day == null || day < 0 || day > 6) return null;
+      if (typeof c.why !== 'string' || !c.why.trim()) return null;
+      // It replaces the day with one routine of the plan, or leaves it empty.
+      const after = c.after == null || c.after === 'rest' ? null : c.after;
+      if (after != null && !routines.some(r => r.id === after)) return null;
+      if (after == null) delete week[day];
+      else week[day] = after;
+      continue;
+    }
+    if (!PLACEABLE.has(c.type)) return null;
     const target = c.target && typeof c.target === 'object' ? c.target : {};
     const routine = routineFor(routines, target);
     if (!routine) return null;
@@ -78,7 +107,7 @@ export function changesOntoPlan(previous, data) {
     name: previous.name,
     summary: typeof data.summary === 'string' && data.summary.trim() ? data.summary : previous.summary,
     basedOn: previous.basedOn,
-    week: previous.week,
+    week,
     routines,
     customEx: previous.customEx || []
   };

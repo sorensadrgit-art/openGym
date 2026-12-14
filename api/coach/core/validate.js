@@ -178,9 +178,86 @@ const INVERTED_RANGE = where =>
 
 /* =============================== created plans =============================== */
 
+/* ---------- a revision may not quietly change the plan it revises ----------
+ *
+ * A chat answer can propose two routines on one weekday (core/ask-actions.js), so a plan waiting
+ * for approval can hold a combined day. The revision of that plan comes back as a whole plan,
+ * and until now the validator had no idea what the plan it was revising looked like: a model
+ * that rewrote the week in its own words answered a combined day with one routine id, and the
+ * routine it dropped was left in the plan unscheduled - a routine that never trains again. The
+ * approval card shows the days that train and nothing else, so nobody saw it go.
+ *
+ * So a revision is checked against the plan it revises:
+ *   - every routine that plan trained is still trained, unless it was taken out of the plan (a
+ *     removal the person does see: the routine is gone from the list);
+ *   - a day that trained routines still trains the same ones, in the same order - the order is
+ *     the order they were chosen in, and a combined day is one session merged in that order;
+ *   - a day may be left empty (its routines moved to another day) or filled (a day that was
+ *     rest), because the card shows the days that train;
+ *   - a day the revision names as changed is its own business: that is the one place a
+ *     schedule change can be stated, day by day.
+ */
+
+// The routines a day trains, in the order they train: a day holds one routine id, or a list of
+// them for a combined day.
+const dayRoutines = val => [].concat(val ?? []).filter(x => isStr(x) && x !== 'rest');
+
+function revisionErrors(previous, revised, routines, authorizedDays) {
+  const errors = [];
+  const DAYS = [0, 1, 2, 3, 4, 5, 6];
+  const prev = previous.week || {};
+  const authorized = new Set((authorizedDays || []).map(Number));
+  const inPlan = new Set(routines.map(r => r.id));
+  const trained = new Set();
+  const revisedTrained = new Set();
+  DAYS.forEach(d => dayRoutines(prev[d]).forEach(id => trained.add(id)));
+  DAYS.forEach(d => dayRoutines(revised[d]).forEach(id => revisedTrained.add(id)));
+
+  // Nothing that was trained may stop being trained, unless it was taken out of the plan.
+  trained.forEach(id => {
+    if (revisedTrained.has(id) || !inPlan.has(id)) return;
+    errors.push(`routine "${id}" is in the revised plan but no day trains it — a revision keeps the week of the plan it is revising, or takes "${id}" out of the plan`);
+  });
+
+  DAYS.forEach(d => {
+    if (authorized.has(d)) return;
+    const was = dayRoutines(prev[d]);
+    const now = dayRoutines(revised[d]);
+    if (!was.length) {
+      // A day that was rest may become a training day; a revision does not make a combined day.
+      if (now.length > 1) errors.push(`week[${d}] trains ${now.length} routines, but it trained none — a revision does not make a combined day out of a rest day`);
+      return;
+    }
+    // A day that trains nothing now is a move (its routines train elsewhere) or a removal (they
+    // left the plan); both are checked above and both are visible on the card.
+    if (!now.length) return;
+    const kept = was.filter(id => inPlan.has(id));
+    const lost = kept.filter(id => !now.includes(id));
+    if (lost.length) {
+      errors.push(`week[${d}] no longer trains ${lost.map(id => `"${id}"`).join(' and ')} — a revision keeps the days of the plan it is revising; if they asked for a different day, name that day and why`);
+      return;
+    }
+    const order = now.filter(id => kept.includes(id));
+    if (order.join('+') !== kept.join('+')) {
+      errors.push(`week[${d}] trains ${kept.map(id => `"${id}"`).join(' and ')} in another order than the plan you are revising — keep the order of the day`);
+      return;
+    }
+    if (was.length === 1 && now.length > 1) {
+      errors.push(`week[${d}] trains ${now.length} routines, but it trained one — a revision does not make a combined day`);
+    }
+  });
+  return errors;
+}
+
 /**
  * Validate a creation bundle into something `mergePlan` can consume unchanged.
  * Returns { ok, bundle } or { ok:false, errors }.
+ *
+ * `ctx.task` says what the answer is for, and the week is shaped by it: a created plan trains
+ * one routine per day (core/schemas.js WEEK_SCHEMA), a chat answer may put two routines on one
+ * day (core/ask-actions.js), and a revision of a plan that had a combined day keeps it.
+ * `ctx.previous` is the plan a revision revises, and `ctx.authorizedDays` the days it says it
+ * changed.
  */
 export function validatePlan(data, ctx = {}) {
   const errors = [];
@@ -319,12 +396,20 @@ export function validatePlan(data, ctx = {}) {
   // The week may only point at routines this bundle actually defines.
   const known = new Set(routines.map(r => r.id));
   const week = {};
+  const task = ctx.task || '';
   Object.entries(data.week || {}).forEach(([d, val]) => {
     const day = +d;
     if (!isInt(day, 0, 6)) { errors.push(`week key "${d}" is not a weekday number 0-6`); return; }
     // A day holds one routine id or, for a combined day, a list of them in training order (as the
     // app's own week does, frontend lib/plan-share.js mergePlan). The same routine twice on one
     // day is one session.
+    // A created plan trains one routine per day, and its schema says so (core/schemas.js
+    // WEEK_SCHEMA): a list there is a model that ignored the shape, not a combined day. A chat
+    // answer may put two routines on one day, and so may a revision of a plan that had one.
+    if (Array.isArray(val) && task === 'create') {
+      errors.push(`week[${d}] holds a list of routines; a created plan trains one routine per day`);
+      return;
+    }
     const ids = [];
     for (const rid of [].concat(val)) {
       // The create schema asks for all seven weekdays, because a schema cannot say "exactly
@@ -338,6 +423,12 @@ export function validatePlan(data, ctx = {}) {
     // One routine stays a plain id, the shape every plan before combined days was written in.
     if (ids.length) week[day] = ids.length === 1 ? ids[0] : ids;
   });
+
+  // A revision is judged against the plan it revises, so that it cannot quietly drop a routine
+  // from a combined day and leave it in the plan unscheduled.
+  if (task === 'refine' && ctx.previous && ctx.previous.week) {
+    errors.push(...revisionErrors(ctx.previous, week, routines, ctx.authorizedDays));
+  }
 
   // FR-20: never start someone above what they have actually lifted.
   const caps = new Map((ctx.workingWeights || []).map(w => [w.id, w.best]));

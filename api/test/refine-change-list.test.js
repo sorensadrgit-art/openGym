@@ -99,17 +99,45 @@ test('#471: a change list that cannot be placed exactly asks for the whole plan 
   assert.match(s.calls[1].prompt, /A list of `changes` when the task asked for a plan/);
 });
 
-test('#471: only exercise-level changes are placed; anything wider is left to the repair round', () => {
+test('#471: a change that cannot be placed exactly is left to the repair round', () => {
   assert.equal(isChangeList(ISSUE), true);
   assert.equal(isChangeList({ routines: [{}], changes: [{}] }), false);
-  const week = { ...ISSUE, changes: [{ id: 'c1', type: 'week', target: { weekday: 2 }, after: 'r1', why: 'x' }] };
-  assert.equal(changesOntoPlan(previous, week), null);
   const badSets = { ...ISSUE, changes: [{ id: 'c1', type: 'sets', target: { routineId: 'r1', exId: '0025' }, after: '5 sets', why: 'x' }] };
   assert.equal(changesOntoPlan(previous, badSets), null);
   const sets = { ...ISSUE, changes: [{ id: 'c1', type: 'sets', target: { routineId: 'r1', exId: '0025' }, after: 5, why: 'x' }] };
   assert.equal(changesOntoPlan(previous, sets).routines[0].ex[0].sets, 5);
   // The plan being revised is copied, never edited.
   assert.equal(previous.routines[0].ex[0].sets, 4);
+});
+
+test('a week change is placed: it names the day it moves, and it says why', () => {
+  // The one change a revision may make to the schedule. It replaces that day with one routine
+  // of the plan, or leaves it empty, and the days it names are the ones that may differ
+  // (core/validate.js revisionErrors).
+  const week = { ...ISSUE, changes: [{ id: 'c1', type: 'week', target: { weekday: 2 }, after: 'r1', why: 'x' }] };
+  const placed = changesOntoPlan(previous, week);
+  assert.equal(placed.week[2], 'r1');
+  assert.equal(placed.week[1], 'r1', 'the other days stay as they were');
+  assert.equal(placed.week[4], 'r2');
+  // The plan being revised is copied, never edited: the day it changed is still the old one.
+  const onMonday = { ...ISSUE, changes: [{ id: 'c1', type: 'week', target: { weekday: 1 }, after: 'r2', why: 'x' }] };
+  assert.equal(changesOntoPlan(previous, onMonday).week[1], 'r2');
+  assert.equal(previous.week[1], 'r1', 'the plan being revised is not edited');
+  assert.equal(previous.week[2], undefined);
+
+  // A week change that cannot be placed exactly is still left to the repair round: no day, a
+  // day that is not a weekday, a routine that is not in the plan, or no reason.
+  const noDay = { ...ISSUE, changes: [{ id: 'c1', type: 'week', target: {}, after: 'r1', why: 'x' }] };
+  assert.equal(changesOntoPlan(previous, noDay), null);
+  const badDay = { ...ISSUE, changes: [{ id: 'c1', type: 'week', target: { weekday: 9 }, after: 'r1', why: 'x' }] };
+  assert.equal(changesOntoPlan(previous, badDay), null);
+  const notInPlan = { ...ISSUE, changes: [{ id: 'c1', type: 'week', target: { weekday: 2 }, after: 'nope', why: 'x' }] };
+  assert.equal(changesOntoPlan(previous, notInPlan), null);
+  const noWhy = { ...ISSUE, changes: [{ id: 'c1', type: 'week', target: { weekday: 2 }, after: 'r1' }] };
+  assert.equal(changesOntoPlan(previous, noWhy), null);
+  // And a day it empties is a day off.
+  const emptied = { ...ISSUE, changes: [{ id: 'c1', type: 'week', target: { weekday: 4 }, after: 'rest', why: 'x' }] };
+  assert.equal(changesOntoPlan(previous, emptied).week[4], undefined);
 });
 
 test('#471: the refine rules carry the plan format and say a change list is not an answer', () => {

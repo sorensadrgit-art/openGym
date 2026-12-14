@@ -124,19 +124,33 @@ export function sortActions(data, payload, answer, ctx = {}) {
       const ex = itemsOf(a, where, ctx, errors);
       if (ex) routines.push({ id: 'r' + k, name: cut(a.name, 40), emoji: 'figureStrength', ...(isStr(a.why) ? { why: cut(a.why, 600) } : {}), ex });
     });
-    const byName = new Map(routines.map(r => [r.name.toLowerCase(), r.id]));
+    // A schedule action names its routine by name, so two routines answering to one name make
+    // that name ambiguous: the map would keep the last of them, and the other would be left in
+    // the plan unscheduled. Two names that are the same only after they were cut to the length
+    // a routine name has are the same name here.
+    const byName = new Map();
+    for (const r of routines) {
+      const key = r.name.toLowerCase();
+      const seen = byName.get(key);
+      if (seen) {
+        errors.push(`two routine actions in this answer are both called "${seen.name}" — a schedule action that names one of them cannot say which one it means, so give them different names`);
+        return { ok: false, errors };
+      }
+      byName.set(key, r);
+    }
     // Two routines on one weekday are a combined day, kept in the order given: a day holds a list
     // (validatePlan, frontend lib/plan-share.js mergePlan), so neither schedule is dropped.
     const week = {};
     acts.filter(a => a.type === 'schedule').forEach(a => {
-      const rid = isStr(a.name) ? byName.get(cut(a.name, 40).toLowerCase()) : null;
+      const rid = isStr(a.name) ? byName.get(cut(a.name, 40).toLowerCase())?.id : null;
       const day = weekdayOf(a.day);
       if (day == null) errors.push(`actions[${a._i}].day must be a weekday number 0-6 (0 is Sunday)`);
       else if (!rid) errors.push(`actions[${a._i}] schedules ${JSON.stringify(a.name)}, which is not the name of a routine action in this answer`);
       else week[day] = (week[day] || []).concat(rid);
     });
     if (errors.length) return { ok: false, errors };
-    const v = validatePlan({ name: routines.length === 1 ? routines[0].name : cut(data.planName || 'Coach routines', 40), summary: answer, week, routines }, ctx);
+    // A chat answer may put two routines on one day, so its week is the combined shape.
+    const v = validatePlan({ name: routines.length === 1 ? routines[0].name : cut(data.planName || 'Coach routines', 40), summary: answer, week, routines }, { ...ctx, task: 'ask' });
     if (!v.ok) return v;
     return { ok: true, kind: 'create', proposal: { bundle: v.bundle, summary: v.bundle.summary } };
   }

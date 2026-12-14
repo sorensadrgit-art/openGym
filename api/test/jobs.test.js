@@ -433,6 +433,26 @@ test('a refine carries the plan it is refining, and counts as the next iteration
   assert.equal(second.pending.iteration, 2);
 });
 
+test('a revision that cannot be repaired leaves the proposal it was revising alone', async () => {
+  // A revision the validator refuses twice (a routine dropped from a combined day, say) is a
+  // failed job, and a failed job holds nothing over the proposal the person was already looking
+  // at: the plan they were shown is still the plan they have.
+  const uid = 'u-refine-kept';
+  writeState(DIR, uid, sampleState());
+  jobs.enqueue(uid, { kind: 'create' });
+  const first = await settle(uid);
+  const before = first.pending.bundle;
+
+  process.env.FIXTURE_MODE = 'invalid';
+  jobs.enqueue(uid, { kind: 'create', refine: 'Move everything to Tuesday.' });
+  const second = await settle(uid);
+  delete process.env.FIXTURE_MODE;
+
+  assert.equal(lastOutcome(uid).outcome, 'failed');
+  assert.deepEqual(second.pending.bundle, before, 'the proposal it was revising is still there');
+  assert.equal(second.pending.iteration, first.pending.iteration, 'and it is not a new one');
+});
+
 test('the admin test-run completes a round trip without a user to spend', async () => {
   // Every other path here starts from a profile; this one deliberately has none, which is
   // exactly how it came to reference a job that does not exist in its scope. Nothing else in

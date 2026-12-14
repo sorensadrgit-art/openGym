@@ -2,7 +2,32 @@
 
 ## 0. Release takeover, 2026-12-12
 
-### 2026-12-13: IronVane functional freeze (newest; read first)
+### 2026-12-14: the Coach plan findings from the review of #280 (newest; read first)
+
+The merge of PR #280 (`a5c7c86c8`) was reviewed and five findings came out of it. They are fixed
+on branch `fix/coach-plan-integrity-ocr` (a draft PR on the fork; the owner merges or drops it):
+
+- **A revision may no longer quietly change the plan it revises.** A revision that answered a
+  combined day with one routine id used to be accepted, and the routine it dropped was left in
+  the plan unscheduled - a routine that never trains again, on a card that shows the days that
+  train and nothing else. The validator now judges a revision against the plan it revises
+  (`api/coach/core/validate.js` `revisionErrors`): every routine that plan trained is still
+  trained, a day that trained routines still trains the same ones in the same order, and a day
+  may be emptied or filled.
+- **A schedule change in a revision has to be stated.** The one place it can be stated is a
+  `week` change that names the day it moves and why - the review change-set the app already has
+  - and the days it names are the ones that may differ. A whole plan that reshuffles the week
+  is refused and comes back to the model for its one repair round; if that fails too, the
+  proposal it was revising is kept.
+- The week is shaped by the task the answer is for: a created plan trains one routine per day, a
+  chat answer may put two routines on one day, a revision keeps the combined days it had.
+- The union schema is used only for a day that really holds two or more distinct routines of the
+  plan being revised. A day holding one id in a list is one routine, and the union costs a
+  provider a declined schema and a retry.
+- Two routine actions in one answer may not share a name: the schedule action could not say
+  which one it meant, and the other was left in the plan unscheduled.
+
+### 2026-12-13: IronVane functional freeze (read second)
 
 Branch `finalization/ironvane-functional-freeze`, cut from `main` at `1eb066493` (the merge of
 PR #278). Goal: every advertised, enabled option is real or truthfully gated, so a frontend team
