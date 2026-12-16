@@ -57,25 +57,20 @@ describe('Home follows the modules', () => {
     expect(host.textContent).not.toContain('Ask your Coach')
   })
 
-  it('Everything: the weight card, the check-in and the streak are there', () => {
+  it('Everything keeps check-in and the streak on Home', () => {
     mountWith(undefined)
-    expect(heads()).toContain('Body weight')
+    expect(heads()).not.toContain('Body weight')
     expect(heads()).toContain('Check in')
     expect(heads().some(h => /week streak/.test(h))).toBe(true)
   })
 
-  it('puts check-in first, the body picker after categories and weight in Other', () => {
+  it('puts check-in first and the body picker after categories', () => {
     mountWith(undefined)
     const home = host.querySelector('.iv-home')
     expect(home.firstElementChild).toBe(home.querySelector('.checkin-card'))
     act(() => home.querySelector('.checkin-card .tap-main').click())
     expect(mocks.nav).toHaveBeenCalledWith('/checkin')
     expect(home.querySelector('.iv-home-stations + .bf-card')).toBeTruthy()
-    const other = home.querySelector('section.iv-home-other')
-    expect(other).toBe(home.lastElementChild)
-    expect(other.querySelector('h2').textContent).toBe('Other')
-    expect(other.querySelector('.iv-home-body [data-tour="home-weighins"]')).toBeTruthy()
-    mountWith(undefined, { showWeightCard: false })
     expect(home.querySelector('.iv-home-other')).toBeNull()
   })
   it('Just training: none of them, and the week strip and today row stay', () => {
@@ -93,7 +88,7 @@ describe('Home follows the modules', () => {
     expect(heads()).not.toContain('Body weight')
     expect(heads()).toContain('Check in')
     mountWith({ body: true, checkin: false })
-    expect(heads()).toContain('Body weight')
+    expect(heads()).not.toContain('Body weight')
     expect(heads()).not.toContain('Check in')
   })
 

@@ -7,6 +7,7 @@
 @import './utilities.css';
 @import './account.css';
 @import './station.css';
+@import './categories.css';
 
 /* Scoped to the session, including sheet portals. Keep user accents and font scale. */
 body.iv-kinetic{

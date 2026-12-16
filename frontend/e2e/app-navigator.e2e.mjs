@@ -35,6 +35,28 @@ const closed = async page => {
   await expect.poll(() => page.evaluate(() => history.state?.openGymSheet === true)).toBe(false)
 }
 
+test('Overview links to Body weight in Progress even on a repeat visit', async ({ page }) => {
+  await seed(page, { modules: { body: true, checkin: true }, showWeightCard: true })
+  await expect(page.locator('.iv-home .checkin-card')).toBeVisible()
+  await expect(page.locator('.iv-home')).not.toContainText('Body weight')
+  const weight = page.locator('#stats-body')
+  for (let pass = 0; pass < 2; pass++) {
+    await page.locator('[data-app-overview]').click()
+    await sheet(page).locator('.iv-category-tabs').getByRole('button', { name: 'Progress' }).click()
+    await expect(result(page, '/plan')).toHaveCount(0)
+    await result(page, '/stats?section=body').click()
+    await closed(page)
+    await expect(weight.getByRole('button', { name: 'Log', exact: true })).toBeInViewport()
+    await expect(weight.getByRole('button', { name: 'Goal', exact: true })).toBeVisible()
+    await expect(weight.getByRole('button', { name: 'All weigh-ins' })).toBeVisible()
+  }
+  await page.locator('[data-app-overview]').click()
+  await sheet(page).locator('.iv-category-tabs').getByRole('button', { name: 'Train' }).click()
+  await sheet(page).getByRole('button', { name: 'Schedule', exact: true }).click()
+  await closed(page)
+  await expect(page.locator('.iv-plan-schedule')).toBeVisible()
+})
+
 test('plain questions open the exact section without editing the plan or starting a workout', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await seed(page)

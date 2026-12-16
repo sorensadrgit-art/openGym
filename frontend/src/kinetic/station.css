@@ -4,7 +4,7 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
   outline:3px solid var(--acc-ink);outline-offset:3px;z-index:2
 }
 .iv-stations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
-.iv-kinetic #app .iv-stations .iv-tile{
+.iv-kinetic :is(#app,#modal-root) .iv-stations .iv-tile{
   display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:start;
   gap:5px;position:relative;isolation:isolate;min-height:var(--iv-primary);height:auto;
   min-width:0;max-width:100%;padding:10px 14px 14px;
@@ -69,8 +69,7 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
 .iv-recent{margin:0 0 18px;padding-inline:4px}
 .iv-recent>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .iv-recent>div+div{border-top:1px solid var(--sep-op);padding-top:8px}
-.iv-recent h2,.iv-home-other h2{font:700 1.18rem/1.25 var(--font-display);margin:0}
-.iv-home-other h2{margin:0 4px 12px}
+.iv-recent h2{font:700 1.18rem/1.25 var(--font-display);margin:0}
 .iv-kinetic #app .iv-home>.checkin-card{grid-column:1/-1;padding-block:10px}
 .iv-home>.checkin-card .card-head-main{min-height:48px}
 .iv-recent button{min-height:var(--iv-target);display:flex;align-items:center;gap:4px;text-align:start;
@@ -99,7 +98,7 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
 .iv-preferences .iv-object{width:min(76%,82px)}
 .iv-browse .iv-tile .iv-tile-mark{inset-block-start:1px;inset-inline-end:1px}
 .iv-kinetic .iv-stats-primary .iv-object{width:min(80%,102px)}
-.iv-kinetic #app .iv-stats-primary .iv-tile{justify-items:center;text-align:center}
+.iv-kinetic #app .iv-stats-primary .iv-tile{justify-items:center;align-items:center;text-align:center}
 .iv-kinetic .iv-stats .stats-shortcuts .btn,.iv-kinetic .iv-you .iv-settings-jumps button,
 .iv-kinetic .iv-library .iv-lib-shortcuts button,.iv-kinetic .iv-library .search input{min-height:48px}
 
@@ -195,10 +194,10 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
   :root:not(.reduce-motion) .iv-tile{transition:transform 195ms var(--iv-press),border-color 175ms,box-shadow 175ms}
   :root:not(.reduce-motion) .iv-object{transition:transform 340ms var(--iv-press)}
   :root:not(.reduce-motion) .iv-object img{transition:opacity 185ms ease}
-  :root:not(.reduce-motion) .iv-kinetic #app .iv-tile:is(:active,:focus-visible):not(:disabled){
+  :root:not(.reduce-motion) .iv-kinetic :is(#app,#modal-root) .iv-tile:is(:active,:focus-visible):not(:disabled){
     transform:perspective(900px) translateY(-4px) rotateX(2deg);box-shadow:0 13px 26px -12px #0008;border-color:var(--acc-ink)
   }
-  :root:not(.reduce-motion) .iv-kinetic #app .iv-tile:active:not(:disabled){transition-duration:95ms;transform:scale(.97)}
+  :root:not(.reduce-motion) .iv-kinetic :is(#app,#modal-root) .iv-tile:active:not(:disabled){transition-duration:95ms;transform:scale(.97)}
   :root:not(.reduce-motion) .iv-tile:is(:active,:focus-visible):not(:disabled) .iv-object,
   :root:not(.reduce-motion) .plan-views button:is(:focus-visible,:active) .iv-object{
     transform:perspective(480px) translateY(-4px) var(--pose,rotateY(-8deg))
@@ -216,7 +215,7 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
   :root:not(.reduce-motion) .sp-acct:is(:active,:focus-visible) .iv-object{transform:rotateX(16deg) translateY(3px)}
   :root:not(.reduce-motion) .iv-home:has([data-tour=today]:is(:focus-visible,:active),[data-quick-log]:is(:focus-visible,:active)) .iv-weight img{animation:iv-raise .38s var(--iv-press)}
   @media(hover:hover) and (pointer:fine){
-    :root:not(.reduce-motion) .iv-kinetic #app .iv-tile:hover:not(:disabled,:active){
+    :root:not(.reduce-motion) .iv-kinetic :is(#app,#modal-root) .iv-tile:hover:not(:disabled,:active){
       transform:perspective(900px) translateY(-4px) rotateX(2deg);box-shadow:0 13px 26px -12px #0008;border-color:var(--acc-ink)
     }
     :root:not(.reduce-motion) .iv-tile:hover:not(:disabled) .iv-object{transform:perspective(480px) translateY(-4px) var(--pose,rotateY(-8deg))}
@@ -228,8 +227,8 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
 }
 @keyframes iv-raise{48%{transform:translateY(-10px) rotate(-4deg)}82%{transform:translateY(1px)}}
 @media(forced-colors:active){
-  #app .iv-stations button.iv-tile{outline:1px solid ButtonText}
-  #app .iv-stations button.iv-tile[aria-pressed=true]{outline:3px solid Highlight}
+  :is(#app,#modal-root) .iv-stations button.iv-tile{outline:1px solid ButtonText}
+  :is(#app,#modal-root) .iv-stations button.iv-tile[aria-pressed=true]{outline:3px solid Highlight}
   .iv-tile .iv-object,.plan-views .iv-object{display:none}
   .iv-kinetic #app .iv-stations .iv-tile{grid-template-columns:minmax(0,1fr)}
 }

@@ -98,6 +98,7 @@ import { openSeasonal } from '../components/Seasonal.jsx'
 import { useNfcSupported, nfcStickerSheet } from '../components/Nfc.jsx'
 import { dailyModeOf, settleAll } from '../lib/weigh-ins.js'
 import { AvatarFace, AvatarSection } from '../components/Avatar.jsx'
+import { preferenceArt } from '../kinetic/categories.js'
 import { ObjectArt, StationTile, useObjectPose } from '../kinetic/Station.jsx'
 import DisplayRows, { openTextSize } from '../components/DisplayRows.jsx'
 import { APP_NAME, SOURCE_URL, UPSTREAM_URL } from '../lib/brand.js'
@@ -986,11 +987,6 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
         {/* NFC stickers (components/Nfc.jsx): only where the phone or the browser can write one. */}
         {nfcOK && on('checkin') && <Row icon="nfc" iconTint="var(--blue)" title={t('Set up an NFC sticker')}
           subtitle={t('Tap it at the gym to start your workout or show your code.')} accessory="chevron" onClick={nfcStickerSheet} />}
-        {/* The Home summary is optional; hiding it leaves weight logging, history and Stats intact. */}
-        {on('body') && <Row icon="scale" iconTint="var(--green)" title={t('Body weight')}
-          subtitle={t('Show the body weight card on Home.')}>
-          <Switch checked={S.showWeightCard !== false} onChange={v => update(s => { s.showWeightCard = v })} />
-        </Row>}
         {/* The starred lifts with their best estimated 1RM and goal (N5, components/FavLifts.jsx). */}
         <Row icon="starFill" iconTint="var(--yellow)" title={t('Favourite lifts')}
           subtitle={t('Your starred lifts on Home, with their best and any goal.')}>
@@ -1221,6 +1217,7 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
           <Icon name="chevronLeft" /><span>{parent ? t(PAGES[parent].title) : t('Settings')}</span>
         </button>
         <h1 className="sp-title">{t(PAGES[page].title)}</h1>
+        <ObjectArt name={preferenceArt[page]} className="iv-preference-art" />
       </div>
       {pages[page]()}
     </div>
@@ -1302,17 +1299,17 @@ function SettingsRoot({ openRestTimer, level, showAll, toggleAll, ctx, preview, 
       </div>}
       <div className="iv-settings-groups">
         {groups.map(g => (
-            <Section key={g.ids[0]} title={g.title && t(g.title)}>
-              {g.ids.map(id => <Row key={id} icon={PAGES[id].icon} iconTint={PAGES[id].tint} title={t(PAGES[id].title)}
+            <Section key={g.ids[0]} title={g.title ? t(g.title) : t('Other')}>
+              {g.ids.map(id => <Row key={id} icon={<ObjectArt name={preferenceArt[id]} />} title={t(PAGES[id].title)}
                 value={preview[id]?.() || null} accessory="chevron" onClick={() => open(id)} className="sp-root-row" tour={'settings-' + id} />)}
               {/* The phone app sets up its own Coach on the Coach page in Connections; in a hosted app the
                   Coach is the server's, set up by an admin on the admin dashboard. Its admins get the
                   same row, in the same place, straight to that card; nobody else has anything to set. */}
-              {g.title === 'Connections' && adminCoach && <Row icon="sparkles" iconTint="var(--green)" title={t('AI Coach')}
+              {g.title === 'Connections' && adminCoach && <Row icon={<ObjectArt name="coach" />} title={t('AI Coach')}
                 value={t('Admin')} accessory="chevron" onClick={() => nav('/admin', { state: { section: 'coach' } })} className="sp-root-row" />}
               {/* Claude, ChatGPT or Gemini on the plan people already pay for, with openGym as their
                   connector (views/Assistants.jsx). Everywhere but the offline build and the demo. */}
-              {g.title === 'Connections' && !DEMO && <Row icon="chat" iconTint="var(--acc)" title={t('Use your subscription')}
+              {g.title === 'Connections' && !DEMO && <Row icon={<ObjectArt name="coach" />} title={t('Use your subscription')}
                 accessory="chevron" onClick={() => nav('/assistants')} className="sp-root-row" />}
             </Section>
         ))}
