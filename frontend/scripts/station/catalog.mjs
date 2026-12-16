@@ -1,0 +1,18 @@
+// Name, width, height and articulated pose. The hero uses the First Rep weight directly.
+export const catalog = {
+  dumbbell: [896, 560, false],
+  notebook: [384, 320, true],
+  calendar: [384, 320, true],
+  rack: [384, 320, true],
+  plates: [384, 320, true],
+  trophy: [384, 320, false],
+  treadmill: [384, 320, true],
+  bands: [384, 320, true],
+  mat: [384, 320, true],
+  roller: [384, 320, false],
+  bag: [384, 320, true],
+  journal: [384, 320, true],
+  timer: [384, 320, true],
+  gear: [384, 320, false],
+  profile: [384, 320, true],
+}
