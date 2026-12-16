@@ -2,6 +2,7 @@ import * as T from 'three'
 import { buildWeight } from '../../src/first-rep/model.js'
 import { objects } from './objects.mjs'
 import { equipment } from './equipment.mjs'
+import { accessories } from './accessories.mjs'
 
 const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
 renderer.shadowMap.enabled = true
@@ -44,13 +45,14 @@ key.shadow.mapSize.set(1024, 1024)
 key.shadow.normalBias = .007
 key.shadow.bias = -.0004
 
-const make = { ...objects, ...equipment, dumbbell() {
+const make = { ...objects, ...equipment, ...accessories, dumbbell() {
   const weight = buildWeight()
   weight.rotation.y = -.86
   return weight
 } }
 const angles = { dumbbell: 19.25, notebook: 17, calendar: 16, journal: 42, rack: 20, plates: 33,
-  trophy: 12, treadmill: 23, bands: 34, mat: 25, roller: 24, bag: 19, timer: 15, gear: 23, profile: 9 }
+  trophy: 12, treadmill: 23, bands: 34, mat: 25, roller: 24, bag: 19, timer: 15, gear: 23, profile: 9,
+  scale: 46, nutrition: 17, camera: 16, tools: 19, learn: 21, coach: 13 }
 
 function render(key, active, side) {
   const model = make[key](active)

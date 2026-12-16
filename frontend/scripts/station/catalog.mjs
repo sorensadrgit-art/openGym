@@ -15,4 +15,10 @@ export const catalog = {
   timer: [384, 320, true],
   gear: [384, 320, false],
   profile: [384, 320, true],
+  scale: [384, 320, false],
+  nutrition: [384, 320, false],
+  camera: [384, 320, false],
+  tools: [384, 320, false],
+  learn: [384, 320, false],
+  coach: [384, 320, false],
 }

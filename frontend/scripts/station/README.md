@@ -1,6 +1,6 @@
 # Station artwork
 
-The fifteen products in `public/station` are transparent stills of local Three.js
+The 21 objects in `public/station` are transparent stills of local Three.js
 models. The hero and all eight weights on the rack use IronVane’s existing
 `src/first-rep/model.js` geometry and seeded surface maps. The remaining shapes,
 lighting, reflections and lettering are built here. No downloaded models,
@@ -26,7 +26,8 @@ browser build may produce small pixel differences.
 
 - The model origin is the product center, with Y up and Z toward the camera.
   Use `parts.mjs` for shared materials and shapes, `equipment.mjs` and
-  `objects.mjs` for the models and `studio.mjs` for camera elevation and lighting.
+  `objects.mjs` for the Home models, `accessories.mjs` for the secondary page
+  models and `studio.mjs` for camera elevation and lighting.
 - Declare dimensions and whether a second pose is available in `catalog.mjs`.
   Both poses share a bounding rectangle calculated from their alpha masks.
   The renderer rejects empty and clipped geometry. Inspect the contact sheet at
@@ -35,5 +36,5 @@ browser build may produce small pixel differences.
   are 384 × 320. Keep the original aspect ratio with `object-fit: contain`.
   The optional `-active` image is aligned with the resting image and can be
   omitted for reduced motion. Keep each label and action on the parent control.
-- The combined 600 KiB budget includes all eleven extra poses. The tests check
+- The combined 680 KiB budget includes all eleven extra poses. The tests check
   dimensions, declared transparency, filenames, distinct poses and total size.

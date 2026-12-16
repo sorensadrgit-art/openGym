@@ -10,7 +10,7 @@ const root = new URL('../../', import.meta.url)
 const output = new URL('public/station/', root)
 const modules = ['three.module.js', 'three.core.js'].map(f => 'node_modules/three/build/' + f)
 modules.push('node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js', 'src/first-rep/model.js')
-modules.push(...['studio', 'parts', 'objects', 'equipment'].map(f => 'scripts/station/' + f + '.mjs'))
+modules.push(...['studio', 'parts', 'objects', 'equipment', 'accessories'].map(f => 'scripts/station/' + f + '.mjs'))
 
 const args = process.argv.slice(2)
 const names = args.length ? args : Object.keys(catalog)

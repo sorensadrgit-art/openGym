@@ -6,10 +6,10 @@ const dir = new URL('../../public/station/', import.meta.url)
 const files = Object.entries(catalog).flatMap(([name, [w, h, active]]) =>
   (active ? ['', '-active'] : ['']).map(pose => [name + pose + '.webp', w, h]))
 
-test('station artwork includes both poses of each articulated prop and stays within the combined 600 KiB budget', () => {
+test('station artwork includes both poses of each articulated prop and stays within the combined 680 KiB budget', () => {
   expect(readdirSync(dir).sort()).toEqual(files.map(([file]) => file).sort())
   const bytes = files.map(([file]) => readFileSync(new URL(file, dir)).length)
-  expect(bytes.reduce((a, b) => a + b, 0)).toBeLessThan(600 * 1024)
+  expect(bytes.reduce((a, b) => a + b, 0)).toBeLessThan(680 * 1024)
 })
 
 test.each(files)('%s preserves its size and transparency', (file, w, h) => {
