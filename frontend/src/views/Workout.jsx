@@ -22,6 +22,7 @@ import { clampIncline, inclineFrom, INCLINE_STEP, clampLevel, levelFrom, cardioC
 import { unlock } from '../lib/sound.js'
 import { cue } from '../lib/feedback.js'
 import { pinState } from '../lib/queue.js'
+import { tourRunning } from '../lib/tour.js'
 import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { nameIn, said } from '../lib/a11y-name.js'
 import { api, beacon } from '../lib/api.js'
@@ -2564,7 +2565,8 @@ function ActiveWorkout() {
 
       // A direct, manual reps check can be reversed, including its timestamp,
       // rest and navigation effects. A watch edit or another tick invalidates Undo.
-      if (before && !freshWorkoutDone) {
+      // The guided practice is discarded. A floating Undo would cover its Next button.
+      if (before && !freshWorkoutDone && !tourRunning()) {
         const signature = a => JSON.stringify(a.entries.map(e => [e.id, e.sets.length, e.sets.map(row => row.done)]))
         const logged = fresh.entries[idx].sets[i]
         const action = () => {
