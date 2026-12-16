@@ -2,6 +2,12 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-16 (UTC) · Home, Progress and the feature overview
+
+Home keeps gym check-in first and the body map directly after the four shortcuts when those modules are enabled. The seasonal invitation and weight card have left Home. Seasonal themes still offers the Advent calendar in season. Progress now owns weight logging, goals, trends and history, including the first weigh-in. Older profiles retain their saved preferences and records.
+
+The grid beside Search opens Overview. Its five groups use the same available destinations as Search. The tour, Help, search results and desktop shortcuts lead to the new weight location. Settings, Tools, Progress and Add-ons use illustrated option groups. Keep the six extra images in the station asset check. Browser verification used local fixtures, with separate December, first-entry and repeat-navigation checks. Physical screen readers and hosted acceptance remain open.
+
 ### 2026-12-16 (UTC) · Universal interactive experience
 
 The [frontend review](UNIVERSAL-EXPERIENCE.md) covers Home shortcuts, the five existing navigation destinations, direct exercise and plan search, larger set controls, accessible feedback, local rendering and rollback. The ten synthetic touch paths took 20 taps before and 14 after. Continue with older-adult usability sessions, physical screen readers and hardware checks before drawing field conclusions. The draft changes neither hosting nor account data.
