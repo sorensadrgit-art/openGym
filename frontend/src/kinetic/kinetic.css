@@ -124,7 +124,6 @@ body.iv-kinetic{
 .iv-kinetic .iv-stats .iv-stats-month{margin-top:12px}
 @media (min-width:640px){
   .iv-kinetic .iv-stats .iv-stats-month{display:grid;grid-template-columns:1.1fr 1fr;gap:8px 20px;align-items:center}
-  .iv-kinetic .iv-stats-month>.stats-shortcuts{grid-column:1/-1}
   .iv-kinetic .iv-stats-month>.iv-stats-weeks{grid-area:1/2/3/3;margin:0;padding:0;border:none}
   .iv-kinetic .iv-stats-month>h2{align-self:end}
   .iv-kinetic .iv-stats-month>.iv-stats-month-grid{align-self:start}

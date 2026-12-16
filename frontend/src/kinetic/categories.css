@@ -47,8 +47,28 @@
 .iv-kinetic #app .iv-options .iv-tile{
   grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding-block:10px;padding-inline:12px 24px
 }
-.iv-options .iv-object{width:clamp(52px,11vw,76px)}
-.iv-options .iv-tile-mark{inset-block-start:calc(50% - .5rem)}
+.iv-kinetic #app .iv-stats .iv-options{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr));margin-block:12px;gap:8px
+}
+.iv-kinetic #app .iv-stats .iv-options .iv-tile{padding:8px 10px;gap:8px}
+.iv-stats .iv-options .iv-tile-mark{display:none}
+.iv-stats .iv-options strong{font-size:1rem}
+.iv-options .iv-object{width:clamp(40px,8vw,64px)}
+@media(max-width:539px){
+  .iv-kinetic #app .iv-stats-primary .iv-object{width:min(72%,76px)}
+  .iv-kinetic .stats-weight .card{padding:12px}
+  .iv-kinetic .stats-weight-info{gap:6px}
+  .iv-kinetic .stats-weight-head .iv-object{width:48px}
+  .iv-kinetic .stats-weight-actions .btn{padding-inline:8px;gap:4px;font-size:1rem}
+}
+@media(min-width:375px) and (max-width:539px){
+  .iv-kinetic #app .iv-stats .iv-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .iv-kinetic #app .iv-stats .iv-options .iv-tile{
+    grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;
+    text-align:center;gap:4px;padding:10px 8px 12px
+  }
+  .iv-kinetic #app .iv-stats .iv-options .iv-object{width:52px}
+}
 
 /* Keep each secondary title with its original back control and actions. */
 .iv-kinetic [data-page-art] .page-in>*>.hdr:has(h1)::after,

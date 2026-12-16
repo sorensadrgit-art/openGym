@@ -65,6 +65,14 @@
 
 /* The rest controls can wrap under doubled text. Keep Undo above the
    measured dock even while the notification is waiting to dismiss. */
+/* Outside the workout a live Undo must clear both the timer and the tab bar. */
+body.iv-kinetic.resting:not(.no-tabbar) #toast {
+  bottom:calc(var(--tabbar-height) + var(--rest-bar-height) + 10px);
+  flex-wrap:wrap; overflow-wrap:anywhere;
+}
+body.iv-kinetic.resting.totop-on:not(.no-tabbar) #toast {
+  bottom:calc(var(--tabbar-height) + var(--rest-bar-height) + 64px);
+}
 body.iv-kinetic.no-tabbar.resting #toast.has-action {
   bottom:calc(var(--rest-bar-height) + 10px); flex-wrap:wrap;
 }

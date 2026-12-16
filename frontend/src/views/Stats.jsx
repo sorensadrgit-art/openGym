@@ -1108,6 +1108,18 @@ export default function Stats({ sectionRequest, entryKey }) {
 
     {bodyOn && <WeightSection S={S} now={now} />}
 
+    <nav className="stats-shortcuts iv-stations iv-options" aria-label={t('Records & history')}>
+      {bodyOn && <StationTile name="profile" data-tour="stats-measure" label={t('Body measurements')} onClick={() => nav('/measurements')} />}
+      {showPhotos && <StationTile name="camera" label={t('Progress photos')} onClick={() => nav('/progress-photos')} />}
+      <StationTile name="notebook" label={t('Journal')} onClick={() => nav('/journal')} />
+      <StationTile name="tools" label={t('Tools')} onClick={() => nav('/tools')} />
+      {workouts.length > 0 && <StationTile name="dumbbell" label={t('Structural balance')} onClick={() => nav('/structural-balance')} />}
+      {storyMonth && <StationTile name="calendar" onClick={() => openMonthStory(storyMonth)}
+        label={t('Your month') + ' · ' + (storyMonth === todayISO().slice(0, 7) ? t('So far') : monthLabel(storyMonth))} />}
+      {wrapped.map(y => <StationTile key={y} name="trophy" onClick={() => openWrapped(y)}
+        label={t('Your year') + ' · ' + (y === thisYear ? t('So far') : y)} />)}
+    </nav>
+
     <section className="iv-stats-month" aria-labelledby="iv-stats-month-heading">
       <h2 id="iv-stats-month-heading">{t('This month')}</h2>
       <div className="kpis iv-stats-month-grid" data-month-summary>
@@ -1122,17 +1134,6 @@ export default function Stats({ sectionRequest, entryKey }) {
           </svg>
         </div>
       </div>
-      <nav className="stats-shortcuts iv-stations iv-options" aria-label={t('Records & history')}>
-        {bodyOn && <StationTile name="profile" data-tour="stats-measure" label={t('Body measurements')} onClick={() => nav('/measurements')} />}
-        {showPhotos && <StationTile name="camera" label={t('Progress photos')} onClick={() => nav('/progress-photos')} />}
-        <StationTile name="notebook" label={t('Journal')} onClick={() => nav('/journal')} />
-        <StationTile name="tools" label={t('Tools')} onClick={() => nav('/tools')} />
-        {workouts.length > 0 && <StationTile name="dumbbell" label={t('Structural balance')} onClick={() => nav('/structural-balance')} />}
-        {storyMonth && <StationTile name="calendar" onClick={() => openMonthStory(storyMonth)}
-          label={t('Your month') + ' · ' + (storyMonth === todayISO().slice(0, 7) ? t('So far') : monthLabel(storyMonth))} />}
-        {wrapped.map(y => <StationTile key={y} name="trophy" onClick={() => openWrapped(y)}
-          label={t('Your year') + ' · ' + (y === thisYear ? t('So far') : y)} />)}
-      </nav>
       <WeekChart weeks={weeks} />
     </section>
 
