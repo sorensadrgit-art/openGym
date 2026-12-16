@@ -2,6 +2,10 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-16 (UTC) · Universal interactive experience
+
+The [frontend review](UNIVERSAL-EXPERIENCE.md) covers Home shortcuts, the five existing navigation destinations, direct exercise and plan search, larger set controls, accessible feedback, local rendering and rollback. The ten synthetic touch paths took 20 taps before and 14 after. Continue with older-adult usability sessions, physical screen readers and hardware checks before drawing field conclusions. The draft changes neither hosting nor account data.
+
 ### 2026-12-16 (UTC) · Assistant sign-in shortcuts
 
 Implemented on `next/ironvane-assistants`, based on the exercise visual engine. The Assistants screen opens ChatGPT, Claude and Grok sign-in pages separately. Only the existing connector consent flow grants access to IronVane training data. Grok is an external link only. The network model and server setup rows are gone from this screen. Account sign-in, OpenRouter and the API key option remain separate.
