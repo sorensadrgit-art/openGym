@@ -37,7 +37,7 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
   min-height:134px;padding:14px 16px;border-radius:var(--r-card) var(--r-card) 0 0;
   margin-bottom:0;background:radial-gradient(ellipse 58% 110% at 82% 15%,#485538 0%,transparent 83%),#111610
 }
-.iv-kinetic #app .narrow .iv-hero .iv-weight{aspect-ratio:8/5;width:min(49%,274px);bottom:1%;inset-inline-end:3%}
+.iv-kinetic #app .narrow .iv-hero .iv-weight{aspect-ratio:8/5;max-height:96%;width:min(49%,274px);bottom:1%;inset-inline-end:3%}
 .iv-kinetic #app .narrow .iv-hero .iconbtn{min-height:48px;min-width:48px}
 .iv-kinetic .iv-hero .iv-headline{max-width:52%}
 .iv-kinetic .iv-hero .iv-week-link{min-height:48px;font-size:.94rem}
@@ -69,7 +69,10 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
 .iv-recent{margin:0 0 18px;padding-inline:4px}
 .iv-recent>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .iv-recent>div+div{border-top:1px solid var(--sep-op);padding-top:8px}
-.iv-recent h2{font:700 1.18rem/1.25 var(--font-display);margin:0}
+.iv-recent h2,.iv-home-other h2{font:700 1.18rem/1.25 var(--font-display);margin:0}
+.iv-home-other h2{margin:0 4px 12px}
+.iv-kinetic #app .iv-home>.checkin-card{grid-column:1/-1;padding-block:10px}
+.iv-home>.checkin-card .card-head-main{min-height:48px}
 .iv-recent button{min-height:var(--iv-target);display:flex;align-items:center;gap:4px;text-align:start;
   color:var(--acc-ink);font-size:1rem;overflow-wrap:anywhere;max-width:100%;white-space:normal}
 .iv-recent button>span{display:grid;gap:3px;color:var(--label);min-width:0}
@@ -127,8 +130,11 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
   .iv-kinetic #app .narrow.iv-home{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
   .iv-kinetic #app .narrow.iv-home>.iv-hero{grid-column:1;align-self:stretch;min-height:192px}
   .iv-kinetic #app .narrow.iv-home>.iv-home-training{grid-column:1;grid-row:auto;align-self:stretch;margin:-16px 0 0}
-  .iv-kinetic #app .iv-home-stations{grid-column:2;grid-row:1/span 2;margin:0;align-self:stretch}
-  .iv-kinetic #app .tr-notice~.iv-home-stations{grid-row:2/span 2}
+  /* Full-width optional rows precede both columns of the training area. */
+  .iv-home>:is(.checkin-card,.tr-notice)~*{--iv-training-row:2}
+  .iv-home>.checkin-card+.tr-notice~*{--iv-training-row:3}
+  .iv-kinetic #app .iv-home-stations{grid-column:2;grid-row:var(--iv-training-row,1)/span 2;margin:0;align-self:stretch}
+  .iv-kinetic #app .iv-home-stations+.bf-card{grid-column:2;grid-row:calc(var(--iv-training-row,1) + 2)/span 2}
   .iv-kinetic #app .iv-home-stations .iv-tile{align-content:center;padding:12px 16px}
   .iv-kinetic .iv-home-stations .iv-object{width:clamp(112px,9.2vw,155px)}
   .iv-kinetic #app .iv-home .iv-hero .iv-weight{width:min(51%,335px);inset-inline-end:4%;bottom:auto}

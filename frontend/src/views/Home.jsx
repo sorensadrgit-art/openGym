@@ -205,6 +205,14 @@ export default function Home() {
   const plannedEntries = routine && !S.active && !doneToday && !splitDay ? todayRoutines.flatMap(r => r.ex || []) : []
 
   return <div className="narrow iv-home">
+    {/* Jump to the gym check-in cards (QR membership codes). Shown here as a quick tap on
+        arrival at the gym; folds away per user via the "Gym check-in" switch in Settings. */}
+    {on('checkin') && (
+      <div className="card tap-host checkin-card">
+        <CardHead icon="qr" tint="var(--blue)" eyebrow={t('At the gym')} title={t('Check in')} open={{ onClick: () => nav('/checkin') }}
+          action={<Icon name="chevronRight" className="chev" />} />
+      </div>
+    )}
     <TrainerNotice />
     <TrainingHeader name={user?.name} date={today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}
       history={S.workouts.length > 0} done={doneThisWeek} planned={plannedPerWeek} trouble={trouble} />
@@ -288,6 +296,7 @@ export default function Home() {
       <SeasonDeco spot="home-hero" />
     </div>
     <HomeStations routines={S.routines} planned={plannedPerWeek} done={doneThisWeek} />
+    {on('bodyfocus') && <BodyFocus />}
     <LastSession workouts={S.workouts} onView={w => workoutDetailSheet(w)} onRepeat={S.active ? null : w => repeatWorkout(w)} />
     <div className="card iv-week-block">
         {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}
@@ -357,16 +366,6 @@ export default function Home() {
     {/* This month's three challenges and how far you are (lib/challenges.js). */}
     <ChallengesCard S={S} />
 
-    {/* Jump to the gym check-in cards (QR membership codes). Shown here as a quick tap on
-        arrival at the gym; folds away per user via the "Gym check-in" switch in Settings. */}
-    {on('checkin') && (
-      <div className="card tap-host checkin-card">
-        <CardHead icon="qr" tint="var(--blue)" eyebrow={t('At the gym')} title={t('Check in')} open={{ onClick: () => nav('/checkin') }}
-          action={<Icon name="chevronRight" className="chev" />} />
-      </div>
-    )}
-
-
     {/* A Beginner's first month (EP25, lib/wins.js): five wins about turning up, gone once all are in. */}
     {on('motivation') && experienceOf(S) === 'beginner' && <FirstWins S={S} />}
 
@@ -377,41 +376,6 @@ export default function Home() {
 
     {/* The starred lifts with their best and goal (N5, components/FavLifts.jsx); its switch is in Settings → On Home. */}
     <FavLifts S={S} onOpen={id => exerciseHistorySheet(id)} />
-
-    {on('body') && S.showWeightCard !== false && <div className="card iv-home-body">
-      {/* one trailing action, Log; the goal lives with the goal line and the weigh-ins below (P2) */}
-      <CardHead icon="scale" tint="var(--teal)" title={t('Body weight')} className="bw-head"
-        action={<Button size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>} />
-      {bw ? <>
-        <div className="row" style={{ gap: 8, alignItems: 'baseline' }}>
-          {/* only when it actually moved — an unchanged weight used to read as "− 0" */}
-          <MetricCard hideLabel label={t('Body weight')} value={fmtNum(bw.w)} unit={S.unit} delta={delta || 0}
-            deltaText={delta ? (delta > 0 ? '+' : '\u2212') + fmtNum(Math.abs(delta)) : undefined} deltaColor={delta ? bwDeltaColor(delta, bw.w, true) : undefined} />
-          <span className="dim small" style={{ marginInlineStart: 'auto' }}>{fmtDate(bw.d, true)}</span>
-        </div>
-        {S.targetW && (
-          <div className="small row" style={{ color: 'var(--gold-ink)', marginTop: 4, gap: 5 }}>
-            <Icon name="target" style={{ fontSize: 'var(--fs-footnote)' }} />
-            <span>{t('Goal')} {fmtNum(S.targetW)} {S.unit} · {Math.abs(S.targetW - bw.w) < 0.05 ? t('reached!') : t(S.targetW > bw.w ? '{0} to gain' : '{0} to lose', fmtNum(Math.abs(S.targetW - bw.w)) + ' ' + S.unit)}</span>
-          </div>
-        )}
-        <div className="chart" style={{ marginTop: 8 }}><LineChart points={bwPoints} h={130} unit={S.unit} goal={S.targetW} trend={bwTrend.segs} /></div>
-        {/* the weekly rate and, with one set, how it sits in its corridor (#759) */}
-        <WeightRate S={S} />
-        {/* the weekday pattern and the unusual weigh-ins of the last month (N17) */}
-        <WeighInsights S={S} onOpen={weighInsSheet} />
-        {/* every weigh-in, week by week with its average (Discord 'Weight') */}
-        <div className="row between" style={{ marginTop: 4 }}>
-          <Button size="sm" variant="ghost" icon="target" className="bw-goal" style={S.targetW ? { color: 'var(--gold-ink)' } : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
-          <Button size="sm" variant="ghost" trailingIcon="chevronRight" data-tour="home-weighins" onClick={weighInsSheet}>{t('All weigh-ins')}</Button>
-        </div>
-      </> : <>
-        <div className="muted small">{S.weighIn === false
-          ? t('No weigh-ins yet. Log your weight to start the curve.')
-          : t("No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).")}</div>
-        <Button size="sm" variant="ghost" icon="target" className="bw-goal" style={{ marginTop: 6, ...(S.targetW ? { color: 'var(--gold-ink)' } : {}) }} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
-      </>}
-    </div>}
 
     {/* The streak opens its calendar from its text (CardHead open); the weekly-sets line and the
         party banner are buttons of their own beside it, not inside a card that is a button. */}
@@ -434,8 +398,42 @@ export default function Home() {
       // Motivation off: no streak card, but the weekly sets line it carried keeps a card of its own.
       : S.homeMuscleSets === true && <div className="card wsets-solo"><WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?focus=weekly-muscle')} /></div>}
 
-    {/* Exploration follows today's training and its feedback. The same optional picker and
-        personal photo controls remain available, without pushing the dashboard below the fold. */}
-    {on('bodyfocus') && <BodyFocus />}
+    {on('body') && S.showWeightCard !== false && <section className="iv-home-other" aria-labelledby="iv-other-heading">
+      <h2 id="iv-other-heading">{t('Other')}</h2>
+      <div className="card iv-home-body">
+        {/* one trailing action, Log; the goal lives with the goal line and the weigh-ins below (P2) */}
+        <CardHead icon="scale" tint="var(--teal)" title={t('Body weight')} className="bw-head"
+          action={<Button size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>} />
+        {bw ? <>
+          <div className="row" style={{ gap: 8, alignItems: 'baseline' }}>
+            {/* only when it actually moved — an unchanged weight used to read as "− 0" */}
+            <MetricCard hideLabel label={t('Body weight')} value={fmtNum(bw.w)} unit={S.unit} delta={delta || 0}
+              deltaText={delta ? (delta > 0 ? '+' : '\u2212') + fmtNum(Math.abs(delta)) : undefined} deltaColor={delta ? bwDeltaColor(delta, bw.w, true) : undefined} />
+            <span className="dim small" style={{ marginInlineStart: 'auto' }}>{fmtDate(bw.d, true)}</span>
+          </div>
+          {S.targetW && (
+            <div className="small row" style={{ color: 'var(--gold-ink)', marginTop: 4, gap: 5 }}>
+              <Icon name="target" style={{ fontSize: 'var(--fs-footnote)' }} />
+              <span>{t('Goal')} {fmtNum(S.targetW)} {S.unit} · {Math.abs(S.targetW - bw.w) < 0.05 ? t('reached!') : t(S.targetW > bw.w ? '{0} to gain' : '{0} to lose', fmtNum(Math.abs(S.targetW - bw.w)) + ' ' + S.unit)}</span>
+            </div>
+          )}
+          <div className="chart" style={{ marginTop: 8 }}><LineChart points={bwPoints} h={130} unit={S.unit} goal={S.targetW} trend={bwTrend.segs} /></div>
+          {/* the weekly rate and, with one set, how it sits in its corridor (#759) */}
+          <WeightRate S={S} />
+          {/* the weekday pattern and the unusual weigh-ins of the last month (N17) */}
+          <WeighInsights S={S} onOpen={weighInsSheet} />
+          {/* every weigh-in, week by week with its average (Discord 'Weight') */}
+          <div className="row between" style={{ marginTop: 4 }}>
+            <Button size="sm" variant="ghost" icon="target" className="bw-goal" style={S.targetW ? { color: 'var(--gold-ink)' } : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
+            <Button size="sm" variant="ghost" trailingIcon="chevronRight" data-tour="home-weighins" onClick={weighInsSheet}>{t('All weigh-ins')}</Button>
+          </div>
+        </> : <>
+          <div className="muted small">{S.weighIn === false
+            ? t('No weigh-ins yet. Log your weight to start the curve.')
+            : t("No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).")}</div>
+          <Button size="sm" variant="ghost" icon="target" className="bw-goal" style={{ marginTop: 6, ...(S.targetW ? { color: 'var(--gold-ink)' } : {}) }} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
+        </>}
+      </div>
+    </section>}
   </div>
 }
