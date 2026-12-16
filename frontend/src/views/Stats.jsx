@@ -7,6 +7,7 @@ import { countedS, trainingS } from '../lib/counted-log.js'
 import { excludedTotals } from '../lib/stats-exclude.js'
 import { dayPhotosOf, serverTakesDayPhotos } from '../lib/day-photos.js'
 import { EXIDX, matchExercise, betterWeight, isAssisted } from '../lib/exercises.js'
+import { StationTile } from '../kinetic/Station.jsx'
 import { lastBW, setLabel, modeOf, effortOf, entriesForExercise, metricEntriesForExercise, metricModeForEntry, bestWeightForEntry, completedRepsOf, workoutDay, workoutAt, lifetimeVolume } from '../lib/history.js'
 import { fmtNum, fmtDate, fmtVol, fmtDur, fmtClock, todayISO, isoOf, weekKey, weekStartOf, exerciseNameText } from '../lib/format.js'
 import { entryTimes, exerciseTimeRows } from '../lib/exercise-time.js'
@@ -1050,10 +1051,11 @@ export default function Stats() {
     {/* Every workout, one tap from the top of the page. It used to float above the tab bar,
         where it sat over the chart and the session list (and, on a desktop with the sidebar,
         over the middle of the page). */}
-    <div className="iv-stats-primary"><Button variant="primary" icon="history"
-      aria-label={t('All') + ' ' + t('Workouts')} onClick={() => nav('/history')}>
-      {t('All')} {t('Workouts')}
-    </Button></div>
+    <div className="iv-stats-primary iv-stations">
+      <StationTile className="btn primary" name="journal" label={t('All') + ' ' + t('Workouts')}
+        aria-label={t('All') + ' ' + t('Workouts')} onClick={() => nav('/history')} />
+      <StationTile name="trophy" label={t('Records')} onClick={() => jumpToStatsSection('lifts', 'auto')} />
+    </div>
 
     <section className="iv-stats-month" aria-labelledby="iv-stats-month-heading">
       <h2 id="iv-stats-month-heading">{t('This month')}</h2>
@@ -1072,7 +1074,6 @@ export default function Stats() {
       <nav className="stats-shortcuts" aria-label={t('Records & history')}>
         {bodyOn && <Button data-tour="stats-measure" onClick={() => nav('/measurements')}>{t('Body measurements')}</Button>}
         {showPhotos && <Button onClick={() => nav('/progress-photos')}>{t('Progress photos')}</Button>}
-        <Button onClick={() => jumpToStatsSection('lifts', 'auto')}>{t('Records')}</Button>
         <Button onClick={() => nav('/journal')}>{t('Journal')}</Button>
         <Button onClick={() => nav('/tools')}>{t('Tools')}</Button>
         {workouts.length > 0 && <Button onClick={() => nav('/structural-balance')}>{t('Structural balance')}</Button>}

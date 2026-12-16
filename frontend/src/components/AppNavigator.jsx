@@ -17,6 +17,7 @@ import EmptyState from './EmptyState.jsx'
 import ErrorState from './ErrorState.jsx'
 import { afterScrollRestore } from './Modals.jsx'
 import { SearchField } from './ui.jsx'
+import { savedShortcuts, shortcutFor, shortcutState } from '../kinetic/directions.js'
 import './AppNavigator.css'
 
 let librarySearchSequence = 0
@@ -75,18 +76,24 @@ function NavigatorSheet({ close, onNavigate }) {
   const words = fold(query).trim().split(/\s+/).filter(Boolean)
   const exact = words.join(' ')
   const rank = item => [item.title, item.alias].some(label => fold(label) === exact) ? 0 : 1
+  const direct = shortcutFor(query, destinations)
   const matches = words.length ? destinations.filter(item => {
     const text = fold([item.title, item.description, item.keywords].join(' '))
     return words.every(word => text.includes(word))
-  }).sort((a, b) => rank(a) - rank(b)) : arrangeFeatures(destinations, shelf.saved, recent)
+  }).sort((a, b) => rank(a) - rank(b)) : arrangeFeatures([...destinations, ...savedShortcuts(destinations, [...saved, ...recent])], shelf.saved, recent)
+  if (direct) {
+    const duplicate = matches.findIndex(item => item.id === direct.parent)
+    if (duplicate >= 0) matches.splice(duplicate, 1)
+    matches.unshift(direct)
+  }
   const help = words.length && matchHelp
     ? matchHelp(query, { S, user, config, sync }).filter(hit => /^\/settings(?:\/|$)/.test(hit.route) || /^\/learn(?:\?|$)/.test(hit.route))
       .filter(hit => !matches.some(item => item.route === hit.route && item.title === hit.title))
     : []
   const groups = [...new Set(matches.map(item => item.group))]
   const go = hit => {
-    if (destinations.some(item => item.id === hit.id && item.route === hit.route)) shelf.visit(hit.id)
-    onNavigate(hit, close)
+    if (destinations.some(item => item.id === (hit.parent || hit.id) && item.route === hit.route)) shelf.visit(hit.id)
+    onNavigate(hit.action ? { ...hit, state: shortcutState(hit.action) } : hit, close)
   }
   // Arrow keys move inside the actual results. Tab and Shift+Tab keep their normal order.
   const move = event => {

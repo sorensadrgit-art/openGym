@@ -50,7 +50,7 @@ describe('Stats sections (P5)', () => {
     mount()
     const into = vi.fn()
     host.querySelector('#stats-lifts').scrollIntoView = into
-    const records = [...host.querySelectorAll('nav[aria-label="Records & history"] button')].find(b => b.textContent === 'Records')
+    const records = host.querySelector('.iv-stats-primary [data-station="trophy"]')
     expect(records).toBeTruthy()
     act(() => records.click())
     expect(into).toHaveBeenCalledWith({ block: 'start', behavior: 'auto' })

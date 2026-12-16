@@ -35,6 +35,31 @@ const closed = async page => {
   await expect.poll(() => page.evaluate(() => history.state?.openGymSheet === true)).toBe(false)
 }
 
+test('plain questions open the exact section without editing the plan or starting a workout', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await seed(page)
+  for (const [phrase, selector] of [
+    ['Where are my workouts?', '.plan-views button.on'],
+    ['Change my schedule', '.iv-plan-workspace > .iv-plan-schedule:first-child'],
+    ['Previous workout', '.iv-history'],
+    ['How much did I lift?', '.iv-stats-primary'],
+    ['Band exercises', '.iv-library [data-equipment="band"]'],
+    ['Resistance band exercises', '.iv-library [data-equipment="resistance band"]'],
+    ['What am I doing today?', '.iv-home-stations'],
+  ]) {
+    await trigger(page).click()
+    await search(page).fill(phrase)
+    await search(page).press('Enter')
+    await closed(page)
+    await expect(page.locator(selector)).toBeVisible()
+    if (phrase.startsWith('Where')) await expect(page.locator(selector)).toHaveText('Routines')
+    if (phrase.includes('exercises')) await expect(page.locator(selector + ' .item-open').first()).toBeVisible()
+  }
+  await expect(page.locator('[data-active-session]')).toHaveCount(0)
+  await expect(page.locator('.iv-home-stations .iv-tile')).toHaveCount(4)
+  await expect(page.locator('.iv-home-stations .iv-pose')).toHaveCount(0)
+})
+
 test('assistant sign-ins are readable on a narrow light screen and keep account setup local', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 })
   await seed(page, { theme: 'light', accent: 'kinetic' }, '/assistants')

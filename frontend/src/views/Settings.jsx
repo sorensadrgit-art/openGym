@@ -98,7 +98,8 @@ import { openSeasonal } from '../components/Seasonal.jsx'
 import { useNfcSupported, nfcStickerSheet } from '../components/Nfc.jsx'
 import { dailyModeOf, settleAll } from '../lib/weigh-ins.js'
 import { AvatarFace, AvatarSection } from '../components/Avatar.jsx'
-import DisplayRows from '../components/DisplayRows.jsx'
+import { ObjectArt, StationTile, useObjectPose } from '../kinetic/Station.jsx'
+import DisplayRows, { openTextSize } from '../components/DisplayRows.jsx'
 import { APP_NAME, SOURCE_URL, UPSTREAM_URL } from '../lib/brand.js'
 import { lookOf } from '../lib/look.js'
 
@@ -392,12 +393,13 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
   }
 
   /* ---------------- the pages ---------------- */
-  const restRow = <Row icon="timer" iconTint="var(--orange)" title={t('Rest timer')} value={fmtRest(S.restSec)} accessory="chevron"
-    onClick={() => durationSheet({
+  const openRestTimer = () => durationSheet({
       title: t('Rest timer'), value: S.restSec, max: REST_MAX, off: t('Off'),
       footer: t('Scroll to 0:00 to turn the rest timer off.'),
       onDone: v => update(s => { s.restSec = v }),
-    })} />
+    })
+  const restRow = <Row icon="timer" iconTint="var(--orange)" title={t('Rest timer')} value={fmtRest(S.restSec)} accessory="chevron"
+    onClick={openRestTimer} />
   // Default for a rest-pause burst added live on a plain set. A planned exercise's own "Rest (s)"
   // (in its drop set / burst config) overrides it, the same way the main rest timer is the
   // fallback for an exercise without a rest of its own. On the wheel too, 5 s to 5 min: the
@@ -1225,7 +1227,7 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
   }
 
   /* ---------------- the root ---------------- */
-  return <SettingsRoot level={experienceOf(S)} showAll={!!S.settingsAll}
+  return <SettingsRoot openRestTimer={openRestTimer} level={experienceOf(S)} showAll={!!S.settingsAll}
     toggleAll={() => update(s => { s.settingsAll = !s.settingsAll })} ctx={ctx} preview={preview} open={open} user={user} sync={sync} entryKey={entryKey}
     home={() => nav('/home')} go={(hit) => {
       if (hit.route) { nav(hit.route); return }
@@ -1233,7 +1235,7 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
     }} />
 }
 
-function SettingsRoot({ level, showAll, toggleAll, ctx, preview, open, user, sync, home, go, entryKey }) {
+function SettingsRoot({ openRestTimer, level, showAll, toggleAll, ctx, preview, open, user, sync, home, go, entryKey }) {
   // The router's key for this history entry, taken once. From the router rather than
   // window.history: drawn under an edge swipe back the page is the entry before the current one.
   const [key] = useState(() => (entryKey && entryKey !== 'default' && entryKey !== 'back-preview' ? entryKey : window.history.state?.key || null))
@@ -1251,6 +1253,7 @@ function SettingsRoot({ level, showAll, toggleAll, ctx, preview, open, user, syn
     }
     : cloudCard || { title: t('Guest'), sub: t('Your data lives on this device. Sign in to sync.') }
   // The face: one's own picture (components/Avatar.jsx), else the name's first letter, else the icon.
+  const [profilePose, profileEvents] = useObjectPose('profile')
   const faceName = user && !DEMO ? (String(user.name || '').trim() || '?') : !DEMO && cloudCard ? cloudCard.face : null
   const nav = useNavigate()
   // Only while the server offers the Coach (the flag every Coach screen reads): on a box without
@@ -1270,8 +1273,9 @@ function SettingsRoot({ level, showAll, toggleAll, ctx, preview, open, user, syn
     </div>
     <h1 className="sp-root-title">{t('Settings')}</h1>
     {!hits && <Section className="iv-you-profile">
-        <button className="lrow tap sp-acct" data-tour="settings-account" onClick={() => open('account')}>
+        <button className="lrow tap sp-acct" data-tour="settings-account" {...profileEvents} onClick={() => open('account')}>
           <AvatarFace name={faceName} />
+          <ObjectArt name="profile" pose={profilePose} />
           <span className="lrow-m"><span className="lrow-t">{acct.title}</span><span className="lrow-s">{acct.sub}</span></span>
           {/* Badges pinned to the profile (lib/levels.js), from Stats → Week streak → Level. */}
           {ctx.mod('motivation') && <PinnedBadges />}
@@ -1287,6 +1291,11 @@ function SettingsRoot({ level, showAll, toggleAll, ctx, preview, open, user, syn
         <Row key={h.page + ':' + h.title} icon={h.icon} iconTint={h.tint} title={h.label} subtitle={h.trail} accessory="chevron" onClick={() => go(h)} />
       ))}
     </Section> : <div className="sp-empty">{t('No setting matches “{0}”.', q.trim())}</div>) : <>
+      <div className="iv-stations iv-preferences">
+        {rootPages.includes('look') && <StationTile name="gear" label={t('Text size')} aria-haspopup="dialog" onClick={openTextSize} />}
+        {rootPages.includes('workout') && <StationTile name="timer" label={t('Rest timer')} aria-haspopup="dialog" onClick={openRestTimer} />}
+        {rootPages.includes('equipment') && <StationTile name="bag" label={t('Equipment')} onClick={() => open('equipment')} />}
+      </div>
       {groups.length > 2 && <div className="iv-settings-jumps" role="group" aria-label={t('Settings')}>
         {groups.filter(g => g.title).map(g => <button type="button" className="chip nocap" key={g.title}
           onClick={e => jump(e.currentTarget, g.ids[0])}>{t(g.title)}</button>)}

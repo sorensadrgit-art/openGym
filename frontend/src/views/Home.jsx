@@ -9,9 +9,11 @@ import { StreakFlame, StreakMeta, StreakParty } from '../components/Streak.jsx'
 import Anniversary from '../components/Anniversary.jsx'
 import FavLifts from '../components/FavLifts.jsx'
 import { StreakRuleWelcome } from '../components/StreakRule.jsx'
+import { HomeStations, LastSession } from '../kinetic/HomeStations.jsx'
+import { estimateMinutes } from '../lib/session-builder.js'
 import { fmtNum, fmtDate, todayISO, isoOf, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
 import { t, tn, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, workoutDetailSheet, exerciseHistorySheet } from '../sheets.jsx'
+import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, workoutDetailSheet, repeatWorkout, exerciseHistorySheet } from '../sheets.jsx'
 import { startOrPreview, startPickerSheet } from '../components/StartSheets.jsx'
 import { daySessionsStatus } from '../lib/day-sessions.js'
 import { deriveSessionName } from '../lib/session-merge.js'
@@ -200,11 +202,12 @@ export default function Home() {
   const suggestPlan = !S.active && !S.routines.length
   const canPrep = !S.active && !splitDay && routine && !doneToday && !S.previewStart
 
+  const plannedEntries = routine && !S.active && !doneToday && !splitDay ? todayRoutines.flatMap(r => r.ex || []) : []
+
   return <div className="narrow iv-home">
+    <TrainerNotice />
     <TrainingHeader name={user?.name} date={today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}
       history={S.workouts.length > 0} done={doneThisWeek} planned={plannedPerWeek} trouble={trouble} />
-    <TrainerNotice />
-
     <div className="card iv-home-training">
       {/* Once today's session is logged the row stops asking for it. The week strip already
           knew (its dot goes 'done'); this row did not, so a finished day kept showing the
@@ -231,14 +234,17 @@ export default function Home() {
           <span className="lrow-i" style={{ background: S.active ? 'var(--orange)' : doneToday ? 'var(--surface-3)' : routine ? 'var(--acc)' : 'var(--surface-3)',
             // the rest day's moon on the grey square: white on #e3e3e8 vanished in the light theme
             ...(!S.active && !doneToday && !routine ? { color: 'var(--label-2)' } : {}) }}>
-            <Icon name={S.active ? (editingSaved ? 'pencil' : 'play') : doneToday ? 'checkCircle' : routine ? glyphOf(routine.emoji) : 'moon'}
+            <Icon name={S.active ? (editingSaved ? 'pencil' : 'play') : doneToday ? 'checkCircle' : routine ? glyphOf(routine.emoji) : suggestPlan && !rotating ? 'calendar' : 'moon'}
               style={doneToday && !S.active ? { color: 'var(--green)' } : undefined} />
           </span>
           <div style={{ minWidth: 0 }}>
             <div className="lbl2">{t('Today')}</div>
             <div className="ttl">{S.active ? (editingSaved ? S.active.name : t('{0} (in progress)', S.active.name))
               : doneToday ? (doneToday.name ? t('{0} (done)', doneToday.name) : t('Workout done'))
-              : routine ? todayName : t('Rest day')}{todayOvr && routine && !doneToday ? ' · ' + t('rescheduled') : ''}</div>
+              : routine ? todayName : suggestPlan && !rotating ? t('No routines yet.') : t('Rest day')}{todayOvr && routine && !doneToday ? ' · ' + t('rescheduled') : ''}</div>
+            {plannedEntries.length > 0 && <div className="iv-session-time">
+              {tn('{0} exercise', '{0} exercises', plannedEntries.length)} · ≈ {t('{0} min', estimateMinutes(plannedEntries))}
+            </div>}
             {S.active?.entries?.length > 0 && !editingSaved && <div className="ss">{tn('{0} set', '{0} sets', setsDoneActive(S.active))}</div>}
             {!S.active && next && !doneToday && <div className="ss">{t('Next session: {0}, {1}', t(DAYN[next.weekday]), next.routine.name)}</div>}
             {/* A Beginner's rest day says why it is one (EP25): the plan is working, not paused. */}
@@ -279,7 +285,11 @@ export default function Home() {
           <Icon name="camera" /><span>KineLab Motion</span>
         </a>
       </div>
-      <div className="iv-week-block">
+      <SeasonDeco spot="home-hero" />
+    </div>
+    <HomeStations routines={S.routines} planned={plannedPerWeek} done={doneThisWeek} />
+    <LastSession workouts={S.workouts} onView={w => workoutDetailSheet(w)} onRepeat={S.active ? null : w => repeatWorkout(w)} />
+    <div className="card iv-week-block">
         {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}
         {progChip && <button type="button" className="chip ichip prog-chip nocap" onClick={() => nav('/plan/programmes')}><Icon name="calendar" /><span>{progChip}</span></button>}
         {/* A coach week runs by order, not by weekday, so its progress row stands in for the
@@ -300,8 +310,6 @@ export default function Home() {
         {left && <div className={'small dim wkleft' + (left.left > 0 ? '' : ' done')}>
           {left.left > 0 ? tn('{0} of {1} left this week', '{0} of {1} left this week', left.left, left.of) : t('All done this week. Nice.')}
         </div>}
-      </div>
-      <SeasonDeco spot="home-hero" />
     </div>
 
     {isOn(S, 'nutrition') && <NutritionHomeCard S={S} nav={nav} />}
