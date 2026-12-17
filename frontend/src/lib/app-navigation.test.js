@@ -50,7 +50,7 @@ describe('feature directory availability', () => {
     const S = { modules: { body: false, nutrition: false, checkin: false, coach: false, community: false, integrations: false }, workouts: [{ id: 'kept' }] }
     const before = JSON.stringify(S)
     const found = routes({ S, user: { id: 'one' }, config: { coach: { enabled: true }, shared: { types: [] }, mcp: true } })
-    for (const path of ['/measurements', '/progress-photos', '/nutrition', '/checkin', '/coach', '/community', '/assistants']) expect(found).not.toContain(path)
+    for (const path of ['/stats?section=body', '/measurements', '/progress-photos', '/nutrition', '/checkin', '/coach', '/community', '/assistants']) expect(found).not.toContain(path)
     expect(JSON.stringify(S)).toBe(before)
   })
 
