@@ -72,7 +72,11 @@ export function makeWorld({ users: seed = {}, env: extra = {} } = {}) {
       }
       return reply(201)
     }
-    if (init.method === 'PATCH') { for (const r of rows.filter(match)) Object.assign(r, body); return reply(204) }
+    if (init.method === 'PATCH') {
+      const updated = rows.filter(match)
+      for (const row of updated) Object.assign(row, body)
+      return init.headers.Prefer === 'return=representation' ? reply(200, updated) : reply(204)
+    }
     if (init.method === 'DELETE') { tables[table] = rows.filter(r => !match(r)); return reply(204) }
     return reply(405, {})
   }

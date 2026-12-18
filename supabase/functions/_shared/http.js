@@ -56,6 +56,12 @@ export function database(env, fetchImpl) {
       await must(res)
       return true
     },
+    async extendBillingLease(owned, expires_at, signal) {
+      const res = await call('PATCH', `billing_operations?${owned}&select=operation_id`, {
+        body: { expires_at }, signal, prefer: 'return=representation',
+      })
+      return (await must(res).json()).length === 1
+    },
     async update(table, query, patch) { await must(await call('PATCH', `${table}?${query}`, { body: patch, prefer: 'return=minimal' })) },
     async remove(table, query, signal) { await must(await call('DELETE', `${table}?${query}`, { signal, prefer: 'return=minimal' })) },
   }

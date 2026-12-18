@@ -651,31 +651,60 @@ test('the webhook lock deadline cancels a stalled insert and leaves the event re
   const w = world()
   w.stripe.subscriptions.sub_1 = stripeSub('sub_1', 'active')
   const event = subEvent('evt_stalled', 'customer.subscription.updated', 'sub_1')
+  const provider = w.fetchImpl
+  let commit, started
+  const pending = new Promise(resolve => { started = resolve })
   const controller = new AbortController()
+  const deadline = Date.now() + 4500
   t.mock.method(AbortSignal, 'timeout', ms => {
     assert.equal(ms, 4500)
     return controller.signal
   }, { times: 1 })
-  const provider = w.fetchImpl
   w.fetchImpl = async (url, init) => {
-    const response = await provider(url, init)
     if (String(url).endsWith('/billing_operations') && init.method === 'POST') {
-      // PostgREST committed the insert but its reply never reached the caller.
-      assert.equal(init.signal, controller.signal)
-      controller.abort()
-      init.signal.throwIfAborted()
+      commit = () => provider(url, init)
+      return new Promise((_, reject) => {
+        init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true })
+        started()
+      })
     }
-    return response
+    return provider(url, init)
   }
-  const busy = await hook(w, event)
+  const delivery = hook(w, event)
+  await pending
+  controller.abort()
+  const busy = await delivery
   assert.equal(busy.status, 503)
   assert.deepEqual(await busy.json(), { error: 'billing_in_progress' })
   assert.equal(w.table('webhook_events')[0].processed_at, null)
   assert.equal(w.table('subscriptions').length, 0)
   assert.equal(w.table('billing_operations').length, 0)
+  await commit()
+  const [reservation] = w.table('billing_operations')
+  assert.ok(Date.parse(reservation.expires_at) <= deadline + 1000)
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse(reservation.expires_at) + 1 })
   w.fetchImpl = provider
   assert.equal((await hook(w, event)).status, 200)
   assert.equal(w.table('entitlements').length, 1)
+})
+
+test('a lost insert reply releases its reservation before retry', async () => {
+  const w = world()
+  w.stripe.subscriptions.sub_1 = stripeSub('sub_1', 'active')
+  const event = subEvent('evt_lost_reply', 'customer.subscription.updated', 'sub_1')
+  const provider = w.fetchImpl
+  w.fetchImpl = async (url, init) => {
+    const response = await provider(url, init)
+    if (String(url).endsWith('/billing_operations') && init.method === 'POST') {
+      throw new TypeError('connection lost')
+    }
+    return response
+  }
+  assert.ok((await hook(w, event)).status >= 500)
+  assert.equal(w.table('billing_operations').length, 0)
+  assert.equal(w.table('webhook_events')[0].processed_at, null)
+  w.fetchImpl = provider
+  assert.equal((await hook(w, event)).status, 200)
 })
 
 test('a persistent lock remains retryable and cannot apply a stale snapshot', async () => {
