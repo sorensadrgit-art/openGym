@@ -655,9 +655,11 @@ test('the webhook lock deadline cancels a stalled insert and leaves the event re
   let commit, started
   const pending = new Promise(resolve => { started = resolve })
   const controller = new AbortController()
-  const deadline = Date.now() + 4500
+  const start = Date.now()
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: start })
   t.mock.method(AbortSignal, 'timeout', ms => {
     assert.equal(ms, 4500)
+    setTimeout(() => controller.abort(), ms)
     return controller.signal
   }, { times: 1 })
   w.fetchImpl = async (url, init) => {
@@ -672,7 +674,9 @@ test('the webhook lock deadline cancels a stalled insert and leaves the event re
   }
   const delivery = hook(w, event)
   await pending
-  controller.abort()
+  t.mock.timers.tick(4499)
+  assert.equal(controller.signal.aborted, false)
+  t.mock.timers.tick(1)
   const busy = await delivery
   assert.equal(busy.status, 503)
   assert.deepEqual(await busy.json(), { error: 'billing_in_progress' })
@@ -681,8 +685,8 @@ test('the webhook lock deadline cancels a stalled insert and leaves the event re
   assert.equal(w.table('billing_operations').length, 0)
   await commit()
   const [reservation] = w.table('billing_operations')
-  assert.ok(Date.parse(reservation.expires_at) <= deadline + 1000)
-  t.mock.timers.enable({ apis: ['Date'], now: Date.parse(reservation.expires_at) + 1 })
+  assert.equal(Date.parse(reservation.expires_at), start + 4500)
+  t.mock.timers.tick(1)
   w.fetchImpl = provider
   assert.equal((await hook(w, event)).status, 200)
   assert.equal(w.table('entitlements').length, 1)
@@ -700,7 +704,7 @@ test('a lost insert reply releases its reservation before retry', async () => {
     }
     return response
   }
-  assert.ok((await hook(w, event)).status >= 500)
+  await assert.rejects(hook(w, event), /connection lost/)
   assert.equal(w.table('billing_operations').length, 0)
   assert.equal(w.table('webhook_events')[0].processed_at, null)
   w.fetchImpl = provider
