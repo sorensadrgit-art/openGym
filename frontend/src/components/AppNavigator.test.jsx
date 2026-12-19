@@ -78,6 +78,57 @@ afterEach(async () => {
 })
 
 describe('app navigator', () => {
+  const overview = async () => {
+    await act(async () => host.querySelector('[data-app-overview]').click())
+  }
+  const filter = async name => {
+    const button = [...dialog().querySelectorAll('.iv-category-tabs button')].find(el => el.textContent === name)
+    await act(async () => button.click())
+    expect(button.getAttribute('aria-pressed')).toBe('true')
+  }
+  it('groups the available destinations and opens the chosen Train view directly', async () => {
+    await overview()
+    expect([...dialog().querySelectorAll('.iv-directory h3')].map(h => h.textContent))
+      .toEqual(['Home', 'Train', 'Explore', 'Progress', 'You'])
+    expect(buttons().every(button => !!button.dataset.station)).toBe(true)
+    expect(byRoute('/admin')).toBeUndefined()
+    await filter('Train')
+    expect(byRoute('/history')).toBeUndefined()
+    const schedule = buttons().find(b => b.textContent === 'Schedule')
+    await act(async () => schedule.click())
+    expect(mocks.nav).toHaveBeenCalledWith('/plan', expect.objectContaining({
+      state: { planView: expect.objectContaining({ view: 'schedule' }) },
+    }))
+  })
+  it('links weight to Progress, respecting module changes even while browsing', async () => {
+    await overview()
+    await filter('Progress')
+    const route = '/stats?section=body'
+    expect(byRoute(route).dataset.station).toBe('scale')
+    const setBody = body => act(async () => useStore.setState(s => ({ S: { ...s.S, modules: { body } } })))
+    await setBody(false)
+    expect(byRoute(route)).toBeUndefined()
+    await setBody(true)
+    await search('weight goal')
+    await act(async () => byRoute(route).click())
+    expect(mocks.nav).toHaveBeenCalledWith(route, { state: { section: 'body' } })
+  })
+
+  it('does not take focus back from a result selected before the first search frame', async () => {
+    const frames = []
+    vi.stubGlobal('requestAnimationFrame', callback => frames.push(callback))
+    try {
+      await open()
+      const star = dialog().querySelector('[data-nav-star="library"]')
+      star.focus()
+      expect(frames.length).toBeGreaterThan(0)
+      await act(async () => frames.splice(0).forEach(run => run(16)))
+      expect(document.activeElement).toBe(star)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('keeps a star in place during selection, promotes it on reopen, and records no search terms', async () => {
     await open()
     const star = dialog().querySelector('[data-nav-star="tools"]')
