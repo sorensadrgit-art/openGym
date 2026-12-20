@@ -7,6 +7,18 @@ const clamp = x => Math.min(1, Math.max(0,x))
 const smooth = x => clamp(x)**2 * (3-2*clamp(x))
 // Editorial seconds, camera seconds. Stretch the rack reveal before the crane.
 const keys = [[0,0],[4.3,3.62],[6,3.95],[7,4.3],[7.6,4.45],[8.6,5.96],[9.8,6.12]]
+// The scenes the flight stops on, on the editorial timeline. A hash names a scene: in the
+// cinematic layout the fragment's document position is not that scene, because the sections
+// are fixed on the screen and the page is one long scroll.
+const stops=[0,4.65,6.55,9.8]
+const scenes={'#strength':stops[1]}
+const back=[...stops].reverse()
+// The press that activates the button is the button's own, not a scroll: it must not pause the
+// playback it is about to toggle. A wheel over the button, or a scroll key aimed at it, is the
+// user scrolling, and does pause it.
+const activating = e => e.target===button &&
+  (e.type==='pointerdown' || e.type==='touchstart' ||
+   (e.type==='keydown' && (e.key==='Enter' || e.key===' ' || e.key==='Spacebar')))
 function mapTime(t, axis=0) {
   const i = keys.findIndex((k,i)=>i && k[axis]>=t)
   if (i<0) return keys.at(-1)[1-axis]
@@ -26,12 +38,18 @@ function compose(t) {
     const [start,end]=windows[i]
     const enter=i?smooth((t-start)/.45):1
     const exit=smooth((t-end+(i?.32:.95))/(i?.32:.95))
-    el.style.opacity=enter*(1-exit)
+    const shown=enter*(1-exit)
+    el.style.opacity=shown
     if(i) {
-      el.querySelector('p').style.transform='translateY('+((1-enter)**.5*32)+'px)'
-      el.querySelector('a').style.opacity=smooth((enter-.5)*2)
+      const p=el.querySelector('p'), a=el.querySelector('a')
+      p.style.transform='translateY('+((1-enter)**.5*32)+'px)'
+      const link=smooth((enter-.5)*2)
+      a.style.opacity=link
+      // The link is interactive only once it can be seen. The section's own threshold and the
+      // link's used to disagree, and a link that was still transparent stayed clickable.
+      a.inert=link<1
     }
-    el.inert=enter*(1-exit)<.35
+    el.inert=shown<.35
     el.style.transform='translateY('+((1-enter)*7-exit*(i?4:32))+'vh) scale('+(1-(1-enter)*.14+exit*(i?.12:1.6))+')'
   })
 }
@@ -39,6 +57,8 @@ function motionDisabled() {
   try { return localStorage.getItem('iv_forge_static') === '1' } catch { return false }
 }
 let dispose=()=>{}
+// The scene a hash asked for is applied once: a later reset must not pull the reader back.
+let corrected=false
 function reset() {
   dispose()
   if (reduce.matches || motionDisabled() || navigator.connection?.saveData ||
@@ -95,25 +115,37 @@ function reset() {
     button.textContent='Play tour'
     document.querySelector('header').insertBefore(button,document.querySelector('header a'))
     position=9.8*clamp(scrollY/range())
+    // A hash that names a scene asks for that scene. The browser's fragment jump used the
+    // section's document position, which the cinematic layout does not have, so the scroll is
+    // put on the scene once, when the flight engages.
+    const stop=scenes[location.hash]
+    if(stop!==undefined && !corrected){
+      corrected=true
+      position=stop
+      scrollTo(0,range()*stop/9.8)
+    }
     update()
   })
   on(sections[0].querySelector('a'),'click',e=>{
     if(!ready || e.metaKey || e.ctrlKey || e.shiftKey)return
     e.preventDefault()
     pause()
-    scrollTo(0,range()*4.65/9.8)
+    scrollTo(0,range()*scenes['#strength']/9.8)
   })
   on(window,'keydown',e=>{
     if (!ready || e.altKey || e.metaKey || e.ctrlKey || !['ArrowLeft','ArrowRight'].includes(e.key)) return
     e.preventDefault()
     pause()
-    const stops=[0,4.65,6.55,9.8]
-    const next=e.key==='ArrowRight' ? stops.find(x=>x>position+.1) : stops.reverse().find(x=>x<position-.1)
+    // The stops are searched from the scroll destination, not from the eased position that is
+    // still catching up with it: a second press right after a step repeated the same stop or
+    // fell back to the previous one.
+    const target=9.8*clamp(scrollY/range())
+    const next=e.key==='ArrowRight' ? stops.find(x=>x>target+.1) : back.find(x=>x<target-.1)
     if(next!==undefined) scrollTo(0,range()*next/9.8)
   })
   on(window,'scroll',()=>{if(!playing)update()})
   for(const type of ['wheel','touchstart','keydown','pointerdown']){
-    on(window,type,e=>{if(playing && e.target!==button)pause()})
+    on(window,type,e=>{if(playing && !activating(e))pause()})
   }
   on(document,'visibilitychange',()=>{pause();update()})
   on(window,'resize',update)
@@ -124,6 +156,13 @@ function reset() {
     button.remove()
     document.body.classList.remove('flight')
     for(const el of [...sections,...signs]){el.inert=false; el.removeAttribute('style')}
+    // The children go too: compose writes styles on the paragraphs and the links, and leaving
+    // them behind kept the calls to action invisible on the ordinary page.
+    for(const el of sections) for(const child of el.querySelectorAll('p,a')){
+      child.inert=false
+      child.style.opacity=''
+      child.style.transform=''
+    }
     film.remove()
     film.removeAttribute('src')
     film.load()

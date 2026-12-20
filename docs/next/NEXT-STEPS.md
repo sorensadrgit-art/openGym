@@ -6,6 +6,12 @@
 
 The cinema follow-up adds guided playback, portrait reframing and reversible transitions. Physical phone QA remains open.
 
+The branch is rebased on the moved `next/forge-mobile` (7bd5eccce): the Coach station is gone with
+PR #287, and the tour keeps #322's data-saver handler. The five review findings on the tour are
+fixed: an invisible section link is no longer a target, the `#strength` hash lands on the strength
+scene, the arrow keys step from the scroll destination, a wheel over the play button pauses the
+playback, and leaving the flight gives the ordinary page its links back.
+
 Optional [gym tour and explorer](forge-preview/README.md) on the Forge branch. Review device behavior and integration before release. Existing workout entry and release queue remain in place.
 
 ### 2026-12-20 - The IronVane Forge is a module
