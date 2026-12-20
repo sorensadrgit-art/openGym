@@ -2,6 +2,10 @@
 
 Open the public tour at `/forge/index.html` under the frontend base path. In a guest or signed-in session, choose IronVane Forge on Home or use `#/forge`. The public page is optional and does not replace the normal app entry.
 
+[Mobile film](Forge-390.mp4) | [Desktop film](Forge-1440.mp4) | [Phone turn](Rack390.jpg) | [Desktop arrival](Arrival1440.jpg)
+
+The recordings use a synthetic guest in Chrome with device emulation. The original procedural preview is archived below.
+
 [Phone walkthrough](IronVane-Forge-Phone.mp4) · [Tour](tour-390.png) · [Narrow phone](Rep-Buddy-320.png) · [Tablet](Strength-768.png) · [Desktop](Gym-floor-1440.png)
 
 ## Scope
@@ -10,7 +14,11 @@ The scene buttons open the existing workout picker, plan, library, Rep Buddy, mu
 
 ## Media
 
-Original procedural gym built for this branch with Three.js geometry, local lighting, a camera moving down the aisle, a rack turn and a rise to the floor overview. Rendered offline through Chromium and encoded with FFmpeg. No template footage, logos, fonts, exercise media or external assets were imported. Two H.264 renditions at 24 fps, 540x960 and 1280x720. Each contains 101 frames. WebP stills supply static station views. The browser seeks the local video with requestAnimationFrame. There is no JavaScript frame cache or runtime 3D requirement. The walkthrough uses a synthetic guest account.
+The film was generated with Higgsfield Seedance 2.6 using an owner-supplied camera reference. It is an approximation. The source upload and provider links are excluded. The local silent H.264 encodes are 1280x720 and 540x960 at 24 fps with keyframes at most four frames apart. The phone crop pans toward the rack and recenters on the overhead shot. Station WebPs are fallback frames.
+
+Play tour runs the video on its native clock, varying playback speed for the move down the aisle, rack hold and crane shot. Scroll or swipe interrupts playback and seeks either way. Left and right arrow keys step between scenes. The signs and section transforms use the same timeline. Reduced motion, failed media and unsupported inert controls retain normal page navigation. Inside Forge, GSAP moves between stations and staggers controls. No backend changes.
+
+Before wider distribution, confirm rights for the supplied reference and generated output. Review the crop and real-device decode performance.
 
 ## Verification and limits
 

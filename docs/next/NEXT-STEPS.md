@@ -4,6 +4,8 @@
 
 ### 2026-12-20 - IronVane Forge preview
 
+The cinema follow-up adds guided playback, portrait reframing and reversible transitions. Physical phone QA remains open.
+
 Optional [gym tour and explorer](forge-preview/README.md) on the Forge branch. Review device behavior and integration before release. Existing workout entry and release queue remain in place.
 
 ### 2026-12-19 · IronVane gap closure
