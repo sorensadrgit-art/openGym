@@ -60,7 +60,6 @@ import { getMediaStatus, subscribeMediaStatus, pendingRefCount, localOnlyRefCoun
 import { fmtMB, MB } from '../lib/media-limits.js'
 import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '../lib/accent.js'
 import { forgetBodyFocus } from '../lib/body-photo.js'
-import { coachAvailable, hasConsent } from '../lib/coach.js'
 import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration } from '../lib/duration.js'
 import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, barDefaultsSheet, sharedStacksSheet, menuSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
@@ -98,7 +97,9 @@ import { openSeasonal } from '../components/Seasonal.jsx'
 import { useNfcSupported, nfcStickerSheet } from '../components/Nfc.jsx'
 import { dailyModeOf, settleAll } from '../lib/weigh-ins.js'
 import { AvatarFace, AvatarSection } from '../components/Avatar.jsx'
-import DisplayRows from '../components/DisplayRows.jsx'
+import { preferenceArt } from '../kinetic/categories.js'
+import { ObjectArt, StationTile, useObjectPose } from '../kinetic/Station.jsx'
+import DisplayRows, { openTextSize } from '../components/DisplayRows.jsx'
 import { APP_NAME, SOURCE_URL, UPSTREAM_URL } from '../lib/brand.js'
 import { lookOf } from '../lib/look.js'
 import { exportBackupJson } from '../lib/backup-export.js'
@@ -118,8 +119,8 @@ import { ageQuestionSheet, bandLabel } from '../components/AgeQuestion.jsx'
 // results back, while Settings opened afresh from anywhere (the gear, a tab) starts at the root.
 let lastQuery = { q: '', key: null }
 
-// The route: /settings and /settings/<page>. An unknown page, or one this device does not have
-// (the Coach page off the phone app), goes back to the root.
+// The route: /settings and /settings/<page>. An unknown page, or one this device does not have,
+// goes back to the root.
 export function SettingsRoute({ appHelp = false }) {
   const { page } = useParams()
   const loc = useLocation()
@@ -329,11 +330,7 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
     onConfirm: () => leave('everywhere', t('Signed out on all devices')),
   })
   // Signed in, the empty state is pushed to the profile like any other change, so the wipe
-  // reaches the server and every device that syncs with it — the dialog has to say so. The Coach
-  // keeps its data outside S in two homes that can both be in use on one phone: a file per
-  // profile on the server, and — when it runs with the phone's own key — a file on the device.
-  // Each is cleared on its own; forgetCoach() alone would pick one by mode. A failed call must
-  // not stop the reset.
+  // reaches the server and every device that syncs with it — the dialog has to say so.
   const resetEverything = () => confirmSheet({
     title: t('Reset everything?'),
     message: user
@@ -341,7 +338,6 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
       : t('Deletes your plan, workouts, body weight, photos and videos on this device. This cannot be undone.'),
     confirmText: t('Delete everything'), danger: true,
     onConfirm: () => {
-      if (user) api('/api/coach/forget', { method: 'POST', body: '{}' }).catch(() => {})
       resetAll()
       nav('/home'); toast(t('All data reset'))
       clearMediaAfterReset(!!user).catch(() => {})
@@ -404,12 +400,13 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
   }
 
   /* ---------------- the pages ---------------- */
-  const restRow = <Row icon="timer" iconTint="var(--orange)" title={t('Rest timer')} value={fmtRest(S.restSec)} accessory="chevron"
-    onClick={() => durationSheet({
+  const openRestTimer = () => durationSheet({
       title: t('Rest timer'), value: S.restSec, max: REST_MAX, off: t('Off'),
       footer: t('Scroll to 0:00 to turn the rest timer off.'),
       onDone: v => update(s => { s.restSec = v }),
-    })} />
+    })
+  const restRow = <Row icon="timer" iconTint="var(--orange)" title={t('Rest timer')} value={fmtRest(S.restSec)} accessory="chevron"
+    onClick={openRestTimer} />
   // Default for a rest-pause burst added live on a plain set. A planned exercise's own "Rest (s)"
   // (in its drop set / burst config) overrides it, the same way the main rest timer is the
   // fallback for an exercise without a rest of its own. On the wheel too, 5 s to 5 min: the
@@ -893,7 +890,7 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
         {/* Sex and year of birth, read only by the strength levels (lib/strength-level.js). */}
         {on('strength') && <Row icon="person" iconTint="var(--teal)" title={t('About you')} subtitle={t('For your strength levels')} accessory="chevron" onClick={aboutYouSheet} />}
         {/* #859: a day can hold several weigh-ins. Which one is the day's number for the chart, the
-            trend, the goal line, widgets, Wrapped and the Coach (lib/weigh-ins.js). Morning is the
+            trend, the goal line, widgets and Wrapped (lib/weigh-ins.js). Morning is the
             default: it is the weight worth comparing from one day to the next. */}
         {on('body') && <SelectRow icon="scale" iconTint="var(--teal)" title={t('Daily weigh-in value')}
           value={dailyModeOf(S)} onChange={v => update(s => { s.bwDaily = v; settleAll(s, v) })}
@@ -999,11 +996,6 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
         {/* NFC stickers (components/Nfc.jsx): only where the phone or the browser can write one. */}
         {nfcOK && on('checkin') && <Row icon="nfc" iconTint="var(--blue)" title={t('Set up an NFC sticker')}
           subtitle={t('Tap it at the gym to start your workout or show your code.')} accessory="chevron" onClick={nfcStickerSheet} />}
-        {/* The Home summary is optional; hiding it leaves weight logging, history and Stats intact. */}
-        {on('body') && <Row icon="scale" iconTint="var(--green)" title={t('Body weight')}
-          subtitle={t('Show the body weight card on Home.')}>
-          <Switch checked={S.showWeightCard !== false} onChange={v => update(s => { s.showWeightCard = v })} />
-        </Row>}
         {/* The starred lifts with their best estimated 1RM and goal (N5, components/FavLifts.jsx). */}
         <Row icon="starFill" iconTint="var(--yellow)" title={t('Favourite lifts')}
           subtitle={t('Your starred lifts on Home, with their best and any goal.')}>
@@ -1243,7 +1235,7 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
   }
 
   /* ---------------- a page ---------------- */
-  if (appHelp) return <AppHelp ctx={ctx} canExplain={!ctx.demo && !!user && hasConsent(S) && config?.coach?.enabled && isOn(S, 'coach')} />
+  if (appHelp) return <AppHelp ctx={ctx} />
   if (page && pages[page]) {
     const parent = PAGES[page].parent
     return <div className="narrow" ref={body}>
@@ -1254,13 +1246,14 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
           <Icon name="chevronLeft" /><span>{parent ? t(PAGES[parent].title) : t('Settings')}</span>
         </button>
         <h1 className="sp-title">{t(PAGES[page].title)}</h1>
+        <ObjectArt name={preferenceArt[page]} className="iv-preference-art" />
       </div>
       {pages[page]()}
     </div>
   }
 
   /* ---------------- the root ---------------- */
-  return <SettingsRoot level={experienceOf(S)} showAll={!!S.settingsAll}
+  return <SettingsRoot openRestTimer={openRestTimer} level={experienceOf(S)} showAll={!!S.settingsAll}
     toggleAll={() => update(s => { s.settingsAll = !s.settingsAll })} ctx={ctx} preview={preview} open={open} user={user} sync={sync} entryKey={entryKey}
     home={() => nav('/home')} go={(hit) => {
       if (hit.route) { nav(hit.route); return }
@@ -1268,7 +1261,7 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
     }} />
 }
 
-function SettingsRoot({ level, showAll, toggleAll, ctx, preview, open, user, sync, home, go, entryKey }) {
+function SettingsRoot({ openRestTimer, level, showAll, toggleAll, ctx, preview, open, user, sync, home, go, entryKey }) {
   // The router's key for this history entry, taken once. From the router rather than
   // window.history: drawn under an edge swipe back the page is the entry before the current one.
   const [key] = useState(() => (entryKey && entryKey !== 'default' && entryKey !== 'back-preview' ? entryKey : window.history.state?.key || null))
@@ -1286,12 +1279,9 @@ function SettingsRoot({ level, showAll, toggleAll, ctx, preview, open, user, syn
     }
     : cloudCard || { title: t('Guest'), sub: t('Your data lives on this device. Sign in to sync.') }
   // The face: one's own picture (components/Avatar.jsx), else the name's first letter, else the icon.
+  const [profilePose, profileEvents] = useObjectPose('profile')
   const faceName = user && !DEMO ? (String(user.name || '').trim() || '?') : !DEMO && cloudCard ? cloudCard.face : null
   const nav = useNavigate()
-  // Only while the server offers the Coach (the flag every Coach screen reads): on a box without
-  // it the admin dashboard has no Coach card to land on.
-  const config = useStore(s => s.config)
-  const adminCoach = !DEMO && !!user?.admin && coachAvailable(config, user) && (!ctx.mod || ctx.mod('coach'))
   const groups = ROOT_GROUPS.map(g => ({ ...g, ids: g.ids.filter(id => rootPages.includes(id)) })).filter(g => g.ids.length)
   const jump = (button, id) => {
     // Scope to this page. During an edge swipe the previous view may still be mounted.
@@ -1305,8 +1295,9 @@ function SettingsRoot({ level, showAll, toggleAll, ctx, preview, open, user, syn
     </div>
     <h1 className="sp-root-title">{t('Settings')}</h1>
     {!hits && <Section className="iv-you-profile">
-        <button className="lrow tap sp-acct" data-tour="settings-account" onClick={() => open('account')}>
+        <button className="lrow tap sp-acct" data-tour="settings-account" {...profileEvents} onClick={() => open('account')}>
           <AvatarFace name={faceName} />
+          <ObjectArt name="profile" pose={profilePose} />
           <span className="lrow-m"><span className="lrow-t">{acct.title}</span><span className="lrow-s">{acct.sub}</span></span>
           {/* Badges pinned to the profile (lib/levels.js), from Stats → Week streak → Level. */}
           {ctx.mod('motivation') && <PinnedBadges />}
@@ -1322,23 +1313,23 @@ function SettingsRoot({ level, showAll, toggleAll, ctx, preview, open, user, syn
         <Row key={h.page + ':' + h.title} icon={h.icon} iconTint={h.tint} title={h.label} subtitle={h.trail} accessory="chevron" onClick={() => go(h)} />
       ))}
     </Section> : <div className="sp-empty">{t('No setting matches “{0}”.', q.trim())}</div>) : <>
+      <div className="iv-stations iv-preferences">
+        {rootPages.includes('look') && <StationTile name="gear" label={t('Text size')} aria-haspopup="dialog" onClick={openTextSize} />}
+        {rootPages.includes('workout') && <StationTile name="timer" label={t('Rest timer')} aria-haspopup="dialog" onClick={openRestTimer} />}
+        {rootPages.includes('equipment') && <StationTile name="bag" label={t('Equipment')} onClick={() => open('equipment')} />}
+      </div>
       {groups.length > 2 && <div className="iv-settings-jumps" role="group" aria-label={t('Settings')}>
         {groups.filter(g => g.title).map(g => <button type="button" className="chip nocap" key={g.title}
           onClick={e => jump(e.currentTarget, g.ids[0])}>{t(g.title)}</button>)}
       </div>}
       <div className="iv-settings-groups">
         {groups.map(g => (
-            <Section key={g.ids[0]} title={g.title && t(g.title)}>
-              {g.ids.map(id => <Row key={id} icon={PAGES[id].icon} iconTint={PAGES[id].tint} title={t(PAGES[id].title)}
+            <Section key={g.ids[0]} title={g.title ? t(g.title) : t('Other')}>
+              {g.ids.map(id => <Row key={id} icon={<ObjectArt name={preferenceArt[id]} />} title={t(PAGES[id].title)}
                 value={preview[id]?.() || null} accessory="chevron" onClick={() => open(id)} className="sp-root-row" tour={'settings-' + id} />)}
-              {/* The phone app sets up its own Coach on the Coach page in Connections; in a hosted app the
-                  Coach is the server's, set up by an admin on the admin dashboard. Its admins get the
-                  same row, in the same place, straight to that card; nobody else has anything to set. */}
-              {g.title === 'Connections' && adminCoach && <Row icon="sparkles" iconTint="var(--green)" title={t('AI Coach')}
-                value={t('Admin')} accessory="chevron" onClick={() => nav('/admin', { state: { section: 'coach' } })} className="sp-root-row" />}
               {/* Claude, ChatGPT or Gemini on the plan people already pay for, with openGym as their
                   connector (views/Assistants.jsx). Everywhere but the offline build and the demo. */}
-              {g.title === 'Connections' && !DEMO && <Row icon="chat" iconTint="var(--acc)" title={t('Use your subscription')}
+              {g.title === 'Connections' && !DEMO && <Row icon={<ObjectArt name="coach" />} title={t('Use your subscription')}
                 accessory="chevron" onClick={() => nav('/assistants')} className="sp-root-row" />}
             </Section>
         ))}
@@ -1767,7 +1758,7 @@ function EquipmentCard({ S, update }) {
     <SelectRow icon="bench" iconTint="var(--purple)" title={t('Bench')} sheetTitle={t('Bench')} value={benchKindOf(S)} onChange={setBench}
       options={[
         { value: 'adjustable', label: t('Adjustable'), subtitle: t('Flat, incline and decline. Everything goes.') },
-        { value: 'flat', label: t('Flat only'), subtitle: t('No incline or decline work in the library or the Coach’s picks.') },
+        { value: 'flat', label: t('Flat only'), subtitle: t('No incline or decline work in the library.') },
         { value: 'none', label: t('No bench'), subtitle: t('Bench work stays out of the library until you get one.') },
       ]} />
     {profiles.length > 0 && <Row icon="kettlebell" iconTint="var(--acc)" title={t('Filter by equipment')}>

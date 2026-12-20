@@ -2,7 +2,6 @@ import { t, EXERCISE_NAME_LANGS, baseLang } from './i18n.js'
 import { effectiveLang } from './default-lang.js'
 import { isOn } from './modules.js'
 import { libraryOn } from './shared-api.js'
-import { coachAvailable } from './coach.js'
 import { showsDashboard } from './trainer-api.js'
 import { scheduleModeOf } from './rotation.js'
 import { queueOf } from './queue.js'
@@ -17,7 +16,7 @@ import { DEMO } from './demo.js'
 const PARENT = {
   home: 'home', settings: 'settings', 'app-help': 'settings', account: 'settings', admin: 'settings',
   checkin: 'home', nutrition: 'home', assistants: 'settings', connect: 'settings', trainer: 'settings',
-  plan: 'plan', replacements: 'stats', start: 'plan', coach: 'plan', workout: 'workout',
+  plan: 'plan', replacements: 'stats', start: 'plan', workout: 'workout',
   library: 'library', muscles: 'library', learn: 'library', community: 'library', addons: 'library',
   stats: 'stats', history: 'stats', journal: 'stats', 'structural-balance': 'stats',
   tools: 'stats', 'progress-photos': 'stats', measurements: 'stats',
@@ -40,7 +39,9 @@ export function navigationDestinations({ S = {}, user = null, config = null } = 
   const add = (id, route, icon, title, description, topic, keywords = '') => {
     const group = categories[id === 'kinelab' ? 'library' : navigationParent(route.split('?')[0])]
     const alias = id === 'subscription' ? 'membership' : sections[id] ? tr(sections[id]) : ''
-    list.push({ id, route, icon, title: tr(title), description: tr(description), group: tr(group),
+    const state = id === 'weight' ? { section: 'body' } : id === 'repbuddy' ? { fromRepBuddyLauncher: true } : null
+    const label = id === 'repbuddy' ? tr(title) + ' · Rep Buddy' : tr(title)
+    list.push({ id, route, icon, ...(state && { state }), title: label, description: tr(description), group: tr(group),
       alias, keywords: [title, description, keywords, alias, tr(topic), tr(group)].join(' ') })
   }
   add('today', '/home', 'house', 'Today', 'Today’s plan', 'Training', 'home dashboard daily start resume')
@@ -55,16 +56,18 @@ export function navigationDestinations({ S = {}, user = null, config = null } = 
   add('history', '/history', 'history', 'History', 'Recent workouts', 'Progress', 'logged sessions past activities import')
   add('journal', '/journal', 'note', 'Journal', 'Search your notes', 'Progress', 'notes diary pinned folders')
   add('tools', '/tools', 'calculator', 'Tools', 'Calculators, already filled in from your log.', 'Progress', 'one rep max 1rm pace body estimates')
+  add('repbuddy', '/tools?repbuddy=1', 'camera', 'Video', 'Movement · on this device', 'Progress', 'rep buddy repbuddy replay review set video')
   if ((S.workouts || []).length) add('balance', '/structural-balance', 'figureStrength', 'Structural balance', 'Strength levels', 'Progress', 'strength ratios')
   if (isOn(S, 'body')) {
+    add('weight', '/stats?section=body', 'scale', 'Body weight', 'All weigh-ins', 'Progress', 'weigh in weigh-ins scale weight goal log weight')
     add('measurements', '/measurements', 'ruler', 'Body measurements', 'Body', 'Body and health', 'circumference body fat vitals heart sleep steps')
     add('photos', '/progress-photos', 'camera', 'Progress photos', 'Body', 'Body and health', 'pictures compare gallery')
   }
   if (isOn(S, 'nutrition')) add('nutrition', '/nutrition', 'list', 'Nutrition diary', 'Log food, servings and daily totals on this device, including offline.', 'Body and health', 'food meals calories protein hydration water')
   if (isOn(S, 'checkin')) add('checkin', '/checkin', 'qr', 'Check in', 'Gym check-in', 'Training', 'membership card barcode qr')
-  if (isOn(S, 'coach') && coachAvailable(config, member, { demo: DEMO, band: S?.ageBand })) add('coach', '/coach', 'sparkles', 'AI Coach', 'Reviews your training and suggests changes. You still say yes or no.', 'Connections', 'assistant plan review')
   if (isOn(S, 'community') && libraryOn(config, member)) add('community', '/community', 'globe', 'Community', 'Exercises, plans and sounds people on your server shared, and a way to share yours.', 'Connections', 'shared library routines')
   if (isOn(S, 'integrations') && member && config?.mcp) add('assistants', '/assistants', 'chat', 'Use your subscription', 'Integrations', 'Connections', 'claude chatgpt gemini assistant connector mcp')
+  if (isOn(S, 'forge')) add('forge', '/forge', 'map', 'IronVane Forge', 'A guided tour of the gym and the tools around it.', 'Connections', 'forge tour explore stations gym floor map')
   if (member && !DEMO && showsDashboard(config)) add('trainer', '/trainer', 'personCircle', 'Trainer dashboard', 'The people you train, and how they are doing', 'Connections', 'members clients gym')
   add('addons', '/addons', 'grid', 'More ways to train', 'Movement lab', 'Extras', 'anatomy 3d movement lab activity fit gpx tcx progression')
   add('settings', '/settings', 'gear', 'Settings', 'Search settings', 'Settings', 'you profile preferences language units look appearance theme')

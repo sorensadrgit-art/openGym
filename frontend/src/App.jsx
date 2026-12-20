@@ -34,6 +34,7 @@ import { useTourOffer } from './lib/tour-offer.js'
 import { exitWorkoutEdit } from './sheets.jsx'
 import BrandLogo, { BrandMark } from './components/BrandLogo.jsx'
 import TabBar from './components/TabBar.jsx'
+import { pageArt } from './kinetic/categories.js'
 import AppNavigator from './components/AppNavigator.jsx'
 import RouteLoading from './components/RouteLoading.jsx'
 import { startOrPreview, startPickerSheet } from './components/StartSheets.jsx'
@@ -57,23 +58,22 @@ import FirstRep from './first-rep/FirstRep.jsx'
 import Home from './views/Home.jsx'
 import { tintCss } from './lib/streak-icons.js'
 import Plan from './views/Plan.jsx'
+import ForgeEnable from './views/ForgeEnable.jsx'
 import Workout from './views/Workout.jsx'
 import { lookOf } from './lib/look.js'
 import { oidcArrival, clearOidcArrival, oidcLabel } from './lib/oidc.js'
 import { lazyView as makeLazyView } from './lib/lazy-view.jsx'
 
-// Screens most sessions never open (the Coach, the admin dashboard, photos, measurements, the
+// Screens most sessions never open (the admin dashboard, photos, measurements, the
 // balance check) are their own chunks rather than part of the code every start parses: ~200 KB
 // of the main bundle. The app preloads them when idle so a view whose chunk has arrived can
 // render in the same frame. A view opened before that uses Suspense without remounting later.
 const views = []
 const lazyView = load => makeLazyView(load, views)
 const Admin = lazyView(() => Promise.all([import('./views/Admin.jsx'), import('./admin.css')]).then(([view]) => view))
-const CoachChat = lazyView(() => import('./views/CoachChat.jsx'))
 const Connect = lazyView(() => import('./views/Connect.jsx'))
 const Measurements = lazyView(() => import('./views/Measurements.jsx'))
 const Nutrition = lazyView(() => import('./views/Nutrition.jsx'))
-const CoachIntake = lazyView(() => import('./views/CoachIntake.jsx'))
 const Assistants = lazyView(() => import('./views/Assistants.jsx'))
 const StructuralBalance = lazyView(() => import('./views/StructuralBalance.jsx'))
 const Tools = lazyView(() => import('./views/Tools.jsx'))
@@ -173,24 +173,6 @@ function Shell() {
   useActivityInbox(ready && inboxOn(serverConfig, user, DEMO))
   // A circuit's clock that was running before a reload carries on from where it is now.
   useEffect(() => { if (!ready) return; wireCircuit(); restoreCircuit() }, [ready])
-  // Back from "Sign in with OpenRouter" on the admin card (lib/openrouter-signin.js): the code in
-  // the address is traded for the key, which becomes the instance's OpenRouter key. Admin only,
-  // English like the rest of the admin card.
-  useEffect(() => {
-    if (!user?.admin) return
-    import('./lib/openrouter-signin.js').then(async m => {
-      if (!m.isWebReturn()) return
-      const { api } = await import('./lib/api.js')
-      const r = await m.finishWebSignIn({
-        save: async key => {
-          await api('/api/admin/coach/connect', { method: 'POST', body: JSON.stringify({ provider: 'openrouter', type: 'apikey', token: key, account: 'OpenRouter sign-in' }) })
-          await api('/api/admin/coach/config', { method: 'POST', body: JSON.stringify({ provider: 'openrouter' }) })
-        }
-      }).catch(e => ({ ok: false, error: e.message }))
-      useUI.getState().toast(r.ok ? 'Signed in with OpenRouter. The Coach uses it now.' : 'OpenRouter sign-in failed: ' + r.error)
-      navigate('/admin', { replace: true })
-    }).catch(() => {})
-  }, [user?.admin])
   const isGuest = useStore(s => s.isGuest())
   // The age band (lib/age-policy.js): the account's while signed in, this device's otherwise.
   const ageDevice = useStore(s => s.ageDevice)
@@ -371,9 +353,8 @@ function Shell() {
     document.body.classList.toggle('no-tabbar', inWorkout)
     return () => document.body.classList.remove('no-tabbar')
   }, [inWorkout])
-  // The chat owns the bottom of the screen as well: its composer sits where the tabs would be.
   // The first-launch card has no tabs either: they changed the route behind it.
-  const noTabs = inWorkout || loc.pathname === '/coach'
+  const noTabs = inWorkout
 
   const authed = user || isGuest
   // The age question before the app goes on (lib/age-policy.js, components/AgeQuestion.jsx): once
@@ -466,17 +447,22 @@ function Shell() {
     ? <AgePage><AgeQuestion onAnswer={ageAnswer} onUnder13={() => useUI.getState().setAgeStop(true)} onBack={ageAgain ? () => setAgeAgain(false) : undefined} /></AgePage>
     : youngAccount && l.pathname !== '/settings/account' && !(l.pathname === '/workout' && S.active) ? <AgePage><YoungAccountNotice onReask={() => setAgeAgain(true)} /></AgePage> : (
     <Routes location={l}>
-      <Route path="/forge" element={<Suspense fallback={<RouteLoading />}><Forge /></Suspense>} />
       <Route path="/home" element={<Home />} />
       {/* A module switched off (Settings → Modules, lib/modules.js) takes its screens with it: the
           route falls through to the catch-all redirect below. The data stays where it is. */}
       {isOn(S, 'checkin') && <Route path="/checkin" element={<CheckIn />} />}
-      <Route path="/plan" element={<Plan />} />
-      <Route path="/plan/r/:id" element={<RoutineEdit />} />
+      {isOn(S, 'forge') && <Route path="/forge" element={<Suspense fallback={<RouteLoading />}><Forge /></Suspense>} />}
+      {/* The public tour page (public/forge/index.html) is outside the app and cannot switch a
+          module on: its "Enter Forge" link lands here, where the switch is written through the
+          module rule and the explorer opens. A profile that does not come through here keeps
+          the Forge off, and /forge on its own still falls through to Home. */}
+      <Route path="/forge/enable" element={<ForgeEnable />} />
+      <Route path="/plan" element={<Plan entryState={l.state} />} />
+      <Route path="/plan/r/:id" element={<RoutineEdit planView={l.state?.planView} />} />
       <Route path="/plan/programmes" element={<Programmes />} />
       <Route path="/plan/prog/:id" element={<ProgrammeEdit />} />
       <Route path="/workout" element={<Workout />} />
-      <Route path="/stats" element={<Stats />} />
+      <Route path="/stats" element={<Stats entryKey={l.key} />} />
       <Route path="/history" element={<History />} />
       <Route path="/replacements" element={<Replacements />} />
       <Route path="/library" element={<Library searchRequest={l.state?.librarySearch} />} />
@@ -498,12 +484,6 @@ function Shell() {
       <Route path="/settings" element={<SettingsRoute />} />
       <Route path="/app-help" element={<SettingsRoute appHelp />} />
       <Route path="/settings/:page" element={<SettingsRoute />} />
-      {/* The Coach screens gate themselves on the instance config; the routes exist whenever the
-          AI Coach module is on, so a deep link from a notification lands somewhere sane rather
-          than on the catch-all. With the module off, Home is the sane place. */}
-      {isOn(S, 'coach') && <Route path="/coach" element={<CoachChat starter={l.state?.coachStarter} />} />}
-      {isOn(S, 'coach') && <Route path="/coach/intake" element={<CoachIntake starter={l.state?.coachStarter} />} />}
-      {isOn(S, 'coach') && <Route path="/coach/proposal" element={<Navigate to="/coach" replace />} />}
       {/* Until boot has asked /api/me, the cached user may be from before an admin grant (or there is
           none yet): a reload on /admin waits for the answer instead of bouncing to Home. */}
       <Route path="/admin" element={user?.admin ? <Admin /> : ready ? <Navigate to="/home" replace /> : null} />
@@ -514,7 +494,7 @@ function Shell() {
     </Routes>
   ))
   const showPreview = !!preview && preview !== loc.pathname && authed && !ageAsk && !youngAccount && !ageStopped
-  const hasToolbar = path => authed && !ageGate && !tour && path !== '/coach' &&
+  const hasToolbar = path => authed && !ageGate && !tour &&
     !(path === '/workout' && S.active) && path !== '/start' && !path.startsWith('/connect/')
 
   return (
@@ -526,7 +506,7 @@ function Shell() {
           the route again. */}
       <div id="app" className={entrance ? 'rep-entry' : undefined}>
         {(hasToolbar(loc.pathname) || (showPreview && hasToolbar(preview))) && <AppToolbar measureOnly={!hasToolbar(loc.pathname)} />}
-        <Page key={loc.pathname} loc={loc} render={view} motion={pageMotion(pathRef.current, loc.pathname, navType)} />
+        <Page key={loc.pathname} loc={loc} render={view} toolbar={hasToolbar(loc.pathname)} motion={pageMotion(pathRef.current, loc.pathname, navType)} />
         {showPreview && <Page key={preview} loc={previewLoc(preview)} render={view} under toolbar={hasToolbar(preview)} scrollY={scrollPositions.get(preview) || 0} />}
       </div>
       {/* Outside #app: the view's fade-in animates a transform, and a fixed element inside it
@@ -565,7 +545,7 @@ function AppToolbar({ measureOnly = false }) {
     const measure = () => {
       const css = getComputedStyle(el)
       const space = el.getBoundingClientRect().height + (parseFloat(css.marginTop) || 0) + (parseFloat(css.marginBottom) || 0)
-      app.style.setProperty('--iv-toolbar-space', `${space}px`)
+      document.body.style.setProperty('--iv-toolbar-space', `${space}px`)
     }
     measure()
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
@@ -574,7 +554,7 @@ function AppToolbar({ measureOnly = false }) {
     return () => {
       observer?.disconnect()
       window.removeEventListener('resize', measure)
-      app.style.removeProperty('--iv-toolbar-space')
+      document.body.style.removeProperty('--iv-toolbar-space')
     }
   }, [measureOnly])
   return <div ref={ref} className={'iv-app-toolbar' + (measureOnly ? ' is-measuring' : '')} inert={measureOnly || undefined} aria-hidden={measureOnly || undefined}>
@@ -593,12 +573,14 @@ function Page({ loc, render, under = false, toolbar = false, scrollY = 0, motion
   const wasUnder = useRef(under)
   const arrival = useRef(motion)
   const promoted = wasUnder.current && !under
+  const art = toolbar && pageArt(loc.pathname)
   useLayoutEffect(() => {
     if (under || !wasUnder.current) return
     const el = ref.current
     if (el) { el.style.transform = ''; el.style.transition = ''; el.style.visibility = '' }
   }, [under])
   return <div ref={ref} className={'page' + (under ? ' under' : wasUnder.current ? '' : arrival.current === 'push' ? ' vpush' : arrival.current === 'pop' ? ' vpop' : ' vfade')}
+    data-page-art={art || undefined} style={art ? { '--page-art': 'url("' + new URL('./station/' + art + '.webp', document.baseURI).href + '")' } : undefined}
     data-path={loc.pathname} data-promoted={promoted ? '' : undefined} data-toolbar={under && toolbar ? '' : undefined}
     role={under ? undefined : 'main'} aria-hidden={under || undefined} inert={under || undefined}>
     <div className="page-in" style={under && scrollY ? { transform: `translateY(${-scrollY}px)` } : undefined}>

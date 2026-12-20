@@ -33,10 +33,14 @@ test('a fast starter choice leaves the optional weigh-in unobscured', async ({ p
   await skip.click()
   await expect(page.locator('.whdr-name')).toHaveText('5×5 A')
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gym_state_v1')).active.bw)).toBeNull()
-  // Let the intercepted starter thumbnail finish loading before the media guard runs.
+  // WebKit can abort decode while the starter view hands off to the workout.
+  // Resolve the current image on each attempt and require a completed, decodable thumbnail.
   const thumbnail = page.locator('.wthumb img').first()
   await expect(thumbnail).toBeVisible()
-  await thumbnail.evaluate(img => img.decode())
+  await expect(async () => {
+    await thumbnail.evaluate(img => img.decode())
+    expect(await thumbnail.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true)
+  }).toPass({ timeout: 5000 })
 })
 
 test('fresh guest completes full first-workout lifecycle with AI off', async ({ page }) => {
@@ -62,13 +66,10 @@ test('fresh guest completes full first-workout lifecycle with AI off', async ({ 
   expect((await readTour()).offered).toBe(offered)
   await expect(tourOffer).toHaveCount(0)
 
-  // Turn AI Coach off explicitly in Settings -> Modules (and confirm no AI coach prompt is active)
+  // Settings -> Modules has no AI Coach switch: the app has no AI Coach
   await page.evaluate(() => { location.hash = '#/settings/modules' })
-  const coachSwitch = page.getByRole('switch', { name: 'AI Coach' })
-  await expect(coachSwitch).toBeChecked()
-  await coachSwitch.click()
-  await expect(coachSwitch).not.toBeChecked()
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('gym_state_v1') || '{}').modules?.coach)).toBe(false)
+  await expect(page.getByRole('switch', { name: 'Integrations' })).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'AI Coach' })).toHaveCount(0)
 
   // Replay the tour from Settings -> About & updates and complete every stop
   await page.evaluate(() => { location.hash = '#/settings/about' })
@@ -88,6 +89,8 @@ test('fresh guest completes full first-workout lifecycle with AI off', async ({ 
     }
     if (step === 'tick') {
       await click(page.locator('[data-tour="tick"]').first())
+      // The throwaway practice set must leave the next tour card unobstructed.
+      await expect(page.locator('#toast.show.has-action')).toHaveCount(0)
     } else {
       // Each stop renders exactly one forward action: navigate or advance in place.
       await tour.getByRole('button', { name: /^(Show me|Next)$/ }).click()
@@ -101,7 +104,7 @@ test('fresh guest completes full first-workout lifecycle with AI off', async ({ 
   expect((await readTour()).done).toBeGreaterThan(0)
   expect(await page.evaluate(() => {
     const s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}')
-    return { active: s.active, workouts: (s.workouts || []).length }
+    return { active: s.active ?? null, workouts: (s.workouts || []).length }
   })).toEqual({ active: null, workouts: 0 })
 
   // 3. Pick a starter plan (5x5)

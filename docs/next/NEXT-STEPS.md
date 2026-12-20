@@ -8,6 +8,26 @@ The cinema follow-up adds guided playback, portrait reframing and reversible tra
 
 Optional [gym tour and explorer](forge-preview/README.md) on the Forge branch. Review device behavior and integration before release. Existing workout entry and release queue remain in place.
 
+### 2026-12-20 - The IronVane Forge is a module
+
+The Forge is registered in `frontend/src/lib/modules.js` as `forge`, off by default (`optIn`), so
+the route, the Home entry and the navigation entry follow the switch and Settings → Modules turns
+it on. The owner may delete `optIn: true` to have it on for everyone. The public tour page
+(`public/forge/index.html`) is a static file in the build and stays reachable by its address: a
+runtime flag cannot gate it. The Forge's five new strings are in all 25 packs, pt-BR with explicit
+overrides, so the pt-PT inheritance fingerprint is unchanged.
+
+The three review findings on the pushed head are fixed here, and the first one changed shape when the
+AI Coach was removed from the app (PR #287, merged into `main`): the Forge has no Coach station
+at all, because `/coach` is not a route any more and a station whose action leads to a route that
+does not exist is a dead end. `lib/forge.js` takes the gym check-in flag and nothing else, so no
+profile finds a Coach station and no argument can bring it back. The public tour watches the data
+saver and not the connection, so a network-quality change no longer restarts the video. The
+tour's "Enter Forge" link lands on the app's `/forge/enable` route, which writes the module switch
+through the module rule and opens the explorer: the page is still a static file and cannot reach
+the store, so the intent travels through the hash. The module stays off by default, and `/forge`
+on its own still falls through to Home.
+
 ### 2026-12-19 · IronVane gap closure
 
 See the [release report](../release/FINAL_RELEASE_REPORT.md) and [verification matrix](../release/TEST_MATRIX.md). Local fixes cover legacy workout volume on unit changes, fractional progression, estimated max fallback, desktop Progress, crawler behavior, audited development locks and concurrent test previews. Use the locked toolchain. No schema, provider or billing changes. Hosted isolation, restore, physical devices, rights, legal and publication gates remain open. Recheck overlapping Overview CSS and the Coach branch's MCP lock before integration. A summary row (no entries, a saved volume, `volumeOnly`) keeps its number through unit switches, backups, server conflict snapshots and cards; older clients still show it as 0, so ship the frontend before importing legacy backups.
@@ -37,6 +57,9 @@ Follow-up to #312 on `fix/stripe-webhook-deadline` — retries recheck lease exp
 
 Webhooks now wait briefly for the account billing lock and read the current subscription after acquiring it. A persistent conflict still returns HTTP 503 for automatic retry. On isolated staging, both delayed-payment outcomes passed with 11 first-attempt deliveries and no manual resends. The two test sessions enabled ACH individually. Keep the default payment settings unchanged. Only the staging `stripe-webhook` function was updated.
 
+### 2026-12-18 · Overview and Add-ons
+
+The combined frontend brings the five Overview groups and Home changes forward onto the load, video and muscle tools. Progress → Video · Rep Buddy opens the same review screen as Explore → More ways to train → Rep Buddy. The shortcut also appears in Search.
 ### 2026-12-18 · IronVane muscle dashboard visual update
 
 Implemented on `next/premium-muscle-dashboard`. Open `#/stats?focus=weekly-muscle`. Chart rows select and clear muscles, recovery details precede the ETA list, and the Progress viewer uses camera-relative studio lighting. Exercise selection and extension views keep their existing lighting. No changes to saved data or recovery calculations. Verify touch rotation and contrast on physical phones before release.
@@ -52,6 +75,16 @@ Implemented on `next/ironvane-load-and-rep-tools`. Exercise detail → Est. 1RM 
 ### 2026-12-17 · IronVane Progress muscle dashboard
 
 Implemented on `next/muscle-insights`. Progress → More → Muscles shares one optional 3D scene across Sets, Fatigue and Strength. The 2D map and muscle selector work without WebGL. The comparison and recovery calculations are unchanged. Open `#/stats?focus=weekly-muscle` to review. Check physical phones before release.
+
+### 2026-12-16 (UTC) · Home, Progress and the feature overview
+
+Home keeps gym check-in first and the body map directly after the four shortcuts when those modules are enabled. The seasonal invitation and weight card have left Home. Seasonal themes still offers the Advent calendar in season. Progress now owns weight logging, goals, trends and history, including the first weigh-in. Older profiles retain their saved preferences and records.
+
+The grid beside Search opens Overview. Its five groups use the same available destinations as Search. The tour, Help, search results and desktop shortcuts lead to the new weight location. Settings, Tools, Progress and Add-ons use illustrated option groups. Keep the six extra images in the station asset check. Browser verification used local fixtures, with separate December, first-entry and repeat-navigation checks. Physical screen readers and hosted acceptance remain open.
+
+### 2026-12-16 (UTC) · Universal interactive experience
+
+The [frontend review](UNIVERSAL-EXPERIENCE.md) covers Home shortcuts, the five existing navigation destinations, direct exercise and plan search, larger set controls, accessible feedback, local rendering and rollback. The ten synthetic touch paths took 20 taps before and 14 after. Continue with older-adult usability sessions, physical screen readers and hardware checks before drawing field conclusions. The draft changes neither hosting nor account data.
 
 ### 2026-12-16 (UTC) · Assistant sign-in shortcuts
 
@@ -238,6 +271,22 @@ Draft review: [PR #286](https://github.com/sorensadrgit-art/openGym/pull/286), m
 above). At that time repository-level GitHub Actions was disabled: both Tests and Windows web
 acceptance dispatches returned HTTP 422 (`Actions has been disabled for this repository.`). That is
 resolved: Actions works again.
+### 2026-12-14: the AI Coach was removed (newest; read first)
+
+The fork removed the AI Coach ([ADR 0018](adr/0018-remove-ai-coach.md)): `api/coach/`, its 22 routes,
+its job runner and prompts, the provider runtimes of the `coach` image target, and the `COACH_*`
+settings. The code that was not AI moved to `api/domain/`. Assistants now connect through the MCP
+server with scoped tokens. Every other mention of the Coach in this file, and in the other dated
+documents in this folder, is the record of what was built and checked while it existed.
+
+The same branch gave the MCP server full, revocable access: a `settings` token category (see,
+change) checked against `api/settings-schema.js`, a Full access choice in Settings > API tokens
+and on the connector consent page, a per-token activity log (`GET /api/tokens/activity`, shown
+as Recent activity), and the tools `get_settings`, `update_settings`, `list_modules`,
+`set_module`, `get_access` plus four resources ([API_TOKENS.md](../API_TOKENS.md),
+[MCP_WINDOWS.md](../MCP_WINDOWS.md)). Open: server-side schema checks for
+paired-session writes, a live test with Claude Desktop and ChatGPT, and the owner's call on
+narrowing the CSP `connect-src` that was opened for the Coach.
 
 ### 2026-12-13: IronVane functional freeze
 
