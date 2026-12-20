@@ -12,6 +12,15 @@ fixed: an invisible section link is no longer a target, the `#strength` hash lan
 scene, the arrow keys step from the scroll destination, a wheel over the play button pauses the
 playback, and leaving the flight gives the ordinary page its links back.
 
+The two findings on that round are fixed as well, and both were caused by it. The play button's
+own press is excused only while it stays a press: a press that moves is a drag, and it pauses the
+playback and lets the reader's scroll through, while a wheel over the button and a scroll key
+aimed at it still pause it. A turn of the phone is a reset with the geometry changed under the
+flight, so the flight comes back to the scene the reader was on (the stop nearest to the position
+before the reset) instead of to a scroll the new geometry does not mean. The other resets
+(reduced motion, the data saver, the storage event) keep the scroll they have, and the hash
+correction is still applied once per page load.
+
 Optional [gym tour and explorer](forge-preview/README.md) on the Forge branch. Review device behavior and integration before release. Existing workout entry and release queue remain in place.
 
 ### 2026-12-20 - The IronVane Forge is a module
