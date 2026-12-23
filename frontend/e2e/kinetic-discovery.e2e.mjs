@@ -101,6 +101,7 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
       entries: [{ id: '0043', target: { id: '0043', sets: 2, reps: 8 },
         sets: [{ w: 60, r: 8, done: false }, { w: 60, r: 8, done: false }] }] },
   }, 'workout')
+  await expect(page.locator('#boot')).toHaveCount(0)
   const iron = page.locator('.iv-heat[data-lift] .iv-lift-handle')
   await expect(iron).toBeVisible()
   await expect(iron).toHaveCSS('touch-action', 'none')
