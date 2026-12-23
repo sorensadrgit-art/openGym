@@ -52,6 +52,8 @@ export function useLift({ onLift, setKey, done, travel, getSetIdentity, onRise }
 
   if (!onLift) return { iron }
   return { iron, handlers: {
+    // A mouse press would select text, and the next press would drag that selection instead of the iron.
+    onMouseDown(e) { e.preventDefault() },
     onPointerDown(e) {
       if (held.current || e.button !== 0 || e.isPrimary === false || lowMotion()) return
       const identity = getSetIdentity?.()

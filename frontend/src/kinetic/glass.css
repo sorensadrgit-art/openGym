@@ -8,7 +8,7 @@
   --r-sm:8px;--r:14px;--r-lg:18px;--r-xl:22px;--r-card:22px;
   --iv-glass:rgb(20 27 17/.62);--iv-float:rgb(10 14 9/.8);--iv-rim:rgb(240 255 220/.26);--iv-rim-lo:rgb(240 255 220/.09);
   --iv-hot:var(--acc);
-  --iv-hex:color-mix(in srgb,var(--acc) 26%,var(--bg));--iv-hex-2:color-mix(in srgb,var(--acc) 7%,var(--bg));
+  --iv-hex:color-mix(in srgb,var(--acc) 22%,var(--bg));--iv-hex-2:color-mix(in srgb,var(--acc) 6%,var(--bg));
   --iv-hex-line:color-mix(in srgb,var(--acc) 46%,var(--bg));--iv-hot-hi:color-mix(in srgb,var(--acc) 45%,#fff);
   isolation:isolate; /* keeps the hexagon above the page colour and below the page */
 }
@@ -16,24 +16,25 @@
   :root[data-look="glass"]:not([data-theme="light"]):has(body.iv-kinetic){background:#070a08}
   :root[data-look="glass"]:not([data-theme="light"]) body.iv-kinetic{
     --bg:#070a08;--bg-el:#0d120c;--surface:#141a13;--surface-2:#222a20;--surface-3:#323c2e;--surface-raised:#283125;
-    --label:#f2f7ec;--label-2:#b9c5ae;--label-dim:#b9c5ae;--label-3:#8b9a7e;--sep:#3f4b39;--sep-op:#313b2c;
+    --label:#f2f7ec;--label-2:#b9c5ae;--label-dim:#b9c5ae;--label-3:#adbba0;--sep:#3f4b39;--sep-op:#313b2c;
     --iv-cold:#38432f;--iv-cold-hi:#7d8f6d;
   }
-  :root[data-look="glass"][data-theme="light"]:has(body.iv-kinetic){background:#dce5d2}
+  :root[data-look="glass"][data-theme="light"]:has(body.iv-kinetic){background:#e3ebda}
   :root[data-look="glass"][data-theme="light"] body.iv-kinetic{
-    --bg:#dce5d2;--bg-el:#e9efe2;--surface:#f4f8ef;--surface-2:#dfe8d5;--surface-3:#c9d5bc;--surface-raised:#fff;
-    --label:#10170b;--label-2:#3f4b36;--label-dim:#3f4b36;--sep:#a9b89a;--sep-op:#c0ccb3;
+    --bg:#e3ebda;--bg-el:#edf3e6;--surface:#f6faf2;--surface-2:#d3dec6;--surface-3:#c2cfb4;--surface-raised:#fff;
+    --label:#10170b;--label-2:#36412e;--label-dim:#36412e;--label-3:#4a5740;--sep:#a9b89a;--sep-op:#c0ccb3;
     --iv-cold:#a8b79a;--iv-cold-hi:#66755a;
   }
 }
 :root[data-look="glass"][data-theme="light"] body.iv-kinetic{
   --iv-glass:rgb(250 255 244/.66);--iv-float:rgb(250 255 244/.84);--iv-rim:rgb(255 255 255/.95);--iv-rim-lo:rgb(80 110 40/.24);
   --iv-hot:var(--acc-ink);--iv-hot-hi:var(--acc);
-  --iv-hex:color-mix(in srgb,var(--acc) 62%,var(--bg));--iv-hex-2:color-mix(in srgb,var(--acc) 16%,var(--bg));
+  --iv-hex:color-mix(in srgb,var(--acc) 26%,var(--bg));--iv-hex-2:color-mix(in srgb,var(--acc) 8%,var(--bg));--iv-hex-line:color-mix(in srgb,var(--acc) 34%,var(--bg));
+  --acc-ink:color-mix(in srgb,var(--acc) 52%,#000); /* accent words also sit on the tinted shape */
 }
 @supports not (color:color-mix(in srgb,red,red)){
   :root[data-look="glass"] body.iv-kinetic{--iv-hex:#253a0a;--iv-hex-2:#0d1408;--iv-hex-line:#4c7416;--iv-hot-hi:#eaffb8}
-  :root[data-look="glass"][data-theme="light"] body.iv-kinetic{--iv-hex:#c4ea77;--iv-hex-2:#d3e3bd;--iv-hex-line:#9cc054;--iv-hot-hi:var(--acc)}
+  :root[data-look="glass"][data-theme="light"] body.iv-kinetic{--iv-hex:#d3e3b4;--iv-hex-2:#dce8c9;--iv-hex-line:#b9cf8c;--iv-hot-hi:var(--acc);--acc-ink:#3d5500}
 }
 
 /* The shape. TabBar turns --iv-roll by one face per tab. Seasonal art shows through it. */
