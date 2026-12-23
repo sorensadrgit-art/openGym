@@ -51,7 +51,7 @@ export function loadBarSheet(S, entryIdx, i, onField, settings) {
 
 // Only the sleeves move. Buttons stay under the thumb even through rapid taps.
 // The full counts below remain authoritative for stacks wider than the drawing.
-function Sleeve({ plates, max, side }) {
+export function Sleeve({ plates, max, side }) {
   const sleeve = useRef(null)
   const previous = useRef(plates.length)
   useLayoutEffect(() => {

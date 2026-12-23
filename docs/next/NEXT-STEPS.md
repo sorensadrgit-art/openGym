@@ -14,6 +14,21 @@ operations](HOSTED-RELEASE-OPERATIONS.md). Hosted verification and release appro
 A locally saved, completed set shows a brief PulsoIcon check. Reduced motion keeps the check static.
 The pinned PulsoIcon dependency’s full license and accompanying notices are emitted unchanged by the
 frontend build, with byte-for-byte assertions in the default and Cloud build integration tests.
+### 2026-12-23 · Kinetic iron redesign
+
+`kinetic/iron.css` is the new visual layer. It loads after `kinetic.css` in one chunk (`kinetic/skin.js`)
+and restyles it for both looks and both themes. `NEW_ACCENT` is `ironvane`; `DEFAULT_ACCENT` is
+unchanged, so existing profiles keep their colour. `kinetic/HeatBar.jsx` draws the plates of the set in
+hand and follows the rest timer in the store. `kinetic/TrainingHeader.jsx` names the day and shows its
+muscles. No route, stored field or API changed, and no interface text was added.
+
+Left to do:
+- Check on real phones: Safari 15.5, a low-end Android, and a screen reader.
+- The bar shows in the roomy card view only, not in the compact list or Focus view, and it is hidden on
+  screens shorter than 740px so the log button stays in view.
+- `kinetic.css` still holds the older colours that `iron.css` overrides. Fold them together once the look
+  is accepted.
+
 ### 2026-12-23 · What is left before launch
 
 [OWNER_DECISIONS.md](../release/OWNER_DECISIONS.md) is now the current list of open gates, and the

@@ -6,6 +6,13 @@ tag. Write it for the people using the app: what changed for them, short, no em 
 
 ## Unreleased
 
+**A new look: kinetic iron**
+- Home opens with the name of today's workout across the screen and the muscles it trains beside it. During a workout, the muscles you have already worked glow.
+- The bar in the workout is now your rest clock. It carries the plates for the set in hand, glows when you complete a set and cools as you rest. Turn Plates and warm-ups off in Modules to hide it.
+- Bold is square and true black, with one orange action at a time. Refined keeps its rounded cards. Both have light and dark.
+- New profiles start in Ironvane orange. Yours keeps the colour it has.
+- Weight and reps are larger on the set you are doing, and accent text is easier to read in the light theme.
+
 **Workout history and routine sharing**
 - Review two versions of the same workout side by side and keep the one you trained. Your choice follows the workout across open tabs.
 - Oversized routine links download a plan file that respects your choice to include or hide weights.

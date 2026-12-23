@@ -230,7 +230,7 @@ export default function FirstRep({ children, onReady, loadScene = defaultScene }
         style={{ alignSelf: 'end' }} fill="#202521" stroke="#a4a9a5" strokeWidth="2">
         <path d="M26 19h44v8H26z" fill="#a4a9a5" />
         <path d="M9 4h16l6 7v24l-6 7H9l-6-7V11z M71 4h16l6 7v24l-6 7H71l-6-7V11z" />
-        <path d="M21 5v36M75 5v36" stroke="#c7ff38" />
+        <path d="M21 5v36M75 5v36" stroke="#ff6b2c" />
       </svg>}
       {children}
     </section>
