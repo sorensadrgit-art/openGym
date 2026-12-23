@@ -133,3 +133,14 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
   await page.getByRole('button', { name: 'Complete set', exact: true }).click()
   await expect.poll(logged).toBe(2)
 })
+
+test('the equipment shelf keeps its objects side by side with readable labels', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.gym_guest = '1'; localStorage.gym_age_band = 'adult'; localStorage.gym_tour_v1 = '{"done":1}' })
+  await page.goto('/#/library')
+  const shelf = page.locator('.iv-rack')
+  await expect(shelf).toHaveCSS('display', 'flex')
+  const boxes = await shelf.locator('button').evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); return { x: r.x, y: Math.round(r.y), w: r.width } }))
+  expect(boxes.length).toBeGreaterThan(3)
+  expect(new Set(boxes.map(b => b.y)).size).toBe(1)
+  for (const b of boxes) expect(b.w).toBeGreaterThanOrEqual(90)
+})

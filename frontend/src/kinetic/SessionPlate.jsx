@@ -1,4 +1,4 @@
-import './rack.css'
+import './plates.css'
 
 // A saved workout as the plate Finish forged from it: one notch in the edge for each record.
 export default function SessionPlate({ records = 0, children }) {
