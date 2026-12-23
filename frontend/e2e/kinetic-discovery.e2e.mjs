@@ -106,6 +106,9 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
   await expect(iron).toBeVisible()
   await expect(iron).toHaveCSS('touch-action', 'none')
   await expect(page.locator('.iv-heat[data-lift]')).toHaveCSS('touch-action', 'auto')
+  const complete = page.getByRole('button', { name: 'Complete set', exact: true })
+  await complete.focus()
+  await expect(complete).toBeFocused()
   await iron.evaluate(el => el.scrollIntoView({ block: 'center' }))
   const box = await iron.boundingBox()
   const x = box.x + box.width / 2
@@ -117,6 +120,8 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
   expect(await logged()).toBe(0)
   await page.mouse.move(x, y, { steps: 5 })
   await page.mouse.up()
+  await expect(complete).not.toBeFocused()
+  await page.keyboard.press('Enter')
   expect(await logged()).toBe(0)
   await page.mouse.move(x, y)
   await page.mouse.down()

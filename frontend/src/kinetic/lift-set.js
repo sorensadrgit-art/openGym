@@ -58,6 +58,9 @@ export function useLift({ onLift, setKey, done, travel, getSetIdentity }) {
       e.preventDefault() // WebKit starts a native drag/selection otherwise and stops pointermove
       e.stopPropagation() // the card's own sideways swipe
       try { e.currentTarget.setPointerCapture?.(e.pointerId) } catch { return }
+      // The prevented native focus change must not leave a keyboard control armed.
+      // Keep the decorative handle out of the tab order; explicit buttons remain accessible.
+      document.activeElement?.blur?.()
       settle(moving.current)
       held.current = { id: e.pointerId, identity, el: e.currentTarget, y: e.clientY, last: e.clientY, at: e.timeStamp, x: 0 }
     },

@@ -20,6 +20,8 @@ One rule: if it is iron, you can move it, and a button always does the same. `ki
 first piece: pushing the bar up calls the function behind Complete set, in the card view and Focus view.
 It reuses the First Rep lift (`first-rep/lift.js`). The gesture commits only on release at lockout; lowering or cancelling avoids a log. With reduced motion the bar is only a drawing and does not capture scrolling. Both card and Focus views leave per-side logging to their explicit controls. The rest visualization subscribes only to its own timer and memoizes equipment art. The integrated candidate is in draft review; full CI, measured logging latency and physical device acceptance are pending.
 
+Lift start clears stale keyboard focus after pointer capture while retaining the decorative handle and explicit accessible completion controls. A regression covers focus retention for rejected gestures and release-only completion.
+
 Next, each tried on a phone before the one after it starts:
 1. Start: lift today's bar off the rack, in 3D, with a tap to skip.
 2. Finish: rack the bar, then the total stacks up as plates.
