@@ -73,7 +73,7 @@ export default function Ritual({ at, name, iron, plate }) {
         timeline.add(() => clank(0.7), 0)
         if (p) timeline.to(p, { part: 1, duration: 0.56, ease: 'power3.in' }, 0.12)
         timeline.to(letters, { y: innerHeight, duration: 0.45, ease: 'power3.in', stagger: Math.min(0.05, 0.4 / letters.length) }, 0.1)
-          .to(el, { opacity: 0, duration: 0.25, ease: 'power2.in' }, '>-0.15')
+          .to(el, { opacity: 0, duration: 0.25, ease: 'power2.out' }, '>-0.15')
         return
       }
       timeline.add(() => clank(1.8), 0.14)
@@ -85,7 +85,7 @@ export default function Ritual({ at, name, iron, plate }) {
         .fromTo(p, { medal: 0.55 }, { medal: 1, duration: 0.5, ease: 'back.out(1.5)', immediateRender: false }, 0.84)
         .add(() => clank(1.2), 0.86)
         .to(p, { mheat: 0, duration: 1.2, ease: 'power1.in' }, 1.1)
-      timeline.to(el, { opacity: 0, duration: 0.3, ease: 'power2.in' }, p ? 2.5 : 0.3)
+      timeline.to(el, { opacity: 0, duration: 0.3, ease: 'power2.out' }, p ? 2.5 : 0.3)
     }
 
     // One tap anywhere while it plays ends it.

@@ -22,10 +22,10 @@ export default function Rack({ S, onOpen }) {
       <ul>{list.map(({ w, vol, records }) => {
         const did = vol > 0 ? fmtVol(vol, S.unit) : t('Sets') + ' ' + fmtNum(setsDone(w))
         return <li key={w.id || w.d + w.start}>
-          <button type="button" aria-haspopup="dialog" onClick={() => onOpen(w)}
-            aria-label={[w.name || t('Freestyle'), fmtDate(w.d, true), did, records ? t('PRs') + ' ' + records : ''].filter(Boolean).join(', ')}>
+          <button type="button" aria-haspopup="dialog" onClick={() => onOpen(w)}>
             <span className="peg" style={{ '--size': Math.max(0.42, Math.sqrt((vol || top * 0.4) / top)) }}><SessionPlate records={records} /></span>
             <b>{w.name || t('Freestyle')}</b><small>{did}</small>
+            <span className="vh">{fmtDate(w.d, true)}{records > 0 && ', ' + t('PRs') + ' ' + records}</span>
           </button>
         </li>
       })}</ul>
