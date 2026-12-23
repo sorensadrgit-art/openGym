@@ -30,6 +30,17 @@ describe('liftTravel', () => {
 })
 
 describe('pushing the iron', () => {
+  it('leaves a focused weight or reps input intact during a lift', () => {
+    draw()
+    const weight = host.appendChild(document.createElement('input'))
+    weight.type = 'number'
+    weight.focus()
+    expect(document.activeElement).toBe(weight)
+    send('pointerdown', 300)
+    expect(document.activeElement).toBe(weight)
+    send('pointermove', 120); send('pointerup', 120)
+    expect(onLift).toHaveBeenCalledTimes(1)
+  })
   it('clears stale keyboard focus only when an eligible lift begins', () => {
     draw()
     const complete = host.appendChild(document.createElement('button'))
