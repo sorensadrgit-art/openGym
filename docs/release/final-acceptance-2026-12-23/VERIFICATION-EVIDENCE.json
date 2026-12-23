@@ -220,6 +220,13 @@
    "result": "2 passed (cloud-iphone-webkit 11 of 11 steps, cloud-chromium 11 of 11 steps), 1.7 min",
    "exit_code": 0,
    "log": "fix-staging-check-final-both.log"
+  },
+  {
+   "name": "CI on PR #357 (D5 fix), head 93db1a55",
+   "command": "GET /repos/sorensadrgit-art/openGym/commits/93db1a55.../check-runs (run 51414185806)",
+   "result": "tests-ok success, but every suite (api, e2e, frontend, worker, mcp, ui-layout, images) skipped: the path filter had no entry for scripts/acceptance/**, so a change to the acceptance script ran nothing although frontend/e2e/cloud/staging-check.e2e.mjs imports it. Filter extended in this commit; the next run on the PR is the one that tests the fix. No CI job runs node --test scripts/acceptance/ (20 tests, local only).",
+   "exit_code": 0,
+   "log": "(public check-runs API)"
   }
  ],
  "ci": [
