@@ -38,6 +38,11 @@ describe('pushing the iron', () => {
     expect(document.activeElement).toBe(complete)
     send('pointerdown', 300, { button: 2 })
     expect(document.activeElement).toBe(complete)
+    const handle = host.querySelector('.iv-lift-handle')
+    handle.setPointerCapture = () => { throw new Error('capture unavailable') }
+    send('pointerdown', 300)
+    expect(document.activeElement).toBe(complete)
+    handle.setPointerCapture = vi.fn()
     send('pointerdown', 300)
     expect(document.activeElement).not.toBe(complete)
     send('pointermove', 120); send('pointerup', 120)
