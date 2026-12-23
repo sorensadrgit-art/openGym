@@ -52,13 +52,27 @@ test('lift to start, one tap to finish, and the plate hangs on the rack', async 
   await expect(page.locator('.sheet, .modal').getByText('Push day').first()).toBeVisible()
 })
 
-test('Escape and a tap mid-lift both go straight to the workout', async ({ page }) => {
+test('Escape goes straight to the workout', async ({ page }) => {
   await seed(page)
   await start(page)
   await expect(ritual(page)).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(ritual(page)).toHaveCount(0)
   await expect(page.locator('[data-training-next]').first()).toBeVisible()
+})
+
+test('a tap while it plays ends it at once', async ({ page }) => {
+  await seed(page)
+  await start(page)
+  await expect(page.locator('.iv-ritual[data-ready]')).toBeVisible({ timeout: 20_000 })
+  const gone = await page.evaluate(async () => {
+    const el = document.querySelector('.iv-ritual')
+    el.querySelector('.btn').click()
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }))
+    await new Promise(done => setTimeout(done, 50))
+    return !document.querySelector('.iv-ritual')
+  })
+  expect(gone).toBe(true)
 })
 
 test('less motion goes straight to the workout', async ({ page }) => {

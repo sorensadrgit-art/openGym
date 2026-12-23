@@ -7,8 +7,7 @@ import { Sleeve } from './LoadBar.jsx'
 import { liftTravel, useLift } from './lift-set.js'
 import { t } from '../lib/i18n.js'
 import { fmtWeight } from '../lib/format.js'
-import { readDisplay } from '../lib/display-prefs.js'
-import { clank } from '../lib/sound.js'
+import { clank } from './clank.js'
 
 // How hot the bar is: 1 the moment a set lands, 0 when the rest is over. Only a rest that this
 // exercise started heats its bar; the pause between two sides is not a rest.
@@ -49,7 +48,7 @@ function useRecord(iron, plate, done, best, logged) {
     before.current = { done, logged }
     if (done <= was.done) return
     const record = best > 0 && logged > Math.max(best, was.logged)
-    clank(readDisplay().iron, record ? 1.6 : 1)
+    clank(record ? 1.6 : 1)
     if (!record || lowMotion() || !plate.current?.animate) return
     plate.current.animate([{ opacity: 0, transform: 'scale(2.2)' }, { opacity: 1, transform: 'none' }], { duration: 180, delay: 300, fill: 'backwards', easing: 'cubic-bezier(.7,0,.84,0)' })
     if (was.logged > best) return

@@ -1185,7 +1185,7 @@ export default function Stats({ entryKey }) {
       <WeekChart weeks={weeks} />
     </section>
 
-    <Rack S={S} onOpen={workoutDetailSheet} />
+    <Rack S={S} onOpen={w => workoutDetailSheet(w)} />
 
     <section className="stats-sect" id="stats-lifts" data-stats-sect="lifts" aria-labelledby="stats-h-lifts">
       <h2 className="stats-sect-h" id="stats-h-lifts">{t('Lifts')}</h2>

@@ -94,8 +94,7 @@ export function beep(enabled, freq, dur, when) {
 }
 
 // Iron on iron: a thud and a few short rings that share no harmony. A bigger `size` is lower and longer.
-export function clank(enabled, size = 1) {
-  if (!enabled) return
+export function clank(size = 1) {
   try {
     for (const [freq, peak, dur] of [[62, 0.3, 0.22], [213, 0.08, 0.3], [487, 0.05, 0.24], [911, 0.03, 0.16]]) tone(freq / Math.sqrt(size), dur * size, 0, { peak })
   } catch (e) { /* */ }

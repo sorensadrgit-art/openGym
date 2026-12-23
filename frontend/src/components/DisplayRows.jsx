@@ -5,7 +5,7 @@ import { readDisplay, applyDisplay, followsSystemText, systemTextScale } from '.
 import { useUI } from '../store/useUI.js'
 import Icon from './Icon.jsx'
 import { Button, Row, Segmented, Switch } from './ui.jsx'
-import { clank } from '../lib/sound.js'
+import { clank } from '../kinetic/clank.js'
 
 export const TEXT_ORDER = ['smallest', 'small', 'default', 'large', 'larger', 'largest']
 
@@ -72,7 +72,7 @@ export default function DisplayRows() {
         value={d.motion} onChange={v => set({ motion: v })} />
     </Row>
     <Row icon="plate" iconTint="var(--orange)" title={t('Iron sounds')} subtitle={t('A plate clank when you lift, log and finish.')}>
-      <Switch checked={d.iron} onChange={iron => { set({ iron }); clank(iron) }} />
+      <Switch checked={d.iron} onChange={iron => { set({ iron }); clank() }} />
     </Row>
     <Row icon="note" iconTint="var(--blue)" title={t('Text size')} value={cur?.label} accessory="chevron" onClick={openText} />
   </>

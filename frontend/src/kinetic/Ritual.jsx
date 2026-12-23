@@ -4,8 +4,8 @@ import './ritual.css'
 import Icon from '../components/Icon.jsx'
 import { liftConfig, normalizedLift, springStep } from '../first-rep/lift.js'
 import { t } from '../lib/i18n.js'
-import { clank, vibrate } from '../lib/sound.js'
-import { readDisplay } from '../lib/display-prefs.js'
+import { vibrate } from '../lib/sound.js'
+import { clank } from './clank.js'
 import { LETTERS, endRitual, ritualPace } from './ritual.js'
 
 const RISE = 1.15 // how far the iron travels in the scene
@@ -39,7 +39,6 @@ export default function Ritual({ at, name, iron, plate }) {
     const css = getComputedStyle(el)
     const token = key => css.getPropertyValue(key).trim()
     const letters = [...(word.current?.querySelectorAll('i') || [])]
-    const sounds = readDisplay().iron
     let scene = null, timeline = null, held = null, gone = false, raf = 0, last = 0
     let x = 0, v = 0, want = 0, swing = 0
     const pose = () => scene?.pose
@@ -71,20 +70,20 @@ export default function Ritual({ at, name, iron, plate }) {
       timeline.to(foot.current, { autoAlpha: 0, duration: 0.15 }, 0)
       const p = pose()
       if (starting) {
-        timeline.add(() => clank(sounds, 0.7), 0)
+        timeline.add(() => clank(0.7), 0)
         if (p) timeline.to(p, { part: 1, duration: 0.56, ease: 'power3.in' }, 0.12)
         timeline.to(letters, { y: innerHeight, duration: 0.45, ease: 'power3.in', stagger: Math.min(0.05, 0.4 / letters.length) }, 0.1)
           .to(el, { opacity: 0, duration: 0.25, ease: 'power2.in' }, '>-0.15')
         return
       }
-      timeline.add(() => clank(sounds, 1.8), 0.14)
+      timeline.add(() => clank(1.8), 0.14)
       if (p) timeline.fromTo(p, { shake: 0 }, { keyframes: { shake: [0, 1, -0.6, 0.3, 0] }, duration: 0.3 }, 0.14)
         .to(p, { heat: 1, duration: 0.3 }, 0.4)
         .to(p, { gather: 1, duration: 0.42, ease: 'power3.in' }, 0.42)
         .to(p, { part: 1, duration: 0.5, ease: 'power3.in' }, 0.4)
         .set(p, { fade: 0, mheat: 1 }, 0.84)
         .fromTo(p, { medal: 0.55 }, { medal: 1, duration: 0.5, ease: 'back.out(1.5)', immediateRender: false }, 0.84)
-        .add(() => clank(sounds, 1.2), 0.86)
+        .add(() => clank(1.2), 0.86)
         .to(p, { mheat: 0, duration: 1.2, ease: 'power1.in' }, 1.1)
       timeline.to(el, { opacity: 0, duration: 0.3, ease: 'power2.in' }, p ? 2.5 : 0.3)
     }
