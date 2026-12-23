@@ -234,6 +234,13 @@
    "result": "changes, frontend, ui-layout, images, mcp, worker success; e2e (1) (2) (3) (4) success, so the two-account staging test that timed out on the first #355 run passed on Linux WebKit with the fixed script; api failure in its 'API tests' step after 1m51s (green runs take about 2 min, so a test failed, not the job). The log needs a GitHub sign-in this session lacks; the public annotation only says exit code 1. Locally the same tree passes the suite twice (npm test; the exact CI command with coverage and reporters): 1349 tests, 1348 passed, 1 skipped. No api test reads CI environment variables; the git-dependent ones use only ls-files. Rerun on the next commit decides flake or Linux-only break.",
    "exit_code": 1,
    "log": "api-tests-7-after-d5.log, api-tests-8-ci-flags.log"
+  },
+  {
+   "name": "CI on PR #357, head b5bb382 (Skip click bound), full run",
+   "command": "GET /repos/sorensadrgit-art/openGym/commits/b5bb382e8/check-runs",
+   "result": "Every job success: changes, frontend, ui-layout, images, mcp, worker, api, e2e (1) (2) (3) (4), report, tests-ok; 17 checks passing, 0 failing. The api/ tree is identical to the previous head, so the API job failure on 191e01b was a flake (test unknown: log not readable without a GitHub sign-in). The two-account staging test passed on Linux WebKit in both runs with the fixed script.",
+   "exit_code": 0,
+   "log": "(public check-runs API)"
   }
  ],
  "ci": [
