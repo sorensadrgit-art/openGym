@@ -55,6 +55,7 @@ export function useLift({ onLift, setKey, done, travel, getSetIdentity }) {
       if (held.current || e.button !== 0 || e.isPrimary === false || lowMotion()) return
       const identity = getSetIdentity?.()
       if (getSetIdentity && !identity) return
+      e.preventDefault() // WebKit starts a native drag/selection otherwise and stops pointermove
       e.stopPropagation() // the card's own sideways swipe
       try { e.currentTarget.setPointerCapture?.(e.pointerId) } catch { return }
       settle(moving.current)
