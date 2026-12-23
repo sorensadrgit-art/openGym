@@ -11,7 +11,9 @@ const draw = props => act(() => root.render(<HeatBar entryIdx={0} kind="pairs" p
 const bar = () => host.querySelector('.iv-heat')
 const send = (type, y, over = {}) => act(() => {
   const e = new Event(type, { bubbles: true, cancelable: true })
-  Object.assign(e, { pointerId: 1, isPrimary: true, button: 0, clientX: 0, clientY: y, ...over })
+  const { timeStamp, ...rest } = over
+  Object.assign(e, { pointerId: 1, isPrimary: true, button: 0, clientX: 0, clientY: y, ...rest })
+  if (timeStamp != null) Object.defineProperty(e, 'timeStamp', { value: timeStamp })
   ;(host.querySelector('.iv-lift-handle') || bar()).dispatchEvent(e)
 })
 beforeEach(() => { onLift = vi.fn(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host) })
@@ -80,6 +82,14 @@ describe('pushing the iron', () => {
     document.documentElement.classList.add('reduce-motion')
     send('pointerup', 120)
     expect(onLift).not.toHaveBeenCalled()
+  })
+  it('ignores a stale capture release from the previous drag', () => {
+    draw()
+    send('pointerdown', 300, { timeStamp: 1000 }); send('pointermove', 120, { timeStamp: 1100 })
+    send('lostpointercapture', 120, { timeStamp: 900 })
+    send('pointercancel', 120, { timeStamp: 950 })
+    send('pointerup', 120, { timeStamp: 1200 })
+    expect(onLift).toHaveBeenCalledTimes(1)
   })
   it('ignores a second finger', () => {
     draw()

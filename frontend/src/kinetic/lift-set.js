@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { animate } from 'motion/react'
 import { liftConfig, normalizedLift } from '../first-rep/lift.js'
-import { lowMotion, release } from './motion.js'
+import { lowMotion, release, settle } from './motion.js'
 
 export const RISE = 44 // px the iron travels to lockout
 const TRAVEL = 88 // px the finger travels for a light set
@@ -25,7 +25,7 @@ export function useLift({ onLift, setKey, done, travel, getSetIdentity }) {
   const enabled = Boolean(onLift)
 
   const run = (from, to, options) => {
-    moving.current?.stop()
+    settle(moving.current)
     if (!iron.current || lowMotion()) return iron.current && place(iron.current, 0)
     moving.current = animate(iron.current, { transform: [from, ...to].map(y => 'translateY(' + y + 'px)') }, options)
   }
@@ -47,7 +47,7 @@ export function useLift({ onLift, setKey, done, travel, getSetIdentity }) {
   }, [done])
   // A changed identity or disabled action must cancel before the next pointer event.
   useLayoutEffect(() => { drop() }, [setKey, enabled])
-  useEffect(() => () => { drop(); moving.current?.stop() }, [])
+  useEffect(() => () => { drop(); settle(moving.current) }, [])
 
   if (!onLift) return { iron }
   return { iron, handlers: {
@@ -57,7 +57,7 @@ export function useLift({ onLift, setKey, done, travel, getSetIdentity }) {
       if (getSetIdentity && !identity) return
       e.stopPropagation() // the card's own sideways swipe
       try { e.currentTarget.setPointerCapture?.(e.pointerId) } catch { return }
-      moving.current?.stop()
+      settle(moving.current)
       held.current = { id: e.pointerId, identity, el: e.currentTarget, y: e.clientY, last: e.clientY, at: e.timeStamp, x: 0 }
     },
     onPointerMove(e) {
@@ -79,7 +79,9 @@ export function useLift({ onLift, setKey, done, travel, getSetIdentity }) {
       drop()
       if (commit) onLift()
     },
-    onPointerCancel(e) { if (held.current?.id === e.pointerId) drop() },
-    onLostPointerCapture(e) { if (held.current?.id === e.pointerId) drop() },
+    // A capture release from the previous drag can arrive after the next
+    // pointerdown (same mouse pointerId); its timestamp predates this hold.
+    onPointerCancel(e) { const h = held.current; if (h?.id === e.pointerId && e.timeStamp >= h.at) drop() },
+    onLostPointerCapture(e) { const h = held.current; if (h?.id === e.pointerId && e.timeStamp >= h.at) drop() },
   } }
 }

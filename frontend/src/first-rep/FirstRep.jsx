@@ -195,7 +195,7 @@ export default function FirstRep({ children, onReady, loadScene = defaultScene }
     const slide = animate(el, wide ? { x: [54, 0] } : { y: [44, 0] }, { duration: 0.5, ease: 'easeOut' })
     const buttons = el.querySelectorAll('button')
     const fade = buttons.length && animate(buttons, { opacity: [0.6, 1] }, { duration: 0.26, delay: stagger(0.035) })
-    return () => { slide.stop(); if (fade) fade.stop() }
+    return () => { slide.complete(); if (fade) fade.complete() }
   }, [revealed, state])
 
   return <div className="first-rep" data-state={state} data-rendered={ready} data-auth={revealed}>
