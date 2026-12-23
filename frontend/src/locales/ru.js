@@ -5116,6 +5116,8 @@ export default {
   "source": "источник",
   "Based on openGym": "На основе openGym",
   "Bold": "Яркий",
+  "Glass": "Стекло",
+  "Clear panels, soft corners.": "Прозрачные панели, мягкие углы.",
   "Refined": "Сдержанный",
   "Sharp corners, bold titles and numbers.": "Острые углы, жирные заголовки и цифры.",
   "Soft corners, quieter type.": "Мягкие углы, спокойный шрифт.",

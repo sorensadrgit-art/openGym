@@ -5106,6 +5106,8 @@ export default {
   "source": "來源",
   "Based on openGym": "以 openGym 為基礎",
   "Bold": "醒目",
+  "Glass": "玻璃",
+  "Clear panels, soft corners.": "透明面板，柔和圓角。",
   "Refined": "精緻",
   "Sharp corners, bold titles and numbers.": "銳利邊角、粗體標題與數字。",
   "Soft corners, quieter type.": "柔和邊角、較低調的字體。",

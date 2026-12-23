@@ -5115,6 +5115,8 @@ export default {
   "source": "forrás",
   "Based on openGym": "Az openGym alapján",
   "Bold": "Merész",
+  "Glass": "Üveg",
+  "Clear panels, soft corners.": "Áttetsző panelek, lágy sarkok.",
   "Refined": "Letisztult",
   "Sharp corners, bold titles and numbers.": "Éles sarkok, félkövér címek és számok.",
   "Soft corners, quieter type.": "Lágy sarkok, visszafogottabb betűk.",

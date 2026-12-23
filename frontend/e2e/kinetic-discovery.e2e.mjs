@@ -106,6 +106,11 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
   await expect(iron).toHaveCSS('touch-action', 'none')
   await expect(page.locator('.iv-heat[data-lift]')).toHaveCSS('touch-action', 'auto')
   await iron.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  // The exercise slides in over the bar for a moment.
+  await expect.poll(() => iron.evaluate(el => {
+    const r = el.getBoundingClientRect()
+    return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el
+  })).toBe(true)
   const box = await iron.boundingBox()
   const x = box.x + box.width / 2
   const y = box.y + box.height / 2

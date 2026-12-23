@@ -5013,6 +5013,8 @@ export default {
   "source": "zdroj",
   "Based on openGym": "Založeno na openGym",
   "Bold": "Výrazný",
+  "Glass": "Sklo",
+  "Clear panels, soft corners.": "Průhledné panely, měkké rohy.",
   "Refined": "Jemný",
   "Sharp corners, bold titles and numbers.": "Ostré rohy, výrazné nadpisy a čísla.",
   "Soft corners, quieter type.": "Zaoblené rohy, klidnější písmo.",

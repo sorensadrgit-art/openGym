@@ -5112,6 +5112,8 @@ export default {
   "source": "źródło",
   "Based on openGym": "Na bazie openGym",
   "Bold": "Wyrazisty",
+  "Glass": "Szkło",
+  "Clear panels, soft corners.": "Przezroczyste panele, miękkie rogi.",
   "Refined": "Subtelny",
   "Sharp corners, bold titles and numbers.": "Ostre rogi, pogrubione tytuły i liczby.",
   "Soft corners, quieter type.": "Łagodne rogi, spokojniejsza czcionka.",

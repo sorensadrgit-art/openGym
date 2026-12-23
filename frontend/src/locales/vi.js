@@ -5013,6 +5013,8 @@ export default {
   "source": "nguồn",
   "Based on openGym": "Dựa trên openGym",
   "Bold": "Đậm",
+  "Glass": "Kính",
+  "Clear panels, soft corners.": "Bảng trong suốt, góc bo mềm.",
   "Refined": "Tinh tế",
   "Sharp corners, bold titles and numbers.": "Góc vuông sắc, tiêu đề và số in đậm.",
   "Soft corners, quieter type.": "Góc bo mềm, chữ nhẹ nhàng hơn.",

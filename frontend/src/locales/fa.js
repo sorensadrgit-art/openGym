@@ -5013,6 +5013,8 @@ export default {
   "source": "منبع",
   "Based on openGym": "بر پایه openGym",
   "Bold": "پررنگ",
+  "Glass": "شیشه‌ای",
+  "Clear panels, soft corners.": "پنل‌های شفاف، گوشه‌های نرم.",
   "Refined": "ظریف",
   "Sharp corners, bold titles and numbers.": "گوشه‌های تیز، عنوان‌ها و اعداد پررنگ.",
   "Soft corners, quieter type.": "گوشه‌های نرم، قلم آرام‌تر.",

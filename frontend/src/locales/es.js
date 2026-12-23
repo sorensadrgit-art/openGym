@@ -5112,6 +5112,8 @@ export default {
   "source": "fuente",
   "Based on openGym": "Basado en openGym",
   "Bold": "Audaz",
+  "Glass": "Cristal",
+  "Clear panels, soft corners.": "Paneles transparentes, esquinas suaves.",
   "Refined": "Refinado",
   "Sharp corners, bold titles and numbers.": "Esquinas marcadas, títulos y números en negrita.",
   "Soft corners, quieter type.": "Esquinas suaves, tipografía más tranquila.",

@@ -5112,6 +5112,8 @@ export default {
   "source": "fonte",
   "Based on openGym": "Baseado no openGym",
   "Bold": "Marcante",
+  "Glass": "Vidro",
+  "Clear panels, soft corners.": "Painéis transparentes, cantos suaves.",
   "Refined": "Refinado",
   "Sharp corners, bold titles and numbers.": "Cantos vivos, títulos e números em negrito.",
   "Soft corners, quieter type.": "Cantos suaves, letra mais discreta.",

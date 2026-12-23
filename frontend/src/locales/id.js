@@ -5012,6 +5012,8 @@ export default {
   "source": "sumber",
   "Based on openGym": "Berdasarkan openGym",
   "Bold": "Tegas",
+  "Glass": "Kaca",
+  "Clear panels, soft corners.": "Panel bening, sudut lembut.",
   "Refined": "Halus",
   "Sharp corners, bold titles and numbers.": "Sudut tajam, judul dan angka tebal.",
   "Soft corners, quieter type.": "Sudut lembut, huruf lebih tenang.",

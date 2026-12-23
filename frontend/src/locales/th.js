@@ -5123,6 +5123,8 @@ export default {
   "source": "แหล่งที่มา",
   "Based on openGym": "พัฒนาต่อจาก openGym",
   "Bold": "เข้ม",
+  "Glass": "กระจก",
+  "Clear panels, soft corners.": "แผงโปร่งใส มุมโค้งมน",
   "Refined": "ประณีต",
   "Sharp corners, bold titles and numbers.": "มุมคม หัวข้อและตัวเลขตัวหนา",
   "Soft corners, quieter type.": "มุมมน ตัวอักษรนุ่มนวลกว่า",

@@ -5122,6 +5122,8 @@ export default {
   "source": "fonte",
   "Based on openGym": "Basato su openGym",
   "Bold": "Deciso",
+  "Glass": "Vetro",
+  "Clear panels, soft corners.": "Pannelli trasparenti, angoli morbidi.",
   "Refined": "Raffinato",
   "Sharp corners, bold titles and numbers.": "Angoli netti, titoli e numeri in grassetto.",
   "Soft corners, quieter type.": "Angoli morbidi, caratteri più discreti.",

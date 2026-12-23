@@ -4990,6 +4990,8 @@ export default {
   "source": "kilde",
   "Based on openGym": "Baseret på openGym",
   "Bold": "Markant",
+  "Glass": "Glas",
+  "Clear panels, soft corners.": "Klare paneler, bløde hjørner.",
   "Refined": "Raffineret",
   "Sharp corners, bold titles and numbers.": "Skarpe hjørner, fede titler og tal.",
   "Soft corners, quieter type.": "Bløde hjørner, roligere skrift.",

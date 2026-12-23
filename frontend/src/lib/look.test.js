@@ -5,14 +5,14 @@ import { accentKey, accentValue, NEW_ACCENT, HEX_PRESETS, applyAccent } from './
 import { ACCENTS, ACCENT_INK, ACCENT_NAMES } from './format.js'
 
 describe('Ironvane looks', () => {
-  it('Bold unless Refined was picked; junk and old profiles are Bold', () => {
-    expect(DEFAULT_LOOK).toBe('bold')
-    expect(LOOKS).toEqual(['bold', 'refined'])
-    expect(lookOf({})).toBe('bold')
-    expect(lookOf(null)).toBe('bold')
+  it('Glass unless another look was picked; junk and old profiles are Glass', () => {
+    expect(DEFAULT_LOOK).toBe('glass')
+    expect(LOOKS).toEqual(['glass', 'bold', 'refined'])
+    expect(lookOf({})).toBe('glass')
+    expect(lookOf(null)).toBe('glass')
     expect(lookOf({ look: 'bold' })).toBe('bold')
     expect(lookOf({ look: 'refined' })).toBe('refined')
-    expect(lookOf({ look: '<script>' })).toBe('bold')
+    expect(lookOf({ look: '<script>' })).toBe('glass')
   })
 
   it('the Bold rules and the bundled font exist, and the font ships its licence', () => {
@@ -26,7 +26,7 @@ describe('Ironvane looks', () => {
 
 describe('Ironvane orange accent', () => {
   it('is what a new profile starts on, named and inked', () => {
-    expect(NEW_ACCENT).toBe('ironvane')
+    expect(NEW_ACCENT).toBe('kinetic')
     expect(ACCENTS.ironvane).toBe('#ff6b2c')
     expect(ACCENT_INK.ironvane).toBe('#000000')
     expect(ACCENT_NAMES.ironvane).toBe('Ironvane orange')

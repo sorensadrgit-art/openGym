@@ -5112,6 +5112,8 @@ export default {
   "source": "स्रोत",
   "Based on openGym": "openGym पर आधारित",
   "Bold": "बोल्ड",
+  "Glass": "काँच",
+  "Clear panels, soft corners.": "पारदर्शी पैनल, मुलायम कोने।",
   "Refined": "परिष्कृत",
   "Sharp corners, bold titles and numbers.": "नुकीले कोने, बोल्ड शीर्षक और अंक।",
   "Soft corners, quieter type.": "नरम कोने, शांत अक्षर।",

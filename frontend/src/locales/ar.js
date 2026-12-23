@@ -5166,6 +5166,8 @@ export default {
   "source": "المصدر",
   "Based on openGym": "مبني على openGym",
   "Bold": "جريء",
+  "Glass": "زجاجي",
+  "Clear panels, soft corners.": "لوحات شفافة وزوايا ناعمة.",
   "Refined": "أنيق",
   "Sharp corners, bold titles and numbers.": "زوايا حادة وعناوين وأرقام بارزة.",
   "Soft corners, quieter type.": "زوايا ناعمة وخط أهدأ.",

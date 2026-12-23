@@ -5033,6 +5033,8 @@ export default {
   "source": "šaltinis",
   "Based on openGym": "Sukurta pagal openGym",
   "Bold": "Ryškus",
+  "Glass": "Stiklas",
+  "Clear panels, soft corners.": "Skaidrūs skydeliai, švelnūs kampai.",
   "Refined": "Subtilus",
   "Sharp corners, bold titles and numbers.": "Aštrūs kampai, paryškinti pavadinimai ir skaičiai.",
   "Soft corners, quieter type.": "Švelnūs kampai, ramesnis šriftas.",

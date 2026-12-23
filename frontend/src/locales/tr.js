@@ -5112,6 +5112,8 @@ export default {
   "source": "kaynak",
   "Based on openGym": "openGym tabanlı",
   "Bold": "Belirgin",
+  "Glass": "Cam",
+  "Clear panels, soft corners.": "Saydam paneller, yumuşak köşeler.",
   "Refined": "Zarif",
   "Sharp corners, bold titles and numbers.": "Keskin köşeler, kalın başlıklar ve sayılar.",
   "Soft corners, quieter type.": "Yumuşak köşeler, daha sakin yazı.",

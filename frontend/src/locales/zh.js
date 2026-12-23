@@ -5112,6 +5112,8 @@ export default {
   "source": "来源",
   "Based on openGym": "基于 openGym",
   "Bold": "醒目",
+  "Glass": "玻璃",
+  "Clear panels, soft corners.": "透明面板，柔和圆角。",
   "Refined": "精致",
   "Sharp corners, bold titles and numbers.": "锐利边角、粗体标题和数字。",
   "Soft corners, quieter type.": "柔和边角、更低调的字体。",

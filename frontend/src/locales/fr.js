@@ -5112,6 +5112,8 @@ export default {
   "source": "source",
   "Based on openGym": "Basé sur openGym",
   "Bold": "Affirmé",
+  "Glass": "Verre",
+  "Clear panels, soft corners.": "Panneaux transparents, angles doux.",
   "Refined": "Raffiné",
   "Sharp corners, bold titles and numbers.": "Angles vifs, titres et chiffres en gras.",
   "Soft corners, quieter type.": "Angles doux, typographie plus discrète.",

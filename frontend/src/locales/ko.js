@@ -5112,6 +5112,8 @@ export default {
   "source": "출처",
   "Based on openGym": "openGym 기반",
   "Bold": "굵게",
+  "Glass": "글래스",
+  "Clear panels, soft corners.": "투명한 패널, 부드러운 모서리.",
   "Refined": "세련되게",
   "Sharp corners, bold titles and numbers.": "각진 모서리, 굵은 제목과 숫자.",
   "Soft corners, quieter type.": "둥근 모서리, 차분한 글꼴.",

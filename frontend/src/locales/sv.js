@@ -5159,6 +5159,8 @@ export default {
   "source": "källa",
   "Based on openGym": "Baserad på openGym",
   "Bold": "Markant",
+  "Glass": "Glas",
+  "Clear panels, soft corners.": "Klara paneler, mjuka hörn.",
   "Refined": "Förfinad",
   "Sharp corners, bold titles and numbers.": "Skarpa hörn, feta rubriker och siffror.",
   "Soft corners, quieter type.": "Mjuka hörn, lugnare typsnitt.",
