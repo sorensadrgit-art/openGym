@@ -227,6 +227,13 @@
    "result": "tests-ok success, but every suite (api, e2e, frontend, worker, mcp, ui-layout, images) skipped: the path filter had no entry for scripts/acceptance/**, so a change to the acceptance script ran nothing although frontend/e2e/cloud/staging-check.e2e.mjs imports it. Filter extended in this commit; the next run on the PR is the one that tests the fix. No CI job runs node --test scripts/acceptance/ (20 tests, local only).",
    "exit_code": 0,
    "log": "(public check-runs API)"
+  },
+  {
+   "name": "CI on PR #357 (D5 fix), head 191e01b, run 51417612890",
+   "command": "GET /repos/sorensadrgit-art/openGym/commits/191e01b47/check-runs; /actions/jobs/158877845543",
+   "result": "changes, frontend, ui-layout, images, mcp, worker success; e2e (1) (2) (3) (4) success, so the two-account staging test that timed out on the first #355 run passed on Linux WebKit with the fixed script; api failure in its 'API tests' step after 1m51s (green runs take about 2 min, so a test failed, not the job). The log needs a GitHub sign-in this session lacks; the public annotation only says exit code 1. Locally the same tree passes the suite twice (npm test; the exact CI command with coverage and reporters): 1349 tests, 1348 passed, 1 skipped. No api test reads CI environment variables; the git-dependent ones use only ls-files. Rerun on the next commit decides flake or Linux-only break.",
+   "exit_code": 1,
+   "log": "api-tests-7-after-d5.log, api-tests-8-ci-flags.log"
   }
  ],
  "ci": [

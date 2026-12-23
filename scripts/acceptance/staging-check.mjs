@@ -180,7 +180,8 @@ async function landing(page, base = '') {
   await page.goto(base + '/')
   const skip = page.getByRole('button', { name: 'Skip to sign in' })
   await skip.or(page.locator('.iv-first-do')).first().waitFor({ timeout: 30_000 })
-  if (await skip.isVisible()) await skip.click()
+  // the scene's fallback removes the button; a click still waiting for it must not hold the run
+  if (await skip.isVisible()) await skip.click({ timeout: 5000 }).catch(() => {})
 }
 async function signIn(page, user) {
   await landing(page)
