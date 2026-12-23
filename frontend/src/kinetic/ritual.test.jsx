@@ -1,0 +1,66 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { useUI } from '../store/useUI.js'
+import { applyDisplay } from '../lib/display-prefs.js'
+import { finishRitual, ironFor, startRitual } from './ritual.js'
+import Rack from './Rack.jsx'
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+const sets = w => [{ w, r: 8, done: true }]
+const bench = { id: '0025', target: { id: '0025' }, sets: sets(80) }
+const base = { unit: 'kg', workouts: [], routines: [], active: { id: 'a', name: 'Push day', entries: [bench] } }
+
+describe('what to lift', () => {
+  it('loads the bar with the plates that make the weight', () => {
+    const iron = ironFor(base, bench)
+    expect(iron.kind).toBe('pairs')
+    expect(20 + 2 * iron.plates.reduce((a, b) => a + b, 0)).toBe(80)
+  })
+  it('gives an exercise without iron the blank plate', () => {
+    expect(ironFor(base, { id: '0652', target: { id: '0652' }, sets: sets(0) })).toEqual({ kind: 'blank' })
+    expect(ironFor(base, undefined)).toEqual({ kind: 'blank' })
+  })
+})
+
+describe('when it opens', () => {
+  beforeEach(() => {
+    vi.stubGlobal('WebGL2RenderingContext', class {})
+    HTMLDialogElement.prototype.showModal ||= () => {}
+    localStorage.removeItem('gym_ritual')
+    useUI.setState({ ritual: null })
+  })
+  afterEach(() => { applyDisplay({ motion: 'system', text: 'default' }); vi.unstubAllGlobals() })
+  const opened = () => useUI.getState().ritual
+
+  it('opens for a workout with exercises, not for an empty one', () => {
+    startRitual({ ...base, active: { ...base.active, entries: [] } })
+    expect(opened()).toBeNull()
+    startRitual(base)
+    expect(opened()).toMatchObject({ at: 'start', name: 'Push day' })
+  })
+  it.each(['calm', 'less'])('stays away with motion %s', motion => {
+    applyDisplay({ motion, text: 'default' })
+    startRitual(base)
+    expect(opened()).toBeNull()
+  })
+  it('does not celebrate a workout with nothing done', () => {
+    finishRitual(base, [{ ...bench, sets: [{ w: 80, r: 8, done: false }] }], { id: 'w', name: 'x' })
+    expect(opened()).toBeNull()
+  })
+})
+
+it('hangs one plate per workout, by month, with a notch per record', () => {
+  const w = (d, prs) => ({ id: d, d, name: 'Push day', start: 1, end: 2, prs, entries: [bench] })
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  const open = vi.fn()
+  act(() => root.render(<Rack S={{ ...base, workouts: [w('2026-11-20', []), w('2026-12-02', ['0025', '0043'])] }} onOpen={open} />))
+  expect(host.querySelectorAll('h3')).toHaveLength(2)
+  const first = host.querySelector('li button')
+  expect(first.querySelectorAll('path:not(.light)')).toHaveLength(2)
+  act(() => first.click())
+  expect(open).toHaveBeenCalledWith(expect.objectContaining({ d: '2026-12-02' }))
+  act(() => root.unmount())
+})

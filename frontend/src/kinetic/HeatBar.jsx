@@ -1,10 +1,14 @@
-import { memo, useLayoutEffect, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef } from 'react'
 import { useUI } from '../store/useUI.js'
 import { useStore } from '../store/useStore.js'
 import { lookOf } from '../lib/look.js'
 import { lowMotion } from './motion.js'
 import { Sleeve } from './LoadBar.jsx'
 import { liftTravel, useLift } from './lift-set.js'
+import { t } from '../lib/i18n.js'
+import { fmtWeight } from '../lib/format.js'
+import { readDisplay } from '../lib/display-prefs.js'
+import { clank } from '../lib/sound.js'
 
 // How hot the bar is: 1 the moment a set lands, 0 when the rest is over. Only a rest that this
 // exercise started heats its bar; the pause between two sides is not a rest.
@@ -36,8 +40,29 @@ const Bar = memo(function Bar({ kind, plates, max, className }) {
 const sink = level => 'translateY(' + (1 - level) * 100 + '%)'
 const float = level => 'translateY(' + (level - 1) * 100 + '%)'
 
+// Beating your best bends the bar, whips it straight and stamps the new number on the plate above it.
+// The full moment plays once per exercise; later records only stamp. It never waits for or blocks a tap.
+function useRecord(iron, plate, done, best, logged) {
+  const before = useRef({ done, logged })
+  useEffect(() => {
+    const was = before.current
+    before.current = { done, logged }
+    if (done <= was.done) return
+    const record = best > 0 && logged > Math.max(best, was.logged)
+    clank(readDisplay().iron, record ? 1.6 : 1)
+    if (!record || lowMotion() || !plate.current?.animate) return
+    plate.current.animate([{ opacity: 0, transform: 'scale(2.2)' }, { opacity: 1, transform: 'none' }], { duration: 180, delay: 300, fill: 'backwards', easing: 'cubic-bezier(.7,0,.84,0)' })
+    if (was.logged > best) return
+    for (const sleeve of iron.current.querySelectorAll('.iv-sleeve')) {
+      const way = sleeve.classList.contains('left') ? -1 : 1
+      const bend = [0, 5, -2.5, 1, 0].map((deg, i) => ({ transform: 'translateY(' + deg * 1.6 + 'px) rotate(' + way * deg + 'deg)', offset: [0, .35, .5, .7, 1][i] }))
+      sleeve.animate(bend, { duration: 850, easing: 'ease-out' })
+    }
+  }, [done, best, logged])
+}
+
 // With `onLift` it can be pushed up to log the set, beside the button that does the same (lift-set.js).
-export default function HeatBar({ entryIdx, kind, plates, max, onLift, setKey, done = 0, w, best, getSetIdentity }) {
+export default function HeatBar({ entryIdx, kind, plates, max, onLift, setKey, done = 0, w, best, logged = 0, unit, getSetIdentity }) {
   // Only the active timer owner redraws on ticks; cold equipment keeps its cached art.
   const timer = useUI(s => s.timer?.forIdx === entryIdx ? s.timer : null)
   const glow = useRef(null)
@@ -51,6 +76,8 @@ export default function HeatBar({ entryIdx, kind, plates, max, onLift, setKey, d
       glow.current.style.transform = sink(level)
       fill.current.style.transform = float(level)
     } : undefined })
+  const plate = useRef(null)
+  useRecord(iron, plate, done, best, logged)
   const running = heat > 0 && !timer.paused
   useLayoutEffect(() => {
     const el = glow.current
@@ -75,6 +102,7 @@ export default function HeatBar({ entryIdx, kind, plates, max, onLift, setKey, d
         </div>
       </div>
     </div>
+    {best > 0 && <span ref={plate} className="iv-best" data-new={logged > best || undefined} dir="auto">{t('Best')} <b>{fmtWeight(Math.max(best, logged), unit)}</b></span>}
     {onLift && <div className="iv-lift-handle" {...handlers} />}
   </div>
 }

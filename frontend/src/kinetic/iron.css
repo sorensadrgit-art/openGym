@@ -197,3 +197,18 @@ body.iv-kinetic{
 @keyframes iv-kindle{from{opacity:0}}
 @keyframes iv-rack{from{transform:translateX(var(--from,46px));opacity:0}}
 @media (forced-colors:active){.iv-heat,.iv-hero-map{display:none}}
+
+/* The steel plate above the bar: your best, restamped by a record. */
+.iv-best{position:absolute;inset-block-start:-4px;inset-inline-end:0;z-index:1;pointer-events:none;padding:2px 8px;border-radius:5px;
+  background:linear-gradient(#e3e7ec,#b4bbc5);color:#15181d;font:600 .8rem/1.35 var(--font-display);box-shadow:inset 0 0 0 1px #fff6}
+/* The plate says it on screen; the tag stays for screen readers, and comes back where the bar is hidden. */
+@media (min-height:741px){.iv-best-tag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+.iv-best b{font-weight:700;font-variant-numeric:tabular-nums}
+.iv-best[data-new]{background:var(--acc);color:var(--on-acc,#000)}
+.iv-heat .iv-sleeve{transform-origin:0 50%}
+.iv-heat .iv-sleeve.left{transform-origin:100% 50%}
+
+/* Motion: Reduced. Nothing travels; colour and opacity may still fade. */
+.calm-motion :is(*,::before,::after){animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important;
+  transition-property:opacity,color,background-color,border-color,fill,stroke!important}
+.calm-motion .iv-lift-handle,.calm-motion .iv-heat[data-lift]::after{display:none!important}

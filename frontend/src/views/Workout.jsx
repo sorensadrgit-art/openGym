@@ -1116,7 +1116,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
       {tempoNow && <TempoTag tempo={tempoNow} onClick={openTempoGuide} />}
       {(ex.tg || ex.bp) && <span className="tag">{t(MUSCLE_NAME[ex.tg] || ex.tg || ex.bp)}</span>}
       {ex.eq && <span className="tag">{t(ex.eq)}</span>}
-      {best > 0 && <span className="tag nocap">{t('Best:')} {fmtWeight(best, S.unit)}</span>}
+      {best > 0 && <span className={'tag nocap' + (roomy && heatKind && isOn(S, 'plates') && !isAssisted(cfg) ? ' iv-best-tag' : '')}>{t('Best:')} {fmtWeight(best, S.unit)}</span>}
       {splitTag && <span className="tag nocap"><Icon name="mapPin" />{splitTag}</span>}
     </div>
     {/* Three notes can apply to one exercise and they are not interchangeable, so each keeps its
@@ -1180,6 +1180,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
     </button>}
     {roomy && heatKind && isOn(S, 'plates') && <HeatBar entryIdx={entryIdx} kind={heatKind} plates={heatLoad?.plates} max={inventoryFor(S)[0]?.w}
       setKey={`${S.active.id}:${entryIdx}:${entry.id}:${currentSet}`} done={entry.sets.filter(x => x.done).length} w={nextSet?.w} best={isAssisted(cfg) ? 0 : best}
+      logged={Math.max(0, ...entry.sets.filter(x => x.done && !isWarmupRow(x)).map(x => Number(x.w) || 0))} unit={S.unit}
       getSetIdentity={() => {
         const active = useStore.getState().S.active
         const liveEntry = active?.entries[entryIdx]

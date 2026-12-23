@@ -23,6 +23,7 @@ import { lifetimeTotals, likenessOf } from '../lib/lifetime.js'
 import { LB_KG } from '../lib/units.js'
 import CardioWeekCard from '../components/CardioWeek.jsx'
 import PeriodGoalsCard from '../components/PeriodGoals.jsx'
+import Rack from '../kinetic/Rack.jsx'
 import { bwSheet, goalSheet, calendarSheet, dayOverrideSheet, workoutDetailSheet, exerciseHistorySheet, WorkoutRow, bwDeltaColor, weighInsSheet } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import WeightRate from '../components/WeightRate.jsx'
@@ -1183,6 +1184,8 @@ export default function Stats({ entryKey }) {
       </div>
       <WeekChart weeks={weeks} />
     </section>
+
+    <Rack S={S} onOpen={workoutDetailSheet} />
 
     <section className="stats-sect" id="stats-lifts" data-stats-sect="lifts" aria-labelledby="stats-h-lifts">
       <h2 className="stats-sect-h" id="stats-h-lifts">{t('Lifts')}</h2>

@@ -250,7 +250,8 @@ export const SEARCH = [
   // door can open (Settings.jsx: activeSeason === 'christmas' && adventOpenable). ctx.advent is that
   // same condition, so the hit never lands on a page without the row (Christmas Off, Halloween On).
   { page: 'themes', title: 'Advent calendar', icon: 'tree', tint: 'var(--green)', kw: 'advent calendar christmas december doors countdown open', when: c => !!c.advent && available('christmas') },
-  { page: 'look', title: 'Motion', icon: 'sparkles', tint: 'var(--teal)', kw: 'reduce motion animation animations accessibility calm still vestibular', opts: ['Like the phone', 'Less'] },
+  { page: 'look', title: 'Motion', icon: 'sparkles', tint: 'var(--teal)', kw: 'reduce motion animation animations accessibility calm still vestibular', opts: ['Like the phone', 'Reduced', 'Off'] },
+  { page: 'look', title: 'Iron sounds', icon: 'plate', tint: 'var(--orange)', kw: 'sound clank metal plate noise audio lift' },
   { page: 'look', title: 'Text size', icon: 'note', tint: 'var(--blue)', kw: 'text size font fonts letters type typeface bigger larger smaller tiny huge big small scale dynamic accessibility zoom read reading eyes glasses', opts: ['Smallest', 'Small', 'Default', 'Large', 'Larger', 'Largest'], tkw: () => t('font text size bigger smaller letters') },
   { page: 'look', title: 'Show connection status', icon: 'cloud', tint: 'var(--blue)', kw: 'sync offline banner bar connection', when: c => !c.demo },
   // Data & backup

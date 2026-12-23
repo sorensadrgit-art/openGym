@@ -45,6 +45,7 @@ import Modals from './components/Modals.jsx'
 import Toast from './components/Toast.jsx'
 import SyncBanner from './components/SyncBanner.jsx'
 import RestTimer from './components/RestTimer.jsx'
+import RitualHost from './kinetic/RitualHost.jsx'
 import TimerFlash from './components/TimerFlash.jsx'
 import { SeasonalLayer } from './components/Seasonal.jsx'
 import { WrappedLayer } from './components/WrappedEntry.jsx'
@@ -539,6 +540,7 @@ function Shell() {
       {/* A circuit's clock, the whole screen (lib/circuit.js): opened from its card in the workout. */}
       <CircuitPlayer />
       <Modals />
+      <RitualHost />
       <Toast />
       <TimerFlash />
       {tour && authed && !ageGate && <Suspense fallback={null}><Tour /></Suspense>}

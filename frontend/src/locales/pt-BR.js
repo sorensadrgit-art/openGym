@@ -493,7 +493,6 @@ export const PT_BR_OVERRIDES = {
   // --- openGym Offline, network log, reminder sounds, motion and text size (gm-android-146) ---
   "For reading mid-set without your glasses.": "Para ler no meio da série sem óculos.",
   "Larger": "Maior ainda",
-  "Less: no sliding, bouncing or snow. Things just appear.": "Menos: nada desliza, pula ou neva. As coisas simplesmente aparecem.",
   "Like the phone": "Igual ao celular",
   "Motion": "Movimento",
   "Text size": "Tamanho do texto",
