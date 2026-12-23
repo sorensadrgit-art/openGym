@@ -56,6 +56,7 @@ export function useLift({ onLift, setKey, done, travel, getSetIdentity }) {
       const identity = getSetIdentity?.()
       if (getSetIdentity && !identity) return
       e.preventDefault() // WebKit starts a native drag/selection otherwise and stops pointermove
+      document.activeElement?.blur?.() // preventDefault also keeps the old control focused for Space/Enter
       e.stopPropagation() // the card's own sideways swipe
       try { e.currentTarget.setPointerCapture?.(e.pointerId) } catch { return }
       settle(moving.current)
