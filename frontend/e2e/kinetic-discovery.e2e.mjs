@@ -109,7 +109,7 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
   const box = await iron.boundingBox()
   const x = box.x + box.width / 2
   const y = box.y + box.height / 2
-  console.log('ATPOINT0', await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); const chain = []; for (let n = el; n && chain.length < 6; n = n.parentElement) chain.push(n.tagName + '.' + (n.className?.baseVal ?? n.className)); return chain.join(' < ') }, [x, y]))
+  console.log('ATPOINT0', await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); const chain = []; for (let n = el; n && chain.length < 6; n = n.parentElement) chain.push(n.tagName + '.' + (n.className?.baseVal ?? n.className)); const svg = el.closest('svg'); const cs = getComputedStyle(svg); return chain.join(' < ') + ' || ' + svg.outerHTML.slice(0, 400) + ' || pos=' + cs.position + ' z=' + cs.zIndex + ' pe=' + cs.pointerEvents + ' rect=' + JSON.stringify(svg.getBoundingClientRect()) }, [x, y]))
   await page.evaluate(() => { window.__ev = []; for (const t of ['pointerdown','pointerup','pointercancel','lostpointercapture']) document.addEventListener(t, e => { const chain = []; for (let n = e.target; n && chain.length < 5; n = n.parentElement) chain.push(n.tagName + '.' + (n.className?.baseVal ?? n.className)); window.__ev.push([t, chain.join(' < '), e.clientY]) }, true) })
   const logged = () => page.evaluate(() => JSON.parse(localStorage.getItem('gym_state_v1')).active.entries[0].sets.filter(s => s.done).length)
   await page.mouse.move(x, y)
