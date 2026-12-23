@@ -124,8 +124,8 @@ body.iv-kinetic{
 .iv-heat{position:relative;margin-block:12px 4px}
 .iv-heat .iv-bar{height:clamp(64px,8.5vh,112px);margin:0;overflow:visible;background:none;box-shadow:none}
 @media (prefers-reduced-motion:no-preference){
-  :root:not(.reduce-motion) .iv-heat[data-lift]{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;z-index:1}
-  :root:not(.reduce-motion) .iv-heat[data-lift]:active{cursor:grabbing}
+  :root:not(.reduce-motion) .iv-heat[data-lift] .iv-lift-handle{position:absolute;inset-block:0;left:50%;transform:translateX(-50%);width:64px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;z-index:1}
+  :root:not(.reduce-motion) .iv-heat[data-lift] .iv-lift-handle:active{cursor:grabbing}
 }
 .iv-heat-iron{position:relative}
 /* Which way it goes. Shown while the iron is cold. */

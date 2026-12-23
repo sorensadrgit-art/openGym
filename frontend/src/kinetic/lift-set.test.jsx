@@ -12,7 +12,7 @@ const bar = () => host.querySelector('.iv-heat')
 const send = (type, y, over = {}) => act(() => {
   const e = new Event(type, { bubbles: true, cancelable: true })
   Object.assign(e, { pointerId: 1, isPrimary: true, button: 0, clientX: 0, clientY: y, ...over })
-  bar().dispatchEvent(e)
+  ;(host.querySelector('.iv-lift-handle') || bar()).dispatchEvent(e)
 })
 beforeEach(() => { onLift = vi.fn(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host) })
 afterEach(() => { act(() => root.unmount()); host.remove(); document.documentElement.classList.remove('reduce-motion') })
@@ -60,6 +60,19 @@ describe('pushing the iron', () => {
     send('pointerdown', 300); send('pointermove', 120)
     draw({ setKey: 2, done: 1 }); send('pointerup', 120)
     expect(onLift).not.toHaveBeenCalled()
+  })
+  it('rejects a replaced or unavailable live row, but completes an unchanged one', () => {
+    let identity = {}
+    draw({ getSetIdentity: () => identity })
+    send('pointerdown', 300); send('pointermove', 120)
+    identity = {}; send('pointerup', 120)
+    expect(onLift).not.toHaveBeenCalled()
+    identity = null
+    send('pointerdown', 300); send('pointermove', 120); send('pointerup', 120)
+    expect(onLift).not.toHaveBeenCalled()
+    identity = {}
+    send('pointerdown', 300); send('pointermove', 120); send('pointerup', 120)
+    expect(onLift).toHaveBeenCalledTimes(1)
   })
   it('does not commit a held lift when reduced motion is enabled mid-drag', () => {
     draw()

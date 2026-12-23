@@ -1180,11 +1180,12 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
     </button>}
     {roomy && heatKind && isOn(S, 'plates') && <HeatBar entryIdx={entryIdx} kind={heatKind} plates={heatLoad?.plates} max={inventoryFor(S)[0]?.w}
       setKey={`${S.active.id}:${entryIdx}:${entry.id}:${currentSet}`} done={entry.sets.filter(x => x.done).length} w={nextSet?.w} best={isAssisted(cfg) ? 0 : best}
-      onLift={!busy && nextSet && !isSideSet(nextSet) ? () => {
+      getSetIdentity={() => {
         const active = useStore.getState().S.active
-        const row = active?.entries[entryIdx]?.sets[currentSet]
-        if (active?.id === S.active.id && active?.entries[entryIdx]?.id === entry.id && row && !row.done && !isSideSet(row)) onToggle(currentSet)
-      } : undefined} />}
+        const liveEntry = active?.entries[entryIdx]
+        const row = liveEntry?.sets[currentSet]
+        return active?.id === S.active.id && liveEntry?.id === entry.id && row && !row.done && !isSideSet(row) && liveEntry.sets.findIndex(x => !x.done) === currentSet ? liveEntry : null
+      }} onLift={!busy && nextSet && !isSideSet(nextSet) ? () => onToggle(currentSet) : undefined} />}
     <div className={'card setcard' + (roomy ? ' roomy' : '') + (wc.steppers ? ' stepped' : '') +
       (col3 || perSide || timed ? ' extra-controls' : '') + (cardio && !editing ? ' has-swap' : '')}
       style={{ marginTop: 12, marginBottom: 0 }}>

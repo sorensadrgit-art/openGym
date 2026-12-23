@@ -30,12 +30,12 @@ const Bar = memo(function Bar({ kind, plates, max, className }) {
 // and cools as you rest. Decoration: the plate line and the timer say the same in words. The store
 // owns the clock; the browser only draws the way between its ticks, off the main thread.
 // With `onLift` it can be pushed up to log the set, beside the button that does the same (lift-set.js).
-export default function HeatBar({ entryIdx, kind, plates, max, onLift, setKey, done = 0, w, best }) {
+export default function HeatBar({ entryIdx, kind, plates, max, onLift, setKey, done = 0, w, best, getSetIdentity }) {
   // Only the active timer owner redraws on ticks; cold equipment keeps its cached art.
   const timer = useUI(s => s.timer?.forIdx === entryIdx ? s.timer : null)
   const glow = useRef(null)
   const heat = heatOf(timer, entryIdx)
-  const { iron, handlers } = useLift({ onLift, setKey, done, travel: liftTravel(w, best) })
+  const { iron, handlers } = useLift({ onLift, setKey, done, getSetIdentity, travel: liftTravel(w, best) })
   const running = heat > 0 && !timer.paused
   useLayoutEffect(() => {
     const el = glow.current
@@ -47,12 +47,13 @@ export default function HeatBar({ entryIdx, kind, plates, max, onLift, setKey, d
     return () => cooling.cancel()
   }, [running, timer?.endsAt, timer?.total])
   return <div className="iv-heat" aria-hidden="true" dir="ltr" data-hot={heat > 0 || undefined}
-    data-lift={onLift ? '' : undefined} {...handlers}>
+    data-lift={onLift ? '' : undefined}>
     <div ref={iron} className="iv-heat-iron">
       <Bar kind={kind} plates={plates} max={max} className="cold" />
       <div ref={glow} className="iv-heat-glow" style={{ opacity: heat }}>
         <Bar kind={kind} plates={plates} max={max} className="hot" />
       </div>
     </div>
+    {onLift && <div className="iv-lift-handle" {...handlers} />}
   </div>
 }

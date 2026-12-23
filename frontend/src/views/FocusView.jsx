@@ -139,7 +139,7 @@ function PlateBadge({ S, entry, set, entryIdx, setIdx, onField }) {
 }
 
 // The iron for the set on screen: pushed up, it does what Complete does.
-function FocusIron({ S, entry, set, entryIdx, setKey, onLift }) {
+function FocusIron({ S, entry, set, entryIdx, setKey, onLift, getSetIdentity }) {
   const cfg = { ...(entry.target || {}), id: entry.id }
   if (!isOn(S, 'plates') || modeOf(cfg) !== 'reps') return null
   const own = loadKindFor(S, cfg)
@@ -147,7 +147,7 @@ function FocusIron({ S, entry, set, entryIdx, setKey, onLift }) {
   const load = rowLoad(own, set.w, baseWeightFor(S, entry.id), inv)
   const kind = load ? own : own === 'none' ? bellOf(exOr(entry.id).eq) : null
   if (!kind) return null
-  return <HeatBar entryIdx={entryIdx} kind={kind} plates={load?.plates} max={inv[0]?.w} setKey={setKey} onLift={onLift}
+  return <HeatBar entryIdx={entryIdx} kind={kind} plates={load?.plates} max={inv[0]?.w} setKey={setKey} onLift={onLift} getSetIdentity={getSetIdentity}
     done={entry.sets.filter(x => x.done).length} w={set.w} best={isAssisted(cfg) ? 0 : bestWeightFor(S, entry.id, entryDbLoad(entry))} />
 }
 
@@ -440,7 +440,12 @@ export default function FocusView({
             onOpen={() => effortPickerSheet('rpe', set.rpe ?? null, value => onField(setIdx, 'rpe', value), { cardio: true })} />
         </div>}
       </div>
-      <FocusIron S={S} entry={entry} set={set} entryIdx={entryIdx} setKey={inputKey} onLift={readOnly || busy || isSideSet(set) ? undefined : complete} />
+      <FocusIron S={S} entry={entry} set={set} entryIdx={entryIdx} setKey={inputKey} getSetIdentity={() => {
+        const active = useStore.getState().S.active
+        const liveEntry = active?.entries[entryIdx]
+        const row = liveEntry?.sets[setIdx]
+        return active?.id === S.active.id && liveEntry?.id === entry.id && row && !row.done && !isSideSet(row) && firstIncomplete(liveEntry) === setIdx ? liveEntry : null
+      }} onLift={readOnly || busy || isSideSet(set) ? undefined : complete} />
       <Button variant="primary" icon="check" data-tour="tick" aria-label={t('Complete set')} onClick={complete}>{set.done ? t('Completed') : t('Complete')}</Button>
       <div className="focus-secondary">
         <button className="focus-skip" aria-label={t('Skip set')} disabled={setIdx >= entry.sets.length - 1} onClick={() => selectSet(setIdx + 1)}>

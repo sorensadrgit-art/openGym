@@ -101,9 +101,10 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
       entries: [{ id: '0043', target: { id: '0043', sets: 2, reps: 8 },
         sets: [{ w: 60, r: 8, done: false }, { w: 60, r: 8, done: false }] }] },
   }, 'workout')
-  const iron = page.locator('.iv-heat[data-lift]')
+  const iron = page.locator('.iv-heat[data-lift] .iv-lift-handle')
   await expect(iron).toBeVisible()
   await expect(iron).toHaveCSS('touch-action', 'none')
+  await expect(page.locator('.iv-heat[data-lift]')).toHaveCSS('touch-action', 'auto')
   await iron.evaluate(el => el.scrollIntoView({ block: 'center' }))
   const box = await iron.boundingBox()
   const x = box.x + box.width / 2

@@ -16,7 +16,7 @@ const place = (el, y) => { el.style.transform = y ? 'translateY(' + y + 'px)' : 
 // Push the iron up to log the set. `onLift` is what the button calls, so the two cannot differ;
 // without it, or with less motion, the iron is only drawn. `setKey` names the set in hand: a push
 // never carries over to another one. `done` counts logged sets, so a tap on the button moves the iron too.
-export function useLift({ onLift, setKey, done, travel }) {
+export function useLift({ onLift, setKey, done, travel, getSetIdentity }) {
   const iron = useRef(null)
   const held = useRef(null)
   const moving = useRef(null)
@@ -53,10 +53,12 @@ export function useLift({ onLift, setKey, done, travel }) {
   return { iron, handlers: {
     onPointerDown(e) {
       if (held.current || e.button !== 0 || e.isPrimary === false || lowMotion()) return
+      const identity = getSetIdentity?.()
+      if (getSetIdentity && !identity) return
       e.stopPropagation() // the card's own sideways swipe
       try { e.currentTarget.setPointerCapture?.(e.pointerId) } catch { return }
       moving.current?.stop()
-      held.current = { id: e.pointerId, el: e.currentTarget, y: e.clientY, last: e.clientY, at: e.timeStamp, x: 0 }
+      held.current = { id: e.pointerId, identity, el: e.currentTarget, y: e.clientY, last: e.clientY, at: e.timeStamp, x: 0 }
     },
     onPointerMove(e) {
       const h = held.current
@@ -72,7 +74,7 @@ export function useLift({ onLift, setKey, done, travel }) {
       const h = held.current
       if (h?.id !== e.pointerId) return
       // Crossing lockout is reversible until release, including a return below the threshold.
-      const commit = !lowMotion() && h.x >= liftConfig.threshold && normalizedLift(h.y - e.clientY, travel) >= liftConfig.threshold
+      const commit = !lowMotion() && (!getSetIdentity || getSetIdentity() === h.identity) && h.x >= liftConfig.threshold && normalizedLift(h.y - e.clientY, travel) >= liftConfig.threshold
       lifted.current = commit
       drop()
       if (commit) onLift()
