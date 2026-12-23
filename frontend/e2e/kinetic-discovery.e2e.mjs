@@ -109,7 +109,6 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
   const box = await iron.boundingBox()
   const x = box.x + box.width / 2
   const y = box.y + box.height / 2
-  await page.evaluate(() => { window.__ev = []; for (const t of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','click']) document.addEventListener(t, e => window.__ev.push([t, e.target.className, e.clientY, Math.round(e.timeStamp), e.pointerId, e.button]), true) })
   const logged = () => page.evaluate(() => JSON.parse(localStorage.getItem('gym_state_v1')).active.entries[0].sets.filter(s => s.done).length)
   await page.mouse.move(x, y)
   await page.mouse.down()
@@ -123,8 +122,6 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
   await page.mouse.move(x, y - 145, { steps: 5 })
   expect(await logged()).toBe(0)
   await page.mouse.up()
-  console.log('EVENTS', JSON.stringify(await page.evaluate(() => window.__ev)))
-  console.log('ATPOINT', await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, [x, y]))
   await expect.poll(logged).toBe(1)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(iron).toHaveCSS('touch-action', 'auto')
