@@ -123,6 +123,14 @@ body.iv-kinetic{
 /* Workout: the bar is the rest clock, the numbers are the largest thing on the screen. */
 .iv-heat{position:relative;margin-block:12px 4px}
 .iv-heat .iv-bar{height:clamp(64px,8.5vh,112px);margin:0;overflow:visible;background:none;box-shadow:none}
+.iv-heat[data-lift]{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;z-index:1}
+.iv-heat[data-lift]:active{cursor:grabbing}
+.iv-heat-iron{position:relative}
+/* Which way it goes. Shown while the iron is cold. */
+.iv-heat[data-lift]:not([data-hot])::after{content:'';position:absolute;inset-block-start:-6px;left:calc(50% - 6px);width:12px;height:12px;border:solid var(--acc-ink,var(--acc));border-width:2px 0 0 2px;transform:rotate(45deg);pointer-events:none}
+.iv-bell{display:block;width:100%;height:clamp(64px,8.5vh,112px);fill:var(--iv-cold-hi)}
+.iv-bell.hot{fill:#ff8a4d}
+[data-theme="light"] .iv-bell.hot{fill:#f2571a}
 .iv-heat-glow{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 0 10px rgb(255 107 44/.5))}
 .iv-heat .iv-bar{--b:var(--iv-cold);--c:var(--iv-cold-hi)}
 .iv-heat .hot{--b:#ff8a4d;--c:#ffd9bd}
@@ -179,11 +187,9 @@ body.iv-kinetic{
   :root:not(.reduce-motion) .iv-kinetic .iv-hero-map .bm-m:is(.l1,.l2){animation-delay:.24s}
   :root:not(.reduce-motion) .iv-heat .iv-sleeve{animation:iv-rack .32s cubic-bezier(.16,1,.3,1) backwards}
   :root:not(.reduce-motion) .iv-heat .iv-sleeve.left{--from:-46px}
-  :root:not(.reduce-motion) .iv-heat[data-hot] .iv-bar{animation:iv-dip .2s cubic-bezier(.32,.72,0,1)}
   :root:not(.reduce-motion) .iv-kinetic :is(#app,#modal-root) .iv-tile:is(:hover,:focus-visible):not(:disabled,:active){transform:none;box-shadow:none}
 }
 @keyframes iv-stamp{from{transform:scale(1.06);opacity:0}}
 @keyframes iv-kindle{from{opacity:0}}
 @keyframes iv-rack{from{transform:translateX(var(--from,46px));opacity:0}}
-@keyframes iv-dip{from{transform:translateY(5px)}}
 @media (forced-colors:active){.iv-heat,.iv-hero-map{display:none}}

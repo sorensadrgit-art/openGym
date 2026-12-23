@@ -14,6 +14,22 @@ operations](HOSTED-RELEASE-OPERATIONS.md). Hosted verification and release appro
 A locally saved, completed set shows a brief PulsoIcon check. Reduced motion keeps the check static.
 The pinned PulsoIcon dependency’s full license and accompanying notices are emitted unchanged by the
 frontend build, with byte-for-byte assertions in the default and Cloud build integration tests.
+### 2026-12-23 · Iron you can move
+
+One rule: if it is iron, you can move it, and a button always does the same. `kinetic/lift-set.js` is the
+first piece: pushing the bar up calls the function behind Complete set, in the card view and Focus view.
+It reuses the First Rep lift (`first-rep/lift.js`). With reduced motion the bar is only a drawing.
+
+Next, each tried on a phone before the one after it starts:
+1. Start: lift today's bar off the rack, in 3D, with a tap to skip.
+2. Finish: rack the bar, then the total stacks up as plates.
+3. Records: the bar bends and the number is stamped, once per exercise. No moment for a first-ever log.
+
+Also agreed: Motion as Full, Reduced and Off, and iron sounds that are off by default.
+
+Open: logging a set takes about 220 ms with the CPU slowed 4 times, over the 200 ms target. It did before
+the gesture too. Per-side sets on the card have no push, since each side is logged on its own.
+
 ### 2026-12-23 · Kinetic iron redesign
 
 `kinetic/iron.css` is the new visual layer. It loads after `kinetic.css` in one chunk (`kinetic/skin.js`)
@@ -24,8 +40,8 @@ muscles. No route, stored field or API changed, and no interface text was added.
 
 Left to do:
 - Check on real phones: Safari 15.5, a low-end Android, and a screen reader.
-- The bar shows in the roomy card view only, not in the compact list or Focus view, and it is hidden on
-  screens shorter than 740px so the log button stays in view.
+- The bar shows in the roomy card view and Focus view, not in the compact list, and it is hidden on
+  screens up to 740px tall so the log button stays in view.
 - `kinetic.css` still holds the older colours that `iron.css` overrides. Fold them together once the look
   is accepted.
 
