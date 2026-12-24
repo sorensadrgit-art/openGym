@@ -27,4 +27,15 @@ describe('record plates', () => {
     expect(recordPlates(S).map(r => r.exId)).toEqual(['0043', '0032'])
     expect(recordPlates(S, 1).map(r => r.exId)).toEqual(['0043'])
   })
+  it('reads a dumbbell record in the exercise\'s current meaning, as the rest of the app does', () => {
+    const BENCH = '0289' // dumbbell bench press: two bells
+    const logged = { ...entry(BENCH, 40), target: { id: BENCH, dbLoad: 'total' } }
+    const S = { unit: 'kg', dbLoad: { [BENCH]: { mode: 'each', _ts: 5 } }, workouts: [workout('2026-11-01', [BENCH], [logged])] }
+    // 40 kg for both bells is 20 kg a hand once the exercise is read per bell.
+    expect(recordPlates(S).map(r => [r.exId, r.load])).toEqual([[BENCH, 20]])
+    // With no meaning to read in, the number is as it was saved, and the workout is not rewritten.
+    const plain = { ...S, dbLoad: {} }
+    expect(recordPlates(plain).map(r => r.load)).toEqual([40])
+    expect(logged.sets[0].w).toBe(40)
+  })
 })
