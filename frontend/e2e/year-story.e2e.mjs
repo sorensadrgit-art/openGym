@@ -13,8 +13,9 @@ const WORKOUTS = [['2026-01-06', 60], ['2026-01-13', 62.5], ['2026-01-20', 65], 
     entries: [{ id: EX.bench, sets: Array.from({ length: 3 }, () => ({ w, r: 8, done: true })) }] }
 })
 
-for (const [look, theme] of [['glass', 'dark'], ['glass', 'light'], ['blocks', 'dark']]) {
-  test(`your year reads well on every card (${look}, ${theme})`, async ({ page }) => {
+for (const [look, theme, height] of [['glass', 'dark'], ['glass', 'light'], ['blocks', 'dark', 568]]) {
+  test(`your year reads well on every card (${look}, ${theme}${height ? ', short screen' : ''})`, async ({ page }) => {
+    if (height) await page.setViewportSize({ width: 320, height })
     await page.addInitScript(() => localStorage.setItem('gym_tour_v1', JSON.stringify({ done: 1 })))
     await enterAsGuest(page, WORKOUTS)
     await seedOnNextLoad(page, extra => {
@@ -44,6 +45,12 @@ for (const [look, theme] of [['glass', 'dark'], ['glass', 'light'], ['blocks', '
       const { violations } = await new AxeBuilder({ page }).include('.wrapped').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
       expect(violations.filter(v => v.impact === 'serious' || v.impact === 'critical')
         .map(v => `${id} ${v.id}: ${v.nodes.map(n => n.target.join(' ') + ' ' + n.failureSummary).join(' | ')}`)).toEqual([])
+      // Too tall for the screen: a keyboard can reach it, so it can scroll it.
+      if (height && id === 'summary') {
+        await expect(card).toHaveAttribute('tabindex', '0')
+        await card.focus()
+        await expect(card).toBeFocused()
+      }
       if (i < total) await dialog.getByRole('button', { name: 'Next card', exact: true }).click()
     }
     expect(seen).toEqual(['intro', 'workouts', 'time', 'volume', 'streak', 'top', 'records', 'rhythm', 'month', 'body', 'personality', 'summary'])

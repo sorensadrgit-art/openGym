@@ -7,7 +7,7 @@
 // side for the one before, arrow keys on a keyboard, Escape or × to close. Every card is also a
 // labelled group a screen reader lands on, with real Previous and Next buttons; with Reduce
 // Motion on, the numbers stand still and the cards do not slide.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { useWrappedUI } from '../lib/wrapped-ui.js'
@@ -94,7 +94,24 @@ function Bars({ values, labels, peak, stack }) {
   </div>
 }
 
+// A card taller than the screen scrolls, and a keyboard can only scroll what it can reach: such a
+// card is a Tab stop, one that fits is not. Read again once the entrance has played, since a part
+// still sliding up counts as overflow.
+function useScrolls() {
+  const ref = useRef(null)
+  const [scrolls, setScrolls] = useState(false)
+  const read = useCallback(() => { const el = ref.current; if (el) setScrolls(el.scrollHeight > el.clientHeight + 1) }, [])
+  useEffect(() => {
+    read()
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(read) : null
+    if (ro) [ref.current, ...ref.current.children].forEach(el => ro.observe(el))
+    return () => ro?.disconnect()
+  }, [read])
+  return { ref, onAnimationEnd: read, tabIndex: scrolls ? 0 : undefined }
+}
+
 function Card({ card, index, total, still, st, body, onHideBody }) {
+  const scroller = useScrolls()
   const count = useCountUp(card.num, card.id, still)
   const nfmt = n => { try { return new Intl.NumberFormat(dateLocale()).format(n) } catch (e) { return String(n) } }
   const big = <div className="wr-big" style={{ '--d': 1 }}>
@@ -103,7 +120,7 @@ function Card({ card, index, total, still, st, body, onHideBody }) {
     {card.unit && <span className="wr-unit"> {card.unit}</span>}
   </div>
   const title = card.title && <div className={card.bigKind === 'none' ? 'wr-title wr-title-lg' : 'wr-title'} style={{ '--d': 2 }}>{card.title}</div>
-  return <div className={'wr-card wr-' + card.id} role="group" aria-roledescription={t('Card')} aria-label={t('{0} of {1}', index + 1, total)}>
+  return <div className={'wr-card wr-' + card.id} {...scroller} role="group" aria-roledescription={t('Card')} aria-label={t('{0} of {1}', index + 1, total)}>
     <div className="wr-kicker" style={{ '--d': 0 }}>{card.kicker}</div>
     <div className={'wr-main' + (card.plate && card.big ? ' plated' : '')}>
       {card.bigKind === 'number' && card.big && (card.plate ? <YearPlate ticks={card.plate.ticks}>{big}</YearPlate> : big)}
