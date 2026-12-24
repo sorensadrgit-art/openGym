@@ -1,5 +1,5 @@
 import { useUI } from '../store/useUI.js'
-import { exView } from '../lib/ex-unit.js'
+import { exView, viewEntry } from '../lib/ex-unit.js'
 import { sessionGymView } from '../lib/gym-inventory.js'
 import { baseWeightFor, inventoryFor, loadKindFor, rowLoad } from '../lib/plates.js'
 import { exOr } from '../lib/exercises.js'
@@ -27,13 +27,15 @@ const count = () => { try { localStorage.setItem(KEY, String((Number(seen()) || 
 export function ironFor(S, entry) {
   const blank = { kind: 'blank' }
   if (!entry) return blank
-  const view = exView(sessionGymView(S), entry.id)
-  const w = (entry.sets || []).reduce((top, s) => Math.max(top, Number(s.w) || 0), 0)
+  const gym = sessionGymView(S)
+  const view = exView(gym, entry.id)
+  // In the exercise's own unit, like the plates and the bar it is loaded from.
+  const w = (viewEntry(gym, entry).sets || []).reduce((top, s) => Math.max(top, Number(s.w) || 0), 0)
   const kind = loadKindFor(view, { ...entry.target, id: entry.id })
   if (kind === 'pairs') {
     const stock = inventoryFor(view)
     const load = rowLoad(kind, w, baseWeightFor(view, entry.id), stock)
-    return load ? { kind, plates: load.plates, max: stock[0].w } : { kind, plates: [], max: 1 }
+    return load ? { kind, plates: load.plates, max: stock[0]?.w || 1 } : { kind, plates: [], max: 1 }
   }
   const bell = kind === 'none' ? bellOf(exOr(entry.id).eq) : null
   return bell ? { kind: bell, label: w ? fmtNum(w) : '' } : blank

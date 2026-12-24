@@ -34,38 +34,39 @@
 }
 .iv-week li[aria-current]{min-block-size:5.5rem}
 .iv-week li[data-kind=push]{--c:var(--blk-coral)}
-.iv-week li[data-kind=pull]{--c:var(--acc)}
+.iv-week li[data-kind=pull]{--c:var(--acc);--ink:var(--on-acc)}
 .iv-week li[data-kind=legs]{--c:var(--blk-blue)}
 .iv-week li[data-kind=rest]{--c:var(--blk-yellow)}
-.iv-week li:is([data-done],[aria-current]){background:var(--c);color:var(--blk-ink)}
+.iv-week li:is([data-done],[aria-current]){background:var(--c);color:var(--ink,var(--blk-ink))}
 .iv-week b{font:italic 700 1.05rem/1.1 var(--font-display);text-transform:uppercase}
 .iv-week small{max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;font-weight:600}
 .iv-week svg{inline-size:1.1rem;block-size:1.1rem}
 
-/* Today's workout is the one lime block: black ink, and Start as a black pill. */
-:root[data-look="blocks"] .iv-kinetic #app .iv-home>.iv-home-training{padding:16px;border-radius:var(--r-card);background:var(--acc);color:var(--blk-ink);--label:var(--blk-ink);--label-2:var(--blk-ink);--label-dim:var(--blk-ink);--label-3:var(--blk-ink);--acc-ink:var(--blk-ink);--sep:rgb(6 8 7/.3)}
+/* Today's workout is the one accent block. Whatever is filled with the accent is written in --on-acc,
+   since a custom accent can be dark; the fixed coral, blue and yellow keep the black ink. */
+:root[data-look="blocks"] .iv-kinetic #app .iv-home>.iv-home-training{padding:16px;border-radius:var(--r-card);background:var(--acc);color:var(--on-acc);--label:var(--on-acc);--label-2:var(--on-acc);--label-dim:var(--on-acc);--label-3:var(--on-acc);--acc-ink:var(--on-acc);--sep:rgb(6 8 7/.3)}
 :root[data-look="blocks"] .iv-home-training .ttl{font:italic 700 clamp(1.4rem,6vw,2rem)/1.05 var(--font-display);text-transform:uppercase}
-:root[data-look="blocks"] .iv-home-training .today-row .tag.acc{background:var(--blk-ink);color:#fdfefe;font:italic 700 1rem/1 var(--font-display);text-transform:uppercase;padding:12px 22px}
-:root[data-look="blocks"] .iv-home-training .btn{background:rgb(6 8 7/.12);color:var(--blk-ink);border-color:transparent}
+:root[data-look="blocks"] .iv-kinetic #app .iv-home-training .today-row :is(.tag.acc,[data-active-session]){background:var(--on-acc);color:var(--acc)!important;font:italic 700 1rem/1 var(--font-display);text-transform:uppercase;padding:12px 22px}
+:root[data-look="blocks"] .iv-home-training .btn{background:rgb(6 8 7/.12);color:var(--on-acc);border-color:transparent}
 
 /* The four doors under it, and the four on Explore, take the four colours in turn; each keeps its words. */
-:root[data-look="blocks"] .iv-kinetic #app :is(.iv-home-stations,.iv-browse) .iv-tile{background:var(--c);border:0;color:var(--blk-ink);--label:var(--blk-ink);--label-2:var(--blk-ink);--label-dim:var(--blk-ink);--label-3:var(--blk-ink)}
+:root[data-look="blocks"] .iv-kinetic #app :is(.iv-home-stations,.iv-browse) .iv-tile{background:var(--c);border:0;color:var(--ink,var(--blk-ink));--label:var(--ink,var(--blk-ink));--label-2:var(--ink,var(--blk-ink));--label-dim:var(--ink,var(--blk-ink));--label-3:var(--ink,var(--blk-ink))}
 :root[data-look="blocks"] :is(.iv-home-stations,.iv-browse) .iv-tile:nth-child(4n+1){--c:var(--blk-coral)}
 :root[data-look="blocks"] :is(.iv-home-stations,.iv-browse) .iv-tile:nth-child(4n+2){--c:var(--blk-blue)}
 :root[data-look="blocks"] :is(.iv-home-stations,.iv-browse) .iv-tile:nth-child(4n+3){--c:var(--blk-yellow)}
-:root[data-look="blocks"] :is(.iv-home-stations,.iv-browse) .iv-tile:nth-child(4n){--c:var(--acc)}
+:root[data-look="blocks"] :is(.iv-home-stations,.iv-browse) .iv-tile:nth-child(4n){--c:var(--acc);--ink:var(--on-acc)}
 :root[data-look="blocks"] :is(.iv-home-stations,.iv-browse) .iv-tile strong{font:italic 700 1.25rem/1.1 var(--font-display);text-transform:uppercase}
 :root[data-look="blocks"] .iv-kinetic #app .iv-home-stations{margin-block-start:12px}
-:root[data-look="blocks"] .iv-kinetic #app :is(.iv-home-stations,.iv-browse) .iv-tile svg{color:var(--blk-ink)}
+:root[data-look="blocks"] .iv-kinetic #app :is(.iv-home-stations,.iv-browse) .iv-tile svg{color:var(--ink,var(--blk-ink))}
 
 /* A workout in progress. Upright numbers in the fields: a slanted one is cut off at the edge of
    its box. A set that is done turns into a lime block, and the rest timer is the blue one. */
 :root[data-look="blocks"] .stp .num{font-family:var(--font-display);font-weight:700;font-variant-numeric:tabular-nums}
-:root[data-look="blocks"] .iv-kinetic .setcard .setrow.done{background:var(--acc);border-radius:var(--r);color:var(--blk-ink);--label:var(--blk-ink);--label-2:var(--blk-ink);--label-dim:var(--blk-ink);--label-3:var(--blk-ink)}
-:root[data-look="blocks"] .iv-kinetic .setcard .setrow.done :is(.stp,.n,.effcell,.chk){background:rgb(6 8 7/.12);border-color:transparent;color:var(--blk-ink)}
-:root[data-look="blocks"] .iv-kinetic .setcard .setrow.done .stp .num{color:var(--blk-ink)}
+:root[data-look="blocks"] .iv-kinetic .setcard .setrow.done{background:var(--acc);border-radius:var(--r);color:var(--on-acc);--label:var(--on-acc);--label-2:var(--on-acc);--label-dim:var(--on-acc);--label-3:var(--on-acc)}
+:root[data-look="blocks"] .iv-kinetic .setcard .setrow.done :is(.stp,.n,.effcell,.chk){background:rgb(6 8 7/.12);border-color:transparent;color:var(--on-acc)}
+:root[data-look="blocks"] .iv-kinetic .setcard .setrow.done .stp .num{color:var(--on-acc)}
 :root[data-look="blocks"] .iv-kinetic .wchip.done::before{background-color:var(--acc)}
-:root[data-look="blocks"] .iv-kinetic .wchip.done{color:var(--blk-ink)}
+:root[data-look="blocks"] .iv-kinetic .wchip.done{color:var(--on-acc)}
 :root[data-look="blocks"] #timer.rest{background:var(--blk-blue);border-color:transparent;color:var(--blk-ink);--label:var(--blk-ink);--label-2:var(--blk-ink);--label-dim:var(--blk-ink);--label-3:var(--blk-ink);--acc:var(--blk-ink);--acc-ink:var(--blk-ink);--surface-3:rgb(6 8 7/.2)}
 :root[data-look="blocks"] #timer.rest .t{font:italic 700 2.25rem/1 var(--font-display)}
 :root[data-look="blocks"] #timer.rest .btn{background:rgb(6 8 7/.12);color:var(--blk-ink);border-color:transparent}
@@ -92,6 +93,6 @@
 
 /* Explore. Search is a pill, Select is a lime pill, and a lift's best weight is a yellow chip. */
 :root[data-look="blocks"] .iv-kinetic .iv-library .search .input{border-radius:999px}
-:root[data-look="blocks"] .iv-kinetic .iv-library .iv-lib-actions .iv-lib-select{border-radius:999px;background:var(--acc);color:var(--blk-ink);font:italic 700 .95rem/1 var(--font-display);padding-inline:16px}
-:root[data-look="blocks"] .iv-kinetic .iv-library .iv-lib-select[aria-pressed="true"]{background:var(--blk-ink);color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+:root[data-look="blocks"] .iv-kinetic .iv-library .iv-lib-actions .iv-lib-select{border-radius:999px;background:var(--acc);color:var(--on-acc);font:italic 700 .95rem/1 var(--font-display);padding-inline:16px}
+:root[data-look="blocks"] .iv-kinetic .iv-library .iv-lib-select[aria-pressed="true"]{background:var(--on-acc);color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 :root[data-look="blocks"] .iv-kinetic .iv-library .iv-lib-row .tag.acc{background:var(--blk-yellow);color:var(--blk-ink);font-weight:700}

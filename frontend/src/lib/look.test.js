@@ -51,3 +51,12 @@ describe('Ironvane orange accent', () => {
     expect(props['--acc-ink']).not.toBe('#ff6b2c')   // darkened to be read on white
   })
 })
+
+describe('Blocks on a custom accent', () => {
+  // The accent can be dark (navy on the light theme), so a panel filled with it takes --on-acc.
+  it('never puts the fixed black ink on a panel filled with the accent', () => {
+    const css = fs.readFileSync(new URL('../kinetic/blocks.css', import.meta.url), 'utf8')
+    const wrong = css.split('}').filter(rule => /background(-color)?:var\(--acc\)/.test(rule) && rule.includes('var(--blk-ink)'))
+    expect(wrong).toEqual([])
+  })
+})

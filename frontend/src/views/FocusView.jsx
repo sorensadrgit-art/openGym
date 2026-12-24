@@ -11,7 +11,7 @@ import { exerciseNameClass, exerciseNameFor, t } from '../lib/i18n.js'
 import { fmtDate, fmtNum, fmtPlate, exerciseNameText } from '../lib/format.js'
 import { EFFORT, effortOf, modeOf } from '../lib/history.js'
 import { mUnitOf, toLen, fromLen } from '../lib/distance.js'
-import { bestWeightFor, lastEntryFor, pinnedNoteFor, setsRepsOf } from '../lib/history.js'
+import { bestWeightFor, bestWeightForEntry, lastEntryFor, pinnedNoteFor, setsRepsOf } from '../lib/history.js'
 import { effortColor, rirOf } from '../lib/effort.js'
 import { progressionGuidance } from '../lib/progression-copy.js'
 import {
@@ -149,7 +149,7 @@ function FocusIron({ S, entry, set, entryIdx, setKey, onLift, getSetIdentity }) 
   if (!kind) return null
   return <HeatBar entryIdx={entryIdx} kind={kind} plates={load?.plates} max={inv[0]?.w} setKey={setKey} onLift={onLift} getSetIdentity={getSetIdentity}
     done={entry.sets.filter(x => x.done).length} w={set.w} best={isAssisted(cfg) ? 0 : bestWeightFor(S, entry.id, entryDbLoad(entry))}
-    logged={Math.max(0, ...entry.sets.filter(x => x.done && !isWarmupRow(x)).map(x => Number(x.w) || 0))} unit={S.unit} />
+    logged={bestWeightForEntry(entry)} unit={S.unit} />
 }
 
 export default function FocusView({

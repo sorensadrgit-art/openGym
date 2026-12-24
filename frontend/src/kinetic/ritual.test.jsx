@@ -22,6 +22,16 @@ describe('what to lift', () => {
     expect(ironFor(base, { id: '0652', target: { id: '0652' }, sets: sets(0) })).toEqual({ kind: 'blank' })
     expect(ironFor(base, undefined)).toEqual({ kind: 'blank' })
   })
+  it('still gives a bar when every owned plate is set to none', () => {
+    const iron = ironFor({ ...base, plates: { kg: { 20: 0 } } }, bench)
+    expect(iron.kind).toBe('pairs')
+    expect(iron.max).toBeGreaterThan(0)
+  })
+  it('reads the weight in the unit the exercise is pinned to', () => {
+    const iron = ironFor({ ...base, exUnit: { '0025': 'lb' } }, bench)
+    // 80 kg is about 176 lb: some 65 lb a side on a 45 lb bar, not the 17.5 a side that 80 lb takes.
+    expect(iron.plates.reduce((a, b) => a + b, 0)).toBeGreaterThan(60)
+  })
 })
 
 describe('when it opens', () => {
