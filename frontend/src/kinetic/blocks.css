@@ -29,15 +29,15 @@
    come is outlined in its colour, a trained day is filled, today stands taller. */
 .iv-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;list-style:none;margin:0 0 12px;padding:0}
 .iv-week li{
-  --c:var(--label);position:relative;display:grid;justify-items:center;align-content:start;gap:2px;
+  --c:var(--label);--ink:var(--bg);position:relative;display:grid;justify-items:center;align-content:start;gap:2px;
   min-block-size:4.5rem;padding:8px 2px;border:2px solid var(--c);border-radius:var(--r);color:var(--label);
 }
 .iv-week li[aria-current]{min-block-size:5.5rem}
-.iv-week li[data-kind=push]{--c:var(--blk-coral)}
+.iv-week li[data-kind=push]{--c:var(--blk-coral);--ink:var(--blk-ink)}
 .iv-week li[data-kind=pull]{--c:var(--acc);--ink:var(--on-acc)}
-.iv-week li[data-kind=legs]{--c:var(--blk-blue)}
-.iv-week li[data-kind=rest]{--c:var(--blk-yellow)}
-.iv-week li:is([data-done],[aria-current]){background:var(--c);color:var(--ink,var(--blk-ink))}
+.iv-week li[data-kind=legs]{--c:var(--blk-blue);--ink:var(--blk-ink)}
+.iv-week li[data-kind=rest]{--c:var(--blk-yellow);--ink:var(--blk-ink)}
+.iv-week li:is([data-done],[aria-current]){background:var(--c);color:var(--ink)}
 .iv-week b{font:italic 700 1.05rem/1.1 var(--font-display);text-transform:uppercase}
 .iv-week small{max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;font-weight:600}
 .iv-week svg{inline-size:1.1rem;block-size:1.1rem}

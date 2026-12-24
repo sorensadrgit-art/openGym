@@ -17,7 +17,7 @@ import { effortColor, rirOf } from '../lib/effort.js'
 import { progressionGuidance } from '../lib/progression-copy.js'
 import {
   addCluster, addDrop, addSideCluster, addSideDrop, clustersOf, dropsOf, isClusterSet,
-  isFailureSet, isSideSet, isWarmupRow, nextBurstReps, toggleFailure, nextDropWeight, setClusterAt,
+  isFailureSet, isSideSet, isWarmupRow, isRecoveryBlockEntry, nextBurstReps, toggleFailure, nextDropWeight, setClusterAt,
   setDropAt, setSideClusterAt, setSideDropAt, setSideField,
 } from '../lib/workout-model.js'
 import { weightIncrement, stepWeight } from '../lib/progression.js'
@@ -149,7 +149,7 @@ function FocusIron({ S, entry, set, entryIdx, setKey, onLift, getSetIdentity }) 
   const kind = load ? own : own === 'none' ? bellOf(exOr(entry.id).eq) : null
   if (!kind) return null
   return <HeatBar entryIdx={entryIdx} kind={kind} plates={load?.plates} max={inv[0]?.w} setKey={setKey} onLift={onLift} getSetIdentity={getSetIdentity}
-    done={entry.sets.filter(x => x.done).length} w={set.w} best={isAssisted(cfg) || isStatsExcluded(S, entry.id) ? 0 : bestWeightFor(S, entry.id, entryDbLoad(entry))}
+    done={entry.sets.filter(x => x.done).length} w={set.w} best={isAssisted(cfg) || isStatsExcluded(S, entry.id) || isRecoveryBlockEntry(entry) ? 0 : bestWeightFor(S, entry.id, entryDbLoad(entry))}
     logged={bestWeightForEntry(entry)} unit={S.unit} />
 }
 

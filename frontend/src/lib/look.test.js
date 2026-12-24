@@ -77,4 +77,11 @@ describe('Blocks on a custom accent', () => {
     const wrong = css.split('}').filter(rule => /background(-color)?:var\(--acc\)/.test(rule) && rule.includes('var(--blk-ink)'))
     expect(wrong).toEqual([])
   })
+
+  // A full body day is filled with the label colour, which is dark on the light theme.
+  it('writes a filled full body day in the page colour, and the fixed colours in black', () => {
+    const css = fs.readFileSync(new URL('../kinetic/blocks.css', import.meta.url), 'utf8')
+    expect(css).toMatch(/\.iv-week li\{\s*--c:var\(--label\);--ink:var\(--bg\)/)
+    for (const kind of ['push', 'legs', 'rest']) expect(css).toMatch(new RegExp('\\[data-kind=' + kind + '\\]\\{--c:var\\(--blk-\\w+\\);--ink:var\\(--blk-ink\\)\\}'))
+  })
 })
