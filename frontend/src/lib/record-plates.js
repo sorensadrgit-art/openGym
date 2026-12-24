@@ -26,3 +26,12 @@ export function recordPlates(S, limit = 8) {
   }
   return out
 }
+
+/**
+ * The workout a plate stands for, as the log keeps it. The rack on the Progress screen is drawn from
+ * the statistics' view of the log (lib/counted-log.js), which leaves out the exercises kept out of
+ * progression or of statistics, while the workout's own page shows every exercise that was done.
+ * `w` itself when the log holds no other copy of it.
+ */
+export const asLogged = (S, w) =>
+  (S?.workouts || []).find(x => x.id === w.id && x.d === w.d && (x.start || 0) === (w.start || 0)) || w

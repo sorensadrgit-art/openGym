@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { recordPlates } from './record-plates.js'
+import { asLogged, recordPlates } from './record-plates.js'
 
 const entry = (id, w) => ({ id, target: { id }, sets: [{ w, r: 5, done: true }] })
 const workout = (d, prs, entries) => ({ id: d, d, start: 1, end: 2, prs, entries })
@@ -37,5 +37,13 @@ describe('record plates', () => {
     const plain = { ...S, dbLoad: {} }
     expect(recordPlates(plain).map(r => r.load)).toEqual([40])
     expect(logged.sets[0].w).toBe(40)
+  })
+  it('opens the workout as the log keeps it, not as the statistics cut it down', () => {
+    const full = workout('2026-11-01', ['0025'], [entry('0025', 80), entry('0099', 12)])
+    const counted = { ...full, entries: [full.entries[0]] } // the second exercise is left out of the statistics
+    expect(asLogged({ workouts: [workout('2026-10-01', [], []), full] }, counted)).toBe(full)
+    // A workout the log no longer holds opens as it came.
+    expect(asLogged({ workouts: [] }, counted)).toBe(counted)
+    expect(asLogged({}, counted)).toBe(counted)
   })
 })
