@@ -4,15 +4,24 @@
 
 ### 2026-12-24 · The age question on a second device
 
-Open, for the owner: signing in to the Cloud edition on a new device shows "How old are you?" to an account that
-has answered it before. The app is let in before the account's profile has arrived (`boot` in `store/useStore.js`,
-`ageAsk` in `App.jsx`), so the question stays up until it has, then closes by itself. An answer given in
-between is dropped for the account's own, except "Under 13": that leaves the stop screen up in the tab, even
-for an adult's account.
+Fixed. Signing in on a new device showed "How old are you?" to an account that had answered it before, until
+its profile arrived. Every sign-in had this window, not only the Cloud one: passkey, password, device link and
+signing in again too.
 
-This is what stopped the "ten guest workouts" browser test: the question closed between the check and the click.
-The three cloud specs now share `e2e/cloud/in-app.mjs`, which allows for that and notes it in the run's
-annotations. When the app is fixed, take that allowance out again.
+The rule is now `bandPending` in `lib/age-policy.js`: between a sign-in and the arrival of the account's profile
+(`sync.held` in the store) the band is unknown, not missing, and nobody is asked. An account whose profile has
+no band is asked as soon as it is in.
+
+If the server cannot be reached for the profile, the app stays open as it was on that device before the sign-in,
+and syncs nothing. That is no way around the question for good: the hold survives a reload, the app keeps trying,
+and it ends only with the profile. Someone signing in again on their own copy keeps the band in it, so a 13 to 15
+account keeps its notice even without a server.
+
+Until the profile is in, Settings → Account has no Age range row (an answer there would be dropped), and the Cloud
+account screen goes by this device's answer, as it does before the sign-in.
+
+`e2e/cloud/age-arrival.e2e.mjs` holds the second device's profile back and fails if the question shows at all. The
+allowance for a question that closes by itself is gone from `e2e/cloud/in-app.mjs`.
 
 ### 2026-12-23 · Test-only Node-RED dependency mitigation
 

@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 import { test as base, expect, workout, enterAsGuest, seedOnNextLoad, answerAge } from '../fixtures.mjs'
 import { linkedApi } from './linked-fixture.mjs'
-import { inApp } from './in-app.mjs'
+import { inApp, inAppReturning, watchAgeQuestion } from './in-app.mjs'
 import { pretendProject, PROJECT } from './pretend-project.mjs'
 
 const test = base.extend(linkedApi)
@@ -249,11 +249,11 @@ test('ten guest workouts survive linked sign-in and reach a clean browser', asyn
     // to be spent before the next same-document navigation can race that rewind on WebKit.
     await expect.poll(() => p.evaluate(() => history.state?.openGymSheet === true)).toBe(false)
   }
-  const link = async p => {
+  const link = async (p, into = inApp) => {
     await signIn(p)
     await expect(mode(p)).toHaveAttribute('data-mode', 'account')
     await p.click('[data-continue]')
-    await inApp(p)
+    await into(p)
   }
 
   test.setTimeout(90_000)
@@ -330,6 +330,7 @@ test('ten guest workouts survive linked sign-in and reach a clean browser', asyn
   const second = await browser.newContext({ baseURL })
   try {
     await answerAge(second)   // the other device answered the age question as well
+    const timesAsked = await watchAgeQuestion(second)
     const other = await second.newPage()
     const external = []
     await second.route(/^https?:/, route => {
@@ -344,7 +345,7 @@ test('ten guest workouts survive linked sign-in and reach a clean browser', asyn
     expect(await savedIds(other)).toEqual([])
     expect((await other.request.get('/api/me')).status()).toBe(401)
     await open(other)
-    await link(other)
+    await link(other, p => inAppReturning(p, timesAsked))   // the account has answered: not asked again
     await expect.poll(() => savedIds(other)).toEqual(ids)
     await seeHistory(other)
     await seeLadder(other, 4)

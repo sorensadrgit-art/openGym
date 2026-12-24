@@ -22,7 +22,7 @@ const signIn = async (page, returning = false) => {
   await page.click('[data-submit]')
   await expect(page.locator('.iv-acct')).toHaveAttribute('data-mode', 'account')
   await page.click('[data-continue]')
-  // On the second device a temporary age prompt disappears as the saved profile arrives.
+  // The second device is not asked for an age: the account has answered (age-arrival.e2e.mjs).
   if (returning) await expect(page.getByText(/^Hi Sam\b/)).toBeVisible({ timeout: 20_000 })
   else await inApp(page)
 }

@@ -855,6 +855,26 @@ describe('Account', () => {
       }
     })
 
+    it('while the app-server profile is still on its way nothing is asked here either', async () => {
+      const original = useStore.getState()
+      useStore.setState({
+        S: { ...original.S, ageBand: null },
+        user: { id: 'returning', name: 'R' },
+        sync: { ...original.sync, held: true, heldOwn: false },
+        ageDevice: 'adult',
+      })
+      try {
+        await mount(fakeClient())
+        expect(container.textContent).not.toContain('How old are you?')
+        expect(mode()).toBe('signin')
+        // The profile is in and has no band: now it is the account's to answer.
+        await act(async () => useStore.setState({ sync: original.sync }))
+        expect(container.textContent).toContain('How old are you?')
+      } finally {
+        await act(async () => useStore.setState(original))
+      }
+    })
+
     it('signed out with a 13 to 15 guest profile loaded, this device\'s answer gates the form, not the profile\'s', async () => {
       const original = useStore.getState()
       useStore.setState({ S: { ...original.S, ageBand: 'young' }, user: null, ageDevice: 'adult' })
