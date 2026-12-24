@@ -89,7 +89,7 @@ export function createScene(canvas, { fail, rest }) {
   renderer.localClippingEnabled = true
   renderer.transmissionResolutionScale = 0.6
   const camera = new PerspectiveCamera(36, 1, 0.1, 80)
-  let raf = 0, previous = 0, inView = true, disposed = false
+  let raf = 0, previous = 0, inView = true, disposed = false, compiled = false
   let resize, visibility, timeline
   const lost = () => fail()
   const stop = () => {
@@ -142,7 +142,7 @@ export function createScene(canvas, { fail, rest }) {
   }
   function draw(now) {
     raf = 0
-    if (!active() || !width || !height) return
+    if (!active() || !width || !height || !compiled) return
     try {
       const dt = previous ? Math.min((now - previous) / 1000, 0.08) : 1 / 60
       previous = now
@@ -193,7 +193,7 @@ export function createScene(canvas, { fail, rest }) {
     world.background = sweep()
     const room = new RoomEnvironment()
     const maker = new PMREMGenerator(renderer)
-    studio = maker.fromScene(room, 0.05)
+    studio = maker.fromScene(room, 0.05, 0.1, 100, { size: 64 }) // blurred reflections: 64 looks the same as the default 256 and costs a quarter
     maker.dispose()
     room.dispose()
     weight = buildWeight(studio.texture)
@@ -219,6 +219,8 @@ export function createScene(canvas, { fail, rest }) {
     visibility = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; wake() })
     visibility.observe(canvas)
     fit()
+    // The glass shaders are slow to build: let the browser build them off the main thread, then draw.
+    renderer.compileAsync(world, camera).then(() => { compiled = true; request() }, lost)
     sequence().to(pose, { entry: 1, duration: 0.96, ease: 'power2.out' })
   } catch (error) {
     dispose()

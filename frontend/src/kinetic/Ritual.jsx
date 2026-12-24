@@ -67,6 +67,8 @@ export default function Ritual({ at, name, iron, plate }) {
       wake()
       vibrate(starting ? 20 : [30, 40, 70])
       timeline = gsap.timeline({ onUpdate: draw, onComplete: leave }).timeScale(ritualPace())
+      // gsap slows a timeline whose frames come late; on a slow phone the clock still ends it.
+      queueMicrotask(() => setTimeout(leave, timeline.totalDuration() / timeline.timeScale() * 1000 + 600))
       timeline.to(foot.current, { autoAlpha: 0, duration: 0.15 }, 0)
       const p = pose()
       if (starting) {
