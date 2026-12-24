@@ -34,9 +34,13 @@ describe('TrainingHeader', () => {
     mount({})
     expect(host.querySelector('h1').textContent).toBe('Today')
   })
-  it('keeps the greeting beside the date', () => {
+  it('keeps the greeting beside the date, and exposed as a heading', () => {
     mount({ name: 'Sam', title: 'Push Day' })
     expect(host.querySelector('.iv-date').textContent).toBe('Hi Sam · Wednesday')
+    // Sign-in flows (and screen reader users) land on the greeting as a heading.
+    expect(host.querySelector('.iv-date').getAttribute('role')).toBe('heading')
+    mount({ title: 'Push Day' })
+    expect(host.querySelector('.iv-date').getAttribute('role')).toBe(null)
   })
   it('draws the muscles today trains, and no map on a day with none', () => {
     mount({ routines: [{ ex: [bench] }] })

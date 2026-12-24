@@ -101,10 +101,14 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
       entries: [{ id: '0043', target: { id: '0043', sets: 2, reps: 8 },
         sets: [{ w: 60, r: 8, done: false }, { w: 60, r: 8, done: false }] }] },
   }, 'workout')
+  await expect(page.locator('#boot')).toHaveCount(0)
   const iron = page.locator('.iv-heat[data-lift] .iv-lift-handle')
   await expect(iron).toBeVisible()
   await expect(iron).toHaveCSS('touch-action', 'none')
   await expect(page.locator('.iv-heat[data-lift]')).toHaveCSS('touch-action', 'auto')
+  const complete = page.getByRole('button', { name: 'Complete set', exact: true })
+  await complete.focus()
+  await expect(complete).toBeFocused()
   await iron.evaluate(el => el.scrollIntoView({ block: 'center' }))
   // The exercise slides in over the bar for a moment.
   await expect.poll(() => iron.evaluate(el => {
@@ -121,6 +125,7 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
   expect(await logged()).toBe(0)
   await page.mouse.move(x, y, { steps: 5 })
   await page.mouse.up()
+  await expect(complete).not.toBeFocused()
   expect(await logged()).toBe(0)
   await page.mouse.move(x, y)
   await page.mouse.down()

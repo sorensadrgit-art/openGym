@@ -2,6 +2,10 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-23 · Test-only Node-RED dependency mitigation
+
+The Node-RED E2E lockfile upgrades node-red-admin to 4.1.9 and axios to 1.21.1 without changing runtime packages. Local audit high-severity package findings fell from 19 to 17; moderate findings remain, including axios, and major transitive upgrades need separate compatibility review. All 22 signature/flow tests and 17 isolated E2E cases passed.
+
 ### Production Cloud build output
 
 The production guard accepts only the reserved, unlinked `frontend/dist` with standard Vite
@@ -19,6 +23,8 @@ frontend build, with byte-for-byte assertions in the default and Cloud build int
 One rule: if it is iron, you can move it, and a button always does the same. `kinetic/lift-set.js` is the
 first piece: pushing the bar up calls the function behind Complete set, in the card view and Focus view.
 It reuses the First Rep lift (`first-rep/lift.js`). The gesture commits only on release at lockout; lowering or cancelling avoids a log. With reduced motion the bar is only a drawing and does not capture scrolling. Both card and Focus views leave per-side logging to their explicit controls. The rest visualization subscribes only to its own timer and memoizes equipment art. The integrated candidate is in draft review; full CI, measured logging latency and physical device acceptance are pending.
+
+Lift start clears stale button focus after pointer capture while preserving focused weight/reps inputs, the decorative handle, and explicit accessible completion controls. A regression covers focus retention for rejected gestures and release-only completion.
 
 Next, each tried on a phone before the one after it starts:
 1. Start: lift today's bar off the rack, in 3D, with a tap to skip.

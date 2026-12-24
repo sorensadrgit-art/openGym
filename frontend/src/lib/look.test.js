@@ -33,7 +33,7 @@ it('Blocks has its rules, is loaded with the other looks and can be picked', () 
 
 describe('Ironvane orange accent', () => {
   it('is what a new profile starts on, named and inked', () => {
-    expect(NEW_ACCENT).toBe('kinetic')
+    expect(NEW_ACCENT).toBe('ironvane')
     expect(ACCENTS.ironvane).toBe('#ff6b2c')
     expect(ACCENT_INK.ironvane).toBe('#000000')
     expect(ACCENT_NAMES.ironvane).toBe('Ironvane orange')

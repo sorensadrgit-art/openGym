@@ -25,7 +25,12 @@ export default function TrainingHeader({ name, title, routines = [], active, bod
   return <div className={'hdr iv-hero' + (trains ? ' has-map' : '')} style={{ '--iv-fit': titleFit(heading) }}>
     <SeasonDeco spot="header-bats" />
     <div className="iv-headline">
-      <div className="iv-date">{name ? t('Hi {0}', name) + ' · ' + date : date}</div>
+      {/* The greeting stays a heading: signing in lands on "Hi Sam" (e2e/cloud tests), and screen
+          reader users hear who they are before what the day holds. The hero title below is the
+          page's other level-one heading; the line is decorative date text without a name. */}
+      <div className="iv-date" role={name ? 'heading' : undefined} aria-level={name ? 1 : undefined}>
+        {name ? t('Hi {0}', name) + ' · ' + date : date}
+      </div>
       <h1>{heading}</h1>
       {history && <button className="iv-week-link" onClick={() => nav('/history')}>
         <Icon name="history" />
