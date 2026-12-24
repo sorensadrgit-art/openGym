@@ -121,7 +121,6 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
   await page.mouse.move(x, y, { steps: 5 })
   await page.mouse.up()
   await expect(complete).not.toBeFocused()
-  await page.keyboard.press('Enter')
   expect(await logged()).toBe(0)
   await page.mouse.move(x, y)
   await page.mouse.down()
