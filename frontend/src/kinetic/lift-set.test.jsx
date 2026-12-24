@@ -30,6 +30,35 @@ describe('liftTravel', () => {
 })
 
 describe('pushing the iron', () => {
+  it('leaves a focused weight or reps input intact during a lift', () => {
+    draw()
+    const weight = host.appendChild(document.createElement('input'))
+    weight.type = 'number'
+    weight.focus()
+    expect(document.activeElement).toBe(weight)
+    send('pointerdown', 300)
+    expect(document.activeElement).toBe(weight)
+    send('pointermove', 120); send('pointerup', 120)
+    expect(onLift).toHaveBeenCalledTimes(1)
+  })
+  it('clears stale keyboard focus only when an eligible lift begins', () => {
+    draw()
+    const complete = host.appendChild(document.createElement('button'))
+    complete.textContent = 'Complete set'
+    complete.focus()
+    expect(document.activeElement).toBe(complete)
+    send('pointerdown', 300, { button: 2 })
+    expect(document.activeElement).toBe(complete)
+    const handle = host.querySelector('.iv-lift-handle')
+    handle.setPointerCapture = () => { throw new Error('capture unavailable') }
+    send('pointerdown', 300)
+    expect(document.activeElement).toBe(complete)
+    handle.setPointerCapture = vi.fn()
+    send('pointerdown', 300)
+    expect(document.activeElement).not.toBe(complete)
+    send('pointermove', 120); send('pointerup', 120)
+    expect(onLift).toHaveBeenCalledTimes(1)
+  })
   it('logs once only on release at lockout, however far the finger goes on', () => {
     draw()
     send('pointerdown', 300); send('pointermove', 260); send('pointermove', 180); send('pointermove', 120)
