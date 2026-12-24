@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { animate } from 'motion/react'
 import { liftConfig, normalizedLift } from '../first-rep/lift.js'
 import { lowMotion, release } from './motion.js'
+import { lowMotion, release, settle } from './motion.js'
 
 export const RISE = 44 // px the iron travels to lockout
 const TRAVEL = 88 // px the finger travels for a light set
@@ -17,6 +18,7 @@ const place = (el, y) => { el.style.transform = y ? 'translateY(' + y + 'px)' : 
 // without it, or with less motion, the iron is only drawn. `setKey` names the set in hand: a push
 // never carries over to another one. `done` counts logged sets, so a tap on the button moves the iron too.
 export function useLift({ onLift, setKey, done, travel, getSetIdentity, onRise }) {
+export function useLift({ onLift, setKey, done, travel, getSetIdentity }) {
   const iron = useRef(null)
   const held = useRef(null)
   const moving = useRef(null)
@@ -26,6 +28,7 @@ export function useLift({ onLift, setKey, done, travel, getSetIdentity, onRise }
 
   const run = (from, to, options) => {
     moving.current?.stop()
+    settle(moving.current)
     if (!iron.current || lowMotion()) return iron.current && place(iron.current, 0)
     moving.current = animate(iron.current, { transform: [from, ...to].map(y => 'translateY(' + y + 'px)') }, options)
   }
@@ -54,6 +57,10 @@ export function useLift({ onLift, setKey, done, travel, getSetIdentity, onRise }
   return { iron, handlers: {
     // A mouse press would select text, and the next press would drag that selection instead of the iron.
     onMouseDown(e) { e.preventDefault() },
+  useEffect(() => () => { drop(); settle(moving.current) }, [])
+
+  if (!onLift) return { iron }
+  return { iron, handlers: {
     onPointerDown(e) {
       if (held.current || e.button !== 0 || e.isPrimary === false || lowMotion()) return
       const identity = getSetIdentity?.()
@@ -61,6 +68,14 @@ export function useLift({ onLift, setKey, done, travel, getSetIdentity, onRise }
       e.stopPropagation() // the card's own sideways swipe
       try { e.currentTarget.setPointerCapture?.(e.pointerId) } catch { return }
       moving.current?.stop()
+      e.preventDefault() // WebKit starts a native drag/selection otherwise and stops pointermove
+      e.stopPropagation() // the card's own sideways swipe
+      try { e.currentTarget.setPointerCapture?.(e.pointerId) } catch { return }
+      // Prevented native focus must not leave a completion button armed. Keep focused
+      // inputs intact: dismissing a mobile keyboard during capture changes the viewport.
+      const active = document.activeElement
+      if (active?.matches('button, [role="button"]')) active.blur()
+      settle(moving.current)
       held.current = { id: e.pointerId, identity, el: e.currentTarget, y: e.clientY, last: e.clientY, at: e.timeStamp, x: 0 }
     },
     onPointerMove(e) {
@@ -85,5 +100,9 @@ export function useLift({ onLift, setKey, done, travel, getSetIdentity, onRise }
     },
     onPointerCancel(e) { if (held.current?.id === e.pointerId) drop() },
     onLostPointerCapture(e) { if (held.current?.id === e.pointerId) drop() },
+    // A capture release from the previous drag can arrive after the next
+    // pointerdown (same mouse pointerId); its timestamp predates this hold.
+    onPointerCancel(e) { const h = held.current; if (h?.id === e.pointerId && e.timeStamp >= h.at) drop() },
+    onLostPointerCapture(e) { const h = held.current; if (h?.id === e.pointerId && e.timeStamp >= h.at) drop() },
   } }
 }

@@ -51,6 +51,7 @@ describe('HeatBar', () => {
   })
   it('follows the rest: hot on a logged set, longer with added time, cold on skip', () => {
     act(() => useStore.setState(s => ({ S: { ...s.S, look: 'bold' } })))
+  it('follows the rest: hot on a logged set, longer with added time, cold on skip', () => {
     mount()
     expect(glow()).toBe(0)
     act(() => useUI.setState({ timer: rest({ left: 30 }) }))

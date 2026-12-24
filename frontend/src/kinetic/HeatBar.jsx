@@ -8,6 +8,11 @@ import { liftTravel, useLift } from './lift-set.js'
 import { t } from '../lib/i18n.js'
 import { fmtWeight } from '../lib/format.js'
 import { clank } from './clank.js'
+import { memo, useLayoutEffect, useRef } from 'react'
+import { useUI } from '../store/useUI.js'
+import { lowMotion } from './motion.js'
+import { Sleeve } from './LoadBar.jsx'
+import { liftTravel, useLift } from './lift-set.js'
 
 // How hot the bar is: 1 the moment a set lands, 0 when the rest is over. Only a rest that this
 // exercise started heats its bar; the pause between two sides is not a rest.
@@ -77,6 +82,13 @@ export default function HeatBar({ entryIdx, kind, plates, max, onLift, setKey, d
     } : undefined })
   const plate = useRef(null)
   useRecord(iron, plate, done, best, logged)
+// With `onLift` it can be pushed up to log the set, beside the button that does the same (lift-set.js).
+export default function HeatBar({ entryIdx, kind, plates, max, onLift, setKey, done = 0, w, best, getSetIdentity }) {
+  // Only the active timer owner redraws on ticks; cold equipment keeps its cached art.
+  const timer = useUI(s => s.timer?.forIdx === entryIdx ? s.timer : null)
+  const glow = useRef(null)
+  const heat = heatOf(timer, entryIdx)
+  const { iron, handlers } = useLift({ onLift, setKey, done, getSetIdentity, travel: liftTravel(w, best) })
   const running = heat > 0 && !timer.paused
   useLayoutEffect(() => {
     const el = glow.current
@@ -91,6 +103,10 @@ export default function HeatBar({ entryIdx, kind, plates, max, onLift, setKey, d
     cooling.forEach(a => a.finished?.catch(() => {}))
     return () => cooling.forEach(a => a.cancel())
   }, [running, timer?.endsAt, timer?.total, glass])
+    const cooling = el.animate([{ opacity: from }, { opacity: 0 }], { duration, easing: 'linear', fill: 'forwards' })
+    cooling.finished?.catch(() => {})
+    return () => cooling.cancel()
+  }, [running, timer?.endsAt, timer?.total])
   return <div className="iv-heat" aria-hidden="true" dir="ltr" data-hot={heat > 0 || undefined}
     data-lift={onLift ? '' : undefined}>
     <div ref={iron} className="iv-heat-iron">
@@ -102,6 +118,10 @@ export default function HeatBar({ entryIdx, kind, plates, max, onLift, setKey, d
       </div>
     </div>
     {best > 0 && <span ref={plate} className="iv-best" data-new={logged > best || undefined} dir="auto">{t('Best')} <b>{fmtWeight(Math.max(best, logged), unit)}</b></span>}
+      <div ref={glow} className="iv-heat-glow" style={{ opacity: heat }}>
+        <Bar kind={kind} plates={plates} max={max} className="hot" />
+      </div>
+    </div>
     {onLift && <div className="iv-lift-handle" {...handlers} />}
   </div>
 }
