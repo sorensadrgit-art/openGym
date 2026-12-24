@@ -27,7 +27,7 @@ export default function Rack({ S, onOpen }) {
       <ul className="records">{records.map(({ exId, load, w }) => {
         const shown = fmtNum(shownWeight(S, exId, load))
         return <li key={exId}>
-          <button type="button" aria-haspopup="dialog" onClick={() => onOpen(S.workouts.find(x => x.id === w.id && x.d === w.d) || w)}>
+          <button type="button" aria-haspopup="dialog" onClick={() => onOpen(w)}>
             <span className="peg" style={{ '--size': 1 }}><SessionPlate>
               <text x="50" y="52" textLength={shown.length > 6 ? 58 : undefined} lengthAdjust="spacingAndGlyphs">{shown}</text><text x="50" y="65">{exUnitOf(S, exId)}</text>
             </SessionPlate></span>

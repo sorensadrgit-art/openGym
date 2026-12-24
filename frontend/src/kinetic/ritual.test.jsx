@@ -79,3 +79,18 @@ it('hangs one plate per workout, by month, with a notch per record', () => {
   expect(open).toHaveBeenCalledWith(expect.objectContaining({ d: '2026-12-02' }))
   act(() => root.unmount())
 })
+
+it('opens the workout a record plate came from, of two on one day without ids', () => {
+  // Two older workouts with no id: a lookup by id and day alone would always take the first.
+  const morning = { d: '2026-12-02', start: 1, end: 2, prs: [], entries: [{ ...bench, sets: sets(60) }] }
+  const evening = { d: '2026-12-02', start: 9, end: 10, prs: ['0025'], entries: [bench] }
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  const open = vi.fn()
+  act(() => root.render(<Rack S={{ ...base, workouts: [morning, evening] }} onOpen={open} />))
+  const record = host.querySelector('.records li button')
+  expect(record.textContent).toContain('80')
+  act(() => record.click())
+  expect(open).toHaveBeenLastCalledWith(evening)
+  act(() => root.unmount())
+})
