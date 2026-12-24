@@ -1179,7 +1179,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
       <Icon name="chevronRight" className="howto-c" />
     </button>}
     {roomy && heatKind && isOn(S, 'plates') && <HeatBar entryIdx={entryIdx} kind={heatKind} plates={heatLoad?.plates} max={inventoryFor(S)[0]?.w}
-      setKey={`${S.active.id}:${entryIdx}:${entry.id}:${currentSet}`} done={entry.sets.filter(x => x.done).length} w={nextSet?.w} best={isAssisted(cfg) ? 0 : best}
+      setKey={`${S.active.id}:${entryIdx}:${entry.id}:${currentSet}`} done={entry.sets.filter(x => x.done).length} w={nextSet?.w} best={isAssisted(cfg) || isStatsExcluded(S, entry.id) ? 0 : best}
       logged={bestWeightForEntry(entry)} unit={S.unit}
       getSetIdentity={() => {
         const active = useStore.getState().S.active
