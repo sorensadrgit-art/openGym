@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest'
+import { recordPlates } from './record-plates.js'
+
+const entry = (id, w) => ({ id, target: { id }, sets: [{ w, r: 5, done: true }] })
+const workout = (d, prs, entries) => ({ id: d, d, start: 1, end: 2, prs, entries })
+
+describe('record plates', () => {
+  it('has nothing for a new user', () => {
+    expect(recordPlates({ workouts: [] })).toEqual([])
+    expect(recordPlates({})).toEqual([])
+  })
+  it('keeps the standing record of each exercise, newest first', () => {
+    const S = { unit: 'kg', workouts: [
+      workout('2026-11-01', ['0025'], [entry('0025', 80)]),
+      workout('2026-12-01', ['0025', '0043'], [entry('0025', 85), entry('0043', 120)]),
+      workout('2026-11-15', ['0032'], [entry('0032', 140)]),
+    ] }
+    expect(recordPlates(S).map(r => [r.exId, r.load, r.w.d])).toEqual([
+      ['0025', 85, '2026-12-01'], ['0043', 120, '2026-12-01'], ['0032', 140, '2026-11-15'],
+    ])
+  })
+  it('skips a record with no weight behind it and stops at the limit', () => {
+    const S = { unit: 'kg', workouts: [
+      workout('2026-12-02', ['0025', '0043'], [entry('0025', 0), entry('0043', 120)]),
+      workout('2026-12-01', ['0032'], [entry('0032', 140)]),
+    ] }
+    expect(recordPlates(S).map(r => r.exId)).toEqual(['0043', '0032'])
+    expect(recordPlates(S, 1).map(r => r.exId)).toEqual(['0043'])
+  })
+})

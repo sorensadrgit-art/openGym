@@ -1,5 +1,8 @@
-import { t } from '../lib/i18n.js'
-import { fmtDate, fmtNum, fmtVol } from '../lib/format.js'
+import { t, exerciseNameFor } from '../lib/i18n.js'
+import { fmtDate, fmtNum, fmtVol, fmtWeight } from '../lib/format.js'
+import { EXIDX } from '../lib/exercises.js'
+import { exUnitOf, shownWeight } from '../lib/ex-unit.js'
+import { recordPlates } from '../lib/record-plates.js'
 import { sessionVolume, setsDone } from '../lib/history.js'
 import SessionPlate from './SessionPlate.jsx'
 
@@ -14,9 +17,26 @@ export default function Rack({ S, onOpen }) {
   const top = Math.max(...rows.map(r => r.vol), 1)
   const months = new Map()
   for (const r of rows) months.set(r.w.d.slice(0, 7), [...(months.get(r.w.d.slice(0, 7)) || []), r])
+  // A record on an exercise no longer in the library has no name to put under its plate.
+  const records = recordPlates(S).filter(r => EXIDX[r.exId])
   return <section className="iv-plates" aria-labelledby="iv-plates-h">
     <h2 id="iv-plates-h">{t('Your rack')}</h2>
     <p>{t('One plate for every workout. More weight makes a bigger plate, and each notch is a record.')}</p>
+    {records.length > 0 && <div>
+      <h3>{t('Records')}</h3>
+      <ul className="records">{records.map(({ exId, load, w }) => {
+        const shown = fmtNum(shownWeight(S, exId, load))
+        return <li key={exId}>
+          <button type="button" aria-haspopup="dialog" onClick={() => onOpen(S.workouts.find(x => x.id === w.id && x.d === w.d) || w)}>
+            <span className="peg" style={{ '--size': 1 }}><SessionPlate>
+              <text x="50" y="52" textLength={shown.length > 6 ? 58 : undefined} lengthAdjust="spacingAndGlyphs">{shown}</text><text x="50" y="65">{exUnitOf(S, exId)}</text>
+            </SessionPlate></span>
+            <b>{exerciseNameFor(EXIDX[exId])}</b><small>{fmtDate(w.d, false, true)}</small>
+            <span className="vh">{fmtWeight(shownWeight(S, exId, load), exUnitOf(S, exId))}</span>
+          </button>
+        </li>
+      })}</ul>
+    </div>}
     {[...months].map(([month, list]) => <div key={month}>
       <h3>{new Intl.DateTimeFormat(document.documentElement.lang || undefined, { month: 'long', year: 'numeric' }).format(new Date(month + '-15T12:00'))}</h3>
       <ul>{list.map(({ w, vol, records }) => {
