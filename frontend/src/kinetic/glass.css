@@ -8,6 +8,7 @@
   --r-sm:8px;--r:14px;--r-lg:18px;--r-xl:22px;--r-card:22px;
   --iv-glass:rgb(20 27 17/.62);--iv-float:rgb(10 14 9/.8);--iv-rim:rgb(240 255 220/.26);--iv-rim-lo:rgb(240 255 220/.09);
   --iv-hot:var(--acc);
+  --acc-ink:color-mix(in srgb,var(--acc) 86%,#fff); /* accent words on the accent's own tint, 4.5:1 for the orange too */
   --iv-hex:color-mix(in srgb,var(--acc) 22%,var(--bg));--iv-hex-2:color-mix(in srgb,var(--acc) 6%,var(--bg));
   --iv-hex-line:color-mix(in srgb,var(--acc) 46%,var(--bg));--iv-hot-hi:color-mix(in srgb,var(--acc) 45%,#fff);
   isolation:isolate; /* keeps the hexagon above the page colour and below the page */
@@ -33,7 +34,7 @@
   --acc-ink:color-mix(in srgb,var(--acc) 52%,#000); /* accent words also sit on the tinted shape */
 }
 @supports not (color:color-mix(in srgb,red,red)){
-  :root[data-look="glass"] body.iv-kinetic{--iv-hex:#253a0a;--iv-hex-2:#0d1408;--iv-hex-line:#4c7416;--iv-hot-hi:#eaffb8}
+  :root[data-look="glass"] body.iv-kinetic{--iv-hex:#253a0a;--iv-hex-2:#0d1408;--iv-hex-line:#4c7416;--iv-hot-hi:#eaffb8;--acc-ink:var(--acc)}
   :root[data-look="glass"][data-theme="light"] body.iv-kinetic{--iv-hex:#d3e3b4;--iv-hex-2:#dce8c9;--iv-hex-line:#b9cf8c;--iv-hot-hi:var(--acc);--acc-ink:#3d5500}
 }
 
