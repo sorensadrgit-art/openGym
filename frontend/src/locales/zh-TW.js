@@ -5106,6 +5106,8 @@ export default {
   "Based on openGym": "以 openGym 為基礎",
   "Bold": "醒目",
   "Glass": "玻璃",
+  "Blocks": "色塊",
+  "Flat colour blocks, big titles.": "扁平色塊，大標題。",
   "Clear panels, soft corners.": "透明面板，柔和圓角。",
   "Lower it to finish": "放下即可完成",
   "Reduced": "減弱",

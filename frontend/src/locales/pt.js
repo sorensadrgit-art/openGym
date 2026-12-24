@@ -5112,6 +5112,8 @@ export default {
   "Based on openGym": "Baseado no openGym",
   "Bold": "Marcante",
   "Glass": "Vidro",
+  "Blocks": "Blocos",
+  "Flat colour blocks, big titles.": "Blocos de cor lisos, títulos grandes.",
   "Clear panels, soft corners.": "Painéis transparentes, cantos suaves.",
   "Lower it to finish": "Baixe para terminar",
   "Reduced": "Reduzido",

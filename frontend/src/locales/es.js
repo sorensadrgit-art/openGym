@@ -5112,6 +5112,8 @@ export default {
   "Based on openGym": "Basado en openGym",
   "Bold": "Audaz",
   "Glass": "Cristal",
+  "Blocks": "Bloques",
+  "Flat colour blocks, big titles.": "Bloques de color planos, títulos grandes.",
   "Clear panels, soft corners.": "Paneles transparentes, esquinas suaves.",
   "Lower it to finish": "Bájala para terminar",
   "Reduced": "Reducido",

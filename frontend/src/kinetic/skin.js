@@ -2,3 +2,4 @@
 import './kinetic.css'
 import './iron.css'
 import './glass.css'
+import './blocks.css'

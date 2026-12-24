@@ -908,14 +908,15 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
 
     look: () => <>
       <Section footer={DEMO || !user ? undefined : t('synced with your profile')}>
-        {/* Ironvane's looks (lib/look.js): Glass, the default, Bold or Refined. */}
-        <Row icon="sparkles" iconTint="var(--acc)" title={t('Look')} subtitle={{ glass: t('Clear panels, soft corners.'), bold: t('Sharp corners, bold titles and numbers.'), refined: t('Soft corners, quieter type.') }[lookOf(S)]}>
+        {/* Ironvane's looks (lib/look.js): Glass, the default, Bold, Refined or Blocks. */}
+        <Row icon="sparkles" iconTint="var(--acc)" title={t('Look')} subtitle={{ glass: t('Clear panels, soft corners.'), bold: t('Sharp corners, bold titles and numbers.'), refined: t('Soft corners, quieter type.'), blocks: t('Flat colour blocks, big titles.') }[lookOf(S)]}>
           <Segmented
             className="seg-inline"
             options={[
               { value: 'glass', label: t('Glass') },
               { value: 'bold', label: t('Bold') },
               { value: 'refined', label: t('Refined') },
+              { value: 'blocks', label: t('Blocks') },
             ]}
             value={lookOf(S)}
             onChange={v => update(s => { s.look = v })}

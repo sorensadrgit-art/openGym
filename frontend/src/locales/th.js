@@ -5123,6 +5123,8 @@ export default {
   "Based on openGym": "พัฒนาต่อจาก openGym",
   "Bold": "เข้ม",
   "Glass": "กระจก",
+  "Blocks": "บล็อก",
+  "Flat colour blocks, big titles.": "บล็อกสีเรียบ หัวข้อใหญ่",
   "Clear panels, soft corners.": "แผงโปร่งใส มุมโค้งมน",
   "Lower it to finish": "ลดลงเพื่อจบ",
   "Reduced": "ลดลง",

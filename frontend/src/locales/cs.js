@@ -5013,6 +5013,8 @@ export default {
   "Based on openGym": "Založeno na openGym",
   "Bold": "Výrazný",
   "Glass": "Sklo",
+  "Blocks": "Bloky",
+  "Flat colour blocks, big titles.": "Ploché barevné bloky, velké nadpisy.",
   "Clear panels, soft corners.": "Průhledné panely, měkké rohy.",
   "Lower it to finish": "Spusť dolů a dokonči",
   "Reduced": "Omezený",

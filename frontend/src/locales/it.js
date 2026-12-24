@@ -5122,6 +5122,8 @@ export default {
   "Based on openGym": "Basato su openGym",
   "Bold": "Deciso",
   "Glass": "Vetro",
+  "Blocks": "Blocchi",
+  "Flat colour blocks, big titles.": "Blocchi di colore piatti, titoli grandi.",
   "Clear panels, soft corners.": "Pannelli trasparenti, angoli morbidi.",
   "Lower it to finish": "Abbassalo per finire",
   "Reduced": "Ridotto",

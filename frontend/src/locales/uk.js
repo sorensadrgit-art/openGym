@@ -5108,6 +5108,8 @@ export default {
   "Based on openGym": "На основі openGym",
   "Bold": "Виразний",
   "Glass": "Скло",
+  "Blocks": "Блоки",
+  "Flat colour blocks, big titles.": "Пласкі кольорові блоки, великі заголовки.",
   "Clear panels, soft corners.": "Прозорі панелі, м’які кути.",
   "Lower it to finish": "Опустіть, щоб завершити",
   "Reduced": "Менше",

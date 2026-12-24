@@ -5112,6 +5112,8 @@ export default {
   "Based on openGym": "openGym 기반",
   "Bold": "굵게",
   "Glass": "글래스",
+  "Blocks": "블록",
+  "Flat colour blocks, big titles.": "평면 색상 블록, 큰 제목.",
   "Clear panels, soft corners.": "투명한 패널, 부드러운 모서리.",
   "Lower it to finish": "내려서 마치기",
   "Reduced": "줄임",

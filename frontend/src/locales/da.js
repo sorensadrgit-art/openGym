@@ -4990,6 +4990,8 @@ export default {
   "Based on openGym": "Baseret på openGym",
   "Bold": "Markant",
   "Glass": "Glas",
+  "Blocks": "Blokke",
+  "Flat colour blocks, big titles.": "Flade farveblokke, store titler.",
   "Clear panels, soft corners.": "Klare paneler, bløde hjørner.",
   "Lower it to finish": "Sænk den for at afslutte",
   "Reduced": "Reduceret",

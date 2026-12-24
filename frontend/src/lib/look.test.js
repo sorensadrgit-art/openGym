@@ -7,7 +7,7 @@ import { ACCENTS, ACCENT_INK, ACCENT_NAMES } from './format.js'
 describe('Ironvane looks', () => {
   it('Glass unless another look was picked; junk and old profiles are Glass', () => {
     expect(DEFAULT_LOOK).toBe('glass')
-    expect(LOOKS).toEqual(['glass', 'bold', 'refined'])
+    expect(LOOKS).toEqual(['glass', 'bold', 'refined', 'blocks'])
     expect(lookOf({})).toBe('glass')
     expect(lookOf(null)).toBe('glass')
     expect(lookOf({ look: 'bold' })).toBe('bold')
@@ -22,6 +22,13 @@ describe('Ironvane looks', () => {
       expect(fs.existsSync(new URL('../' + m[1], import.meta.url)), m[1]).toBe(true)
     expect(fs.readFileSync(new URL('../assets/fonts/SpaceGrotesk-OFL.txt', import.meta.url), 'utf8')).toMatch(/SIL Open Font License/)
   })
+})
+
+it('Blocks has its rules, is loaded with the other looks and can be picked', () => {
+  const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8')
+  expect(read('../kinetic/blocks.css')).toMatch(/:root\[data-look="blocks"\]\{/)
+  expect(read('../kinetic/skin.js')).toMatch(/blocks\.css/)
+  expect(read('../views/Settings.jsx')).toMatch(/value: 'blocks'/)
 })
 
 describe('Ironvane orange accent', () => {

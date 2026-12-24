@@ -5112,6 +5112,8 @@ export default {
   "Based on openGym": "openGym पर आधारित",
   "Bold": "बोल्ड",
   "Glass": "काँच",
+  "Blocks": "ब्लॉक",
+  "Flat colour blocks, big titles.": "सपाट रंगीन ब्लॉक, बड़े शीर्षक।",
   "Clear panels, soft corners.": "पारदर्शी पैनल, मुलायम कोने।",
   "Lower it to finish": "ख़त्म करने के लिए नीचे लाएँ",
   "Reduced": "कम",

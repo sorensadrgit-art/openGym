@@ -5112,6 +5112,8 @@ export default {
   "Based on openGym": "openGym tabanlı",
   "Bold": "Belirgin",
   "Glass": "Cam",
+  "Blocks": "Bloklar",
+  "Flat colour blocks, big titles.": "Düz renk blokları, büyük başlıklar.",
   "Clear panels, soft corners.": "Saydam paneller, yumuşak köşeler.",
   "Lower it to finish": "Bitirmek için indir",
   "Reduced": "Azaltılmış",

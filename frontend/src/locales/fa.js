@@ -5013,6 +5013,8 @@ export default {
   "Based on openGym": "بر پایه openGym",
   "Bold": "پررنگ",
   "Glass": "شیشه‌ای",
+  "Blocks": "بلوک‌ها",
+  "Flat colour blocks, big titles.": "بلوک‌های رنگی تخت، عنوان‌های بزرگ.",
   "Clear panels, soft corners.": "پنل‌های شفاف، گوشه‌های نرم.",
   "Lower it to finish": "برای پایان پایین بیاور",
   "Reduced": "کاهش‌یافته",

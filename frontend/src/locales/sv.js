@@ -5159,6 +5159,8 @@ export default {
   "Based on openGym": "Baserad på openGym",
   "Bold": "Markant",
   "Glass": "Glas",
+  "Blocks": "Block",
+  "Flat colour blocks, big titles.": "Platta färgblock, stora rubriker.",
   "Clear panels, soft corners.": "Klara paneler, mjuka hörn.",
   "Lower it to finish": "Sänk den för att avsluta",
   "Reduced": "Reducerad",

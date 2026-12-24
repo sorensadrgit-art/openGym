@@ -5033,6 +5033,8 @@ export default {
   "Based on openGym": "Sukurta pagal openGym",
   "Bold": "Ryškus",
   "Glass": "Stiklas",
+  "Blocks": "Blokai",
+  "Flat colour blocks, big titles.": "Plokšti spalvų blokai, didelės antraštės.",
   "Clear panels, soft corners.": "Skaidrūs skydeliai, švelnūs kampai.",
   "Lower it to finish": "Nuleisk, kad baigtum",
   "Reduced": "Sumažintas",

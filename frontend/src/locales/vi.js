@@ -5013,6 +5013,8 @@ export default {
   "Based on openGym": "Dựa trên openGym",
   "Bold": "Đậm",
   "Glass": "Kính",
+  "Blocks": "Khối",
+  "Flat colour blocks, big titles.": "Khối màu phẳng, tiêu đề lớn.",
   "Clear panels, soft corners.": "Bảng trong suốt, góc bo mềm.",
   "Lower it to finish": "Hạ xuống để kết thúc",
   "Reduced": "Giảm bớt",

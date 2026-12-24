@@ -5115,6 +5115,8 @@ export default {
   "Based on openGym": "Az openGym alapján",
   "Bold": "Merész",
   "Glass": "Üveg",
+  "Blocks": "Blokkok",
+  "Flat colour blocks, big titles.": "Lapos színes blokkok, nagy címek.",
   "Clear panels, soft corners.": "Áttetsző panelek, lágy sarkok.",
   "Lower it to finish": "Engedd le a befejezéshez",
   "Reduced": "Csökkentett",

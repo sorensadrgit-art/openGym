@@ -5012,6 +5012,8 @@ export default {
   "Based on openGym": "Berdasarkan openGym",
   "Bold": "Tegas",
   "Glass": "Kaca",
+  "Blocks": "Blok",
+  "Flat colour blocks, big titles.": "Blok warna datar, judul besar.",
   "Clear panels, soft corners.": "Panel bening, sudut lembut.",
   "Lower it to finish": "Turunkan untuk selesai",
   "Reduced": "Dikurangi",

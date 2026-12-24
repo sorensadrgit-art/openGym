@@ -5166,6 +5166,8 @@ export default {
   "Based on openGym": "مبني على openGym",
   "Bold": "جريء",
   "Glass": "زجاجي",
+  "Blocks": "كتل",
+  "Flat colour blocks, big titles.": "كتل لونية مسطحة وعناوين كبيرة.",
   "Clear panels, soft corners.": "لوحات شفافة وزوايا ناعمة.",
   "Lower it to finish": "أنزله للإنهاء",
   "Reduced": "مخفّفة",
