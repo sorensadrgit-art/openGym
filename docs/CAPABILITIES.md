@@ -619,7 +619,7 @@ users ask; EP15 (rehab) only with a named licensed reviewer.
 | What | State | Who, size |
 |---|---|---|
 | Release verdict | `BACKEND_AND_FUNCTIONAL_WEB_BLOCKED` ([RELEASE_BLOCKERS.md](acceptance/RELEASE_BLOCKERS.md)): local web acceptance passed on 2026-12-05; hosted and production acceptance not granted | owner |
-| What is live versus the repo | Per [ROLLBACK.md](deployment/ROLLBACK.md): hosted API runs #201 (`a71f7318f`), the MCP service #203 (`9224fd0db`, 0.3.0), the web app the build of `b9e2f4aaf` (#206, plus #207 which is docs only). NEXT-STEPS puts it as "nothing from #207 on is live": none of rounds 1 to 3, the upload address, gear, or `draft_plan`/`list_gear` | owner approves each deploy; agent can prepare, M |
+| What is live versus the repo | Since 2026-12-24 the web app runs `ef3174f92`, the API and the MCP server (0.5.1) run `c3378db4` ([record](release/final-acceptance-2026-12-23/PRODUCTION-RELEASE-2026-12-24.md)). The next release is chosen and on hold ([page](release/RELEASE-CANDIDATE-b79aecf9.md)) | owner approves each deploy; agent can prepare, M |
 | Production differs from the repo | Details are in the server's private ops ledger, not in the repo | owner |
 | Isolated hosted QA | Never run: two accounts, real email and OIDC, sync, backup and restore, scoped MCP, restart | owner provides resources, agent runs, L |
 | Production health, OIDC and MCP routing | Earlier drift recorded; recheck the current configuration | owner, S |

@@ -9,15 +9,30 @@ a go to merge, deploy, migrate or spend money.
 ## On hold for the owner, 2026-12-25
 
 The next release is chosen: [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md). Choosing it was not a go to deploy, and
-nothing has been deployed. These five wait for the owner, in this order. Nobody else can decide them.
+nothing has been deployed. These eight wait for the owner, in this order. Nobody else can do or decide them. State read at
+10:03 UTC on 2026-12-25: none of the eight has been reported done.
 
 | # | Waiting for | How it is unblocked | What happens then |
 |---|---|---|---|
 | 1 | One sign-in on the live site with an existing account | Open the live site in a private window, sign in and see your workouts. No such sign-in has been recorded since new sign-ups were paused | Works: tell an agent, who notes it here. Fails: tell an agent before anything else. The pause is undone with the same switch, **Allow new users to sign up** |
 | 2 | Legal review (A2) | Send a lawyer the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `b79aecf9` |
-| 3 | Backups (A0) | [The two parts](RELEASE-CANDIDATE-b79aecf9.md#1-backups-owner) | An agent checks the backup's date and both outputs |
-| 4 | The go for `b79aecf9` | After 1 and 3, the owner writes: `Deploy b79aecf9 to production`. That accepts that G16 to G20 and G22 are still open, and that nobody has tried its new features on a real phone | [The deploy steps](RELEASE-CANDIDATE-b79aecf9.md#2-deploy-after-the-go) |
-| 5 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
+| 3 | The accounts copy (A7, part A) | Make the [paid temporary copy](../deployment/restore-tests/README.md#a-accounts). Send the backup's date, time and time zone, and the copy's reference. The date also covers the accounts half of A0 | An agent compares the copy with production and says when to delete it |
+| 4 | The training backup (A0, and A7 part B) | [Copy and check it](RELEASE-CANDIDATE-b79aecf9.md#1-backups-owner). Send what both commands print | An agent checks both outputs |
+| 5 | The go for `b79aecf9` | After 1, 4 and the backup date from 3, the owner writes: `Deploy b79aecf9 to production`. That accepts that G16 to G20 and G22 are still open, that nobody has tried its new features on a real phone, and [its known faults](RELEASE-CANDIDATE-b79aecf9.md#known-faults-in-it) | [The deploy steps](RELEASE-CANDIDATE-b79aecf9.md#2-deploy-after-the-go) |
+| 6 | The phone checks (A6) | After 5, [rows 1 to 18](RELEASE-CHECKS.md#check-4-real-phones) and [rows 2a to 2e](final-acceptance-2026-12-23/DEVICE-ACCEPTANCE.md#the-owners-checklist) on one iPhone and one Android phone. G18 closes only with a run on staging | An agent records the results and looks into each failed row |
+| 7 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
+| 8 | An uptime check from outside (G24) | Yes or no, and which service. [What it needs](#an-uptime-check-from-outside) | An agent checks that it reads both addresses, and G24 can close |
+
+### An uptime check from outside
+
+Nothing tells the owner today when the site is down. A yes is suggested. It would read two public addresses and no personal data.
+
+- Ask `https://ironvane.sorensadr.com/api/health` and `https://ironvane.sorensadr.com/mcp/health` every five minutes. Each must
+  answer 200 with `"ok":true` in the text. The API answers 503 when it cannot save workouts, so this finds that too.
+- **Set the request to `GET`.** The API answers `HEAD` with 404, so a service that asks with `HEAD` reports an outage that is
+  not there (tried on 2026-12-25).
+- Alert after two failures in a row, by email to the owner. The API is down for a short while during its own deploy.
+- Check the service's price and terms before choosing. It must not add a script to the site.
 
 ## Decided by the owner
 
@@ -64,7 +79,7 @@ and 4 do not wait for each other. Start the lawyer early, because that takes lon
 | 7 | For the release with the legal pages: give the go in writing, with the full commit | 1 to 6 | An agent starts the [release order](../deployment/restore-tests/README.md#order-for-the-release) |
 
 `b79aecf9` is a release before that one. It does not contain the legal pages, and the owner may approve it after step 0
-alone, with steps 1 to 6 still open.
+and one sign-in on the live site, with steps 1 to 6 still open.
 
 **The commit in step 7 cannot be `b79aecf9` or `main` as it is today.** The lawyer's answers go into the app's text, and
 that makes a new commit. Steps 5 and 6 are still worth doing before that, because they find faults early. Afterwards, compare the tested

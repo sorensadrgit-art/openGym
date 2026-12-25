@@ -36,6 +36,20 @@ The digest was built outside GitHub with production's public settings, the paid 
 What the steps below rely on was read at 08:50 UTC on 2026-12-25: the live versions are the ones under
 [the way back](#the-way-back), production has all eight database updates, and new sign-ups are paused.
 
+## Known faults in it
+
+Found or fixed after it was checked. All are on `main`. None loses data or stops a workout, and the live site has them too
+where it has the same screen.
+
+| Fault | Who sees it | Fixed in |
+|---|---|---|
+| Creating an account answers "Something went wrong. Try again." while new accounts are paused | New visitors | #395 |
+| Some scrolls still glide, and the Add-ons header still slides, with less motion on | People who turned motion down | #393 |
+| With large text, the workout's name and the two Plan views are cut | People using large text | #393 |
+| The tab bar splits a word in Lithuanian on 375 px phones, and in Russian while editing a past workout | Those languages | #393 |
+
+They do not call for another choice of commit. `main` keeps moving, and each new choice needs these checks again.
+
 ## 1. Backups (owner)
 
 Free, and nothing in production changes.

@@ -3,6 +3,9 @@
 Platform identifiers (team, project, service, deployment and domain ids) appear here as
 `<placeholders>`; the operator keeps the unredacted record privately with the backups.
 
+**Not the way back for a current release.** This page is about the migration of November and early December 2026. To undo a
+release of the live site, start at the [rollback runbook](../release/final-acceptance-2026-12-23/ROLLBACK-RUNBOOK.md).
+
 Render stays the authoritative API and MCP until the owner accepts the migration. Nothing in this
 plan deletes Render, its disk, the Supabase project, auth users or the OAuth client.
 
