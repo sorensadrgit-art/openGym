@@ -27,13 +27,15 @@ real data or the legal pages, so G16 to G20 and G22 stay open. **Nobody has used
 | Lighthouse mobile, local copy | normal motion, seven runs: score 90 to 98, middle one 97. Reduced motion, three runs: 96 to 98. Main content after 1.9 to 2.0 s in all ten. The 90 came from a busy moment: in turns with `d8351869` it was as fast, 97 to 98 against 94 to 98. Targets: 90 and 2.5 s |
 | Every changed line of app code since `d8351869` | read. No new stored field, network call, address or secret |
 | Number fields in the set rows, Chromium | four looks, three views, four kinds of set, eleven widths from 320 to 1024 px, with a wide system font: whole. 36 checks pass with the narrow and with the wide font |
-| Production build | digest `accaa13054858fa761ae261202401d5ffdffa121ab780053786c96e7c945a736`, entry `assets/index-DmiHHDb9.js` |
+| Production build | digest `accaa13054858fa761ae261202401d5ffdffa121ab780053786c96e7c945a736`, entry `assets/index-DmiHHDb9.js`. Built twice with the same result, the second time on the commit itself after a clean `npm ci`, as the deploy workflow does |
+| Rehearsal on the commit itself | the owner's backup commands from an empty home folder, with made-up data and without the SSH connection: the copy and all three stages `PASS`, five users and 240 workouts in each. The three guest checks of step 3 on a local copy of this build: pass, the app without a network included |
 
 Apart from CI, the checks ran on a local merge of both pull requests, before they were merged. The commit has exactly the same files
 (tree `9db1a65d`). The digest was built outside GitHub with production's public settings, the paid plan off and no legal date. A changed production variable changes it.
 
 What the steps below rely on was read on 2026-12-25. At 15:35 UTC the live versions were the ones under [the way back](#the-way-back) and production
-had all eight database updates. At 17:27 UTC the site, the API and the MCP server answered, the page was still the live version, and new sign-ups were paused.
+had all eight database updates. All of it was read again at 18:33 UTC with the same result: the site, the API and the MCP server answered, the page was still the live version, new sign-ups were
+paused, and Render showed no error or warning in the logs of the API and the MCP server since the release of 2026-12-24.
 
 ## Known faults in it
 
@@ -100,7 +102,7 @@ console.log(results.every(r => r.ok) ? 'ALL PASS' : 'FAILED', results.length)
 JS
 ```
 
-It must end with `ALL PASS 10`. One line says "staging project"; here it means production's. Tried on the live site on 2026-12-25: all ten passed in 8 seconds.
+It must end with `ALL PASS 10`. One line says "staging project"; here it means production's. Tried on the live site on 2026-12-25, the last time at 18:35 UTC straight from this page: all ten passed. The app without a network needs `https`, so that check cannot pass on a plain `http` copy.
 
 **Owner, about ten minutes, with your own account.** New sign-ups are paused, so there is no test account. If the old look still shows, close the app and open it once more.
 
