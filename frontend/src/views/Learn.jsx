@@ -11,7 +11,7 @@ import { LEARN_SESSIONS, learnSessionById, startLearnSession } from '../lib/lear
 import { useStore } from '../store/useStore.js'
 import Icon from '../components/Icon.jsx'
 import { learnLaddersSheet } from '../components/Ladders.jsx'
-import { Button, SearchField } from '../components/ui.jsx'
+import { Button, SearchField, PageTitle } from '../components/ui.jsx'
 import './onboarding.css'
 
 function SessionPicker({ inputRef }) {
@@ -72,7 +72,7 @@ export default function Learn() {
   return <div className="iv-learn narrow">
     <div className="hdr">
       <button className="iconbtn" data-back="/home" onClick={() => nav(-1)} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Learn')}</h1>
+      <div style={{ flex: 1, marginInlineStart: 12 }}><PageTitle>{t('Learn')}</PageTitle>
         <div className="sub">{t('The basics, explained plainly. Works offline.')}</div></div>
     </div>
     <div className="iv-learn-jump">

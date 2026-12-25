@@ -66,7 +66,7 @@ import {
   effortHistogram, isHardSet, countsAsHardSet, HARD_RIR, rirOf
 } from '../lib/effort.js'
 import { anchorsByWorkout, resolveSetRir } from '../lib/recovery.js'
-import { Button, Segmented, SelectRow, Row, MenuButton } from '../components/ui.jsx'
+import { Button, Segmented, SelectRow, Row, MenuButton, PageTitle } from '../components/ui.jsx'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { isWarmupRow } from '../lib/workout-model.js'
 import { exView, exUnitOf, shownWeight } from '../lib/ex-unit.js'
@@ -1145,7 +1145,7 @@ export default function Stats({ entryKey }) {
   const showPhotos = bodyOn && (workouts.length > 0 || dayPhotosOf(S).length > 0 || serverTakesDayPhotos(photoUser, photoConfig))
 
   return <div className="iv-stats">
-    <div className="hdr"><SeasonDeco spot="stats-hdr" /><div><h1>{t('Progress')}</h1><div className="sub">{t('Records & history')}</div></div></div>
+    <div className="hdr"><SeasonDeco spot="stats-hdr" /><div><PageTitle>{t('Progress')}</PageTitle><div className="sub">{t('Records & history')}</div></div></div>
     <ScreenGlossary ids={['pr', 'volume', '1rm', 'e1rm']} />
     {/* Every workout, one tap from the top of the page. It used to float above the tab bar,
         where it sat over the chart and the session list (and, on a desktop with the sidebar,

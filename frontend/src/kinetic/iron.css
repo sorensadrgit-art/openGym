@@ -37,7 +37,7 @@ body.iv-kinetic{
 
 /* Type: Space Grotesk for titles and numbers, in every look's own case. */
 .iv-kinetic .hdr h1,.iv-kinetic .whdr-name,.iv-kinetic .focus-card-header h2{font-family:var(--iv-display);font-weight:700}
-:root[data-look="bold"] .iv-kinetic .hdr h1{font-weight:700;font-size:clamp(2.125rem,5vw,4rem);line-height:.96;letter-spacing:-.05em}
+:root[data-look="bold"] .iv-kinetic .hdr h1{font-weight:700;font-size:min(clamp(2.125rem,5vw,4rem),var(--title-fit));line-height:.96;letter-spacing:-.05em}
 :root[data-look="bold"] .iv-kinetic .whdr-name{letter-spacing:-.03em}
 :root:is([data-look="refined"],[data-look="glass"]) .iv-kinetic :is(.whdr-name,.focus-card-header h2){text-transform:none;letter-spacing:-.02em}
 :root[data-look="bold"] .iv-kinetic .exhd>div:first-of-type{font-family:var(--iv-display);text-transform:uppercase;line-height:1!important;letter-spacing:-.045em!important}

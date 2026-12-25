@@ -183,6 +183,10 @@ export function Switch({ checked, onChange, disabled, ...accessibility }) {
 // pressed buttons otherwise reads as three loose words).
 // `of` names the card a segmented control belongs to, for a screen reader: Stats has a "1M / 3M /
 // 1Y / All" on five cards, and each button then says whose it is, "Body weight: 1M" (P4).
+/** A page's title. Its longest word sets the size where the screen is too narrow for it (index.css .hdr h1). */
+export const PageTitle = ({ children }) =>
+  <h1 style={{ '--tl': Math.max(1, ...String(children).split(/[\s-]+/).map(w => w.length)) }}>{children}</h1>
+
 export function Segmented({ options, value, onChange, className = '', tour, ariaLabelledby, of }) {
   const i = Math.max(0, options.findIndex(o => o.value === value))
   return (

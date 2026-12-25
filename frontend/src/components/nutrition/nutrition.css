@@ -1,5 +1,5 @@
 .nutrition { padding-bottom: 24px; }
-.nutrition h1 { font-size: 1.5rem; margin: 0; }
+.nutrition h1 { font-size: min(1.5rem, var(--title-fit, 1.5rem)); margin: 0; }
 .nutrition h2 { font-size: 1.125rem; margin-bottom: 12px; }
 /* A sheet title is the size of the other sheets' titles; what sits under it (Totals, Per serving) reads as a legend. */
 .nutrition-form h2 { font-size: var(--fs-title3); margin-bottom: 12px; }

@@ -76,7 +76,8 @@
 
 /* Nutrition keeps the diary date separate from the intake action. */
 .iv-kinetic .nutrition .nutrition-header.hdr{align-items:center;gap:10px}
-.iv-kinetic .nutrition .hdr h1{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+/* The title asks for the room of its longest word, so Add food takes the next line before that word breaks. */
+.iv-kinetic .nutrition .hdr h1{--title-side:92px;flex:1 1 max(150px,calc(var(--tl,1) * var(--tw,.6) * 1em));min-width:0;overflow-wrap:anywhere}
 .iv-kinetic .nutrition .hdr .iconbtn{min-width:44px;min-height:44px}
 .iv-kinetic .nutrition .hdr .btn{width:auto;max-width:100%;flex:1 1 auto}
 .iv-kinetic .iv-nutrition-day{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}

@@ -18,7 +18,7 @@ import { copyText } from '../lib/clipboard.js'
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import DateField from '../components/DateField.jsx'
-import { Button, SearchField, TextField } from '../components/ui.jsx'
+import { Button, SearchField, TextField, PageTitle } from '../components/ui.jsx'
 import { recoverySheet } from '../components/RecoverySheet.jsx'
 import { menuSheet, confirmSheet, workoutDetailSheet, exerciseHistorySheet, dayNoteSheet } from '../sheets.jsx'
 import '../kinetic/binder.css'
@@ -301,7 +301,7 @@ export default function Journal() {
   return <div className="narrow journal">
     <div className="hdr">
       <button className="iconbtn" data-back="/stats" onClick={() => nav('/stats')} aria-label={t('Progress')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Journal')}</h1>
+      <div style={{ flex: 1, marginInlineStart: 12 }}><PageTitle>{t('Journal')}</PageTitle>
         <div className="sub" role="status">{tn('{0} note', '{0} notes', shown.length)}</div></div>
       <Button className="jn-today" size="sm" variant="tinted" icon="pencil" aria-haspopup="dialog"
         onClick={() => dayNoteSheet(todayISO())}>{t('Day note')} · {t('Today')}</Button>

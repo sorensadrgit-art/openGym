@@ -29,7 +29,7 @@ import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
 import Term from '../components/Term.jsx'
 import { afterSheetRewind } from '../components/Modals.jsx'
-import { Button } from '../components/ui.jsx'
+import { Button, PageTitle } from '../components/ui.jsx'
 import './onboarding.css'
 
 // Every label is a literal inside t(), so check-source-strings.mjs sees it (the same reason the
@@ -191,7 +191,7 @@ export default function Onboarding() {
 
   const header = <div className="hdr">
     <button className="iconbtn" data-back="/home" onClick={back} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
-    <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Find my plan')}</h1>
+    <div style={{ flex: 1, marginInlineStart: 12 }}><PageTitle>{t('Find my plan')}</PageTitle>
       <div className="sub">{done ? t('Your plan') : t('Question {0} of {1}', step + 1, QUESTIONS.length)}</div></div>
   </div>
 

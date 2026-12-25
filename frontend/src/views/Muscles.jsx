@@ -1,4 +1,5 @@
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
+import { PageTitle } from '../components/ui.jsx'
 import { MUSCLES } from '../lib/muscles.js'
 import { t } from '../lib/i18n.js'
 import MuscleExplorer from '../components/MuscleExplorer.jsx'
@@ -22,7 +23,7 @@ export default function Muscles() {
   const backLabel = { '/stats': t('Progress'), '/home': t('Today'), '/addons': t('More ways to train'), '/library': t('Library') }
   return <div className="iv-muscles">
     <div className="hdr"><button className="iconbtn" data-back={back} onClick={() => nav(back)} aria-label={backLabel[back]}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Explore muscles')}</h1><div className="sub">{t('Choose a muscle to see exercises that train it, or build a session from it.')}</div></div></div>
+      <div style={{ flex: 1, marginInlineStart: 12 }}><PageTitle>{t('Explore muscles')}</PageTitle><div className="sub">{t('Choose a muscle to see exercises that train it, or build a session from it.')}</div></div></div>
 
     <MuscleExplorer key={picked.join(',') + start3d} initial={initial} initialMatch={picked.length > 1 ? 'any' : 'all'}
       renderMap={props => <ExploreMap {...props} start3d={start3d} />}

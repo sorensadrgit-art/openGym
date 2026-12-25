@@ -1,0 +1,101 @@
+// Rows, titles and notes that ran out of their box on a phone, found by measuring some 200 screens
+// (2026-12-25). Each check asks the same two things: nothing is wider than the screen, and no text
+// is cut, covered or broken in the middle of a word.
+import { expect, seedOnNextLoad, EX } from './fixtures.mjs'
+import { test, mediaSafeOptions } from './media-safe-fixtures.mjs'
+
+test.use({ ...mediaSafeOptions, reducedMotion: 'reduce' })
+
+const DAY = '2026-11-10'
+const at = Date.parse(DAY + 'T18:00:00')
+const URL_NOTE = 'https://www.example-clinic.com/exercises/shoulder/rehabilitation-programme-week-12?page=4711'
+const side = () => ({ w: 62.5, r: 10, done: true, sides: { L: { w: 62.5, r: 10, done: true }, R: { w: 57.5, r: 9, done: true } } })
+const drops = { w: 352.5, r: 8, done: true, type: 'dropset', drops: [{ w: 302.5, r: 8 }, { w: 252.5, r: 10 }] }
+const past = { id: 'p', d: DAY, start: at, end: at + 3_600_000, name: 'Push', prs: [], entries: [
+  { id: EX.bench, target: { mode: 'reps' }, sets: [drops] }, { id: EX.row, target: { mode: 'reps', side: true }, sets: [side(), side()] }] }
+
+async function open(page, route, { width = 390, height = 740, text = '', ...extra } = {}) {
+  await page.setViewportSize({ width, height })
+  await seedOnNextLoad(page, ({ s, text }) => {
+    localStorage.setItem('gym_guest', '1')
+    localStorage.setItem('gym_tour_v1', JSON.stringify({ done: 1 }))
+    if (text) localStorage.setItem('gym_display', JSON.stringify({ text }))
+    localStorage.setItem('gym_state_v1', JSON.stringify(s))
+  }, { text, s: { lang: 'en', langAuto: false, unit: 'kg', theme: 'dark', gifSize: 'off', weighIn: false, sound: false,
+    seasonal: { halloween: 'off', christmas: 'off' }, modules: { nutrition: true, forge: true }, workouts: [past], ...extra } })
+  await page.goto('/#' + route)
+  await page.evaluate(() => document.fonts.ready)
+}
+/** Words of the matched elements that take two lines, and text that leaves its element or the screen. */
+const faults = locator => locator.evaluateAll(els => els.flatMap(el => {
+  const out = []
+  const box = el.getBoundingClientRect()
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    for (const m of n.data.matchAll(/[^\s-]+/g)) {
+      const r = document.createRange()
+      r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length)
+      const rects = [...r.getClientRects()].filter(b => b.width > 0)
+      if (!n.data.includes('://') && new Set(rects.map(b => Math.round(b.top))).size > 1) out.push('split: ' + m[0])
+      if (rects.some(b => b.right > Math.min(innerWidth, box.right) + 1 || b.left < Math.max(0, box.left) - 1)) out.push('cut: ' + m[0])
+    }
+  }
+  return out
+}))
+
+test('the ways to count a programme\'s weeks stand side by side or below each other, never over each other', async ({ page }) => {
+  await open(page, '/plan/prog/g', { programmes: { g: { id: 'g', name: 'Base', at: 1, weeks: [{}, {}], days: { 1: ['r'] } } }, routines: [{ id: 'r', name: 'Push', ex: [{ id: EX.bench, sets: 2, reps: 8 }] }] })
+  const names = page.locator('.seg-words button')
+  await expect(names).toHaveCount(3)
+  for (const width of [320, 390, 480]) {
+    await page.setViewportSize({ width, height: 740 })
+    expect(await faults(names), width + ' px').toEqual([])
+  }
+})
+
+test('a past workout shows both sides and every drop inside its sheet', async ({ page }) => {
+  await open(page, '/history', { width: 320 })
+  await page.getByText('Push', { exact: true }).first().click()
+  const sheet = page.locator('.sheet')
+  await expect(sheet.locator('.wd-set').first()).toBeVisible()
+  expect(await sheet.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+  expect(await faults(sheet.locator('.wd-set'))).toEqual([])
+})
+
+for (const [look, route, width, lang] of [['blocks', '/measurements', 390, 'en'], ['bold', '/measurements', 320, 'en'], ['glass', '/nutrition', 320, 'de'], ['blocks', '/nutrition', 390, 'en']]) {
+  test(`the title of ${route} keeps its words whole (${look}, ${lang}, ${width} px)`, async ({ page }) => {
+    await open(page, route, { width, look, lang })
+    await expect(page.locator('html')).toHaveAttribute('data-look', look)
+    await expect(page.locator('.hdr h1')).toBeVisible()
+    expect(await faults(page.locator('.hdr h1'))).toEqual([])
+  })
+}
+
+test('the Forge\'s section names keep their words whole', async ({ page }) => {
+  await open(page, '/forge')
+  const names = page.locator('.iv-forge nav button')
+  await expect(names.first()).toBeVisible()
+  expect(await faults(names)).toEqual([])
+})
+
+for (const view of ['cards', 'focus']) {
+  test(`a note with a web address and a long gym name stay inside the workout (${view})`, async ({ page }) => {
+    const gym = { id: 'g', name: 'Universitätssporthalle Kreuzberg am Südstern', eq: ['barbell', 'body weight'] }
+    await open(page, '/workout', { width: 320, workoutView: view, eqProfiles: [gym, { id: 'h', name: 'Home', eq: ['dumbbell'] }], eqProfileId: 'g',
+      routines: [{ id: 'r', name: 'Push', ex: [{ id: EX.bench, sets: 2, reps: 8, note: URL_NOTE }] }],
+      active: { id: 'live', d: DAY, name: 'Push', start: Date.now() - 60_000, cur: 0, routineId: 'r', routineIds: ['r'],
+        entries: [{ id: EX.bench, rid: 'r', target: { id: EX.bench, sets: 2, reps: 8, note: URL_NOTE }, sets: [{ w: 60, r: 8, done: false }, { w: 60, r: 8, done: false }] }] } })
+    const note = page.locator(view === 'focus' ? '.focus-note' : '.exnote').filter({ hasText: 'example-clinic' }).first()
+    await expect(note).toBeVisible()
+    expect(await faults(note)).toEqual([])
+    const name = page.locator('.whdr-gym > span')
+    if (await name.count()) await expect(name).toHaveCSS('text-overflow', 'ellipsis')
+  })
+}
+
+test('the routine editor leaves the name a row of its own at 320 px', async ({ page }) => {
+  await open(page, '/plan/r/r', { width: 320, routines: [{ id: 'r', name: 'Upper body strength', ex: [{ id: EX.bench, sets: 2, reps: 8 }] }] })
+  const name = page.getByRole('textbox', { name: 'Routine name', exact: true })
+  await expect(name).toBeVisible()
+  expect(await name.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+})
