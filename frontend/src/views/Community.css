@@ -12,7 +12,8 @@
 .com-sort{flex:1;max-width:260px}
 .com-sortrow .chip{flex:none;min-height:36px}
 
-.com-list{display:grid;gap:8px}
+/* minmax(0,1fr): a plain grid column grows with its longest byline and pushed Get off the screen. */
+.com-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 @media (min-width:900px){.com-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 
 .com-card{position:relative;display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:var(--r-card);
@@ -24,10 +25,19 @@
 .com-main .ss{color:var(--label-2);font-size:var(--fs-footnote);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .com-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;position:relative;z-index:1}
 .com-count{font-variant-numeric:tabular-nums}
+/* Narrow phones and large text: Get goes below when the title needs the line. */
+.text-big .com-card{flex-wrap:wrap}
+.text-big .com-main{flex:1 1 9rem}
+.text-big .com-side{margin-inline-start:auto}
+@media (max-width:365.98px){
+  .com-card{flex-wrap:wrap}
+  .com-main{flex:1 1 9rem}
+  .com-side{margin-inline-start:auto}
+}
 
 /* The byline: face + "by Anna · 3 Nov". */
 .com-by{display:inline-flex;align-items:center;gap:6px;margin-top:3px;max-width:100%;color:var(--label-2);font-size:var(--fs-caption);font-weight:500;line-height:1.2}
-.com-by>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.com-by>span:last-child{min-width:0;overflow-wrap:anywhere}
 .com-face{flex:none;display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;color:#fff;font-size:var(--fs-caption2);font-weight:700;
   box-shadow:0 0 0 1.5px var(--surface),0 0 0 2.5px var(--sep)}
 .com-face img{width:100%;height:100%;object-fit:cover;display:block}
@@ -64,7 +74,7 @@
 .com-avatar{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:var(--r-card);padding:10px 12px;margin-bottom:12px;font-size:var(--fs-footnote);color:var(--label-2)}
 
 /* Sheets */
-.com-sheet{display:grid;gap:10px}
+.com-sheet{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .com-sheet h3{margin:0}
 .com-sheet-top{display:flex;align-items:center;gap:14px}
 .com-sheet-top h3{font-size:var(--fs-title3);overflow-wrap:anywhere}

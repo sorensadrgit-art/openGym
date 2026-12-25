@@ -8,6 +8,21 @@ The owner decided: `f12f432d`, or the commit that replaces it, goes live only af
 tests have all passed, in any order. The written go comes after them. What each one waits for is on the
 [owner page](../release/OWNER_DECISIONS.md#on-hold-for-the-owner-2026-12-25).
 
+### 2026-12-25 · Large text, the keyboard and the light theme
+
+Two more read-only reviews, each finding reproduced before it was fixed. **Not in the next release, `f12f432d`:**
+
+- **The keyboard keeps its place** (`lib/keep-focus.js`). Removing the control it was on dropped the focus on the page, and in a workout
+  the next Enter then **ticked a set nobody had done**. The focus now goes to the closest heading or group, where Enter does
+  nothing, and Undo does not run out while the keyboard is on it. The workout also
+  listened for Tab only after its first paint; CI's Safari run on #423 most likely hit that gap. It listens before it now.
+- **Light theme:** logged effort (RIR and RPE), a pinned note, "Paused", red buttons and rows, and small grey text reach 4.5:1 in all four looks.
+- **Fourteen screens nobody had measured** ran off a small phone or split words: Community, the trainer pages, the muscle map, the session
+  builder, the exercise note, Integrations, Admin and the import list. The wrapping rules for narrow phones now also apply to large text.
+
+**Left:** the import summary says "1 days" (a new sentence in 25 languages), and a long Community title can end in "…" (the full one is a tap away).
+Not measured: Safari, larger screens, and some sheets behind Home, Progress and History. Details: [a11y.md](a11y.md).
+
 ### 2026-12-25 · Six reviews side by side
 
 Six read-only reviews ran at once: CI and pull requests, this tracker and the release pages, small phones, accessibility, the new

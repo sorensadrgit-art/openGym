@@ -62,6 +62,21 @@ describe('toast with an action', () => {
     expect(first).not.toHaveBeenCalled()
   })
 
+  it.each([['pointer', 'focus'], ['focus', 'pointer']])('holds until the last of them leaves (%s first)', (first, last) => {
+    const { toast, pauseToast, resumeToast } = useUI.getState()
+    toast('Set 2 gone.', { action: 'Undo', onAction: () => {} })
+    vi.advanceTimersByTime(3000)
+    pauseToast('focus'); pauseToast('pointer'); pauseToast('pointer')
+    resumeToast(first)
+    vi.advanceTimersByTime(20000)
+    expect(useUI.getState().toastMsg).toBe('Set 2 gone.')
+    resumeToast(last)
+    vi.advanceTimersByTime(1900)
+    expect(useUI.getState().toastMsg).toBe('Set 2 gone.')
+    vi.advanceTimersByTime(200)
+    expect(useUI.getState().toastMsg).toBe('')
+  })
+
   it('holds still while touched and carries on afterwards', () => {
     useUI.getState().toast('Set 2 gone.', { action: 'Undo', onAction: () => {} })
     vi.advanceTimersByTime(3000)

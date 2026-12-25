@@ -68,6 +68,7 @@ import Workout from './views/Workout.jsx'
 import { lookOf } from './lib/look.js'
 import { oidcArrival, clearOidcArrival, oidcLabel } from './lib/oidc.js'
 import { lazyView as makeLazyView } from './lib/lazy-view.jsx'
+import { keepFocus } from './lib/keep-focus.js'
 
 // Screens most sessions never open (the admin dashboard, photos, measurements, the
 // balance check) are their own chunks rather than part of the code every start parses: ~200 KB
@@ -454,6 +455,7 @@ function Shell() {
     // The warm-up already treats each individual request as best-effort.
     if (setupDone && !tourPending && !tour) prefetchViews()
   }, [setupDone, tourPending, tour])
+  useLayoutEffect(() => keepFocus(), []) // before the first paint, so no Tab goes unheard
   // The boot screen in index.html covers the start; it goes once there is something to show.
   useEffect(() => { if (ready || authed) hideBoot() }, [ready, authed])
   // The entry's screen was revealed while its panel still held only the placeholder, so the

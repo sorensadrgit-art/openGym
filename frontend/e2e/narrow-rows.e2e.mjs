@@ -103,3 +103,77 @@ test('the routine editor leaves the name a row of its own at 320 px', async ({ p
   await expect(name).toBeVisible()
   expect(await name.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
 })
+
+/* Second pass, 2026-12-25: screens nobody had measured, and large text on ordinary phones, which no
+   width query can see. */
+const heavy = { ...past, entries: [{ id: EX.bench, target: { mode: 'reps' }, sets: [{ w: 402.5, r: 3, done: true }] }] }
+const LARGE = 'largest'
+/** The language arrives a moment after the screen: measure its words, not the English ones. */
+const translated = (page, lang) => lang === 'en' ? null : expect(page.getByText('Progress', { exact: true })).toHaveCount(0)
+
+for (const [lang, width, text] of [['en', 320, ''], ['ru', 320, ''], ['en', 360, LARGE]]) {
+  test(`the muscle map's exercises keep their words whole (${lang}, ${width} px, text ${text || 'normal'})`, async ({ page }) => {
+    await open(page, '/muscles', { width, lang, text, workouts: [heavy], fav: [EX.bench] })
+    await page.locator('.mx-groups .chip').first().click()
+    const row = page.locator('.mx-row').filter({ has: page.locator('.tag') }).first()
+    await expect(row).toBeVisible()
+    await translated(page, lang)
+    expect(await faults(row)).toEqual([])
+  })
+}
+
+for (const [lang, width, text] of [['ru', 320, ''], ['ru', 390, LARGE], ['en', 320, LARGE]]) {
+  test(`the session builder's buttons stay on the screen (${lang}, ${width} px, text ${text || 'normal'})`, async ({ page }) => {
+    await open(page, '/muscles', { width, lang, text })
+    await page.locator('.mx-groups .chip').first().click()
+    await page.locator('[data-build-session]').click()
+    const buttons = page.locator('.sb-actions button')
+    await expect(buttons).toHaveCount(3)
+    await translated(page, lang)
+    expect(await faults(buttons)).toEqual([])
+    expect(await page.locator('.sheet').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+  })
+}
+
+for (const [route, lang, width, what] of [['look', 'en', 390, '.seg-inline button'], ['look', 'ru', 390, '.seg-inline button'], ['themes', 'en', 320, '.sp-title'],
+  ['look', 'de', 390, '.sp-back'], ['integrations', 'ru', 360, '.intg-act']]) {
+  test(`settings/${route} keeps ${what} whole with the largest text (${lang}, ${width} px)`, async ({ page }) => {
+    await open(page, '/settings/' + route, { width, lang, text: LARGE })
+    const el = page.locator(what)
+    await expect(el.first()).toBeVisible()
+    await expect(page.locator('html')).toHaveClass(/text-big/)
+    await translated(page, lang)
+    expect(await faults(el)).toEqual([])
+    if (what === '.sp-title') expect(await el.evaluate(e => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1) // no "..."
+  })
+}
+
+test('every switch in Add-ons stays on the screen with the largest text in German', async ({ page }) => {
+  await open(page, '/settings/modules', { width: 320, lang: 'de', text: LARGE })
+  const switches = page.locator('.lrow > .sw')
+  await expect(switches.first()).toBeVisible()
+  await translated(page, 'de')
+  expect(await switches.evaluateAll(els => els.filter(e => e.getBoundingClientRect().right > innerWidth).map(e => e.closest('.lrow').textContent))).toEqual([])
+})
+
+for (const [width, text] of [[320, ''], [390, LARGE]]) {
+  test(`the whole hint of an exercise note can be read (${width} px, text ${text || 'normal'})`, async ({ page }) => {
+    await open(page, '/plan/r/r', { width, text, routines: [{ id: 'r', name: 'Push', ex: [{ id: EX.bench, sets: 2, reps: 8 }] }] })
+    await page.locator('.item .item-open').first().click()
+    const note = page.locator('textarea.note-hint')
+    await expect(note).toBeVisible()
+    // A placeholder has no size of its own: the same words, typed, show what it needs.
+    expect(await note.evaluate(el => { el.value = el.placeholder; return el.scrollHeight - el.clientHeight })).toBeLessThanOrEqual(0)
+  })
+}
+
+test('a long name in a trainer\'s request leaves both buttons on the screen', async ({ page }) => {
+  await open(page, '/home', { width: 320 })
+  await expect(page.locator('#app h1').first()).toBeVisible()
+  await page.evaluate(() => {
+    document.querySelector('#app').innerHTML = `<div class="sect-b"><div class="lrow tr-req"><span class="lrow-i">M</span>
+      <span class="lrow-m"><span class="lrow-t">Mei Lin</span><span class="lrow-s">Key numbers, Workouts, Plans &amp; routines</span></span>
+      <button class="btn sm tinted">Confirm</button><button class="btn sm ghost">Not now</button></div></div>`
+  })
+  expect(await faults(page.locator('.tr-req'))).toEqual([])
+})
