@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -9,6 +9,7 @@ import { tappable, useSheetKeyboard } from '../lib/use-sheet-keyboard.js'
 import {
   collectNotes, filterNotes, normFilter, filterIsEmpty, kindCounts, notedExercises, foldersOf, withFolder,
   withGymNote, gymNoteText, NOTE_KINDS, NOTE_KIND_LABEL, NOTE_KIND_ICON, EXERCISE_KINDS, ANY_EX, FOLDERS_MAX,
+  pagesOf, openPageAt, ALWAYS_PAGE,
 } from '../lib/journal.js'
 import { gymsOf, gymLabel, activeGym } from '../lib/gym-inventory.js'
 import { RECOVERY_ICON } from '../lib/recovery-sessions.js'
@@ -20,17 +21,20 @@ import DateField from '../components/DateField.jsx'
 import { Button, SearchField, TextField } from '../components/ui.jsx'
 import { recoverySheet } from '../components/RecoverySheet.jsx'
 import { menuSheet, confirmSheet, workoutDetailSheet, exerciseHistorySheet, dayNoteSheet } from '../sheets.jsx'
+import '../kinetic/binder.css'
 
-// The journal (Stats → More → Journal; lib/journal.js reads the notes): one feed of everything you
-// ever wrote down, newest first, with the always-on notes, the routine tips and the gym pins after
-// the dated ones. Narrow it by kind, by exercise, by dates or by words; keep a narrowing you use as
-// a folder (a saved filter, so a note is never in one place only). Tap a note to read it whole,
-// jump to its workout or exercise, or pin it at a gym.
+// The journal (Stats → More → Journal; lib/journal.js reads the notes): a binder with everything you
+// ever wrote down, one month to a page, newest first, with the always-on notes, the routine tips and
+// the gym pins on the last page. Narrow it by kind, by exercise, by dates or by words, and every match
+// is on one page, whatever its month; keep a narrowing you use as a folder (a saved filter, so a note
+// is never in one place only). Tap a note to read it whole, jump to its workout or exercise, or pin it
+// at a gym.
 
 const ui = () => useUI.getState()
 const store = () => useStore.getState()
 const exName = id => exerciseNameFor(exOr(id))
-const monthLabel = ym => new Date(ym + '-15T12:00:00').toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })
+const monthLabel = (ym, month = 'long') => new Date(ym + '-15T12:00:00').toLocaleDateString(dateLocale(), { month, year: 'numeric' })
+const pageLabel = (key, month) => key === ALWAYS_PAGE ? t('Kept on the exercise') : monthLabel(key, month)
 const noteIcon = n => n.kind === 'recovery' ? RECOVERY_ICON[n.recKind] || 'sparkles' : n.kind === 'day' && n.tag ? DAY_NOTE_ICON[n.tag] : NOTE_KIND_ICON[n.kind]
 // The note's heading: its exercise, its workout, its quick pick or its kind.
 function noteHead(n) {
@@ -155,11 +159,67 @@ function FolderName({ initial = '', title, onSave, close }) {
 }
 const folderNameSheet = opts => ui().openSheet(close => <FolderName {...opts} close={close} />)
 
+/* ---------------- the binder ---------------- */
+
+function Notes({ items }) {
+  return <div className="list">{items.map(n => <div key={n.key} className={'item jn-row jn-' + n.kind} {...tappable(() => noteSheet(n))}>
+    <span className="lrow-i jn-i" aria-hidden="true"><Icon name={noteIcon(n)} /></span>
+    <div className="grow">
+      <div className="tt"><span className={n.exId ? exerciseNameClass(exOr(n.exId)) : undefined}>{noteHead(n)}</span></div>
+      <div className="jn-text">{n.text}</div>
+      {noteSub(n) && <div className="ss">{noteSub(n)}</div>}
+    </div>
+    {n.media && <Icon name="image" className="jn-media" aria-label={t('With photos')} />}
+  </div>)}</div>
+}
+
+// One month lies open. The tabs reach any page; the two buttons under the notes turn to the next one
+// and take the reader back to its top.
+function Binder({ pages, at, onOpen }) {
+  const strip = useRef(null), head = useRef(null), toTop = useRef(false)
+  const page = pages[at], newer = pages[at - 1], older = pages[at + 1]
+  // Which way the page slides in, however it was opened.
+  const [seen, setSeen] = useState({ key: page.key })
+  if (seen.key !== page.key) setSeen({ key: page.key, turn: page.key === ALWAYS_PAGE || (seen.key !== ALWAYS_PAGE && page.key < seen.key) ? 'older' : 'newer' })
+  const open = (p, top) => {
+    if (p.key === page.key) return
+    toTop.current = top
+    onOpen(p.key)
+  }
+  useLayoutEffect(() => {
+    // Only the strip moves, never the screen, so not scrollIntoView.
+    const tab = strip.current?.querySelector('[aria-current]')
+    if (tab) {
+      const a = strip.current.getBoundingClientRect(), b = tab.getBoundingClientRect()
+      strip.current.scrollLeft += b.left + b.width / 2 - a.left - a.width / 2
+    }
+    if (!toTop.current) return
+    toTop.current = false
+    head.current?.focus({ preventScroll: true })
+    head.current?.scrollIntoView?.({ block: 'start' })
+  }, [page.key])
+  return <div className="jn-binder">
+    {pages.length > 1 && <nav className="chips jn-tabs" ref={strip} aria-label={t('Journal')}>
+      {pages.map(p => <button key={p.key} type="button" data-page={p.key} aria-current={p === page ? 'page' : undefined}
+        onClick={() => open(p, false)}>{pageLabel(p.key, 'short')}</button>)}
+    </nav>}
+    <section key={page.key} className="jn-group jn-page" data-turn={seen.turn} aria-label={pageLabel(page.key)}>
+      <h2 className="sec" ref={head} tabIndex={-1}>{pageLabel(page.key)} <small>{tn('{0} note', '{0} notes', page.items.length)}</small></h2>
+      <Notes items={page.items} />
+    </section>
+    {pages.length > 1 && <div className="jn-turn">
+      {newer && <button type="button" data-turn="newer" onClick={() => open(newer, true)}><Icon name="chevronLeft" />{pageLabel(newer.key, 'short')}</button>}
+      {older && <button type="button" data-turn="older" onClick={() => open(older, true)}>{pageLabel(older.key, 'short')}<Icon name="chevronRight" /></button>}
+    </div>}
+  </div>
+}
+
 /* ---------------- the page ---------------- */
 
 const sameFilter = (a, b) => JSON.stringify(normFilter(a)) === JSON.stringify(normFilter(b))
 let lastFilter = {}
 let lastFolder = null
+let lastPage = null
 
 export default function Journal() {
   const nav = useNavigate()
@@ -171,6 +231,16 @@ export default function Journal() {
   const [folderId, setFolderIdRaw] = useState(() => (folders.some(f => f.id === lastFolder) ? lastFolder : null))
   const setFilter = f => { lastFilter = normFilter(f); setFilterRaw(lastFilter) }
   const setFolderId = id => { lastFolder = id; setFolderIdRaw(id) }
+  const [pageKey, setPageRaw] = useState(lastPage)
+  const setPage = key => { lastPage = key; setPageRaw(key) }
+  // Today's note, written from the button up here while an older month lies open, turns to its page.
+  const today = todayISO()
+  const todayNote = all.find(n => n.kind === 'day' && n.d === today)?.text
+  const hadNote = useRef(todayNote)
+  useEffect(() => {
+    if (todayNote && todayNote !== hadNote.current) setPage(today.slice(0, 7))
+    hadNote.current = todayNote
+  }, [todayNote]) // eslint-disable-line react-hooks/exhaustive-deps
   const folder = folders.find(f => f.id === folderId) || null
   const f = normFilter(filter)
   const shown = filterNotes(all, f, exName)
@@ -219,16 +289,10 @@ export default function Journal() {
   const dateChip = f.from || f.to
     ? (f.from && f.to ? t('{0} to {1}', fmtDate(f.from), fmtDate(f.to)) : f.from ? t('Since {0}', fmtDate(f.from)) : t('Until {0}', fmtDate(f.to)))
     : t('Any day')
-  const unsaved = !filterIsEmpty(f) && (!folder || !sameFilter(folder.filter, f))
+  const narrowed = !filterIsEmpty(f)
+  const unsaved = narrowed && (!folder || !sameFilter(folder.filter, f))
 
-  // Dated notes by month, then the ones that are true every time.
-  const groups = []
-  for (const n of shown) {
-    const key = n.d ? n.d.slice(0, 7) : 'always'
-    let g = groups.at(-1)
-    if (!g || g.key !== key) { g = { key, items: [] }; groups.push(g) }
-    g.items.push(n)
-  }
+  const pages = pagesOf(shown)
 
   return <div className="narrow journal">
     <div className="hdr">
@@ -241,14 +305,6 @@ export default function Journal() {
 
     <SearchField value={f.q || ''} placeholder={t('Search your notes')} aria-label={t('Search your notes')}
       onChange={e => setFilter({ ...f, q: e.target.value })} onClear={() => setFilter({ ...f, q: '' })} />
-
-    {(folders.length > 0 || unsaved) && <div className="chips jn-folders" role="toolbar" aria-label={t('Folders')}>
-      <button type="button" className={'chip nocap ichip' + (!folder && filterIsEmpty(f) ? ' on' : '')} onClick={allNotes}><Icon name="note" />{t('All notes')}</button>
-      {folders.map(fo => <button key={fo.id} type="button" className={'chip nocap ichip' + (folder?.id === fo.id ? ' on' : '')}
-        aria-pressed={folder?.id === fo.id} onClick={() => openFolder(fo)}>
-        <Icon name="folder" />{fo.name}{folder?.id === fo.id && <Icon name="chevronDown" />}</button>)}
-      {unsaved && folders.length < FOLDERS_MAX && <button type="button" className="chip nocap ichip jn-save" onClick={saveFolder}><Icon name="plus" />{t('Save as folder')}</button>}
-    </div>}
 
     <div className="chips jn-filters" role="toolbar" aria-label={t('Filter')}>
       <button type="button" className={'chip nocap ichip' + (f.exId ? ' on' : '')} onClick={pickExercise} disabled={!exList.length}>
@@ -264,22 +320,24 @@ export default function Journal() {
         <Icon name={NOTE_KIND_ICON[k]} />{t(NOTE_KIND_LABEL[k])}<span className="dim">{counts[k] || 0}</span></button>)}
     </div>
 
+    {(folders.length > 0 || unsaved) && <div className="chips jn-folders" role="toolbar" aria-label={t('Folders')}>
+      <button type="button" className={'chip nocap ichip' + (!folder && !narrowed ? ' on' : '')} aria-pressed={!folder && !narrowed} onClick={allNotes}><Icon name="note" />{t('All notes')}</button>
+      {folders.map(fo => <button key={fo.id} type="button" className={'chip nocap ichip' + (folder?.id === fo.id ? ' on' : '')}
+        aria-pressed={folder?.id === fo.id} onClick={() => openFolder(fo)}>
+        <Icon name="folder" />{fo.name}{folder?.id === fo.id && <Icon name="chevronDown" />}</button>)}
+      {unsaved && folders.length < FOLDERS_MAX && <button type="button" className="chip nocap ichip jn-save" onClick={saveFolder}><Icon name="plus" />{t('Save as folder')}</button>}
+    </div>}
+
     {!all.length
       ? <EmptyState icon="note" text={t('Nothing written down yet. A note on a set, a workout or a check-in lands here, all in one place.')} />
       : !shown.length
         ? <div className="empty small jn-none">{t('No note matches. Loosen a filter or two.')}
           <div style={{ height: 10 }} /><Button size="sm" variant="tinted" onClick={allNotes}>{t('Show all notes')}</Button></div>
-        : groups.map(g => <section key={g.key} className="jn-group" aria-label={g.key === 'always' ? t('Kept on the exercise') : monthLabel(g.key)}>
-          <h2 className="sec">{g.key === 'always' ? t('Kept on the exercise') : monthLabel(g.key)}</h2>
-          <div className="list">{g.items.map(n => <div key={n.key} className={'item jn-row jn-' + n.kind} {...tappable(() => noteSheet(n))}>
-            <span className="lrow-i jn-i" aria-hidden="true"><Icon name={noteIcon(n)} /></span>
-            <div className="grow">
-              <div className="tt"><span className={n.exId ? exerciseNameClass(exOr(n.exId)) : undefined}>{noteHead(n)}</span></div>
-              <div className="jn-text">{n.text}</div>
-              {noteSub(n) && <div className="ss">{noteSub(n)}</div>}
-            </div>
-            {n.media && <Icon name="image" className="jn-media" aria-label={t('With photos')} />}
-          </div>)}</div>
-        </section>)}
+        : !narrowed
+          ? <Binder pages={pages} at={openPageAt(pages, pageKey)} onOpen={setPage} />
+          : <div className="jn-binder">{pages.map(g => <section key={g.key} className="jn-group" aria-label={pageLabel(g.key)}>
+            <h2 className="sec">{pageLabel(g.key)}</h2>
+            <Notes items={g.items} />
+          </section>)}</div>}
   </div>
 }

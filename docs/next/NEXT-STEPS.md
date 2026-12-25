@@ -2,6 +2,22 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · The journal is a binder, a month to a page
+
+Progress → Journal shows one month at a time, newest first, on a page with a spine and rings; the notes
+without a day (always-on notes, routine tips, gym pins) are the last page. Pages turn from the month tabs or
+from the two buttons under the notes, which take the reader back to the top of the new page. Only months with
+a note have a page. The rules are `pagesOf` and `openPageAt` in `lib/journal.js`, the drawing is
+`kinetic/binder.css` (loaded with the journal, flat, no 3D).
+
+Any search, filter or folder puts all its matches on one page under their month headings, so a match is never
+behind a tab. Saved folders are the coloured dividers on top, with the same menu as before. A day note written
+from the button while an older month is open turns to its page. The open page is remembered until the app is
+reloaded, like the filter; nothing new is stored, no word was added, and no route or API changed.
+
+Left: a real phone (Safari 15.5) and a screen reader. There is no swipe to turn a page: the edge swipe is
+already Back.
+
 ### 2026-12-25 · Gym floor: a map of your own gym on Explore
 
 Explore opens on the gym as areas: racks, free weights, cables, machines, cardio and the open floor
@@ -21,6 +37,7 @@ placed. A pull-up counts as open floor, since the catalogue files it under body 
 
 Left: a real phone (Safari 15.5) and a screen reader, and a native reader for the new words. The app no longer
 shows `mat`, `roller` and `treadmill` in `public/station/`; they stay, as part of the baked set.
+
 ### 2026-12-24 · The age question on a second device
 
 Fixed. Signing in on a new device showed "How old are you?" to an account that had answered it before, until
