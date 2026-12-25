@@ -5,6 +5,9 @@ two security fixes, one Windows-only test fix, this package). Statuses: PASS, FA
 A gate is PASS only on evidence named in [VERIFICATION-EVIDENCE.json](VERIFICATION-EVIDENCE.json).
 The statuses were set on that candidate. For the next release, `f12f432d`, only the checks on [its own page](../RELEASE-CANDIDATE-f12f432d.md#what-was-checked) were repeated.
 
+**Release rule, set by the owner on 2026-12-25:** `f12f432d`, or the commit that replaces it, goes live only after the backups (A0) are taken and G19, G20 and G22 are PASS,
+in any order. The owner's written go comes after them and names the commit.
+
 | Gate | Status | Evidence | What is missing |
 |---|---|---|---|
 | G01 Requirements and existing feature scope | PASS | Route inventory of 33 hash routes; `nutrition` and `forge` modules off by default; no placeholder copy found; owner decisions (free US launch, Pro later) unchanged | none. `IRONVANE-FUNCTIONAL-MATRIX.md` was regenerated from the manifest on 2026-12-25 |
@@ -44,5 +47,5 @@ web, API, MCP, functions and database ([PRODUCTION-RELEASE-2026-12-24.md](PRODUC
 stay open: no staging proof, no phone run, no hosted restore, no legal sign-off. Read-only checks of the live release the same evening: [LIVE-EVIDENCE-2026-12-24.md](LIVE-EVIDENCE-2026-12-24.md); G15 was measured and misses its targets. Exact steps in [OWNER-ACTION-PACKET.md](OWNER-ACTION-PACKET.md).
 
 **2026-12-25: next release chosen, on hold.** [`f12f432d`](../RELEASE-CANDIDATE-f12f432d.md) passed its code, build and lab checks. It replaced `ad1faba8`, `b79aecf9`, `d8351869`, `4649b8b8` and `fef1608e`, chosen earlier that day. The owner signed in
-on the live site that day and found their data. It waits for the backups (A0), the lawyer's review (A2), both restore tests (A7), in any order, and the owner's written go. Staging and phones do not hold it up. Production was [read again](../OWNER_DECISIONS.md#state-on-2026-12-25-1037-utc) at 10:37 UTC
+on the live site that day and found their data. It waits for the backups (A0) and the owner's written go. Production was [read again](../OWNER_DECISIONS.md#state-on-2026-12-25-1037-utc) at 10:37 UTC
 and matches the record. No gate changed status.
