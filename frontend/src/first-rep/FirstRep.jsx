@@ -4,6 +4,8 @@ import { t, useLang } from '../lib/i18n.js'
 import { BrandMark } from '../components/BrandLogo.jsx'
 import { SEEN } from './entrance.js'
 import { liftConfig, normalizedLift, transition } from './lift.js'
+import { STOPS, flightAt, stopAt } from './flight.js'
+import { sentences } from '../views/FirstHead.jsx'
 import './first-rep.css'
 
 const preference = 'iv_first_rep_seen'
@@ -37,6 +39,14 @@ export default function FirstRep({ children, onReady, loadScene = defaultScene }
   const focus = useRef(false)
   const [ready, setReady] = useState(false)
   const [completed, setCompleted] = useState(false)
+  // The flight: between the opening and the sign-in panel the page is a few screens longer, and
+  // scrolling them moves the lens along the weight (flight.js). Not for a visitor who had already
+  // scrolled on when the scene arrived: the panel would move away under them.
+  const run = useRef(null)
+  const share = useRef(0)
+  const [flight, setFlight] = useState(false)
+  const [stop, setStop] = useState(0)
+  const [away, setAway] = useState(0) // off the opening: 1 its title steps back, 2 its controls do too
   const revealed = ['AUTH_READY', 'AUTH_REVEAL', 'FALLBACK'].includes(state)
 
   function send(event) {
@@ -89,9 +99,10 @@ export default function FirstRep({ children, onReady, loadScene = defaultScene }
     if (e.button !== 0 || !e.isPrimary || pointer.current || !send('GRIP')) return
     readyRef.current?.()
     const element = e.currentTarget
-    const travel = Math.min(liftConfig.distance, element.closest('.rep-stage').clientHeight * 0.23)
+    const travel = Math.min(liftConfig.distance, element.closest('.rep-opening').clientHeight * 0.23)
     pointer.current = { id: e.pointerId, start: e.clientY, y: e.clientY, time: e.timeStamp, travel, element }
     try { element.setPointerCapture(e.pointerId) } catch { cancel(e); return }
+    back()
     scene.current?.grip()
   }
 
@@ -106,6 +117,17 @@ export default function FirstRep({ children, onReady, loadScene = defaultScene }
     if (x >= liftConfig.threshold) complete()
     else progress(x)
   }
+
+  // How far the page scrolls while the stage stays put, less a little to rest at the last stop.
+  // None where the styles leave the flight out (a short screen).
+  const reach = () => (run.current.offsetHeight - run.current.firstElementChild.offsetHeight) * 0.9
+
+  function next() {
+    if (stop >= STOPS) { skip(); return }
+    window.scrollTo({ top: window.scrollY + run.current.getBoundingClientRect().top + reach() * (stop + 1) / STOPS, behavior: 'smooth' })
+  }
+
+  function back() { if (share.current) window.scrollTo(0, 0) }
 
   function skip() {
     readyRef.current?.()
@@ -141,7 +163,7 @@ export default function FirstRep({ children, onReady, loadScene = defaultScene }
     const blur = () => cancel()
     const key = e => {
       if (e.key === 'Escape') cancel()
-      if (e.code === 'Space' && !e.repeat && e.target === document.body && scene.current &&
+      if (e.code === 'Space' && !e.repeat && e.target === document.body && scene.current && !share.current &&
           panel.current?.getBoundingClientRect().top >= window.innerHeight - 2 && ['IDLE', 'RESETTING'].includes(current.current)) {
         e.preventDefault()
         activate()
@@ -166,6 +188,43 @@ export default function FirstRep({ children, onReady, loadScene = defaultScene }
       window.removeEventListener('keydown', key)
     }
   }, [])
+
+  // Once the boot screen is off the page: until then nobody sees what they would scroll through.
+  useEffect(() => {
+    if (!ready) return
+    const start = () => setFlight(window.scrollY <= 40)
+    const boot = document.getElementById('boot')
+    if (!boot) { start(); return }
+    const gone = new MutationObserver(() => { if (!boot.isConnected) { gone.disconnect(); start() } })
+    gone.observe(boot.parentNode, { childList: true })
+    return () => gone.disconnect()
+  }, [ready])
+
+  const flown = flight && ready && !revealed && state !== 'COMPLETED'
+  useEffect(() => {
+    if (!flown) return
+    const follow = () => {
+      if (!run.current) return // a last scroll event as the screen closes
+      const now = flightAt(-run.current.getBoundingClientRect().top, reach())
+      if (now === share.current) return
+      share.current = now
+      setStop(stopAt(now))
+      const far = now > 0.13 ? 2 : now > 0.04 ? 1 : 0
+      setAway(far)
+      if (far) cancel() // but not for the last pixels of a scroll under a thumb
+      scene.current?.fly(now)
+    }
+    follow()
+    window.addEventListener('scroll', follow, { passive: true })
+    window.addEventListener('resize', follow)
+    return () => {
+      window.removeEventListener('scroll', follow)
+      window.removeEventListener('resize', follow)
+      share.current = 0
+      setStop(0)
+      setAway(0)
+    }
+  }, [flown])
 
   useEffect(() => {
     if (state === 'COMPLETED') {
@@ -198,23 +257,42 @@ export default function FirstRep({ children, onReady, loadScene = defaultScene }
     return () => { slide.complete(); if (fade) fade.complete() }
   }, [revealed, state])
 
-  return <div className="first-rep" data-state={state} data-rendered={ready} data-auth={revealed}>
-    <div className="rep-stage">
+  // The statement of the sign-in panel, a sentence to a stop. Where a language says it in one, it
+  // stays while the lens moves on.
+  const lines = sentences(t('Your workouts. Your weights. Your profile.'))
+  const say = lines.length === STOPS ? lines : [lines.join(' ')]
+
+  return <div className="first-rep" data-state={state} data-rendered={ready} data-auth={revealed} data-flight={flown} data-away={away}>
+    <div className="rep-run" ref={run}><div className="rep-stage">
       <canvas aria-hidden="true" ref={canvas} />
       <div className="rep-header">
         <div className="rep-brand" dir="ltr"><BrandMark height={23} color="currentColor" /><span>IRONVANE</span></div>
         {!revealed && <button type="button" className="rep-skip" onClick={skip}>{t('Skip to sign in')} <span aria-hidden="true">↗</span></button>}
       </div>
-      {!revealed && <h1 className="rep-title" dir="ltr" lang="en">THE FIRST <em>REP</em></h1>}
-      {ready && !revealed && <>
+      {flown && <>
+        {/* Read out from the status line below. */}
+        <div className="rep-say" data-whole={say.length === 1} aria-hidden="true">
+          {say.map((line, i) => <p key={i} data-on={say.length === 1 ? stop > 0 : stop === i + 1}>{line}</p>)}
+        </div>
+        <button type="button" className="rep-next" aria-label={t('Next')} onClick={next}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
+        </button>
+      </>}
+      <span className="rep-status" role="status">{completed ? t('Rep complete') : flown && stop ? say[stop - 1] || say[0] : ''}</span>
+    </div>
+    {/* On the page and not on the stage, which stays put during the flight: these scroll away with
+        the first screen, and scrolling to one of them finds it. */}
+    {!revealed && <div className="rep-opening">
+      <h1 className="rep-title" dir="ltr" lang="en">THE FIRST <em>REP</em></h1>
+      {ready && <>
         <div className="rep-meter" ref={meter} role="progressbar" aria-label={t('Lift progress')}
           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" dir="ltr">
           <div className="rep-track" />
         </div>
         <button type="button" className="rep-grip" aria-label={t('Lift to sign in')} aria-describedby="rep-instruction"
           onPointerDown={grip} onPointerMove={move} onPointerUp={cancel} onPointerCancel={cancel}
-          onLostPointerCapture={cancel} onClick={e => { if (!e.detail) activate() }} />
-        <button type="button" className="rep-instruction" id="rep-instruction" onClick={activate}>
+          onLostPointerCapture={cancel} onFocus={back} onClick={e => { if (!e.detail) activate() }} />
+        <button type="button" className="rep-instruction" id="rep-instruction" onFocus={back} onClick={activate}>
           <svg viewBox="0 0 32 28" fill="none" stroke="currentColor" strokeWidth="2.7" aria-hidden="true">
             <path d="m5 23 11-9 11 9" /><path d="m5 13 11-9 11 9" opacity=".55" />
           </svg>
@@ -223,7 +301,7 @@ export default function FirstRep({ children, onReady, loadScene = defaultScene }
         </button>
         {completed && <span className="rep-pulse" aria-hidden="true" />}
       </>}
-      <span className="rep-status" role="status">{completed ? t('Rep complete') : ''}</span>
+    </div>}
     </div>
     <section className="rep-auth" ref={panel} tabIndex={-1} onClickCapture={remember}>
       {state === 'FALLBACK' && <svg aria-hidden="true" width="96" height="46" viewBox="0 0 96 46"
