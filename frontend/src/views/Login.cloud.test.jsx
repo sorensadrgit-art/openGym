@@ -168,6 +168,7 @@ describe('sentences: one to a row for the statement on the first screen', () => 
   it('splits at full stops and keeps them, in any script', () => {
     expect(sentences('Your workouts. Your weights. Your profile.')).toEqual(['Your workouts.', 'Your weights.', 'Your profile.'])
     expect(sentences('你的训练。你的重量。你的档案。')).toEqual(['你的训练。', '你的重量。', '你的档案。'])
+    expect(sentences('आपके वर्कआउट। आपके वज़न। आपकी प्रोफ़ाइल।')).toEqual(['आपके वर्कआउट।', 'आपके वज़न।', 'आपकी प्रोफ़ाइल।'])
   })
   it('a line with no stop stays whole, and nothing gives nothing', () => {
     expect(sentences('การออกกำลังกายของคุณ น้ำหนักของคุณ')).toEqual(['การออกกำลังกายของคุณ น้ำหนักของคุณ'])

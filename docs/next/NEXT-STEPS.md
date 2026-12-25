@@ -2,6 +2,16 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · The opening flies on to sign-in
+
+A first visitor can still lift the weight, and can now also scroll: the lens flies along it past three stops,
+with the sentences of the sign-in panel, and ends at sign-in. One scene and one visit rule for both, no second
+opening. How it works and when it stays out is in `FIRST-REP.md` under "The flight". No new word, stored field,
+route, API or dependency. The splitter for those sentences now knows the Hindi and Bengali full stop as well.
+
+Left: frame rate on a real phone. The close-ups fill the screen with glass, which costs more to draw than the
+opening. Also Safari and a screen reader by hand.
+
 ### 2026-12-25 · The journal is a binder, a month to a page
 
 Progress → Journal shows one month at a time, newest first, on a page with a spine and rings; the notes

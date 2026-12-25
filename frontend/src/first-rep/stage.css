@@ -55,3 +55,41 @@
   .first-rep[data-auth=true][data-rendered=true] .rep-stage{display:none}
   .first-rep[data-auth=true][data-rendered=true]{display:block}
 }
+
+/* The flight (flight.js): the page is longer between the opening and the sign-in panel, and the
+   stage stays put while it scrolls. A short screen has no room for the words, and goes without. */
+.rep-run{display:contents}
+.rep-say,.rep-next{display:none}
+@media(min-height:611px){
+  .first-rep[data-flight=true] .rep-run{display:block;position:relative;height:calc(var(--stage) + 3.2*var(--screen))}
+  .first-rep[data-flight=true] .rep-stage{position:sticky;top:0}
+  .rep-say{display:block;position:absolute;inset:50% 0 0;pointer-events:none;opacity:0;transition:opacity .3s;
+    background:linear-gradient(transparent,#000c 45%,#000)}
+  .rep-say p{position:absolute;inset:auto var(--rim) calc(var(--sab,0px) + 86px);margin:0;overflow-wrap:anywhere;
+    font:400 clamp(2.4rem,12.5vw,4.6rem)/1.08 Rep,Impact,sans-serif;letter-spacing:-.01em;text-transform:uppercase;
+    opacity:0;transform:translateY(18px) skewX(-7deg);transition:opacity .22s,transform .3s ease-out}
+  .rep-say p[data-on=true]{opacity:1;transform:skewX(-7deg)}
+  .rep-say[data-whole=true] p{font-size:clamp(1.6rem,7vw,3rem);line-height:1.35}
+  [dir=rtl] .rep-say p{transform:translateY(18px)}
+  [dir=rtl] .rep-say p[data-on=true]{transform:none}
+  /* The poster type is Latin. Other scripts fall back to a text face, which needs the weight. */
+  :is(:lang(ar),:lang(bn),:lang(fa),:lang(hi),:lang(ko),:lang(ru),:lang(th),:lang(uk),:lang(zh))>.rep-say p{font-weight:700}
+  .rep-next{display:grid;place-items:center;position:absolute;z-index:3;inset-inline-end:var(--rim);
+    bottom:calc(var(--sab,0px) + 20px);width:48px;height:48px;padding:0;border-radius:50%;
+    background:#11141199;color:var(--hot);border:1px solid #ffffff42}
+  .rep-next:hover{border-color:var(--hot)}
+  .rep-next svg{width:22px}
+  /* The title fades first, the controls before the words come. Focus on one brings the opening back (FirstRep.jsx). */
+  .rep-title,.rep-grip,.rep-meter,.rep-instruction{transition:opacity .16s ease-out}
+  .first-rep:is([data-away='1'],[data-away='2']) :is(.rep-title,.rep-meter){opacity:0}
+  /* The grip passes under the header on its way up, and must not take a tap meant for Skip. */
+  .first-rep:is([data-away='1'],[data-away='2']) .rep-grip{pointer-events:none}
+  .first-rep[data-away='2'] .rep-instruction{opacity:0;pointer-events:none}
+  .first-rep[data-away='2'] .rep-say{opacity:1}
+}
+@media(min-height:611px) and (min-aspect-ratio:1/1){
+  .rep-say{inset:0 40% 0 0;background:linear-gradient(90deg,#000d,#0009 60%,transparent)}
+  [dir=rtl] .rep-say{inset:0 0 0 40%;background:linear-gradient(-90deg,#000d,#0009 60%,transparent)}
+  .rep-say p{inset:auto var(--rim) 42%;font-size:clamp(3rem,6.4vw,7.5rem)}
+  .rep-say[data-whole=true] p{font-size:clamp(2rem,3.4vw,4rem)}
+}

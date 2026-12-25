@@ -7,7 +7,7 @@ import './first-screen.css'
 
 /** A line of short sentences, one to a row: "A. B. C." becomes ["A.", "B.", "C."]. Any script's
     full stop counts; a line with none stays whole. */
-export const sentences = line => String(line || '').match(/[^.!?。！？]+[.!?。！？]*/g)?.map(s => s.trim()).filter(Boolean) || []
+export const sentences = line => String(line || '').match(/[^.!?。！？।]+[.!?。！？।]*/g)?.map(s => s.trim()).filter(Boolean) || []
 
 export default function FirstHead() {
   useLang()
