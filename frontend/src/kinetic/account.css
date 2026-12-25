@@ -13,6 +13,7 @@
 .iv-kinetic .intg-card .intg-act{
   min-height:44px;max-width:40%;white-space:normal;overflow-wrap:anywhere
 }
+.text-big .iv-kinetic .intg-card .intg-act{max-width:none;white-space:nowrap} /* on its own line there */
 .iv-kinetic .intg-card :is(.intg-pill,.lrow-t,.lrow-s){
   max-width:100%;white-space:normal;overflow-wrap:anywhere
 }
