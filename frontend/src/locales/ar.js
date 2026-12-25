@@ -6103,4 +6103,7 @@ export default {
   "I live in the United States": "أعيش في الولايات المتحدة",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "الحسابات متاحة في الولايات المتحدة فقط حاليًا. يمكنك استخدام التطبيق على هذا الجهاز دون حساب.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "بإنشاء حساب فإنك توافق على شروط الخدمة. توضح سياسة الخصوصية كيف نستخدم بياناتك.",
+  "Racks": "الحوامل",
+  "Cables": "الكيبلات",
+  "Open floor": "المساحة المفتوحة",
 }

@@ -6049,4 +6049,7 @@ export default {
   "I live in the United States": "Mieszkam w Stanach Zjednoczonych",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Konta są na razie dostępne tylko w Stanach Zjednoczonych. Z aplikacji na tym urządzeniu możesz korzystać bez konta.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Tworząc konto, akceptujesz Warunki korzystania. Polityka prywatności wyjaśnia, jak używamy twoich danych.",
+  "Racks": "Stojaki",
+  "Cables": "Wyciągi",
+  "Open floor": "Wolna przestrzeń",
 }

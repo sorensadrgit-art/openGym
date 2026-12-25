@@ -1,8 +1,9 @@
-import { memo, useEffect, useId, useRef } from 'react'
+import { memo, useId } from 'react'
 import { t } from '../lib/i18n.js'
+import { fmtNum } from '../lib/format.js'
 
-// Original silhouettes. Each key is a single catalogue value, just like the Filters sheet.
-const equipment = {
+// Original silhouettes, one for each thing the map draws.
+const drawings = {
   dumbbell: (steel, rubber) => <g transform="rotate(-12 48 28)">
     <rect x="15" y="23" width="66" height="10" rx="4" fill={steel} />
     <path d="M40 24l-4 8m8-8-4 8m8-8-4 8m8-8-4 8m8-8-4 8m8-8-4 8" stroke="#343c3c" />
@@ -52,11 +53,20 @@ const equipment = {
     <circle cx="30" cy="24" r="4" fill={steel} />
     <path d="M57 29h11" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
   </>,
+  treadmill: (steel, rubber) => <>
+    <path d="M14 44h58l8-4" fill="none" stroke={steel} strokeWidth="5" strokeLinejoin="round" />
+    <path d="M12 38h56l6 5H18Z" fill={rubber} stroke="#aab4b1" />
+    <path d="M70 41L80 11" stroke={steel} strokeWidth="5" strokeLinecap="round" />
+    <path d="M78 17L60 21v6" fill="none" stroke={steel} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    <rect x="71" y="4" width="17" height="9" rx="2" transform="rotate(16 79 8)" fill={rubber} stroke="#aab4b1" />
+    <path d="M75 8l9 2.6" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    <path d="M24 41h34" stroke="currentColor" strokeWidth="2" />
+  </>,
 }
 
-const RackObject = memo(function RackObject({ name }) {
+const Drawing = memo(function Drawing({ name }) {
   const id = useId()
-  return <svg className="iv-rack-object" viewBox="0 0 96 54" aria-hidden="true" focusable="false">
+  return <svg className="iv-floor-art" viewBox="0 0 96 54" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={id + 'steel'} x2="0" y2="1">
         <stop stopColor="#909e9b" /><stop offset=".26" stopColor="#f2fbf9" />
@@ -67,30 +77,42 @@ const RackObject = memo(function RackObject({ name }) {
         <stop stopColor="#788481" /><stop offset=".35" stopColor="#343d40" /><stop offset="1" stopColor="#111618" />
       </linearGradient>
     </defs>
-    {equipment[name](`url(#${id}steel)`, `url(#${id}rubber)`)}
+    {drawings[name](`url(#${id}steel)`, `url(#${id}rubber)`)}
   </svg>
 })
 
-export default function LibraryRack({ options, active, onChange }) {
-  const strip = useRef(null)
-  const slots = Object.keys(equipment).filter(name => options.includes(name))
-  useEffect(() => {
-    // A choice made in Filters can be beyond the visible part of the shelf.
-    const rack = strip.current
-    const slot = rack?.querySelector('[aria-pressed="true"]')
-    if (!slot) return
-    // Relative offsets work for RTL's negative scrollLeft too. Never scroll the page.
-    const bounds = rack.getBoundingClientRect()
-    const item = slot.getBoundingClientRect()
-    if (item.left < bounds.left) rack.scrollBy({ left: item.left - bounds.left })
-    else if (item.right > bounds.right) rack.scrollBy({ left: item.right - bounds.right })
-  }, [active])
-  if (!slots.length) return null
-  return <div ref={strip} className="iv-rack" role="group" aria-label={t('Equipment')}>
-    {slots.map(name => <button type="button" key={name} aria-pressed={active === name}
-      onClick={() => onChange(active === name ? '' : name)}>
-      <RackObject name={name} />
-      <span>{t(name)}</span>
-    </button>)}
-  </div>
+// What stands for an area. Free weights show the kind you own, or nothing if it is neither.
+const artOf = ({ id, kit }) => ({
+  racks: 'barbell', cables: 'cable', machines: 'leverage machine', cardio: 'treadmill', floor: 'body weight',
+  weights: ['dumbbell', 'kettlebell'].find(eq => kit.includes(eq)),
+}[id])
+const KIT_SHOWN = 2
+
+/**
+ * The gym from above, as its areas (lib/gym-floor.js). An area is a toggle, so the map is its own
+ * list for a keyboard and a screen reader. `matches` holds the areas the search still finds
+ * something in; the others stay on the map, dimmed. `today` holds the ones today's workout uses.
+ */
+export default function GymFloor({ areas, matches, today, active, onChange }) {
+  const id = useId()
+  return <>
+    <h2 id={id} className="sec iv-floor-title">{t('Your gym')}</h2>
+    <div className="iv-floor" role="group" aria-labelledby={id}>
+      {areas.map(area => {
+        const art = artOf(area)
+        const more = area.kit.length - KIT_SHOWN
+        return <button type="button" key={area.id} data-area={area.id} data-today={today.has(area.id) || undefined}
+          aria-pressed={active === area.id} disabled={!matches.has(area.id)}
+          onClick={() => onChange(active === area.id ? '' : area.id)}>
+          {art && <Drawing name={art} />}
+          <strong>{area.label()}</strong>{' '}
+          {/* Under Cables it would only say "cable". */}
+          {area.id !== 'cables' && area.kit.length > 0 && <small>
+            {area.kit.slice(0, KIT_SHOWN).map(eq => t(eq)).join(', ')}{more > 0 && ' +' + fmtNum(more)}
+          </small>}{' '}
+          {today.has(area.id) && <span className="iv-floor-today">{t('Today')}</span>}
+        </button>
+      })}
+    </div>
+  </>
 }

@@ -6021,4 +6021,7 @@ export default {
   "I live in the United States": "در ایالات متحده زندگی می‌کنم",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "فعلاً حساب فقط در ایالات متحده در دسترس است. می‌توانی برنامه را روی این دستگاه بدون حساب استفاده کنی.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "با ساختن حساب، شرایط خدمات را می‌پذیری. سیاست حریم خصوصی توضیح می‌دهد که از داده‌هایت چگونه استفاده می‌کنیم.",
+  "Racks": "رک‌ها",
+  "Cables": "سیم‌کش‌ها",
+  "Open floor": "فضای آزاد",
 }

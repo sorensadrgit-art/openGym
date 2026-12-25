@@ -6049,4 +6049,7 @@ export default {
   "I live in the United States": "Amerika Birleşik Devletleri’nde yaşıyorum",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Hesaplar şimdilik yalnızca Amerika Birleşik Devletleri’nde kullanılabilir. Uygulamayı bu cihazda hesap olmadan kullanabilirsin.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Hesap oluşturarak Hizmet şartlarını kabul edersin. Gizlilik politikası verilerini nasıl kullandığımızı açıklar.",
+  "Racks": "Sehpalar",
+  "Cables": "Kablo istasyonları",
+  "Open floor": "Boş alan",
 }

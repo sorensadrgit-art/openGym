@@ -6053,4 +6053,7 @@ export default {
   "I live in the United States": "Я живу в США",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Аккаунты пока доступны только в США. На этом устройстве приложением можно пользоваться без аккаунта.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Создавая аккаунт, ты принимаешь Условия использования. Как мы используем твои данные, описано в Политике конфиденциальности.",
+  "Racks": "Стойки",
+  "Cables": "Блоки",
+  "Open floor": "Свободная зона",
 }

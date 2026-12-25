@@ -2,6 +2,25 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · Gym floor: a map of your own gym on Explore
+
+Explore opens on the gym as areas: racks, free weights, cables, machines, cardio and the open floor
+(`lib/gym-floor.js`, `views/GymFloor.jsx`). It is read from the active equipment profile, so an area the gym
+has nothing for is not drawn, and Show all equipment draws every one. A tap filters the list and a second
+tap clears it. The areas today's workout uses say Today: the workout in progress, else the plan. An area the
+search has nothing in is dimmed. An area and one piece of equipment from Filters replace each other.
+
+It takes the place of the equipment shelf (`LibraryRack.jsx`, whose drawings it keeps) and the four tiles under
+the search, on the owner's word: one place to pick equipment instead of three. Bands, bodyweight and the
+roller are under Open floor; one piece on its own is in Filters. Nothing new is stored, and no route or API
+changed. New words: Racks, Cables, Open floor, in all 25 packs. The Forge's own "Gym floor" stop is
+untouched.
+
+Every catalogue equipment value must be in one area; `gym-floor.test.js` fails on a new one until it is
+placed. A pull-up counts as open floor, since the catalogue files it under body weight.
+
+Left: a real phone (Safari 15.5) and a screen reader, and a native reader for the new words. The app no longer
+shows `mat`, `roller` and `treadmill` in `public/station/`; they stay, as part of the baked set.
 ### 2026-12-24 · The age question on a second device
 
 Fixed. Signing in on a new device showed "How old are you?" to an account that had answered it before, until
