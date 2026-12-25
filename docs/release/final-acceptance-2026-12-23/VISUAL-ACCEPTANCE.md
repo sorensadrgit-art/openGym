@@ -18,6 +18,12 @@ spec (10 viewports incl. 844×390 and 712×814, 200 % zoom), not by this pass.
 | `eb87000f` (before) | 81 | 0 | 0 | 0 | 0 |
 | this branch (after) | 81 | 0 | 0 | 0 | 0 |
 
+## Defect missed by this pass
+
+Added 2026-12-25: the phone tab bar splits "Progress" at 375 and 390 px. This pass covered 390 px and did not report it: the
+overflow check cannot see a word broken inside its own button, and the word test below starts at 1000 px. Fixed on
+`main` in [#389](https://github.com/sorensadrgit-art/openGym/pull/389), which adds the same word test for phones.
+
 ## Defect found and fixed
 
 **V1. Compact desktop rail breaks labels mid-word (1000 to 1239 px).** At 1024 px the sidebar is the 112 px

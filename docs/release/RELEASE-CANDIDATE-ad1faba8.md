@@ -7,7 +7,7 @@ the owner's own go, in writing. What else waits is on the [owner page](OWNER_DEC
 |---|---|
 | Commit | `ad1faba8592827947a5337f69e2858f2921e8533` (merge of [#377](https://github.com/sorensadrgit-art/openGym/pull/377)) |
 | Live now | web `ef3174f9240036233c3b560c8fae573fec391da3`, API and MCP `c3378db406ee4a95f5253559fd8817fc3e1dbd57` |
-| Not in it | everything merged later: the gym map (#376), the journal binder (#378), the flight from the opening to sign-in (#379), faster set ticks (#382) and the record moment on every screen (#384) |
+| Not in it | everything merged later: the gym map (#376), the journal binder (#378), the flight from the opening to sign-in (#379), faster set ticks (#382, #386), the record moment on every screen (#384) and whole words in the phone tab bar (#389) |
 | People will notice | a faster opening, and Glass instead of Bold for anyone who never picked a look |
 
 ## What was checked
@@ -34,6 +34,30 @@ is still loading, and WebKit reports the cancelled download as an error. A repla
 24 tries, and in none of 24 once the test waits. WebKit itself was not run. A person who reloads there gets the page again.
 The test waits since [#380](https://github.com/sorensadrgit-art/openGym/pull/380), which is not in this commit. It passed
 there and on `main` afterwards.
+
+### Known faults in it
+
+Found after this commit was chosen, and fixed on `main` in [#389](https://github.com/sorensadrgit-art/openGym/pull/389). **All three
+are on the live site too**, so this release does not make them worse. None loses data or stops a workout.
+
+| Fault | Who sees it |
+|---|---|
+| The phone tab bar splits words: "Progres / s" | Phones 375 and 390 px wide, at the default text size. With the largest text or in Spanish or German, more words |
+| Keyboard focus can go behind that bar and the rest timer | People who use a keyboard with a small screen |
+| Add-ons scrolls sideways | People with large text |
+
+The first one was measured on 2026-12-25 in Chromium, on the live site and on the build of this commit. In English at the default
+size both split "Progress" at 375 and 390 px, and no word at 360, 412 and 430 px. A build of `main` at `b79aecf9` split none.
+The other two are as #389 reports them.
+
+The fix cannot be added to this commit alone, because the deploy workflow takes only commits from the history of `main`. To have
+it in this release, the owner would choose a newer `main`, and that commit would need the checks above first. From
+`ad1faba8` to `b79aecf9` nothing changed in the API, the MCP server, the database, the functions or the Worker.
+
+### Read again, 2026-12-25, 08:36 UTC
+
+The deploy workflow and its tools on `main` (`b79aecf9`) are still the same files as in `ad1faba8`. Production dependencies still
+have 0 known vulnerabilities. The live page has the same entry script, the API and MCP server answer, and new sign-ups are paused.
 
 ### Read again, 2026-12-25, 04:33 UTC
 
