@@ -1,6 +1,6 @@
 # Earlier choice: `d8351869`
 
-**Replaced on 2026-12-25 by [`4649b8b8`](RELEASE-CANDIDATE-4649b8b8.md). Do not deploy from this page.** It is kept as the record of what was checked,
+**Replaced on 2026-12-25 by [`4649b8b8`](RELEASE-CANDIDATE-4649b8b8.md), and that one by [`fef1608e`](RELEASE-CANDIDATE-fef1608e.md). Do not deploy from this page.** It is kept as the record of what was checked,
 and of the faults that the new one fixes. The backup and deploy steps are on the new page.
 
 | | |
@@ -34,7 +34,7 @@ The frontend tests and the speed runs were done on the pull request's last commi
 The digest was built outside GitHub with production's public settings, the paid plan off and no legal date. The same steps on
 `b79aecf9` gave the digest already on record for it. A changed production variable changes the digest.
 
-What the deploy steps rely on was read on 2026-12-25. At 12:33 UTC the live versions were the ones under [the way back](RELEASE-CANDIDATE-4649b8b8.md#the-way-back) and production
+What the deploy steps rely on was read on 2026-12-25. At 12:33 UTC the live versions were the ones under [the way back](RELEASE-CANDIDATE-fef1608e.md#the-way-back) and production
 had all eight database updates. At 14:18 UTC the site, the API and the MCP server answered, the page was still the live version, and new sign-ups were paused.
 
 ## Known faults in it
