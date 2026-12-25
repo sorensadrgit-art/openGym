@@ -140,6 +140,13 @@ export default function RestTimer() {
   const on = countIn || work || timer
   const bar = useRef(null)
   const actsRef = useRef(null)
+  // The class first, and only then the two effects that measure: they read one layout, with the
+  // class in it, instead of laying the whole page out once each.
+  useLayoutEffect(() => {
+    if (!on) return
+    document.body.classList.add('resting')
+    return () => document.body.classList.remove('resting')
+  }, [!!on])
   const skipFits = useSkipFits(actsRef, [!!timer && !work, t('Skip'), t('Dismiss')])
   // The page keeps room at its bottom for the bar (index.css body.resting), so the last set and
   // the Finish button can scroll clear of it.
@@ -147,17 +154,19 @@ export default function RestTimer() {
     const el = bar.current
     if (!el) return
     const root = document.documentElement
-    const measure = () => root.style.setProperty('--rest-bar-height', el.getBoundingClientRect().height + 'px')
+    // Written only when it changed, and left there after the rest: every rule that reads it is
+    // under .resting, and writing it on the root restyles the whole page.
+    const measure = () => {
+      const height = el.getBoundingClientRect().height + 'px'
+      if (root.style.getPropertyValue('--rest-bar-height') !== height) root.style.setProperty('--rest-bar-height', height)
+    }
     measure()
-    document.body.classList.add('resting')
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
     observer?.observe(el, { box: 'border-box' })
     window.addEventListener('resize', measure)
     return () => {
       observer?.disconnect()
       window.removeEventListener('resize', measure)
-      document.body.classList.remove('resting')
-      root.style.removeProperty('--rest-bar-height')
     }
   }, [!!on])
   // The count-in's "3", "2", "1", "Go!", read out politely. Always in the page, in the same place,

@@ -113,11 +113,12 @@
 }
 
 /* -------------------------------------------------------- fairy lights -- */
-[data-season="christmas"] .hdr:has(> .xm-lights){position:relative}
-[data-season="christmas"] .hdr:has(> .xm-lights) > :not(.xm-lights){position:relative;z-index:1}
+/* The lights lie behind the header's own content, in the header's layer. Not `:has(…) > :not(…)`: that ending
+   made every change on any screen restyle the whole page (seasonal-css.test.js). */
+[data-season="christmas"] .hdr:has(> .xm-lights){position:relative;z-index:1}
 .xm-lights{
   position:absolute;top:-19px;left:calc(var(--pad) * -1 + 4px);right:calc(var(--pad) * -1 + 4px);height:24px;
-  pointer-events:none;z-index:0;
+  pointer-events:none;z-index:-1;
 }
 .xm-wire{position:absolute;left:0;top:0;width:100%;height:22px;fill:none;stroke:var(--xm-wire);stroke-width:1.2;vector-effect:non-scaling-stroke}
 .xm-bulb{
@@ -530,8 +531,7 @@
 .xm-hang-we .xm-baublesvg{width:12px;height:15px}
 
 /* Lights in the strip above the workout header, never on its buttons. */
-.xm-wlights{position:absolute;left:0;right:0;top:calc(-1 * (var(--conn, 0px) + 8px));height:10px;pointer-events:none;z-index:0}
-[data-season="christmas"] .whdr:has(> .xm-wlights) > :not(.xm-wlights,.xm-wcorner){position:relative;z-index:1}
+.xm-wlights{position:absolute;left:0;right:0;top:calc(-1 * (var(--conn, 0px) + 8px));height:10px;pointer-events:none;z-index:-1}
 .xm-wlights::before{content:'';position:absolute;left:0;right:0;top:1px;height:1px;background:var(--xm-wire)}
 .xm-wlights .xm-bulb{width:4px;height:6px;margin-left:-2px;animation-iteration-count:8}
 .xm-wlights.xm-still .xm-bulb{animation:none}
