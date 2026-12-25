@@ -324,18 +324,19 @@ jobs:
   # on a throwaway data folder (frontend/playwright.config.mjs). Fails on any request that leaves
   # the machine, on an uncaught page error, and on a serious or critical axe (WCAG 2.1 AA)
   # violation on the main screens.
-  # Split across four runners: one worker per runner keeps the suite's shared-API assumption, and
-  # each shard starts its own servers on its own throwaway data folder. ~17 min serial -> ~5.
+  # Split across six runners: one worker per runner keeps the suite's shared-API assumption, and
+  # each shard starts its own servers on its own throwaway data folder. ~56 min serial, at most ~12
+  # per runner. With four or five, one runner had ~18 and ran out of its 25 minutes on a slow day.
   e2e:
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
-    # The WebKit shard can spend 19 minutes in tests alone; allow setup and report upload.
+    # Room for setup, a slow browser download and the report upload.
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -362,7 +363,7 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
         working-directory: frontend
       - name: End-to-end and accessibility tests
-        run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/6
         working-directory: frontend
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: failure()
