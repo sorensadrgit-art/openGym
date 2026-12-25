@@ -1,7 +1,7 @@
 # Next release: `b79aecf9`
 
 **Checked and on hold, 2026-12-25. Not deployed.** The owner chose a newer `main` over [`ad1faba8`](RELEASE-CANDIDATE-ad1faba8.md), to
-have the fixes for its three display faults. This one still needs the backups below, one sign-in on the live site, and then
+have the fixes for its three display faults. The sign-in on the live site was done on 2026-12-25. This one still needs the backups below, and then
 the owner's own go, in writing. What else waits is on the [owner page](OWNER_DECISIONS.md#on-hold-for-the-owner-2026-12-25).
 
 | | |
