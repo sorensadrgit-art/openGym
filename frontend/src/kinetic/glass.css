@@ -59,6 +59,8 @@
 :root[data-look="glass"] .iv-kinetic #app .iv-home>.iv-home-training{background:none;border:0}
 :root[data-look="glass"] .iv-kinetic :is(#app,#modal-root) .iv-stations .iv-tile{border-radius:var(--r)}
 :root[data-look="glass"] .iv-kinetic #app .iv-stations .iv-tile:not([aria-pressed=true]){background:var(--iv-glass);border-color:var(--iv-rim-lo);border-top-color:var(--iv-rim)}
+:root[data-look="glass"] .iv-floor{border-color:var(--iv-hex-line);background:var(--iv-rim-lo)}
+:root[data-look="glass"] .iv-floor button:not([aria-pressed=true]){background:var(--iv-glass)}
 :root[data-look="glass"] .iv-kinetic #app .iv-home .card:not(.iv-home-training){-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
 :root[data-look="glass"] .iv-kinetic :is(nav#tabbar,#timer){background:var(--iv-float);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
 :root[data-look="glass"] .iv-kinetic .btn.primary:not(:disabled){box-shadow:inset 0 1px 0 rgb(255 255 255/.6)}

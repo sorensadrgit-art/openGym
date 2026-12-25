@@ -6052,4 +6052,7 @@ export default {
   "I live in the United States": "Az Egyesült Államokban élek",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Fiók egyelőre csak az Egyesült Államokban érhető el. Az appot ezen az eszközön fiók nélkül is használhatod.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Fiók létrehozásával elfogadod a Szolgáltatási feltételeket. Az Adatvédelmi szabályzat leírja, hogyan használjuk az adataidat.",
+  "Racks": "Állványok",
+  "Cables": "Kábeles gépek",
+  "Open floor": "Szabad terület",
 }

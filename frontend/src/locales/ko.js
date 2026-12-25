@@ -6049,4 +6049,7 @@ export default {
   "I live in the United States": "저는 미국에 거주합니다",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "현재 계정은 미국에서만 만들 수 있습니다. 계정 없이도 이 기기에서 앱을 사용할 수 있습니다.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "계정을 만들면 서비스 약관에 동의하게 됩니다. 데이터를 어떻게 사용하는지는 개인정보 처리방침에 설명되어 있습니다.",
+  "Racks": "랙",
+  "Cables": "케이블 머신",
+  "Open floor": "빈 공간",
 }

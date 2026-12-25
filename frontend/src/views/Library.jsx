@@ -8,7 +8,7 @@ import { MUSCLE_NAME } from '../lib/muscles.js'
 import { activeProfile, exAvailable } from '../lib/equipment.js'
 import { NotHereButton } from '../components/MachinePicker.jsx'
 import { bestWeightFor } from '../lib/history.js'
-import { fmtNum, exCount, exerciseNameText } from '../lib/format.js'
+import { fmtNum, exCount, exerciseNameText, todayISO } from '../lib/format.js'
 import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { nameIn, said } from '../lib/a11y-name.js'
 import { Thumb } from '../components/Media.jsx'
@@ -24,8 +24,8 @@ import { SeasonDeco } from '../components/Seasonal.jsx'
 import { libraryOn } from '../lib/shared-api.js'
 import { isOn } from '../lib/modules.js'
 import { experienceOf } from '../lib/experience.js'
-import { StationTile } from '../kinetic/Station.jsx'
-import LibraryRack from './LibraryRack.jsx'
+import { areaOf, areasFor, gymAreas } from '../lib/gym-floor.js'
+import GymFloor from './GymFloor.jsx'
 import './Library.css'
 
 export default function Library({ searchRequest }) {
@@ -43,6 +43,8 @@ export default function Library({ searchRequest }) {
   const bandRequest = ['band', 'resistance band'].includes(searchRequest?.equipment) ? searchRequest.equipment : ''
   const [eq, setEq] = useState(bandRequest)
   const [cat, setCat] = useState('')
+  // An area of the gym's map. It and a single piece of equipment replace each other.
+  const [area, setArea] = useState('')
   const [showAll, setShowAll] = useState(false)   // ignore the active equipment profile for this session
   // "With form guide" (EP23-T05): on for a Beginner, so the Library opens on the exercises that
   // say how to do them well rather than on 5,600 names; a chip anyone can set or clear. The
@@ -68,6 +70,7 @@ export default function Library({ searchRequest }) {
       setBp('')
       setCat('')
       setEq(bandRequest)
+      setArea('')
     }
     setShown(40)
   }, [requestId, requestQuery, bandRequest])
@@ -98,9 +101,14 @@ export default function Library({ searchRequest }) {
   const eqOn = eqOpts.includes(eq) ? eq : ''
   // Favourites float to the top of whatever the filters left (issue #6), the rest keeps its order;
   // while searching, the exercises you have logged or planned follow right after them.
-  const eqList = eqOn ? eqFiltered.filter(e => e.eq === eqOn) : eqFiltered
+  // The map draws the whole gym whatever is searched for. An area with no match left is dimmed
+  // there, and chosen earlier it is ignored for now, like the equipment above.
+  const areas = useMemo(() => gymAreas(S, allExercises(S), showAll), [S, showAll])
+  const matches = new Set(eqFiltered.map(areaOf))
+  const areaOn = !eqOn && matches.has(area) && areas.find(a => a.id === area) || null
+  const eqList = eqOn ? eqFiltered.filter(e => e.eq === eqOn) : areaOn ? eqFiltered.filter(e => areaOf(e) === areaOn.id) : eqFiltered
   const gymHidden = eqOn && eqOn === bandRequest ? base.filter(e => e.eq === eqOn).length - eqList.length
-    : q.trim() ? base.length - eqFiltered.length : 0
+    : !q.trim() ? 0 : areaOn ? base.filter(e => areaOf(e) === areaOn.id).length - eqList.length : base.length - eqFiltered.length
   // Never a dead end either: a search with nothing guided in it shows what it found.
   const { on: guidedOn, list: narrowedList } = guides ? guides(eqList, guided) : { on: false, list: eqList }
   // Not only while searching: with no query either, what you train comes first, so the list does
@@ -110,7 +118,7 @@ export default function Library({ searchRequest }) {
   const fresh = !q.trim() && !Object.keys(usage).length
   // Star immediately, but leave the row under the finger until the next search or filter.
   const [heldOrder, setHeldOrder] = useState(null)
-  useEffect(() => setHeldOrder(null), [q, bp, catOn, eqOn, guidedOn, profile?.id, showAll])
+  useEffect(() => setHeldOrder(null), [q, bp, catOn, eqOn, areaOn?.id, guidedOn, profile?.id, showAll])
   const flipStar = id => {
     setHeldOrder(previous => previous || { favEx: S.favEx })
     useStore.getState().update(s => { toggleFav(s, id) })
@@ -127,10 +135,10 @@ export default function Library({ searchRequest }) {
     return { catOpts: by.opts, catOn: by.on, eqOpts: opts, eqOn: opts.includes(e) ? e : '' }
   }
   const openFilters = () => useUI.getState().openSheet(close => <LibraryFilters close={close} cat={catOn} eq={eqOn} filtersFor={filtersFor}
-    onChange={(c, e) => { setCat(c); setEq(e); setShown(40) }} />)
+    onChange={(c, e) => { setCat(c); setEq(e); if (e) setArea(''); setShown(40) }} />)
   // A live count at the end of the search field while a search or filter narrows the list
   // (idea and first version: GitLab !31) — how many are left, before scrolling to find out.
-  const narrowed = !!(q.trim() || bp || eqOn || catOn)
+  const narrowed = !!(q.trim() || bp || eqOn || catOn || areaOn)
   // Close but not exact (a typo too many, most of the words, a similar name), under the results
   // once they are all on screen, so a search almost never ends on "No match".
   // Worked out a beat behind the typing (useDeferredValue): the list itself never waits for it.
@@ -182,32 +190,8 @@ export default function Library({ searchRequest }) {
       {q && <button type="button" className="clear" onClick={() => { setQ(''); setShown(40) }} aria-label={t('Clear')}><Icon name="xmark" /></button>}</div>
       <ExerciseViewToggle showLabel />
     </div>
-    <div className="iv-stations iv-browse">
-      {[
-        ['bands', 'resistance band', t('resistance band')],
-        ['mat', 'body weight', t('Bodyweight')],
-        ['treadmill', 'cardio', t('Cardio')],
-        ['roller', 'roller', t('roller')],
-      ].map(([name, key, label]) => {
-        const kind = key === 'cardio'
-        const selected = (kind ? catOn : eqOn) === key
-        if (!selected && !(kind ? catOpts : eqOpts).includes(key)) return null
-        return <StationTile key={key} name={name} label={label} aria-pressed={selected} onClick={() => {
-          if (kind) {
-            setCat(selected ? '' : key)
-            if (!selected && eqOn && !filtersFor(key, eqOn).eqOn) setEq('')
-          } else setEq(selected ? '' : key)
-          setShown(40)
-        }} />
-      })}
-    </div>
-    <LibraryRack options={eqOpts} active={eqOn} onChange={value => { setEq(value); setShown(40) }} />
-    <nav className="chips iv-lib-shortcuts" aria-label={t('Library')}>
-      <button type="button" className="chip nocap ichip" onClick={() => nav('/muscles')}><Icon name="figureStrength" />{t('By muscle')}</button>
-      <button type="button" className="chip nocap ichip" aria-haspopup="dialog" onClick={laddersSheet} data-ladders><Icon name="stairs" />{t('Ladders')}</button>
-      {community && <button type="button" className="chip nocap ichip" onClick={() => nav('/community')}><Icon name="globe" />{t('Community')}</button>}
-      <button type="button" className="chip nocap ichip" onClick={() => nav('/addons')}><Icon name="dumbbell" />{t('More ways to train')}</button>
-    </nav>
+    <GymFloor areas={areas} matches={matches} today={areasFor(S, todayISO())} active={areaOn?.id}
+      onChange={id => { setArea(id); setEq(''); setShown(40) }} />
     {profile && <div className="small dim row" style={{ margin: '-4px 2px 10px', gap: 6, alignItems: 'center' }}>
       <Icon name="kettlebell" style={{ fontSize: 'var(--fs-footnote)' }} />
       {showAll ? t('Showing all equipment') : t('Showing what you have in "{0}"', profile.name)}
@@ -215,6 +199,12 @@ export default function Library({ searchRequest }) {
         {showAll ? t('Filter by "{0}"', profile.name) : t('Show all equipment')}
       </button>
     </div>}
+    <nav className="chips iv-lib-shortcuts" aria-label={t('Library')}>
+      <button type="button" className="chip nocap ichip" onClick={() => nav('/muscles')}><Icon name="figureStrength" />{t('By muscle')}</button>
+      <button type="button" className="chip nocap ichip" aria-haspopup="dialog" onClick={laddersSheet} data-ladders><Icon name="stairs" />{t('Ladders')}</button>
+      {community && <button type="button" className="chip nocap ichip" onClick={() => nav('/community')}><Icon name="globe" />{t('Community')}</button>}
+      <button type="button" className="chip nocap ichip" onClick={() => nav('/addons')}><Icon name="dumbbell" />{t('More ways to train')}</button>
+    </nav>
     {/* One row of filters (redesign 1.4.5, P7), where there were three: Filters opens the sheet with
         the kind of exercise and the equipment, any choice made there sits beside it as a chip you
         can clear, then the body parts. Nothing is filled while nothing is chosen, and a chosen chip
@@ -229,11 +219,12 @@ export default function Library({ searchRequest }) {
       {guides && <button type="button" className={'chip nocap' + (guidedOn ? ' on ichip' : '')} data-guided="" aria-pressed={guidedOn}
         onClick={() => { setGuided(!guidedOn); setShown(40) }}>{t('With form guide')}{guidedOn && <Icon name="xmark" />}</button>}
       {catOn && <button type="button" className="chip on ichip" aria-label={t('Clear') + ': ' + t(catOn)} onClick={() => { setCat(''); setShown(40) }}>{t(catOn)}<Icon name="xmark" /></button>}
+      {areaOn && <button type="button" className="chip nocap on ichip" aria-label={t('Clear') + ': ' + areaOn.label()} onClick={() => { setArea(''); setShown(40) }}>{areaOn.label()}<Icon name="xmark" /></button>}
       {eqOn && <button type="button" className="chip on ichip" aria-label={t('Clear') + ': ' + t(eqOn)} onClick={() => { setEq(''); setShown(40) }}>{t(eqOn)}<Icon name="xmark" /></button>}
       {BODYPARTS.map(b => <button key={b} className={'chip' + (bp === b ? ' on ichip' : '')} aria-pressed={bp === b}
         onClick={() => { setBp(bp === b ? '' : b); setShown(40) }}>{t(b)}{bp === b && <Icon name="xmark" />}</button>)}
     </div>
-    <div className={'list' + (S.exerciseView === 'cards' ? ' ex-grid' : '')} data-equipment={eqOn || undefined}>
+    <div className={'list' + (S.exerciseView === 'cards' ? ' ex-grid' : '')} data-equipment={eqOn || undefined} data-area={areaOn?.id}>
       <div className="item ex-new" data-tour="lib-new" {...tappable(() => customExSheet(null, ex => exerciseDetailSheet(ex), q.trim()))}>
         <Icon name="plusCircle" />
         <div className="grow"><div className="tt">{t('Create your own exercise')}</div><div className="ss vh">{t('name + body part, and a photo or video if you like')}</div></div>

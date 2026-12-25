@@ -174,12 +174,6 @@ body.iv-kinetic{
 }
 :root[data-look="bold"] .iv-kinetic .setcard :is(.swrow,.swrow *){border-radius:0}
 
-/* Explore: the equipment shelf in graphite. */
-.iv-kinetic .iv-rack{background:var(--surface);scrollbar-color:var(--sep) transparent;border-radius:var(--r);box-shadow:none}
-.iv-kinetic .iv-rack button{color:var(--label);border-color:var(--sep-op)}
-.iv-kinetic .iv-rack button::before{background:var(--sep);border:0;height:2px;inset-block-start:56px}
-.iv-kinetic .iv-rack button[aria-pressed="true"]{color:var(--label);background:var(--surface-2)}
-
 /* Frame */
 .iv-kinetic nav#tabbar{background:var(--surface)}
 :root[data-theme="light"] .iv-kinetic nav#tabbar[data-home] button.start{background:var(--acc-soft)}

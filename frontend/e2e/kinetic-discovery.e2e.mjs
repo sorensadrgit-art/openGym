@@ -36,7 +36,7 @@ test('preparation stays optional and starts the selected session from above the 
   await expect(page.locator('[data-tour=tick]').first()).toBeVisible()
 })
 
-test('starred features lead search, equipment and exercise stars work by keyboard', async ({ page }) => {
+test('starred features lead search, the gym map and exercise stars work by keyboard', async ({ page }) => {
   await open(page, {})
   await page.locator('[data-app-navigator]').click()
   const star = page.locator('[data-nav-star=library]')
@@ -49,12 +49,11 @@ test('starred features lead search, equipment and exercise stars work by keyboar
   await expect(page.locator('.app-nav-result').first()).toHaveAttribute('data-navigation-route', '/library')
   await check(page, '.app-navigator')
   await page.locator('.app-nav-result').first().click()
-  const cable = page.locator('.iv-rack button').filter({ hasText: /^cable$/i })
-  await cable.press('Enter')
-  await expect(page.locator('[data-equipment=cable]')).toBeVisible()
+  await page.locator('.iv-floor [data-area=cables]').press('Enter')
+  await expect(page.locator('.list[data-area=cables]')).toBeVisible()
   await page.locator('.iv-lib-star').first().press('Space')
   await expect(page.locator('.iv-lib-star').first()).toHaveAttribute('aria-pressed', 'true')
-  await check(page, '.iv-rack')
+  await check(page, '.iv-floor')
 })
 
 test('compact repeat load, paired adjustment, immediate log and stopwatch', async ({ page }) => {
@@ -137,15 +136,4 @@ test('Focus iron logs only on release, cancels a returned lift and allows reduce
   await expect(iron).toHaveCSS('touch-action', 'auto')
   await page.getByRole('button', { name: 'Complete set', exact: true }).click()
   await expect.poll(logged).toBe(2)
-})
-
-test('the equipment shelf keeps its objects side by side with readable labels', async ({ page }) => {
-  await page.addInitScript(() => { localStorage.gym_guest = '1'; localStorage.gym_age_band = 'adult'; localStorage.gym_tour_v1 = '{"done":1}' })
-  await page.goto('/#/library')
-  const shelf = page.locator('.iv-rack')
-  await expect(shelf).toHaveCSS('display', 'flex')
-  const boxes = await shelf.locator('button').evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); return { x: r.x, y: Math.round(r.y), w: r.width } }))
-  expect(boxes.length).toBeGreaterThan(3)
-  expect(new Set(boxes.map(b => b.y)).size).toBe(1)
-  for (const b of boxes) expect(b.w).toBeGreaterThanOrEqual(90)
 })

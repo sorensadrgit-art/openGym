@@ -85,18 +85,13 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
 .iv-you .sp-acct>.iv-object{display:none;width:64px;flex-shrink:0}
 .iv-you .sp-acct .av-none{display:none}
 .iv-you .sp-acct .av-none+.iv-object{display:grid}
-.iv-kinetic .iv-browse,.iv-kinetic .iv-preferences,.iv-kinetic .iv-stats-primary{margin-block:8px 14px}
-.iv-kinetic .iv-browse:empty{display:none}
+.iv-kinetic .iv-preferences,.iv-kinetic .iv-stats-primary{margin-block:8px 14px}
 .iv-kinetic .iv-preferences{grid-template-columns:repeat(3,minmax(0,1fr))}
-.iv-kinetic #app .iv-preferences .iv-tile,.iv-kinetic #app .iv-browse .iv-tile{
+.iv-kinetic #app .iv-preferences .iv-tile{
   justify-items:center;text-align:center;font-size:1rem;padding:6px;align-content:start;gap:3px
 }
-.iv-kinetic #app .iv-browse .iv-tile{align-items:center;align-content:center;grid-template-columns:auto minmax(0,1fr);text-align:start;justify-items:start}
-.iv-browse .iv-object{width:clamp(46px,13vw,72px)}
-.iv-browse .iv-tile strong,.iv-preferences .iv-tile strong{font-size:1rem}
-.iv-browse .iv-tile-text::first-letter,.iv-browse strong::first-letter{text-transform:uppercase}
+.iv-preferences .iv-tile strong{font-size:1rem}
 .iv-preferences .iv-object{width:min(76%,82px)}
-.iv-browse .iv-tile .iv-tile-mark{inset-block-start:1px;inset-inline-end:1px}
 .iv-kinetic .iv-stats-primary .iv-object{width:min(80%,102px)}
 .iv-kinetic #app .iv-stats-primary .iv-tile{justify-items:center;align-items:center;text-align:center}
 .iv-kinetic .iv-stats .stats-shortcuts .btn,.iv-kinetic .iv-you .iv-settings-jumps button,
@@ -107,15 +102,10 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
 .iv-kinetic .iv-home .iv-week-block .week{margin-block:6px}
 .iv-kinetic .iv-you .sp-acct .lrow-s{font-size:.9625rem}
 .iv-kinetic .iv-plan .plan-views .seg-sel{background:var(--surface-3)}
-.iv-kinetic .iv-browse .iv-tile-text{width:100%}
-.iv-kinetic #app .iv-browse .iv-tile{gap:6px;padding:8px 6px}
 .iv-kinetic #app .iv-stations .iv-tile strong{hyphens:auto}
-.iv-kinetic #app .iv-browse .iv-tile strong{font-size:1.04rem}
 .iv-kinetic .iv-library .lib-hdr>.sub.lib-count{white-space:normal;overflow-wrap:anywhere}
 .iv-kinetic .iv-library .iv-lib-shortcuts button{font-size:1rem;min-width:48px;white-space:nowrap;line-height:1.25}
 @media(min-width:540px){
-  .iv-kinetic .iv-browse{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .iv-kinetic #app .iv-browse .iv-tile{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center;align-content:start}
   .iv-kinetic #app .iv-home .iv-hero{min-height:182px;padding-inline:24px}
   .iv-kinetic #app .iv-home .iv-hero .iv-weight{width:min(47%,310px);inset-inline-end:5%}
   .iv-kinetic #app .iv-home>.iv-home-training{padding:14px 20px 18px}
@@ -123,7 +113,7 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
   .iv-kinetic #app .iv-stats-primary .iv-object{width:96px}
   .iv-kinetic #app .iv-stats-primary strong{font-size:1.25rem}
   .iv-kinetic #app .iv-stats-primary .iv-tile-mark{inset-block-start:calc(50% - .5rem)}
-  .iv-kinetic #app .iv-preferences strong,.iv-kinetic #app .iv-browse .iv-tile strong{font-size:1.125rem}
+  .iv-kinetic #app .iv-preferences strong{font-size:1.125rem}
 }
 @media(min-width:1240px){
   .iv-kinetic #app .narrow.iv-home{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
@@ -140,8 +130,6 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
   .iv-kinetic #app .iv-home .iv-hero .iv-headline{max-width:48%}
   .iv-kinetic #app .iv-home .iv-hero{min-height:207px}
   .iv-kinetic #app .iv-home>.iv-recent{padding:12px 6px}
-  .iv-kinetic #app .iv-browse .iv-tile{grid-template-columns:auto minmax(0,1fr);text-align:start;gap:12px;padding:10px}
-  .iv-kinetic #app .iv-browse .iv-object{width:85px}
 }
 @media(max-width:539.98px){
   .iv-kinetic #app .iv-home .iv-hero .iv-weight{max-height:calc(100% - 29px)}
@@ -172,7 +160,6 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
 @media(max-width:365.98px){
   .iv-kinetic #app .iv-preferences .iv-tile{grid-template-columns:60px minmax(0,1fr);text-align:start;justify-items:start;align-items:center}
   .iv-kinetic .iv-preferences{grid-template-columns:minmax(0,1fr)}
-  .iv-kinetic #app .iv-browse .iv-tile{grid-template-columns:minmax(0,1fr);text-align:center}
   .iv-kinetic #app .iv-home .today-row .lrow-i{display:none}
 }
 @media(max-width:999.98px){

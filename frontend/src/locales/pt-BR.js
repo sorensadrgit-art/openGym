@@ -4541,5 +4541,8 @@ export const PT_BR_OVERRIDES = {
   "A plate clank when you lift, log and finish.": "Um som de anilhas ao levantar, registrar e terminar.",
   "Your rack": "Seu rack",
   "One plate for every workout. More weight makes a bigger plate, and each notch is a record.": "Uma anilha para cada treino. Mais peso faz uma anilha maior, e cada entalhe é um recorde.",
+  "Racks": "Racks",
+  "Cables": "Polias",
+  "Open floor": "Área livre",
 }
 export default { ...pt, ...PT_BR_OVERRIDES }

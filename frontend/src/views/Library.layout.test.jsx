@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Library from './Library.jsx'
 import { exerciseDetailSheet, addToRoutineSheet, customExSheet } from '../sheets.jsx'
 import { capWords } from '../lib/format.js'
+import { areaOf } from '../lib/gym-floor.js'
 import { useUI } from '../store/useUI.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -52,7 +53,7 @@ function enableCommunity() {
   mocks.config = { shared: { types: ['exercises'] } }
 }
 beforeEach(() => {
-  mocks.S = { unit: 'kg', lang: 'en', routines: [], workouts: [], customEx: [], exWeights: {}, equipProfiles: [], activeEquipId: null, equipFilterOn: false }
+  mocks.S = { unit: 'kg', lang: 'en', routines: [], workouts: [], customEx: [], exWeights: {}, equipProfiles: [], activeEquipId: null, equipFilterOn: false, week: {}, dayPlan: {} }
   mocks.user = null
   mocks.config = null
   useUI.setState({ sheets: [] })
@@ -62,51 +63,108 @@ beforeEach(() => {
 afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) }) })
 
 describe('approved Library layout', () => {
-  it('lifts exact catalogue filters from the rack, keeping focus, the demo and any picks', () => {
+  const rooms = host => [...host.querySelectorAll('.iv-floor button')]
+  const room = (host, id) => host.querySelector(`.iv-floor [data-area="${id}"]`)
+  const pickEquipment = (host, name) => {
+    act(() => host.querySelector('.lib-fbtn').click())
+    const sheetHost = render(useUI.getState().sheets.at(-1).render(() => {}))
+    act(() => [...sheetHost.querySelectorAll('.lib-fsheet .chip')].find(el => el.textContent === name).click())
+  }
+
+  it('filters by the area tapped on the map, keeping focus, the demo and any picks', () => {
     const host = render()
-    const rack = host.querySelector('.iv-rack[role="group"][aria-label="Equipment"]')
-    expect(rack).toBeTruthy()
-    const labels = ['dumbbell', 'barbell', 'cable', 'kettlebell', 'body weight', 'leverage machine']
-    const slots = [...rack.querySelectorAll('button')]
-    expect(slots.map(el => el.textContent)).toEqual(labels)
+    const map = host.querySelector('.iv-floor[role="group"]')
+    expect(document.getElementById(map.getAttribute('aria-labelledby')).textContent).toBe('Your gym')
+    const slots = rooms(host)
+    expect(slots.map(el => el.querySelector('strong').textContent)).toEqual(['Racks', 'Free weights', 'Cables', 'Machines', 'Cardio', 'Open floor'])
     act(() => select(rows(host)[0]).click())
-    slots.forEach((slot, i) => {
+    slots.forEach(slot => {
       slot.focus()
       act(() => slot.click())
       expect(document.activeElement).toBe(slot)
       expect(slot.getAttribute('aria-pressed')).toBe('true')
-      expect(rack.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1)
+      expect(map.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1)
       expect(primary(host)).toBeTruthy()
+      expect(host.querySelector('.list').dataset.area).toBe(slot.dataset.area)
       expect(rows(host).length).toBeGreaterThan(0)
-      expect(rows(host).every(row => row.querySelector('.ss').textContent.endsWith(labels[i]))).toBe(true)
       act(() => rows(host)[0].querySelector('.item-open').click())
-      expect(exerciseDetailSheet.mock.calls.at(-1)[0].eq).toBe(labels[i])
+      expect(areaOf(exerciseDetailSheet.mock.calls.at(-1)[0])).toBe(slot.dataset.area)
     })
     act(() => slots.at(-1).click())
-    expect(rack.querySelector('[aria-pressed="true"]')).toBeNull()
-    expect(host.querySelector('.lib-fn')).toBeNull()
+    expect(map.querySelector('[aria-pressed="true"]')).toBeNull()
+    expect(host.querySelector('.list').dataset.area).toBeUndefined()
   })
 
-  it('offers only objects left by the gym profile and search, retaining the full filter sheet', () => {
+  it('draws the gym of the active profile, and the whole gym with Show all equipment', () => {
     Object.assign(mocks.S, {
       activeEquipId: 'home', equipFilterOn: true,
-      equipProfiles: [{ id: 'home', name: 'Home', equipment: ['kettlebell'] }],
+      equipProfiles: [{ id: 'home', name: 'Home', equipment: ['kettlebell'], accV: 4 }],
     })
-    const host = render(<MemoryRouter><Library searchRequest={{ query: 'kettlebell' }} /></MemoryRouter>)
-    expect([...host.querySelectorAll('.iv-rack button')].map(el => el.textContent)).toEqual(['kettlebell'])
-    expect(host.querySelector('.lib-fbtn').getAttribute('aria-haspopup')).toBe('dialog')
+    const host = render()
+    expect(rooms(host).map(el => el.dataset.area)).toEqual(['weights', 'floor'])
+    expect(room(host, 'weights').querySelector('small').textContent).toBe('kettlebell')
+    act(() => [...host.querySelectorAll('button')].find(el => el.textContent === 'Show all equipment').click())
+    expect(rooms(host)).toHaveLength(6)
   })
 
-  it('reveals an offscreen object to the left in a right-to-left rack without moving the page', () => {
+  it('dims an area the search has nothing in, and never lets it empty the list', () => {
+    const host = render(<MemoryRouter><Library searchRequest={{ id: 'a', query: 'kettlebell swing' }} /></MemoryRouter>)
+    expect(room(host, 'cables').disabled).toBe(true)
+    expect(room(host, 'weights').disabled).toBe(false)
+    act(() => room(host, 'weights').click())
+    const input = host.querySelector('.search input')
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
+    act(() => { setter.call(input, 'cable crossover'); input.dispatchEvent(new Event('input', { bubbles: true })) })
+    expect(room(host, 'weights').getAttribute('aria-pressed')).toBe('false')
+    expect(rows(host).length).toBeGreaterThan(0)
+  })
+
+  it('lets an area and a single piece of equipment replace each other', () => {
     const host = render()
-    const rack = host.querySelector('.iv-rack')
-    const last = rack.querySelector('button:last-child')
-    rack.dir = 'rtl'
-    rack.getBoundingClientRect = () => ({ left: 16, right: 304, width: 288 })
-    last.getBoundingClientRect = () => ({ left: -180, right: -60, width: 120 })
-    rack.scrollBy = vi.fn()
-    act(() => last.click())
-    expect(rack.scrollBy).toHaveBeenCalledWith({ left: -196 })
+    act(() => room(host, 'weights').click())
+    pickEquipment(host, 'cable')
+    expect(host.querySelector('.list').dataset.equipment).toBe('cable')
+    expect(host.querySelector('.iv-floor [aria-pressed="true"]')).toBeNull()
+    // The area does not come back when the equipment is cleared.
+    act(() => host.querySelector('[aria-label="Clear: cable"]').click())
+    expect(host.querySelector('.list').dataset.area).toBeUndefined()
+    act(() => room(host, 'racks').click())
+    expect(host.querySelector('.list').dataset.equipment).toBeUndefined()
+    expect(host.querySelector('.list').dataset.area).toBe('racks')
+    act(() => host.querySelector('[aria-label="Clear: Racks"]').click())
+    expect(host.querySelector('.list').dataset.area).toBeUndefined()
+  })
+
+  it('drops the area for good when a band search is handed over', () => {
+    const page = searchRequest => <MemoryRouter><Library searchRequest={searchRequest} /></MemoryRouter>
+    const host = render(page())
+    act(() => room(host, 'racks').click())
+    act(() => mounted.at(-1).render(page({ id: 'b', query: '', equipment: 'band' })))
+    expect(host.querySelector('.list').dataset.equipment).toBe('band')
+    act(() => host.querySelector('[aria-label="Clear: band"]').click())
+    expect(host.querySelector('.list').dataset.area).toBeUndefined()
+  })
+
+  it('counts what the gym hides in the chosen area only', () => {
+    Object.assign(mocks.S, {
+      activeEquipId: 'home', equipFilterOn: true,
+      equipProfiles: [{ id: 'home', name: 'Home', equipment: ['barbell', 'cable', 'bench', 'adjustable bench'], accV: 4 }],
+    })
+    const host = render(<MemoryRouter><Library searchRequest={{ id: 'p', query: 'press' }} /></MemoryRouter>)
+    const hidden = () => /Not in "Home"/.test(host.querySelector('.list').textContent)
+    const more = () => { for (let b; (b = [...host.querySelectorAll('button')].find(el => el.textContent === 'Show more'));) act(() => b.click()) }
+    more()
+    expect(hidden()).toBe(true)
+    act(() => room(host, 'cables').click())
+    more()
+    expect(rows(host).length).toBeGreaterThan(0)
+    expect(hidden()).toBe(false) // this gym has every cable press; the rest are in other areas
+  })
+
+  it('says in words which areas today’s workout uses', () => {
+    mocks.S.active = { entries: [{ id: '0043' }] }
+    const host = render()
+    expect(rooms(host).filter(el => /Today/.test(el.textContent)).map(el => el.dataset.area)).toEqual(['racks'])
   })
 
   it('stars the named exercise in place without opening details, moving focus or picking it', () => {

@@ -5996,4 +5996,7 @@ export default {
   "I live in the United States": "Jeg bor i USA",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Konti er indtil videre kun tilgængelige i USA. Du kan bruge appen på denne enhed uden en konto.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Når du opretter en konto, accepterer du servicevilkårene. Privatlivspolitikken forklarer, hvordan vi bruger dine data.",
+  "Racks": "Stativer",
+  "Cables": "Kabeltårne",
+  "Open floor": "Fri gulvplads",
 }
