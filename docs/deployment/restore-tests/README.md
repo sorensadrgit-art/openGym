@@ -17,6 +17,7 @@ overwrites the live data. Neither test is a go for the release. The owner gives 
 |---|---|
 | A, copy of the real rows | Passed 2026-12-22 on PostgreSQL 17.12: 10 of 10 tables equal, four updates changed no row, undo worked. That copy was deleted, and it was not Supabase's own backup |
 | A, tools on this page | `test/rehearse.sh` passed on PostgreSQL 17.12 on 2026-12-22. On 2026-12-25 it passed on 16.16 with 8 made-up accounts, now with a copy that already has all eight updates |
+| A, the two queries on production | Ran on 2026-12-25 at 12:37 UTC on PostgreSQL 17.12, read only, with just the row counts returned: all ten tables readable, time zone UTC, a date on every row, every billing count 0 |
 | B, real data | Passed 2026-11-27 ([record](../DATA_MIGRATION.md#status)), too old to rely on. Nobody has opened real data with the new version |
 | B, tools on this page | Passed 2026-12-25 with 5 made-up profiles and 240 workouts, on the two commits below, with every command of part B run from an empty folder. A local stand-in took the place of Render, so the SSH connection itself was not tried |
 | **A and B, current production backup** | **Not run.** The owner chose on 2026-12-25 to make the copy for A |

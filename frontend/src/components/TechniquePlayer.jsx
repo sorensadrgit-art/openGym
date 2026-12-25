@@ -133,7 +133,8 @@ export default function TechniquePlayer({ ex, src, poster, w, h, fps, stock = fa
             el.playbackRate = rate
           }}
           onDurationChange={({ currentTarget: el }) => setDuration(Number.isFinite(el.duration) ? el.duration : 0)}
-          onTimeUpdate={({ currentTarget: el }) => setTime(el.currentTime)}
+          // During a seek the old position can still be reported: the next key press would step from there.
+          onTimeUpdate={({ currentTarget: el }) => { if (!el.seeking) setTime(el.currentTime) }}
           onWaiting={() => { if (player.current && !player.current.paused) setPending(true) }}
           onPlaying={({ currentTarget: el }) => {
             if (el.paused) return

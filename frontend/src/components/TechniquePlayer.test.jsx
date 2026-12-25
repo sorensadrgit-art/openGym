@@ -52,6 +52,25 @@ it('waits for play and offers stable speed, restart and a keyboard seek once dur
   expect(v.play).toHaveBeenCalledTimes(1)
 })
 
+it('keeps the rail at the frame asked for while the video is still on its way there', () => {
+  mount()
+  const v = find('video')
+  Object.defineProperty(v, 'duration', { value: 8 })
+  dispatch(v, 'loadedmetadata')
+  const rail = find('input[type=range]')
+  rail.value = '0'
+  dispatch(rail, 'input')
+  // Safari still reports the old position until the seek is done.
+  let seeking = true, at = 1 / 30
+  Object.defineProperties(v, { seeking: { get: () => seeking }, currentTime: { get: () => at } })
+  dispatch(v, 'timeupdate')
+  expect(Number(rail.value)).toBe(0)
+  seeking = false
+  at = 2
+  dispatch(v, 'timeupdate')
+  expect(Number(rail.value)).toBeCloseTo(2, 3)
+})
+
 it('tries a second credited encoding, keeps attribution matched, and offers retry on exhaustion', () => {
   const low = { ...video, f: 'files/small.mp4', author: 'Second author', w: 360, h: 640 }
   mount({ video, videos: [video, low], steps: [], sequences: [] })
