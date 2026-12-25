@@ -2,7 +2,7 @@
 // The drawing (stage.js) runs in a worker where the browser can do that, else right here.
 import './stage.css'
 
-const calls = ['view', 'grip', 'lift', 'complete', 'finish', 'dispose']
+const calls = ['view', 'grip', 'lift', 'fly', 'complete', 'finish', 'dispose']
 
 function look(canvas, inView) {
   return {
