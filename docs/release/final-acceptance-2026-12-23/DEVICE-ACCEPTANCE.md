@@ -17,7 +17,7 @@ Eight widths from 320 to 1920 px, ten routes, axe WCAG 2.2 AA tags, reduced moti
 
 ## The owner's checklist
 
-Exactly [RELEASE-CHECKS.md, check 4](../RELEASE-CHECKS.md#check-4-real-phones), rows 1 to 13, on one iPhone and one
+Exactly [RELEASE-CHECKS.md, check 4](../RELEASE-CHECKS.md#check-4-real-phones), rows 1 to 18, on one iPhone and one
 mid-range Android, after staging runs the final candidate. Add, from PR #330, while logging the three-set workout in row 2:
 
 | | Do this | Pass |
