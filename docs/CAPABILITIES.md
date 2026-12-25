@@ -353,7 +353,7 @@ the connector sign-in). See `mcp/README.md` and [MCP_REMOTE.md](MCP_REMOTE.md).
 | Locale packs in sync | `node scripts/check-locales.mjs` | 25 packs, 6,146 keys each |
 | Route table equals the OpenAPI spec | `api/test/openapi-routes.test.js` | 171 operations on 158 paths (103 POST, 59 GET, 5 DELETE, 3 PUT, 1 PATCH) |
 | Safari 15.5 bundle syntax guard | `frontend/scripts/check-bundle-syntax.test.mjs` | in the unit suite |
-| CI (`.github/workflows/test.yml`) | jobs `frontend`, `ui-layout`, `e2e` (4 shards, Chromium, Pixel and iPhone WebKit, two Cloud projects), `api`, `mcp`, `catalogue` (validation, generated files, 180 px media, `replacedBy`, levels, text source), `routines`, `images` (builds and boots every image), `nodered`, `report`, gate `tests-ok` | not run for this document |
+| CI (`.github/workflows/test.yml`) | jobs `frontend`, `ui-layout`, `e2e` (6 shards, Chromium, Pixel and iPhone WebKit, two Cloud projects), `api`, `mcp`, `catalogue` (validation, generated files, 180 px media, `replacedBy`, levels, text source), `routines`, `images` (builds and boots every image), `nodered`, `report`, gate `tests-ok` | not run for this document |
 | Other workflows | `audit.yml`, `docker-publish.yml`, `windows-web-acceptance.yml`, `pages.yml`, `release-check.yml`, `mirror.yml`, `cla.yml` | not run for this document |
 | One local gate with WebKit | `npm run web-acceptance` (`scripts/web-acceptance.sh`) | not run since 2026-12-05 |
 
