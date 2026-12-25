@@ -144,7 +144,7 @@ done; done                                   # mode and run, score, LCP ms, bloc
 | | Score | LCP | Blocking time | CLS |
 |---|---|---|---|---|
 | **Pass**, the middle one of three runs, in both modes | 90 or more | 2,500 ms or less | recorded, no target | 0.1 or less |
-| Live before, normal motion (2026-12-25, 15:55 UTC) | 72 / 72 / 72 | 1,686 / 1,733 / 1,690 ms | 1,690 / 1,673 / 1,739 ms | 0 |
+| Live before, normal motion (2026-12-25, 15:49 UTC) | 72 / 72 / 72 | 1,686 / 1,733 / 1,690 ms | 1,690 / 1,673 / 1,739 ms | 0 |
 | Live before, reduced motion (same time) | 76 / 72 / 73 | 5,580 / 5,589 / 5,580 ms | 218 / 311 / 294 ms | 0 |
 | This release on a local copy | 96 to 98 | about 2,030 ms | 82 to 160 ms | 0 to 0.012 |
 
