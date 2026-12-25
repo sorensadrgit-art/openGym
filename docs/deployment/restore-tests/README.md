@@ -18,7 +18,7 @@ overwrites the live data. Neither test is a go for the release. The owner gives 
 | A, copy of the real rows | Passed 2026-12-22 on PostgreSQL 17.12: 10 of 10 tables equal, four updates changed no row, undo worked. That copy was deleted, and it was not Supabase's own backup |
 | A, tools on this page | `test/rehearse.sh` passed on PostgreSQL 17.12 on 2026-12-22. On 2026-12-25 it passed on 16.16 with 8 made-up accounts, now with a copy that already has all eight updates |
 | B, real data | Passed 2026-11-27 ([record](../DATA_MIGRATION.md#status)), too old to rely on. Nobody has opened real data with the new version |
-| B, tools on this page | Passed 2026-12-25 with 5 made-up profiles and 240 workouts, on the two commits below |
+| B, tools on this page | Passed 2026-12-25 with 5 made-up profiles and 240 workouts, on the two commits below, with every command of part B run from an empty folder. A local stand-in took the place of Render, so the SSH connection itself was not tried |
 | **A and B, current production backup** | **Not run.** The owner chose on 2026-12-25 to make the copy for A |
 
 Production has had all eight database updates since 2026-12-24 01:29 UTC, and the steps below are written for a backup
@@ -117,14 +117,17 @@ cat ~/.ssh/render_ironvane.pub                       # paste this one line into 
 In Render, open **Account settings > SSH public keys > Add**. Then open `ironvane-api`, **Connect > SSH**, and
 copy the address, which looks like `srv-…@ssh.virginia.render.com`.
 
-**Prepare, on the same computer.** You need `git`, `gpg` and Node 26.
+**Prepare, on the same computer.** You need `git`, `gpg`, `npm` and Node 20 or newer (`node -v`). These steps passed on Node 18, 20, 22
+and 26 on 2026-12-25, so an older WSL with Node 18 is no reason to stop. No checkout of the project is needed: this fetches the `api` folder only.
 
 ```sh
-cd <your openGym checkout> && git fetch origin
+git clone --filter=blob:none --no-checkout https://github.com/sorensadrgit-art/openGym ~/iv-src
+cd ~/iv-src && git sparse-checkout set api
 git worktree add --detach ~/iv-next b79aecf99f0c6ab08c541adcf53399b8ad8589c9       # the next release
 git worktree add --detach ~/iv-live c3378db406ee4a95f5253559fd8817fc3e1dbd57       # live now, and what a rollback returns to
 (cd ~/iv-next/api && npm ci --omit=dev) && (cd ~/iv-live/api && npm ci --omit=dev)
 eval "$(ssh-agent)" && ssh-add ~/.ssh/render_ironvane
+ssh -T <address from Render> 'ls /data/db.json'      # prints /data/db.json when the connection works
 ```
 
 **Copy.** It asks for a new passphrase for the backup. Save it in a password manager: without it the
