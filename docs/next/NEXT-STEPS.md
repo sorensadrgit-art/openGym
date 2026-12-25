@@ -2,6 +2,12 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · Release rule: backups, lawyer and both restore tests
+
+The owner decided: `f12f432d`, or the commit that replaces it, goes live only after the backups, the lawyer's review and both restore
+tests have all passed, in any order. The written go comes after them. What each one waits for is on the
+[owner page](../release/OWNER_DECISIONS.md#on-hold-for-the-owner-2026-12-25).
+
 ### 2026-12-25 · Six reviews side by side
 
 Six read-only reviews ran at once: CI and pull requests, this tracker and the release pages, small phones, accessibility, the new
