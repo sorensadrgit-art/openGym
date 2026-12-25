@@ -16,6 +16,16 @@ and at 14:18 UTC for the page, the health checks and the pause. At 15:35 UTC the
 
 **New on 2026-12-25, for item 5:** the commit to name in the go is `f12f432d`. It is `main` with the fix for the Progress screen (#417) and replaces `fef1608e`.
 The server code is the same, so items 3 and 4 do not change.
+
+**When each condition counts as passed:**
+
+| Condition | Passed when | Now |
+|---|---|---|
+| Lawyer's review (2) | The lawyer has answered the packet, and no answer needs a change in the app before `f12f432d` goes live. The hidden legal pages may still wait for a later release. This is an agent's wording, for the owner to confirm | No word yet that it was sent |
+| Accounts restore test (3) | Every point under ["Pass, all of these"](../deployment/restore-tests/README.md#a-accounts) | The copy is not made |
+| Training restore test (4) | [Both commands](../deployment/restore-tests/README.md#b-training) print `PASS` on real data | Not run |
+| Backups on the day | A Supabase backup and a training copy, both less than a day old when the deploy starts. After an early restore test, only the copy of 4 and the look at the backup date are repeated | On the day |
+
 The day itself is [written out step by step](RELEASE-CANDIDATE-f12f432d.md#2-deploy-after-the-go): who clicks what, when to stop, the checks after it, the G15 measurement and the way back.
 
 **No pull request waits for it.** #406, #407, #413 and #417 are in `f12f432d`. #419 has merged after it and is for the release after this one.
@@ -23,7 +33,7 @@ The day itself is [written out step by step](RELEASE-CANDIDATE-f12f432d.md#2-dep
 | # | Waiting for | How it is unblocked | What happens then |
 |---|---|---|---|
 | 1 | **Done.** One sign-in on the live site with an existing account | 2026-12-25, 10:56 UTC, reported by the owner: signed in, and the logged workout, the routines and the plan for the day were there | Nothing more. The wider journey in [A9](final-acceptance-2026-12-23/OWNER-ACTION-PACKET.md) is still open and does not hold up `f12f432d` |
-| 2 | Legal review (A2) | Send a lawyer `IronVane-legal-review-packet.docx`, which the owner has. It holds the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. If they change the app, the release becomes a new commit, which is checked again and named in the go |
+| 2 | Legal review (A2) | Send a lawyer `IronVane-legal-review-packet.docx`, which the owner has. It holds the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live). Use the copy of 2026-12-25 with a page "Corrections to the drafts": earlier ones lack [these facts](../legal/HOSTED-LEGAL-PAGES.md#facts-to-correct-in-the-text) | An agent puts the answers into the text as a draft pull request. If they change the app, the release becomes a new commit, which is checked again and named in the go |
 | 3 | The accounts copy (A7, part A) | Make the [paid temporary copy](../deployment/restore-tests/README.md#a-accounts). Send the backup's date, time and time zone, and the copy's reference. The date also covers the accounts half of A0 | An agent compares the copy with production and says when to delete it |
 | 4 | The training backup (A0, and A7 part B) | [Copy and check it](RELEASE-CANDIDATE-f12f432d.md#1-backups-owner). Send what both commands print | An agent checks both outputs |
 | 5 | The go for `f12f432d` | After 2, 3 and 4 have all passed, the owner writes `Deploy f12f432d to production`, or the same with the commit that replaced it. The backups must be less than a day old when the deploy starts, so take fresh ones if the lawyer takes longer. The go accepts that G16 to G18 are still open and that nobody has tried the new features on a real phone | [The deploy steps](RELEASE-CANDIDATE-f12f432d.md#2-deploy-after-the-go) |

@@ -2,7 +2,7 @@
 
 Everything an agent can do without you is done or running. These are the steps only you (or counsel) can take, in the
 order that unblocks the most. They are the same steps as [OWNER_DECISIONS.md "Your steps, in order"](../OWNER_DECISIONS.md#your-steps-in-order),
-plus two new ones (A4, A5) from this pass. Nothing here spends money or touches production without your say.
+plus two new ones (A4, A5) from this pass. **`f12f432d` waits for A0, A2 and both parts of A7, in any order** ([the rule](../OWNER_DECISIONS.md#on-hold-for-the-owner-2026-12-25)). Nothing here spends money or touches production without your say.
 
 | # | Action | Why | Exact procedure | Evidence to collect | Cost | Blocks until done |
 |---|---|---|---|---|---|---|
