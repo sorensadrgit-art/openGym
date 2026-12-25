@@ -469,8 +469,10 @@ export const useStore = create((set, get) => {
   const writeAdopt = v => { try { if (v) localStorage.setItem(ADOPT_KEY, JSON.stringify(v)); else localStorage.removeItem(ADOPT_KEY) } catch { /* the hold in memory still stands */ } }
   // The adoption owed by the account signed in now, if there is one.
   const adoptOwed = () => { const m = readAdopt(); const u = get()?.user; return m && u && m.uid === u.id ? m : null }
+  // Whether the copy held for a sign-in already belonged to that account (the marker's `rejoined`).
+  const heldOwn = () => { if (!adoptHold) return false; const m = adoptOwed(); return m ? !!m.rejoined : rejoined }
   // Sync held or not, and the screens told (`sync.held`, status 'held').
-  const setHold = on => { adoptHold = on; if (get()?.sync) setSync({ held: on }) }
+  const setHold = on => { adoptHold = on; if (get()?.sync) setSync({ held: on, heldOwn: heldOwn() }) }
   // The question is answered: sync as usual from here.
   const releaseAdopt = () => { setHold(false); writeAdopt(null) }
   const readStoredSync = () => { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || null } catch { return null } }
@@ -541,7 +543,9 @@ export const useStore = create((set, get) => {
      `pending`: a change is owed and the last attempt did not land. `lastSynced`: when this device
      and the server last held the same copy. `lastError`: { status, code } of the failure behind
      'auth', 'offline' or 'error' (status 0 without an HTTP answer). `server`: the base URL this
-     device syncs with, or null on a phone that has none. */
+     device syncs with, or null on a phone that has none. `held` (adoptHold): the account's
+     profile has not arrived yet, whatever the status says; `heldOwn`: the copy held was this
+     account's already. The age question waits for it (lib/age-policy.js bandPending). */
   // 'held': a sign-in's question about this device's own entries is still open (adoptProfile), and
   // nothing syncs until it is answered — said after a failed connection, which is why it is held.
   const statusOf = (x, user) => x.auth ? 'auth' : !user ? 'local' : x.offline ? 'offline' : x.lastError ? 'error' : x.held ? 'held' : x.pending ? 'pending' : 'ok'
@@ -1059,7 +1063,7 @@ export const useStore = create((set, get) => {
     set({ user: u })
     nutritionUserChanged(u.id, serverBase())
     newSession()
-    setSync({ held: false })
+    setSync({ held: false, heldOwn: false })
     return true
   }
   // The answered sign-in's copy saved under its account once, whatever the answer did: an answer
@@ -1427,8 +1431,8 @@ export const useStore = create((set, get) => {
     if (gone()) return STALE
     await reread()
     if (gone()) return STALE
-    releaseAdopt()
     if (keep) {
+      releaseAdopt()
       const S = get().S
       const merged = Object.assign(clone(DEF), mergeStates(state, S, { prefer: 'a', adopt: true }))
       merged.active = carryActive(S, merged)
@@ -1445,9 +1449,12 @@ export const useStore = create((set, get) => {
       await applyStash()
       return { adopted: true, added: true }
     }
+    // Kept aside before the hold ends: from there to the profile's copy nothing waits, so no
+    // screen sees this device's copy as the account's.
     const later = pre ? splitByPre(get().S, pre).later : null
     if (asked) await keepDeviceCopy()
     if (gone()) return STALE
+    releaseAdopt()
     takeServer()
     if (later) {
       const S = get().S
@@ -1505,9 +1512,10 @@ export const useStore = create((set, get) => {
   if (keptHashes(S0).size) loadPending()
   meta.set(S0, { base: readStoredSync(), owed: storedOwed() })
   const user0 = (() => { try { return JSON.parse(localStorage.getItem('gym_user')) || null } catch { return null } })()
-  adoptHold = !!user0 && readAdopt()?.uid === user0.id
+  const adopt0 = readAdopt()
+  adoptHold = !!user0 && adopt0?.uid === user0.id
   syncSession = { uid: user0?.id ?? null, server: serverBase() }
-  const sync0 = { offline: false, pending: storedOwed(), auth: false, lastError: null, lastSynced: (() => { try { return +localStorage.getItem(SYNCED_AT_KEY) || 0 } catch { return 0 } })(), server: serverBase(), held: adoptHold }
+  const sync0 = { offline: false, pending: storedOwed(), auth: false, lastError: null, lastSynced: (() => { try { return +localStorage.getItem(SYNCED_AT_KEY) || 0 } catch { return 0 } })(), server: serverBase(), held: adoptHold, heldOwn: adoptHold && !!adopt0.rejoined }
   sync0.status = statusOf(sync0, user0)
 
   return {
@@ -2022,7 +2030,7 @@ export const useStore = create((set, get) => {
       nutritionUserChanged(nutritionAccess === 'denied' ? null : u?.id, serverBase(), nutritionAccess === 'cached')
       // Another account, or none: what is in flight was for the previous one (GHSA-656w-p99j-x8hf).
       if ((u?.id ?? null) !== was) newSession()
-      setSync({ held: adoptHold })
+      setSync({ held: adoptHold, heldOwn: heldOwn() })
     },
 
     // One PUT at a time: a push asked for while one is in flight runs after it (once, however

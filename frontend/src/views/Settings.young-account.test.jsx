@@ -10,11 +10,11 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 /* Settings → Account for a 13 to 15 account (lib/age-policy.js): accounts start at 16, so one
    from before the rule keeps only the way out. Nothing that links another device to it. */
 const mocks = vi.hoisted(() => {
-  const state = { S: null, user: null }
+  const state = { S: null, user: null, held: {} }
   state.toast = vi.fn()
   state.snapshot = () => ({
     S: state.S, user: state.user, coachLocal: null,
-    sync: { status: 'ok', offline: false, pending: false, auth: false, lastError: null, lastSynced: Date.now(), server: 'https://gym.example.com' },
+    sync: { status: 'ok', offline: false, pending: false, auth: false, lastError: null, lastSynced: Date.now(), server: 'https://gym.example.com', ...state.held },
     update: vi.fn(), replaceState: vi.fn(), setUser: vi.fn(), pullState: vi.fn(), pushState: vi.fn(), resetDemo: vi.fn(),
     syncNow: vi.fn(), unsyncedChanges: () => ({ owed: false, count: 0 }), keptChanges: async () => [],
     disconnectServer: vi.fn(), signOut: vi.fn(), signOutAll: vi.fn(), adoptProfile: vi.fn(),
@@ -60,6 +60,7 @@ const titles = page => [...page.querySelectorAll('.lrow-t')].map(r => r.textCont
 beforeEach(() => {
   mocks.S = { unit: 'kg', restSec: 90, restPauseSec: 15, sound: false, effort: 'none', gifSize: 'full', workouts: [], routines: [], exWeights: {}, ageBand: 'young' }
   mocks.user = { id: 'k3v9q0x2mz7a', name: 'andi' }
+  mocks.held = {}
 })
 afterEach(() => { act(() => { mounted.splice(0).forEach(({ root, host }) => { root.unmount(); host.remove() }) }) })
 
@@ -88,5 +89,14 @@ describe('Settings → Account for a signed-in 13 to 15 account (lib/age-policy.
     const rows = titles(page)
     for (const want of ['Sync now', 'Account ID', 'Sign out']) expect(rows).toContain(want)
     expect(rows).not.toContain('Export backup')
+  })
+
+  it('no Age range to change until the account\'s profile has arrived: the answer would be dropped', () => {
+    mocks.S = { ...mocks.S, ageBand: 'adult' }
+    expect(titles(mount(<Settings page="account" />))).toContain('Age range')
+    mocks.held = { held: true, heldOwn: false }
+    const rows = titles(mount(<Settings page="account" />))
+    expect(rows).not.toContain('Age range')
+    for (const want of ['Sign out', 'Delete my account']) expect(rows).toContain(want)
   })
 })

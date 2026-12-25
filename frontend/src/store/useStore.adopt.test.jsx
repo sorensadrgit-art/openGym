@@ -337,3 +337,34 @@ describe('the back-online toast belongs to the account that was offline', () => 
     expect(toast).not.toHaveBeenCalledWith('Back online and synced with the server.')
   })
 })
+
+describe('sync.held says the account\'s profile has not arrived (lib/age-policy.js bandPending)', () => {
+  const restart = async () => {
+    vi.resetModules()
+    ;({ DEF, hasData, useStore } = await import('./useStore.js'))
+  }
+
+  it('held from the sign-in on, over a restart without the server, until the profile is in', async () => {
+    useStore.getState().setUser({ id: 'user-1', name: 'U' }, { adopt: true })
+    expect(useStore.getState().sync).toMatchObject({ held: true, heldOwn: false })
+    api.mockRejectedValue(netErr())
+    await useStore.getState().adoptProfile(async () => false).catch(() => {})
+    expect(useStore.getState().sync).toMatchObject({ held: true, heldOwn: false, offline: true })
+    await restart()
+    expect(useStore.getState().user?.id).toBe('user-1')
+    expect(useStore.getState().sync).toMatchObject({ held: true, heldOwn: false })
+    api.mockReset(); api.mockResolvedValue({ state: clone(server), rev: 4 })
+    await useStore.getState().resumeAdoption(async () => false)
+    expect(useStore.getState().sync).toMatchObject({ held: false, heldOwn: false })
+  })
+
+  it('a copy the account already owned is said to be its own, over a restart too', async () => {
+    localStorage.setItem('gym_owner', 'user-1')
+    useStore.getState().setUser({ id: 'user-1', name: 'U' }, { adopt: true })
+    expect(useStore.getState().sync).toMatchObject({ held: true, heldOwn: true })
+    await restart()
+    expect(useStore.getState().sync).toMatchObject({ held: true, heldOwn: true })
+    useStore.getState().setUser(null)
+    expect(useStore.getState().sync).toMatchObject({ held: false, heldOwn: false })
+  })
+})
