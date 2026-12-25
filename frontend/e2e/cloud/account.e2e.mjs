@@ -90,6 +90,25 @@ test('create an account and ask for a reset: both end at "check your email", wit
   for (const e of state.emails) expect(e.redirect).toBe(new URL('/#/account', baseURL).href)
 })
 
+test('new accounts paused: the form says so, and an existing account still signs in', async ({ page }) => {
+  const { state } = await pretendProject(page)
+  state.signupsPaused = true
+  await open(page)
+  await page.click('[data-go="signup"]')
+  await page.fill('input[name="email"]', 'new@example.com')
+  await page.fill('input[name="password"]', 'long-enough-password')
+  await page.getByRole('checkbox', { name: 'I live in the United States' }).click()
+  await page.click('[data-submit]')
+  await expect(page.getByRole('alert')).toHaveText('New accounts are paused for now. You can use the app on this device without one.')
+  await expect(mode(page)).toHaveAttribute('data-mode', 'signup')
+  expect(state.emails).toEqual([])
+  expect(await serious(page)).toEqual([])
+
+  await page.click('[data-go="signin"]')
+  await signIn(page)
+  await expect(mode(page)).toHaveAttribute('data-mode', 'account')
+})
+
 test('a reset link lands on a new password; a dead link says so', async ({ page }) => {
   const { state } = await pretendProject(page)
   await open(page, '#/account?token_hash=good-hash&type=recovery')

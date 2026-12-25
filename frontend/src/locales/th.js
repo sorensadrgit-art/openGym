@@ -6059,6 +6059,7 @@ export default {
   "Open source (AGPL v3), provided without warranty": "โอเพนซอร์ส (AGPL v3) ให้บริการโดยไม่มีการรับประกัน",
   "I live in the United States": "ฉันอาศัยอยู่ในสหรัฐอเมริกา",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "ขณะนี้บัญชีเปิดให้ใช้เฉพาะในสหรัฐอเมริกา คุณใช้แอปบนอุปกรณ์นี้ได้โดยไม่ต้องมีบัญชี",
+  "New accounts are paused for now. You can use the app on this device without one.": "ขณะนี้หยุดรับการสร้างบัญชีใหม่ชั่วคราว คุณใช้แอปบนอุปกรณ์นี้ได้โดยไม่ต้องมีบัญชี",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "เมื่อสร้างบัญชี คุณยอมรับข้อกำหนดในการให้บริการ นโยบายความเป็นส่วนตัวอธิบายวิธีที่เราใช้ข้อมูลของคุณ",
   "Racks": "แร็ค",
   "Cables": "เครื่องเคเบิล",

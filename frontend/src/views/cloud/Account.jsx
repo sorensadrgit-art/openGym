@@ -49,6 +49,7 @@ export function wordFor(code) {
     case 'invalid_credentials': return t('That email or password is not right.')
     case 'email_not_confirmed': return t('Confirm your email first. The link is in your inbox.')
     case 'user_already_exists': case 'email_exists': return t('That address already has an account. Sign in instead.')
+    case 'signup_disabled': return t('New accounts are paused for now. You can use the app on this device without one.')
     case 'weak_password': return t('That password is too easy to guess. Try a longer one, or a few random words strung together.')
     case 'email_address_invalid': case 'email_address_not_authorized': case 'validation_failed': return t('That email address is not accepted.')
     case 'over_request_rate_limit': case 'over_email_send_rate_limit': return t('Too many tries. Wait a minute and try again.')

@@ -6042,6 +6042,7 @@ export default {
   "Open source (AGPL v3), provided without warranty": "開放原始碼（AGPL v3），不提供任何擔保",
   "I live in the United States": "我居住在美國",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "帳號目前僅在美國提供。你可以在這部裝置上不使用帳號直接使用 App。",
+  "New accounts are paused for now. You can use the app on this device without one.": "目前暫停建立新帳號。你可以在這部裝置上不使用帳號直接使用 App。",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "建立帳號即表示你同意服務條款。隱私權政策說明我們如何使用你的資料。",
   "Racks": "深蹲架",
   "Cables": "滑輪機",

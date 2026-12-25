@@ -4533,6 +4533,7 @@ export const PT_BR_OVERRIDES = {
   "Open source (AGPL v3), provided without warranty": "Código aberto (AGPL v3), fornecido sem garantia",
   "I live in the United States": "Moro nos Estados Unidos",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Por enquanto, as contas só estão disponíveis nos Estados Unidos. Você pode usar o app neste dispositivo sem conta.",
+  "New accounts are paused for now. You can use the app on this device without one.": "Por enquanto, a criação de novas contas está pausada. Você pode usar o app neste dispositivo sem conta.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Ao criar uma conta, você aceita os Termos de serviço. A Política de privacidade explica como usamos seus dados.",
   "Lower it to finish": "Abaixe para terminar",
   "Reduced": "Reduzido",
