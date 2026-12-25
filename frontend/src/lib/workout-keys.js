@@ -20,6 +20,7 @@ const CONTROL = 'button,a[href],summary,[role="button"],[role="checkbox"],[role=
  * presses Space or Enter means that button. A click, though, also leaves focus on the button it
  * pressed (Chrome, Firefox), and a USB button that sends Space must not press "Next" again just
  * because the mouse was the last thing to use it — so without Tab, Space and Enter tick.
+ * A place that took the focus over from a removed control (lib/keep-focus.js) does not tick either.
  * Modifier combinations are left alone: they are the browser's and the system's shortcuts.
  *
  * `rtl` mirrors the arrows: in a right-to-left language the exercises run from right to left like
@@ -35,7 +36,7 @@ export function workoutKeyAction(event, { tabbed = false, rtl = false } = {}) {
     case ' ':
     case 'Spacebar':
     case 'Enter':
-      return tabbed && within(CONTROL) ? null : 'tick'
+      return tabbed && within(CONTROL + ',[data-focus-kept]') ? null : 'tick'
     case 'ArrowLeft': return rtl ? 'next' : 'prev'
     case 'ArrowRight': return rtl ? 'prev' : 'next'
     default: return null

@@ -45,6 +45,9 @@
 .wr-card > *, .wr-main > *{animation:wr-up .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d, 0) * 90ms + 80ms)}
 @keyframes wr-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .wr-kicker{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--wr-ink)}
+/* On the coloured glow the accent ink is 3.6:1 in the light theme, 3.9:1 in the dark one. */
+:root:not([data-theme="light"],[data-look="blocks"]) :is(.wr-kicker,.wr-cta.ghost){color:var(--wr-ink);color:color-mix(in srgb,var(--wr-ink) 75%,#fff)}
+:root[data-theme="light"]:not([data-look="blocks"]) :is(.wr-kicker,.wr-cta.ghost){color:var(--wr-ink);color:color-mix(in srgb,var(--wr-ink) 80%,#000)}
 .wr-main{flex:1 0 auto;display:flex;flex-direction:column;padding:12px 0 24px}
 /* Centred, and still reachable from the top when a short screen has to scroll. */
 .wr-main::before,.wr-main::after{content:'';flex:1}

@@ -16,11 +16,11 @@ body.iv-kinetic{
   }
   :root[data-look="bold"]:not([data-theme="light"]) body.iv-kinetic{
     --bg:#000;--bg-el:#0b0c0e;--surface:#121417;--surface-2:#1e2126;--surface-3:#2b3037;--surface-raised:#23272d;
-    --sep:#363c45;--sep-op:#2b3037;
+    --label-3:#848e9d;--sep:#363c45;--sep-op:#2b3037;
   }
   :root[data-theme="light"] body.iv-kinetic{
     --bg:#f1f3f6;--bg-el:#f8f9fb;--surface:#fff;--surface-2:#eff1f4;--surface-3:#dde1e7;--surface-raised:#fff;
-    --label:#12151b;--label-2:#47505e;--label-dim:#47505e;--sep:#b9c1cc;--sep-op:#cdd3db;
+    --label:#12151b;--label-2:#47505e;--label-dim:#47505e;--label-3:#5b6472;--sep:#b9c1cc;--sep-op:#cdd3db;
     --iv-cold:#98a3b1;--iv-cold-hi:#6d7887;
   }
 }

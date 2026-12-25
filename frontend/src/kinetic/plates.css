@@ -6,7 +6,7 @@
 .iv-plate .light{display:none}
 :root[data-look="glass"] .iv-plate .light{display:block;opacity:.3}
 .iv-plate text{fill:var(--label);font:700 17px var(--font-display);text-anchor:middle}
-.iv-plate text+text{font-size:8px;fill:var(--label-2)}
+.iv-plate text+text{font-size:8px;fill:var(--label)}
 :root[data-look="glass"] .iv-plate .rim{fill:var(--iv-glass)}
 .iv-plates{margin-block:28px}
 .iv-plates h2{font:700 1.35rem/1.2 var(--font-display);margin:0 0 4px}

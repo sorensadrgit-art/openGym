@@ -671,7 +671,7 @@ h4.sec{
 }
 .lrow-c{color:var(--label);font-size:var(--fs-subhead);flex:none;--icon-stroke:2.4}
 .lrow-k{color:var(--acc-ink);font-size:var(--fs-body);flex:none;--icon-stroke:2.4}
-.lrow.danger,.lrow.danger .lrow-t{color:var(--red)}
+.lrow.danger,.lrow.danger .lrow-t{color:var(--red-ink)}
 /* A routine slot's backup (#978): the name and plan open its own settings, the cross beside it
    removes it. Two buttons side by side, since a button may not hold another. */
 .backup-row{padding-block:0;gap:4px}
@@ -715,6 +715,7 @@ h4.sec{
 .btn.primary:active{background:var(--acc-2)}
 .btn.tinted{background:var(--acc-soft);color:var(--acc-ink)}
 .btn.danger{background:rgba(255,69,58,0.15);background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+:root[data-theme="light"] .btn.danger{color:#b00012} /* --red-ink is under 4.5:1 on its own tint */
 .btn.ghost,.btn.plain{background:none;color:var(--acc-ink);font-weight:400}
 /* a ghost or plain button is a control: it scales like the others, no fill flash (P13) */
 /* The quiet text button: Cancel and Done under a sheet's main button, "Lost access?" and "Continue
@@ -1080,6 +1081,7 @@ body.chips-dragging *{cursor:inherit}
 /* The two search boxes sit on a grey fill, where --label-3 is 2.6:1 (dark) and 1.7:1 (light); a placeholder is text */
 .search .input::placeholder,.searchf .field::placeholder{color:var(--label-2)}
 :root[data-theme="light"] .search .input::placeholder,:root[data-theme="light"] .searchf .field::placeholder{color:rgba(60,60,67,.8)}
+.page:focus{outline:none} /* lib/keep-focus.js: the whole screen needs no ring */
 .field:focus,.input:focus{box-shadow:inset 0 0 0 2px var(--acc)}
 .field.area,textarea.input{min-height:92px;resize:vertical;line-height:1.42}
 textarea.note-hint{min-height:9.6em} /* the exercise note: its hint is four lines on a small phone */
@@ -1478,6 +1480,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 .wpause-m{flex:1;min-width:0}
 .wpause-t{font-weight:600}
 .whdr-paused{color:var(--orange);font-weight:600}
+:root[data-theme="light"] .whdr-paused{color:#914600} /* --orange-ink is 4.4:1 on the glass header */
 .wprog-row .wprog,.whdr.stick .wprog-row .wprog{flex:1;min-width:0;margin-bottom:0}
 .whdr.stick .wprog-row{margin-bottom:2px}
 .wvol{flex:none;font-size:var(--fs-caption);line-height:12px;color:var(--label-2);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -2074,7 +2077,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
   font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;transition:transform 160ms var(--ease),background-color 160ms ease}
 .cardio-eff::before{content:'';position:absolute;inset:-6px -2px}
 .cardio-eff .icn{font-size:var(--fs-footnote)}
-.cardio-eff.on{border-style:solid;border-color:var(--eff);color:var(--eff);background:var(--surface-2);background:color-mix(in srgb,var(--eff) 16%,var(--surface-2));font-weight:600}
+.cardio-eff.on{border-style:solid;border-color:var(--eff);color:var(--label);background:var(--surface-2);background:color-mix(in srgb,var(--eff) 16%,var(--surface-2));font-weight:600}
 .cardio-eff:active:not(:disabled){transform:scale(var(--press-scale))}
 .cardio-eff:disabled{opacity:.45;cursor:default}
 .cardio-eff:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -2636,6 +2639,7 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 .folder-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
 .folder-chips .chip{background:var(--surface-2);color:var(--label-2);text-transform:none;min-height:36px}
 .folder-chips .chip.on{background:var(--surface-3);background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc-ink);font-weight:500}
+:root[data-theme="light"] .folder-chips .chip.on{background:var(--acc-soft)}
 /* The finish summary's way out and its Share, side by side right under the numbers. */
 .fin-actions{display:flex;gap:10px}
 .fin-actions .btn{width:auto;flex:none}

@@ -1,0 +1,83 @@
+// Where the keyboard goes when the control it is on disappears: a removed set, a dismissed banner,
+// a row whose delete was confirmed. The browser drops the focus on <body>, so Tab starts over and,
+// in a workout, the next Enter ticked a set nobody had done (lib/workout-keys.js).
+//
+// The focus moves to the closest place left that does nothing by itself: a heading, or else the
+// group the control sat in. Never to a neighbour, which after a removal is often the next remove
+// button. Only after a Tab: a finger or a mouse has no place to lose.
+import { canTakeFocusBack } from './focus-trap.js'
+
+export const KEPT = 'data-focus-kept'
+const HEADING = 'h1, h2, h3, h4'
+// Shells around everything: "somewhere in the app" is no place, and a toast is gone in a moment.
+const SHELL = '#root, #app, #modal-root, #toast, .page, .page-in, body, html'
+const WAIT_MS = 60 // a screen that places the focus itself has done so by then
+const onScreen = el => el.getClientRects().length > 0
+
+/**
+ * The element to focus, or null. `seen`: the controls that had the focus, newest first, each with
+ * the ancestors it had then, closest first.
+ */
+export function focusPlace(seen, doc = document, visible = onScreen) {
+  const dialog = [...doc.querySelectorAll('[aria-modal="true"]')].filter(visible).pop() || null
+  const usable = el => el.isConnected && visible(el) && !el.closest('[inert]') && (!dialog || dialog.contains(el))
+  for (const { el, trail } of seen) {
+    // The button that opened the sheet that has just closed.
+    if (el.isConnected) { if (usable(el) && canTakeFocusBack(el) && !el.closest('#toast')) return el; continue }
+    for (const box of trail) {
+      if (!box.isConnected) continue
+      if (box.matches(SHELL)) break
+      if (!usable(box)) continue
+      const field = box.matches('.search, .searchf') && box.querySelector('input')
+      if (field) return field // its own × was pressed: go on typing
+      return [...box.querySelectorAll(HEADING)].find(usable) || box
+    }
+  }
+  if (dialog) return dialog
+  // The workout has no heading: the screen itself.
+  return [...doc.querySelectorAll('#app .page:not(.under) h1, #app h1')].find(usable)
+    || [...doc.querySelectorAll('#app .page:not(.under)')].find(usable) || null
+}
+
+/** Starts watching. Returns the off switch. */
+export function keepFocus(doc = document, visible = onScreen) {
+  let seen = [], keyboard = false, timer = 0
+  const lost = () => !doc.activeElement || doc.activeElement === doc.body
+  const place = () => {
+    timer = 0
+    if (!keyboard || !lost() || !seen.length || seen[0].el.isConnected) return
+    const el = focusPlace(seen, doc, visible)
+    if (!el) return
+    const lent = !el.matches('a[href], button, input, [tabindex]')
+    if (lent) el.tabIndex = -1
+    el.setAttribute(KEPT, '')
+    el.addEventListener('blur', () => { el.removeAttribute(KEPT); if (lent) el.removeAttribute('tabindex') }, { once: true })
+    el.focus({ preventScroll: true })
+  }
+  const watcher = new MutationObserver(() => {
+    if (!timer && lost() && seen.length && !seen[0].el.isConnected) timer = setTimeout(place, WAIT_MS)
+  })
+  const onFocus = e => {
+    const el = e.target
+    if (!el?.matches || el.hasAttribute(KEPT)) return
+    const trail = []
+    for (let p = el.parentElement; p; p = p.parentElement) trail.push(p)
+    seen = [{ el, trail }, ...seen.filter(x => x.el !== el)].slice(0, 8)
+  }
+  const onKey = e => {
+    if (e.key !== 'Tab' || keyboard) return
+    keyboard = true
+    watcher.observe(doc.body, { childList: true, subtree: true })
+  }
+  const onPointer = () => { keyboard = false; watcher.disconnect() }
+  doc.addEventListener('focusin', onFocus)
+  doc.addEventListener('keydown', onKey, true)
+  doc.addEventListener('pointerdown', onPointer, true)
+  return () => {
+    clearTimeout(timer)
+    watcher.disconnect()
+    doc.removeEventListener('focusin', onFocus)
+    doc.removeEventListener('keydown', onKey, true)
+    doc.removeEventListener('pointerdown', onPointer, true)
+  }
+}

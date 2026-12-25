@@ -3504,7 +3504,7 @@ function EffortPicker({ kind, value, onPick, close, cardio = false }) {
       <div className="item menu-item effpick-free">
         <div className="grow"><div className="tt">{t('Exact {0}', hd)}</div></div>
         <div className="stp effcell-stp"
-          style={curColor ? { color: curColor, background: `color-mix(in srgb, ${curColor} 20%, var(--surface-2))` } : undefined}>
+          style={curColor ? { color: 'var(--label)', background: `color-mix(in srgb, ${curColor} 20%, var(--surface-2))` } : undefined}>
           <button aria-label={t('Decrease')} onClick={() => set(stepEffort(kind, v, -1))}><Icon name="minus" /></button>
           <span className="val"><NumberField decimal nullable value={v ?? ''} placeholder="–"
             onChange={nv => set(capEffort(kind, nv))} /></span>
