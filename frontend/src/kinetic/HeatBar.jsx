@@ -2,7 +2,7 @@ import { memo, useEffect, useLayoutEffect, useRef } from 'react'
 import { useUI } from '../store/useUI.js'
 import { useStore } from '../store/useStore.js'
 import { lookOf } from '../lib/look.js'
-import { lowMotion } from './motion.js'
+import { lowMotion, stillMotion } from './motion.js'
 import { Sleeve } from './LoadBar.jsx'
 import { liftTravel, useLift } from './lift-set.js'
 import { t } from '../lib/i18n.js'
@@ -22,7 +22,7 @@ const BELLS = {
 }
 export const bellOf = eq => Object.hasOwn(BELLS, eq || '') ? eq : null
 
-const Bar = memo(function Bar({ kind, plates, max, className }) {
+export const Bar = memo(function Bar({ kind, plates, max, className }) {
   if (BELLS[kind]) return <svg className={'iv-bell ' + className} viewBox="0 0 160 100">{BELLS[kind]}</svg>
   const pairs = kind === 'pairs'
   return <div className={'iv-bar ' + className + (pairs ? '' : ' single')}>
@@ -39,8 +39,20 @@ const Bar = memo(function Bar({ kind, plates, max, className }) {
 const sink = level => 'translateY(' + (1 - level) * 100 + '%)'
 const float = level => 'translateY(' + (level - 1) * 100 + '%)'
 
-// Beating your best bends the bar, whips it straight and stamps the new number on the plate above it.
-// The full moment plays once per exercise; later records only stamp. It never waits for or blocks a tap.
+// The two halves of the record moment, shared with the banner (TrainingRecord.jsx): the bar bends and
+// whips straight, and the new number is stamped. Both answer the animations they started.
+export function bendBar(iron) {
+  return [...iron.querySelectorAll('.iv-sleeve')].map(sleeve => {
+    const way = sleeve.classList.contains('left') ? -1 : 1
+    const bend = [0, 5, -2.5, 1, 0].map((deg, i) => ({ transform: 'translateY(' + deg * 1.6 + 'px) rotate(' + way * deg + 'deg)', offset: [0, .35, .5, .7, 1][i] }))
+    return sleeve.animate(bend, { duration: 850, easing: 'ease-out' })
+  })
+}
+export const stampPlate = plate =>
+  plate.animate([{ opacity: 0, transform: 'scale(2.2)' }, { opacity: 1, transform: 'none' }], { duration: 180, delay: 300, fill: 'backwards', easing: 'cubic-bezier(.7,0,.84,0)' })
+
+// Beating your best weight bends the bar and stamps the number on the plate above it. The full
+// moment plays once per exercise; later records only stamp. It never waits for or blocks a tap.
 function useRecord(iron, plate, done, best, logged) {
   const before = useRef({ done, logged })
   useEffect(() => {
@@ -49,14 +61,9 @@ function useRecord(iron, plate, done, best, logged) {
     if (done <= was.done) return
     const record = best > 0 && logged > Math.max(best, was.logged)
     clank(record ? 1.6 : 1)
-    if (!record || lowMotion() || !plate.current?.animate) return
-    plate.current.animate([{ opacity: 0, transform: 'scale(2.2)' }, { opacity: 1, transform: 'none' }], { duration: 180, delay: 300, fill: 'backwards', easing: 'cubic-bezier(.7,0,.84,0)' })
-    if (was.logged > best) return
-    for (const sleeve of iron.current.querySelectorAll('.iv-sleeve')) {
-      const way = sleeve.classList.contains('left') ? -1 : 1
-      const bend = [0, 5, -2.5, 1, 0].map((deg, i) => ({ transform: 'translateY(' + deg * 1.6 + 'px) rotate(' + way * deg + 'deg)', offset: [0, .35, .5, .7, 1][i] }))
-      sleeve.animate(bend, { duration: 850, easing: 'ease-out' })
-    }
+    if (!record || stillMotion() || !plate.current?.animate) return
+    stampPlate(plate.current)
+    if (was.logged <= best) bendBar(iron.current)
   }, [done, best, logged])
 }
 

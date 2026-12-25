@@ -91,6 +91,7 @@ import { parseShorthand, applyShorthand } from '../lib/set-shorthand.js'
 import { setTrendOn, setTrendsFor, trendGlyph, trendLabel } from '../lib/set-trend.js'
 import { formulaOf } from '../lib/onerm.js'
 import { cues } from '../lib/spoken-cues.js'
+import { recordMoment } from '../lib/record-moment.js'
 import { recordBaseline, entryRecords, recordHint, liveRecordsOn, recordHintsOn, mergeKinds } from '../lib/set-records.js'
 import { RecordMark, RecordHintLine } from '../components/SetRecord.jsx'
 import { setNoteOf } from '../lib/set-notes.js'
@@ -2450,13 +2451,9 @@ function ActiveWorkout() {
   // bright notes after the tick's beep: the trophy on the row says which record it was.
   const cheerRecord = (idx, i) => {
     const st = useStore.getState().S
-    const e = st.active?.entries?.[idx]
-    if (!e || !liveRecordsOn(st)) return
-    const formula = formulaOf(st)
-    const base = recordBaseline(sessionHistory(st), e.id, { as: entryDbLoad(e), formula })
-    const kinds = entryRecords(e, base, formula)[i] || []
-    if (!kinds.length) return
-    setRecord({ kinds, assisted: base.assisted })
+    const moment = recordMoment(st, idx, i)
+    if (!moment) return
+    setRecord(moment)
     cue('record', st)
     // Spoken cues (Settings → Timer alerts → Voice): the style's line for a record, or a clip.
     cues.record()

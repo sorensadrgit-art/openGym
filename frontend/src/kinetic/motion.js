@@ -8,6 +8,9 @@ export const release = { type: 'spring', stiffness: liftConfig.damping ** 2, dam
 // final keyframe these decorations want anyway, with no rejection.
 export const settle = controls => { try { controls?.complete() } catch { controls?.stop() } }
 export const lowMotion = () => document.documentElement.classList.contains('reduce-motion') || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+// Settings, Motion: Reduced sits between: things may fade, nothing travels (iron.css). CSS cannot hold
+// back an animation a script starts, so the script has to ask.
+export const stillMotion = () => lowMotion() || document.documentElement.classList.contains('calm-motion')
 
 // Transfer the active mark across pages. Only animate the decoration, never a hit target.
 // The tab buttons survive navigation, so the previous box is valid even after a resize.

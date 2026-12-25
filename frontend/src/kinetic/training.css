@@ -92,7 +92,30 @@ body.iv-kinetic.no-tabbar.resting #toast .toast-act { margin-inline-start:auto; 
   display:block; font-family:var(--iv-display); text-transform:uppercase;
   font-size:1.5rem; letter-spacing:.015em; line-height:1.05;
 }
-.iv-kinetic .training-record span { font-size:var(--fs-footnote); line-height:1.25; font-weight:600 }
+.iv-kinetic .training-record>div>span { display:block; font-size:var(--fs-footnote); line-height:1.25; font-weight:600 }
+/* The bar in the ink of the banner, as the trophy is; the set it was done with is stamped beside the word. */
+.training-record>div { min-width:0 }
+.training-record-iron { flex:none; width:84px }
+.training-record-iron .iv-bar { height:44px; margin:0; overflow:visible; background:none; box-shadow:none }
+.training-record-iron .iv-bell { height:44px; fill:currentColor }
+.training-record-iron .iv-sleeve { filter:none; gap:2px; transform-origin:0 50% }
+.training-record-iron .iv-sleeve.left { transform-origin:100% 50% }
+.training-record-iron .iv-bar::before { height:6px }
+.training-record-iron .iv-bar::after { height:6px }
+.training-record-iron :is(.iv-bar,.iv-sleeve)::before,.training-record-iron .iv-bar::after { background:currentColor; box-shadow:none }
+.training-record-iron .iv-sleeve i,.training-record-iron .iv-sleeve i:last-child,.training-record-iron .iv-sleeve.left i:last-child {
+  width:7px; flex:0 1 7px; border:0; border-radius:2px; background:currentColor; box-shadow:none;
+}
+.training-record-head { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px }
+.training-record-head b {
+  padding:2px 8px; border-radius:5px; color:var(--acc); background:var(--on-acc);
+  font:700 1rem/1.3 var(--font-display); font-variant-numeric:tabular-nums;
+}
+:root[data-look="bold"] .training-record-head b { border-radius:0 }
+@media (forced-colors:active) {
+  .training-record-iron :is(.iv-bar,.iv-sleeve)::before,.training-record-iron .iv-bar::after,.training-record-iron .iv-sleeve i { forced-color-adjust:none; background:CanvasText }
+  .training-record-head b { border:1px solid }
+}
 @media (prefers-reduced-motion:no-preference) {
   .iv-kinetic .training-input[data-pulling="true"] .num {
     transform:translateX(var(--pull,0px)); transition:transform 55ms ease-out;
@@ -247,4 +270,4 @@ body.iv-kinetic.no-tabbar.resting #toast .toast-act { margin-inline-start:auto; 
   100% { transform:none }
 }
 /* Below the record banner while both are up. */
-.iv-kinetic .iv-set-saved:has(+.training-record){margin-top:72px}
+.iv-kinetic .iv-set-saved:has(+.training-record){margin-top:calc(var(--record-height,64px) + 8px)}
