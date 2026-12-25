@@ -21,6 +21,24 @@ async function open(page, route, { look = 'glass', workoutView = 'list', ...extr
 const doneSets = page => page.evaluate(() => JSON.parse(localStorage.getItem('gym_state_v1')).active.entries.flatMap(e => e.sets).filter(s => s.done).length)
 const focused = page => page.evaluate(() => document.activeElement !== document.body)
 
+// The workout listened for Tab only after its first paint: a quick Tab was missed, and Enter ticked.
+test('a Tab as soon as the workout is there counts', async ({ page }) => {
+  await page.addInitScript(() => {
+    new MutationObserver((_, watch) => {
+      if (!document.querySelector('.wl-unit button.n')) return
+      watch.disconnect()
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await open(page, '/workout')
+  const menu = page.getByRole('button', { name: /^Set 3/ }).first()
+  await menu.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.waitForTimeout(600) // the store saves a moment after a change
+  expect(await doneSets(page)).toBe(0)
+})
+
 for (const view of ['list', 'cards']) {
   test(`removing a set by keyboard keeps a place, and Enter there logs nothing (${view})`, async ({ page }) => {
     await open(page, '/workout', { workoutView: view })
@@ -30,6 +48,7 @@ for (const view of ['list', 'cards']) {
     await menu.focus()
     await page.keyboard.press('Enter')
     const remove = page.getByRole('dialog').getByRole('button', { name: 'Remove this set' })
+    await expect(remove).toBeVisible() // the menu, not a ticked set
     await remove.focus()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('dialog')).toHaveCount(0)

@@ -3,7 +3,7 @@ import HeatBar, { bellOf } from '../kinetic/HeatBar.jsx'
 import { Check as pulsoCheck } from 'pulsoicon-core/icons/check'
 import './set-saved.css'
 import ScreenGlossary from '../components/ScreenGlossary.jsx'
-import { Fragment, useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import SwipeCards from '../components/SwipeCards.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
 import { useNavigate } from 'react-router-dom'
@@ -2812,7 +2812,9 @@ function ActiveWorkout() {
     if (action !== 'tick') { navigateUnit(action === 'next' ? 1 : -1); showCurrent(); return true }
     return tickNext()
   }
-  useEffect(() => {
+  // Before the first paint: a Tab in the moment after it went unheard, and the Enter that followed
+  // ticked a set instead of pressing the button it was on.
+  useLayoutEffect(() => {
     // A Space that ticked must not also press the button a click left focus on. Preventing the
     // keydown is enough for Chrome; Firefox presses a button on the keyup, so that goes too.
     let spaceTaken = false

@@ -455,7 +455,7 @@ function Shell() {
     // The warm-up already treats each individual request as best-effort.
     if (setupDone && !tourPending && !tour) prefetchViews()
   }, [setupDone, tourPending, tour])
-  useEffect(() => keepFocus(), [])
+  useLayoutEffect(() => keepFocus(), []) // before the first paint, so no Tab goes unheard
   // The boot screen in index.html covers the start; it goes once there is something to show.
   useEffect(() => { if (ready || authed) hideBoot() }, [ready, authed])
   // The entry's screen was revealed while its panel still held only the placeholder, so the

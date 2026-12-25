@@ -14,7 +14,8 @@ Two more read-only reviews, each finding reproduced before it was fixed. **Not i
 
 - **The keyboard keeps its place** (`lib/keep-focus.js`). Removing the control it was on dropped the focus on the page, and in a workout
   the next Enter then **ticked a set nobody had done**. The focus now goes to the closest heading or group, where Enter does
-  nothing, and Undo does not run out while the keyboard is on it.
+  nothing, and Undo does not run out while the keyboard is on it. The workout also
+  listened for Tab only after its first paint; CI's Safari run on #423 most likely hit that gap. It listens before it now.
 - **Light theme:** logged effort (RIR and RPE), a pinned note, "Paused", red buttons and rows, and small grey text reach 4.5:1 in all four looks.
 - **Fourteen screens nobody had measured** ran off a small phone or split words: Community, the trainer pages, the muscle map, the session
   builder, the exercise note, Integrations, Admin and the import list. The wrapping rules for narrow phones now also apply to large text.
