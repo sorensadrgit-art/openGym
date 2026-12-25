@@ -2,6 +2,22 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · The record moment on every screen
+
+The bend and the stamp came with #365, but only on the bar in the card: a heavier weight, in card or Focus view, on a
+screen over 740 px tall. The list view, a short phone and every record other than weight had the banner alone.
+
+The banner (`kinetic/TrainingRecord.jsx`) now carries it: the bar as the set was loaded, bending for the first
+record of an exercise in a session, and the set stamped beside "Record!" ("82.5×8"). Later records only stamp.
+A dumbbell or kettlebell is drawn as itself; a hold, cardio, an assistance machine, sides at different weights
+and Plates switched off keep the trophy. What it shows is `lib/record-moment.js`. The bar in the card still
+bends as before. With reduced motion nothing moves. No new word, stored field, route or API.
+
+Fixed on the way: the "Saved" pill covered the last line of a banner with three records. It now hangs below
+the banner's real height.
+
+Left: a real phone and a screen reader (Focus view announces the stamped set too).
+
 ### 2026-12-25 · Less work when a set is ticked
 
 **Where things stand:** the four features the owner picked are on `main`: Year in review (#370), Gym floor
@@ -129,6 +145,9 @@ Next, each tried on a phone before the one after it starts:
 1. Start: lift today's bar off the rack, in 3D, with a tap to skip.
 2. Finish: rack the bar, then the total stacks up as plates.
 3. Records: the bar bends and the number is stamped, once per exercise. No moment for a first-ever log.
+
+All three are built (Start and Finish in `kinetic/Ritual.jsx`, Records since 2026-12-25 on every screen). The phone
+tries are still open.
 
 Also agreed: Motion as Full, Reduced and Off, and iron sounds that are off by default.
 

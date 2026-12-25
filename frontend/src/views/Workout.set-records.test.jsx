@@ -63,18 +63,45 @@ describe('records on the set in the workout', () => {
     // The hint moved to the next open set: 70 × 6, under the 8 reps done at 80.
     expect(container.querySelector('.setrec-hint').textContent).toMatch(/% of your best e1RM/)
   })
-  it('keeps a genuine record readable without GSAP when app motion is reduced', async () => {
-    document.documentElement.classList.add('reduce-motion')
+  it.each(['reduce-motion', 'calm-motion'])('keeps a genuine record readable and still with %s', async motion => {
+    const struck = []
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function () { if (this.closest('.training-record')) struck.push(this.className || this.tagName); return { cancel() {}, finished: Promise.resolve() } }
+    document.documentElement.classList.add(motion)
     try {
       context.mockClear()
       mount()
       act(() => container.querySelectorAll('.setrow')[1].querySelector('[role="checkbox"]').click())
       await act(async () => { await vi.dynamicImportSettled() })
       expect(container.querySelector('.training-record')?.textContent).toContain('Heaviest yet')
+      expect(container.querySelector('.training-record b').textContent).toBe('82.5×8')
       expect(context).not.toHaveBeenCalled()
+      expect(struck).toEqual([])
     } finally {
-      document.documentElement.classList.remove('reduce-motion')
+      Element.prototype.animate = animate
+      document.documentElement.classList.remove(motion)
     }
+  })
+  it('bends the bar in the banner for the first record of an exercise, and only stamps the next', () => {
+    const struck = []
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function () { struck.push(this.className || this.tagName); return { cancel() {}, finished: Promise.resolve() } }
+    try {
+      mount()
+      const tick = n => act(() => container.querySelectorAll('.setrow')[n].querySelector('[role="checkbox"]').click())
+      const inBanner = () => struck.splice(0).filter(c => c === 'B' || c.startsWith('iv-sleeve'))
+      act(() => useStore.getState().update(s => { s.active.entries[0].sets[2].w = 90; s.active.entries[0].sets[2].r = 8 }))
+      struck.length = 0
+      tick(1)
+      const banner = container.querySelector('.training-record')
+      expect(banner.querySelector('b').textContent).toBe('82.5×8')
+      expect(banner.querySelectorAll('.training-record-iron .iv-sleeve i').length).toBeGreaterThan(0)
+      expect(banner.querySelector('.icn')).toBeNull()
+      expect(inBanner()).toEqual(['B', 'iv-sleeve left', 'iv-sleeve'])
+      tick(2)
+      expect(container.querySelector('.training-record b').textContent).toBe('90×8')
+      expect(inBanner()).toEqual(['B'])
+    } finally { Element.prototype.animate = animate }
   })
   it('the switches hide the trophy and the hint, and keep the sound out', () => {
     mount({ liveRecords: false, recordHints: false })

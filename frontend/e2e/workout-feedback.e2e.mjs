@@ -60,6 +60,15 @@ for (const reduced of [false, true]) {
     await click(tick)
     await expect(saved).toBeVisible()
     await expect(page.locator('.setrec').first()).toBeVisible()
+    // The record banner draws the bar the set was done with, in the list view too, and stamps the
+    // set; the pill hangs below it. One read, since both are gone in a moment.
+    const banner = await page.locator('.training-record').evaluate(el => ({
+      stamp: el.querySelector('b').textContent,
+      plates: [...el.querySelectorAll('.training-record-iron .iv-sleeve i')].filter(i => i.getBoundingClientRect().height > 10).length,
+      clear: document.querySelector('.iv-set-saved').getBoundingClientRect().top >= el.getBoundingClientRect().bottom,
+      moving: [...el.querySelectorAll('.iv-sleeve, b')].some(x => x.getAnimations().length > 0),
+    }))
+    expect(banner).toEqual({ stamp: '70×8', plates: 2, clear: true, moving: !reduced })
     await click(page.locator('[data-tour="finish"]'))
     const finish = page.getByRole('button', {name:/Finish and save/})
     await expect(finish).toBeVisible()
