@@ -97,7 +97,7 @@ import { savedEntryRecords, repRecordTable, liveRecordsOn, sessionRank, sessionR
 import { goalOf, withExGoal, goalProgress } from './lib/ex-goals.js'
 import { isStatsExcluded, withStatsOff, statsPrs } from './lib/stats-exclude.js'
 import { goalLineText } from './components/ExGoalLine.jsx'
-import { RecordBadge, recordKindLabel } from './components/SetRecord.jsx'
+import { RecordBadge, recordKindLabel, recordKindsText } from './components/SetRecord.jsx'
 import { motionRecordList, motionRecordValue } from './lib/motion-records.js'
 import { sessionPrs, buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
 import { refillAfter } from './lib/rotation.js'
@@ -5523,17 +5523,18 @@ export const supersetSheet = (meta, onSave, opts = {}) => ui().openSheet(close =
    by tapping "+ Drop"/"+ Burst", which appends with the same suggested-next-value math. */
 
 // Shown when the last exercise's last set is checked — finish, or keep going.
-function WorkoutComplete({ close }) {
+function WorkoutComplete({ close, record }) {
   return <div className="iv-logged-session" style={{ '--completion-art': 'url("' + new URL('./station/plates.webp', document.baseURI).href + '")', textAlign: 'center', padding: '8px 0' }}>
     <div style={{ fontSize: '2.75rem', display: 'flex', justifyContent: 'center', color: 'var(--acc-ink)' }}><Icon name="checkCircle" /></div>
     <h3 style={{ margin: '8px 0' }}>{t("That's the whole workout!")}</h3>
+    {record && <p className="iv-last-record"><Icon name="trophy" /><strong>{t('Record!')}</strong> <b>{record.label}</b><span>{recordKindsText(record.kinds, record.assisted)}</span></p>}
     <div className="muted small" style={{ marginBottom: 16 }}>{t('All exercises done. Nice work! Finish up, or add another one if you’ve got more in you.')}</div>
     <Button variant="primary" icon="flag" onClick={() => { close(); finishWorkout() }}>{t('Finish workout')}</Button>
     <div style={{ height: 8 }} />
     <Button onClick={() => { close(); useUI.getState().toast(t('Keep going: tap “+ Add exercise” below')) }}>{t('Continue workout')}</Button>
   </div>
 }
-export const workoutCompleteSheet = () => ui().openSheet(close => <WorkoutComplete close={close} />, { kind: 'center' })
+export const workoutCompleteSheet = record => ui().openSheet(close => <WorkoutComplete close={close} record={record} />, { kind: 'center' })
 
 export function saveWorkoutEdits(onExit = () => nav('/history')) {
   // A save decision left open after the editor already closed (a second prompt from a route

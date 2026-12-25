@@ -138,6 +138,9 @@ backup is useless.
 ~/iv-next/api/scripts/copy-data.sh <address from Render> ~/iv-backup
 ```
 
+It takes at least 12 characters. For another copy later, use a new folder name such as `~/iv-backup-2` here and below: the script
+stops when the folder exists.
+
 **Check that both versions open it:**
 
 ```sh

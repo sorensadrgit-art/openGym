@@ -83,6 +83,22 @@ describe('the end of a hold', () => {
     expect(vibrate).not.toHaveBeenCalled()
   })
 
+  it('that ends the workout with a record: the window over the banner says it too', () => {
+    const last = plank()
+    last.sets = last.sets.slice(0, 1)
+    renderWorkout([last], [{ id: 'old', d: '2026-09-01', start: 1, entries: [{ id: '1001', target: { mode: 'time' }, sets: [{ sec: 5, w: 0, done: true }] }] }])
+    startHold()
+    act(() => { vi.advanceTimersByTime(11_000) })
+    const sheet = useUI.getState().sheets.at(-1)
+    expect(sheet).toBeTruthy()
+    const box = document.createElement('div')
+    const inner = createRoot(box)
+    act(() => inner.render(<MemoryRouter>{sheet.render(() => {})}</MemoryRouter>))
+    expect(box.textContent).toContain("That's the whole workout!")
+    expect(box.querySelector('.iv-last-record')?.textContent).toContain('Record!')
+    act(() => inner.unmount())
+  })
+
   it('finished early with Done: the set ticks the way a tap does, beep and buzz', () => {
     renderWorkout([plank()])
     startHold()

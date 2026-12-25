@@ -47,7 +47,8 @@ Free, and nothing in production changes.
 
 - [ ] **Accounts:** in Supabase, open the production project, then Database > Backups. Note the newest backup's date, time and
       time zone. It must be from 2026-12-24 01:29 UTC or later, and from the day of the release if the go comes later.
-- [ ] **Training:** follow [part B](../deployment/restore-tests/README.md#b-training), with these two commits:
+- [ ] **Training:** follow [part B](../deployment/restore-tests/README.md#b-training). It already has these two lines, so run them once. If git says
+      a folder already exists, it is from an earlier try: go on with the next line.
 
   ```sh
   # in the folder that part B makes, ~/iv-src
@@ -161,5 +162,6 @@ their own. **Web first, then the API.** The live web version shows a look it doe
 Then check it: the page loads `assets/index-LLbaYz2D.js` again, and `/api/health` is ok and writable. If the web step fails but the API is fine, leave the API: it works with
 the older web version too, because the one changed file (`api/library/clean.js`) only accepts more looks.
 
-**Stop and ask first** if a workout is missing or someone sees another person's data. Take a new copy as in step 1 before anything else.
+**Stop and ask first** if a workout is missing or someone sees another person's data. Take a new copy as in step 1 before anything else, into a new
+folder such as `~/iv-backup-2`: the script refuses one that exists.
 A rollback has never been run on production. If the proxy secret (A4) is set before this release, the web version id changes, so step 1 reads it again.

@@ -247,7 +247,7 @@ account, one iPhone and one mid-range Android phone. Record results in
 | 16 | Progress > Journal, with notes from at least two months. Turn a page with a month at the top, then with the button under the notes | The right month opens each time, and you can still scroll |
 | 17 | In a workout, log a set heavier than your best for that exercise. Repeat with VoiceOver or TalkBack on | "Record!" shows with the set, and does not hide the next button for long. The reader says it once |
 | 18 | Tick the first set of a new workout, then the second | The check shows right after the tap. Write down any wait you notice |
-| 19 | In a workout in card view, push the bar up until it locks and let go. For the next set push it halfway and let go | The first push logs one set. The second logs nothing |
+| 19 | On a tablet, or on a phone from the home screen icon, because the bar is hidden on screens up to 740 px high: in a workout in card view, with a weight filled in, push the bar up until it locks and let go. For the next set push it halfway and let go | The first push logs one set. The second logs nothing |
 | 20 | Start a workout and finish one. Do both again and close the full-screen moment early with the X | The workout runs, or is saved, each time, and nothing gets stuck |
 | 21 | Progress > "Your year", then go through every card | Every card can be read, and the last one closes |
 

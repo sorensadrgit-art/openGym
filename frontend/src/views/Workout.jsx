@@ -2446,12 +2446,13 @@ function ActiveWorkout() {
   const cheerRecord = (idx, i, quiet) => {
     const st = useStore.getState().S
     const moment = recordMoment(st, idx, i)
-    if (!moment) return
+    if (!moment) return null
     setRecord(moment)
-    if (quiet) return
+    if (quiet) return moment
     cue('record', st)
     // Spoken cues (Settings → Timer alerts → Voice): the style's line for a record, or a clip.
     cues.record()
+    return moment
   }
   const toggle = (idx, i, side, { quiet = false, onFocusProgress, manual = false } = {}) => {
     // Ticking a set ends the typing in that row: drop the keyboard before the rest timer, the
@@ -2507,8 +2508,9 @@ function ActiveWorkout() {
     if (lastSetUndo.current != null && useUI.getState().toastAction?.id === lastSetUndo.current) useUI.getState().dismissToast()
     lastSetUndo.current = null
     if (record) setRecord(null)
-    if (checked) cheerRecord(idx, i, quiet)
-    if (workoutDone) workoutCompleteSheet()
+    const moment = checked ? cheerRecord(idx, i, quiet) : null
+    // It opens over the banner, so it shows the last set's record itself.
+    if (workoutDone) workoutCompleteSheet(moment)
     else if (exJustDone && cardioEntry) useUI.getState().toast(t('Cardio logged'))
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))
 
