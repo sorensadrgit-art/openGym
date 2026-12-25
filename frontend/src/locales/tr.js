@@ -6048,6 +6048,7 @@ export default {
   "Open source (AGPL v3), provided without warranty": "Açık kaynak (AGPL v3), garanti verilmeden sunulur",
   "I live in the United States": "Amerika Birleşik Devletleri’nde yaşıyorum",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Hesaplar şimdilik yalnızca Amerika Birleşik Devletleri’nde kullanılabilir. Uygulamayı bu cihazda hesap olmadan kullanabilirsin.",
+  "New accounts are paused for now. You can use the app on this device without one.": "Yeni hesap oluşturma şimdilik durduruldu. Uygulamayı bu cihazda hesap olmadan kullanabilirsin.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Hesap oluşturarak Hizmet şartlarını kabul edersin. Gizlilik politikası verilerini nasıl kullandığımızı açıklar.",
   "Racks": "Sehpalar",
   "Cables": "Kablo istasyonları",

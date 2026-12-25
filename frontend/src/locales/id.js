@@ -6019,6 +6019,7 @@ export default {
   "Open source (AGPL v3), provided without warranty": "Open source (AGPL v3), disediakan tanpa jaminan",
   "I live in the United States": "Saya tinggal di Amerika Serikat",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Untuk saat ini akun hanya tersedia di Amerika Serikat. Anda dapat memakai aplikasi di perangkat ini tanpa akun.",
+  "New accounts are paused for now. You can use the app on this device without one.": "Untuk saat ini pembuatan akun baru dijeda. Anda dapat memakai aplikasi di perangkat ini tanpa akun.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Dengan membuat akun, Anda menyetujui Ketentuan layanan. Kebijakan privasi menjelaskan cara kami menggunakan data Anda.",
   "Racks": "Rak",
   "Cables": "Mesin kabel",

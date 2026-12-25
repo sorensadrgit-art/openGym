@@ -6048,6 +6048,7 @@ export default {
   "Open source (AGPL v3), provided without warranty": "ओपन सोर्स (AGPL v3), बिना किसी वारंटी के",
   "I live in the United States": "मैं संयुक्त राज्य अमेरिका में रहता/रहती हूं",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "खाते फ़िलहाल सिर्फ़ संयुक्त राज्य अमेरिका में उपलब्ध हैं। आप इस डिवाइस पर बिना खाते के ऐप इस्तेमाल कर सकते हैं।",
+  "New accounts are paused for now. You can use the app on this device without one.": "नए खाते बनाना फ़िलहाल बंद है। आप इस डिवाइस पर बिना खाते के ऐप इस्तेमाल कर सकते हैं।",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "खाता बनाकर आप सेवा की शर्तों से सहमत होते हैं। हम आपके डेटा का इस्तेमाल कैसे करते हैं, यह गोपनीयता नीति में बताया गया है।",
   "Racks": "रैक",
   "Cables": "केबल मशीनें",

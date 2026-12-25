@@ -69,6 +69,7 @@ describe('wordFor', () => {
     expect(wordFor('invalid_credentials')).toBe('That email or password is not right.')
     expect(wordFor('email_address_invalid')).toBe('That email address is not accepted.')
     expect(wordFor('network')).toMatch(/No connection/)
+    expect(wordFor('signup_disabled')).toBe('New accounts are paused for now. You can use the app on this device without one.')
     for (const odd of ['some_new_code', undefined, null, '<script>']) expect(wordFor(odd)).toBe('Something went wrong. Try again.')
   })
 })
@@ -170,6 +171,23 @@ describe('Account', () => {
     expect(c.auth.signUp).toHaveBeenCalledWith('new@example.com', 'long-enough', expect.objectContaining({ redirectTo: expect.stringContaining('#/account') }))
     expect(mode()).toBe('sent')
     expect(container.textContent).toContain('new@example.com')
+  })
+
+  // The project's switch "Allow new users to sign up" turned off, as it is until the legal pages are live.
+  it('says so when new accounts are paused, keeps the form, and signing in still works', async () => {
+    const c = fakeClient()
+    c.auth.signUp.mockRejectedValueOnce({ code: 'signup_disabled' })
+    await mount(c)
+    await click('[data-go="signup"]')
+    await type('email', 'new@example.com'); await type('password', 'long-enough'); await click('[data-us]')
+    await submit()
+    expect(mode()).toBe('signup')
+    expect($('[role="alert"]').textContent).toBe('New accounts are paused for now. You can use the app on this device without one.')
+    expect($('[data-back]')).not.toBeNull()
+    await click('[data-go="signin"]')
+    expect($('[role="alert"]')).toBeNull()
+    await type('password', 'right-password'); await submit()
+    expect(c.auth.signIn).toHaveBeenCalledWith('new@example.com', 'right-password')
   })
 
   // Found by the owner on the real project: signing up with an address that already has an

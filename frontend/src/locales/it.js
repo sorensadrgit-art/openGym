@@ -6058,6 +6058,7 @@ export default {
   "Open source (AGPL v3), provided without warranty": "Open source (AGPL v3), fornito senza garanzia",
   "I live in the United States": "Vivo negli Stati Uniti",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Per ora gli account sono disponibili solo negli Stati Uniti. Puoi usare l’app su questo dispositivo senza account.",
+  "New accounts are paused for now. You can use the app on this device without one.": "Per ora la creazione di nuovi account è in pausa. Puoi usare l’app su questo dispositivo senza account.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Creando un account accetti i Termini di servizio. L’Informativa sulla privacy spiega come usiamo i tuoi dati.",
   "Racks": "Rack",
   "Cables": "Cavi",

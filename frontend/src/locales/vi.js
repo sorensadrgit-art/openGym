@@ -6020,6 +6020,7 @@ export default {
   "Open source (AGPL v3), provided without warranty": "Mã nguồn mở (AGPL v3), cung cấp không kèm bảo hành",
   "I live in the United States": "Tôi sống ở Hoa Kỳ",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Hiện tài khoản chỉ có ở Hoa Kỳ. Bạn có thể dùng ứng dụng trên thiết bị này mà không cần tài khoản.",
+  "New accounts are paused for now. You can use the app on this device without one.": "Hiện đang tạm dừng việc tạo tài khoản mới. Bạn có thể dùng ứng dụng trên thiết bị này mà không cần tài khoản.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Khi tạo tài khoản, bạn đồng ý với Điều khoản dịch vụ. Chính sách quyền riêng tư giải thích cách chúng tôi dùng dữ liệu của bạn.",
   "Racks": "Giá tạ",
   "Cables": "Máy cáp",

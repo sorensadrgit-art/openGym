@@ -6102,6 +6102,7 @@ export default {
   "Open source (AGPL v3), provided without warranty": "مفتوح المصدر (AGPL v3)، ويُقدَّم دون أي ضمان",
   "I live in the United States": "أعيش في الولايات المتحدة",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "الحسابات متاحة في الولايات المتحدة فقط حاليًا. يمكنك استخدام التطبيق على هذا الجهاز دون حساب.",
+  "New accounts are paused for now. You can use the app on this device without one.": "إنشاء الحسابات الجديدة متوقف مؤقتًا. يمكنك استخدام التطبيق على هذا الجهاز دون حساب.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "بإنشاء حساب فإنك توافق على شروط الخدمة. توضح سياسة الخصوصية كيف نستخدم بياناتك.",
   "Racks": "الحوامل",
   "Cables": "الكيبلات",

@@ -6044,6 +6044,7 @@ export default {
   "Open source (AGPL v3), provided without warranty": "Відкритий код (AGPL v3), без гарантій",
   "I live in the United States": "Я живу у США",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Акаунти поки що доступні лише у США. На цьому пристрої застосунком можна користуватися без акаунта.",
+  "New accounts are paused for now. You can use the app on this device without one.": "Створення нових акаунтів поки що призупинено. На цьому пристрої застосунком можна користуватися без акаунта.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Створюючи акаунт, ти приймаєш Умови користування. Як ми використовуємо твої дані, пояснює Політика конфіденційності.",
   "Racks": "Стійки",
   "Cables": "Блоки",

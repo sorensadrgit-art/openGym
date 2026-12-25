@@ -6020,6 +6020,7 @@ export default {
   "Open source (AGPL v3), provided without warranty": "Open source (AGPL v3), poskytováno bez záruky",
   "I live in the United States": "Bydlím ve Spojených státech",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Účty jsou zatím dostupné jen ve Spojených státech. Aplikaci můžeš na tomto zařízení používat i bez účtu.",
+  "New accounts are paused for now. You can use the app on this device without one.": "Zakládání nových účtů je zatím pozastavené. Aplikaci můžeš na tomto zařízení používat i bez účtu.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Vytvořením účtu souhlasíš s podmínkami služby. Jak používáme tvoje data, vysvětlují zásady ochrany soukromí.",
   "Racks": "Stojany",
   "Cables": "Kladky",
