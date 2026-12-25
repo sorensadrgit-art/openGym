@@ -280,7 +280,7 @@ function MenuSheet({ title, titleClass = '', subtitle, items, sections, close })
   </>
 }
 export function menuSheet(opts) {
-  ui().openSheet(close => <MenuSheet {...opts} close={close} />)
+  ui().openSheet(close => <MenuSheet {...opts} close={close} />, { label: opts.title ? '' : opts.label })
 }
 
 // Themed replacement for window.confirm — callback-based (no blocking).
@@ -3496,7 +3496,7 @@ function EffortPicker({ kind, value, onPick, close, cardio = false }) {
         const on = curRir != null && curRir === p.rir
         return <div key={p.rir} className={'item menu-item' + (on ? ' on' : '')} style={{ '--bc': p.color }}
           {...tappable(() => pick(p.rir))}>
-          <span className="lrow-i effpick-n">{label}</span>
+          <span className={'lrow-i effpick-n' + (p.tail ? ' tail' : '')}>{label}</span>
           <div className="grow"><div className="tt">{t(cardio ? p.cardioFeel : p.feel)}</div></div>
           <span className={'menu-on' + (on ? ' is-on' : '')}><Icon name="check" /></span>
         </div>
@@ -3814,7 +3814,7 @@ function WorkoutDateEdit({ w, onDone, close }) {
     <Row icon="calendar" title={t('Date')}>
       <DateField compact value={date} max={today} onChange={setDate} label={t('Date')} /></Row>
     <Row icon="clock" title={t('Start time')}>
-      <input type="time" className="timef" value={time} onChange={e => setTime(e.target.value)} /></Row>
+      <input type="time" className="timef" value={time} aria-label={t('Start time')} onChange={e => setTime(e.target.value)} /></Row>
     <div style={{ height: 18 }} />
     <Button variant="primary" onClick={save}>{t('Save')}</Button>
   </>
@@ -4943,7 +4943,7 @@ function LogPastWorkout({ initial, close }) {
     <Row icon="calendar" title={t('Date')}>
       <DateField compact value={date} max={today} onChange={setDate} label={t('Date')} /></Row>
     <Row icon="clock" title={t('Start time')}>
-      <input type="time" className="timef" value={time} onChange={e => setTime(e.target.value)} /></Row>
+      <input type="time" className="timef" value={time} aria-label={t('Start time')} onChange={e => setTime(e.target.value)} /></Row>
     <Stepper label={t('Duration')} unit={t('min')} value={dur} step={5} min={0} decimal={false} invalid={!(dur >= 1) || dur > MAX_DURATION_MIN} onChange={v => setDur(Math.round(v))} />
     {!(dur >= 1) && <div className="small" style={{ color: 'var(--red)', marginTop: 6 }}>{t('Enter how long it took (at least 1 minute).')}</div>}
     {dur > MAX_DURATION_MIN && <div className="small" style={{ color: 'var(--red)', marginTop: 6 }}>{t('That’s more than a day. Keep it to 24 hours or less.')}</div>}

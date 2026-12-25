@@ -1082,7 +1082,7 @@ body.chips-dragging *{cursor:inherit}
 .measure-field{min-width:0}
 .measure-input{height:47px;background:var(--surface-2);border-radius:var(--r);display:flex;align-items:center;padding:0 12px;gap:6px}
 .measure-input .num{width:100%;min-width:0;background:transparent;border:0;outline:none;font-size:1.125rem;font-weight:500;color:var(--label);padding:0}
-.measure-input i{font-style:normal;color:var(--label-3);font-size:var(--fs-footnote)}
+.measure-input i{font-style:normal;color:var(--label-2);font-size:var(--fs-footnote)}
 .measure-options{margin:12px 0 16px}
 .measure-select{margin-bottom:10px;background:var(--surface-2)}
 .measure-preview{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:11px;padding-top:10px;border-top:1px solid var(--sep);font-size:var(--fs-caption);color:var(--label-2)}
@@ -1695,7 +1695,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 @media (prefers-reduced-motion: reduce){.pp-flash{animation:none;outline:3px solid var(--acc)}.pp-tile,.pc-shutter{transition:none}}
 .mviewer{
   position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;
-  padding:var(--sat) 0 var(--sab);animation:pop-fade .2s var(--ease);
+  padding:var(--sat) 0 var(--sab);animation:pop-fade .2s var(--ease);outline:none;
 }
 @keyframes pop-fade{from{opacity:0}to{opacity:1}}
 .mviewer-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;flex:none}
@@ -1843,9 +1843,11 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 /* effort picker: the ⋯-menu list with the value in the icon square, tinted per band; the
    exact-value row carries the same stepper as the logged cell in the set row. */
 .effpick.menu-list .menu-item .effpick-n{
-  background:var(--bc);color:#fff;font-size:var(--fs-footnote);font-weight:700;letter-spacing:-.02em;
+  background:var(--bc);color:#000;font-size:var(--fs-footnote);font-weight:700;letter-spacing:-.02em;
   font-variant-numeric:tabular-nums;
 }
+/* Black reads on every band (5:1 and up), white on none. The last one is the accent, which brings its own ink. */
+.effpick.menu-list .menu-item .effpick-n.tail{background:var(--acc);color:var(--on-acc)}
 .effpick .menu-item.on{background:var(--surface);background:color-mix(in srgb,var(--bc) 14%,var(--surface))}
 .effpick .menu-on.is-on{color:var(--bc)}
 .effpick .effpick-free{padding-inline-end:8px}
@@ -2127,7 +2129,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 /* --- menu sheet (the workout's "more" menus) --- */
 .menu-list .menu-item{min-height:52px;padding:8px 12px}
 .menu-list .menu-item .lrow-i{width:32px;height:32px;font-size:var(--fs-callout);background:var(--surface-2);color:var(--label)}
-.menu-list .menu-item.danger .tt,.menu-list .menu-item.danger .lrow-i{color:var(--red)}
+.menu-list .menu-item.danger .tt,.menu-list .menu-item.danger .lrow-i{color:var(--red-ink)}
 .menu-list .menu-item.disabled{opacity:.4;pointer-events:none}
 .menu-on{color:transparent;font-size:var(--fs-callout);flex:none}
 .menu-on.is-on{color:var(--acc-ink)}
@@ -3142,9 +3144,10 @@ button.cal-wk:active{background:var(--press-fill)}
 .datef{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start;cursor:pointer;
   min-width:0;max-width:100%;color:var(--label)}
 .datef time,.datef .datef-ph{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.datef .datef-ph{color:var(--label-3)}
+.datef .datef-ph{color:var(--label-2)}
 .datef>.icn{flex:none;color:var(--label-3);font-size:1.125rem}
 .field.datef:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--acc)}
+.timef.datef:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
 .timef.datef{display:inline-flex;min-height:32px;margin-inline-start:auto}
 .datep-label{text-align:center;margin-bottom:2px}
 .datep-head{margin-bottom:2px;gap:6px}
@@ -3326,6 +3329,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .today-row [data-active-session]{background:rgba(255,149,0,.16);background:color-mix(in srgb,var(--orange) 16%,transparent)}
 /* Light tinted controls need darker ink than the same accent on white. */
 :root[data-theme="light"] .today-row [data-active-session]{--orange-ink:#914600;background:#efdec9}
+:root[data-theme="light"] .today-row [data-done]{--green-ink:#146b2d}
 :root[data-theme="light"] .bf-tools .btn.tinted{color:color-mix(in srgb,var(--acc-ink) 82%,black)}
 @supports not (color:color-mix(in srgb,red,blue)){
   :root[data-theme="light"] .bf-tools .btn.tinted{color:var(--label)}
@@ -3735,7 +3739,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 [dir="rtl"] .chart-i svg{direction:ltr}
 /* Tight tracking is tuned for Latin; Arabic is a connected script and gets none. */
 [dir="rtl"] *{letter-spacing:0}
-.exfix-link{display:inline-flex;align-items:center;gap:5px;margin:14px 0 4px;color:var(--label-3);text-decoration:none}
+.exfix-link{display:inline-flex;align-items:center;gap:5px;margin:14px 0 4px;color:var(--label-2);text-decoration:none}
 .list .similar-label{margin:16px 2px 6px;grid-column:1/-1}
 
 /* The edge swipe back (lib/edge-swipe-back.js): the page follows the finger, the one it goes

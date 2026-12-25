@@ -2194,6 +2194,7 @@ function ActiveWorkout() {
     }
   }
   const openViewMenu = () => menuSheet({
+    label: t('Workout options'),
     sections: [
       { items: [
         { icon: 'gear', accent: true, chevron: true, label: t('Workout settings'),

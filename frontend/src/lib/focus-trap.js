@@ -26,6 +26,20 @@ export function trapTab(box, active, shift, visible = onScreen) {
   return null
 }
 
+/**
+ * Tab stays in a full-screen view that is not a sheet: the circuit timer. `covered` says when a
+ * sheet lies over it and holds the Tab itself (components/Modals.jsx). Returns the off switch.
+ */
+export function holdTab(boxOf, covered = () => false) {
+  const onKey = e => {
+    if (e.key !== 'Tab' || covered()) return
+    const to = trapTab(boxOf(), document.activeElement, e.shiftKey)
+    if (to) { e.preventDefault(); to.focus() }
+  }
+  window.addEventListener('keydown', onKey)
+  return () => window.removeEventListener('keydown', onKey)
+}
+
 /** A sheet gives the focus back to what opened it, unless that is a text field (its keyboard would come back up). */
 export function canTakeFocusBack(el) {
   if (!el || !el.isConnected || el === el.ownerDocument?.body) return false
