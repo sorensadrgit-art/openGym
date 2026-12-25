@@ -119,10 +119,36 @@ for (const collapse of [false, true]) {
   })
 }
 
+// Between 450 and 510 px the captions ran down letter by letter and the reps box left the card.
+for (const workoutView of [undefined, 'list', 'compact']) {
+  test(`captions and boxes of a set stay inside the card in the ${workoutView || 'cards'} view`, async ({ page }) => {
+    await seedOnNextLoad(page, workoutView => {
+      localStorage.setItem('gym_guest', '1')
+      localStorage.setItem('gym_tour_v1', JSON.stringify({ done: 1 }))
+      const set = done => ({ w: 60, r: 8, done })
+      localStorage.setItem('gym_state_v1', JSON.stringify({ lang: 'en', langAuto: false, weighIn: false, sound: false, ...(workoutView && { workoutView }), active: {
+        id: 'active', d: '2026-11-27', start: Date.now(), name: 'Test session', cur: 0,
+        entries: [{ id: '0025', target: { mode: 'reps', reps: 8, sets: 3, weight: 60 }, sets: [set(true), set(false), set(false)] }] } }))
+    }, workoutView)
+    await page.goto('/#/workout')
+    await expect(page.locator('.setcard .set-field').first()).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [320, 375, 412, 440, 450, 460, 470, 480, 490, 500, 510, 600]) {
+      await page.setViewportSize({ width, height: 900 })
+      await expect.poll(() => page.locator('.setcard .set-field').evaluateAll(all => all.flatMap(field => {
+        const caption = field.querySelector(':scope > span').getBoundingClientRect(), card = field.closest('.setcard').getBoundingClientRect()
+        return [...(caption.height > 60 ? [`${innerWidth}px: caption ${Math.round(caption.width)}px wide`] : []),
+          ...(field.getBoundingClientRect().right > card.right + 1 ? [`${innerWidth}px: box outside the card`] : [])]
+      }))).toEqual([])
+    }
+  })
+}
+
 // The weight on the live set was sized for "92.5": "102.5" read as "102." on most phones, and at 480 px, where reps sit beside it.
 for (const [name, options, weight] of [['102.5', {}, 102.5], ['102.5 with an effort column', { effort: 'rir' }, 102.5], ['102.5 per side', { side: true }, 102.5], ['a timed 102.5', { timed: true }, 102.5],
-  ['102.5 and its drops in Focus', { workoutView: 'focus', drops: true }, 102.5], ['102.5 and its drops per side in Focus', { workoutView: 'focus', side: true, drops: true }, 102.5], ['1002.5', {}, 1002.5]]) {
-  test(`the live set shows the whole of ${name}`, async ({ page }) => {
+  ['102.5 and its drops in Focus', { workoutView: 'focus', drops: true }, 102.5], ['102.5 and its drops per side in Focus', { workoutView: 'focus', side: true, drops: true }, 102.5], ['1002.5', {}, 1002.5], ['1002.5 in the Refined look', { look: 'refined' }, 1002.5], ['1234.75 in the list', { workoutView: 'list' }, 1234.75],
+  ['1234.75 per side in the list', { workoutView: 'list', side: true }, 1234.75]]) {
+  test(`the set rows show the whole of ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await seedOnNextLoad(page, ({ options: { side, timed, drops, ...settings }, weight }) => {
       localStorage.setItem('gym_guest', '1')
@@ -136,7 +162,7 @@ for (const [name, options, weight] of [['102.5', {}, 102.5], ['102.5 with an eff
     await page.goto('/#/workout')
     await expect(page.getByText('Test session', { exact: true }).first()).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
-    const numbers = page.locator('[data-training-next] .num, .focus-card .num')
+    const numbers = page.locator('.setcard .setrow .num, .focus-card .num')
     await expect(numbers.and(page.locator(`[value="${weight}"]`)).first()).toBeVisible()
     for (const [width, height] of [[320, 568], [360, 760], [375, 667], [375, 812], [390, 844], [402, 874], [412, 915], [430, 932], [480, 900], [600, 960], [700, 1000], [768, 1024], [1280, 800]]) {
       await page.setViewportSize({ width, height })
