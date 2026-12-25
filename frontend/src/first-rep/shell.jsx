@@ -7,6 +7,7 @@ import PanelWait from './PanelWait.jsx'
 import { EntranceContext, wantsFirstRep } from './entrance.js'
 import { DEMO } from '../lib/demo.js'
 import { hideBoot } from '../lib/boot.js'
+import { isCloud } from '../lib/edition.js'
 import { t } from '../lib/i18n.js'
 
 // Catches a failed lazy load of App.jsx or startup.js so the visitor gets a reload control
@@ -37,6 +38,7 @@ const wants = () => {
   try {
     return wantsFirstRep({
       demo: DEMO,
+      cloud: isCloud(),
       location: window.location,
       matchMedia: query => window.matchMedia(query),
       storage: window.localStorage,

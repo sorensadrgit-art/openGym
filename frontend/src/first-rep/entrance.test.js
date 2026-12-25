@@ -5,8 +5,9 @@
 import { describe, expect, it } from 'vitest'
 import { wantsFirstRep } from './entrance.js'
 
-const env = ({ hash = '', search = '', reduced = false, stored = {}, demo = false } = {}) => ({
+const env = ({ hash = '', search = '', reduced = false, stored = {}, demo = false, cloud = false } = {}) => ({
   demo,
+  cloud,
   location: { hash, search },
   matchMedia: query => ({ matches: reduced && query.includes('reduced-motion') }),
   storage: { getItem: key => (key in stored ? stored[key] : null) },
@@ -24,8 +25,12 @@ describe('wantsFirstRep', () => {
     }
   })
 
-  it('says no when motion is reduced', () => {
+  // Reduced motion never gets the lift. The hosted edition's sign-in opens with a statement the
+  // entry can already draw; elsewhere there is nothing to show before the app.
+  it('says yes to reduced motion only where the entry can draw the sign-in opening', () => {
     expect(wantsFirstRep(env({ reduced: true }))).toBe(false)
+    expect(wantsFirstRep(env({ reduced: true, cloud: true }))).toBe(true)
+    expect(wantsFirstRep(env({ reduced: true, cloud: true, stored: { gym_user: '1' } }))).toBe(false)
   })
 
   it('says no to a deep link, a query on the route, and a provider return', () => {

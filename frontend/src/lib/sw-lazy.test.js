@@ -69,6 +69,8 @@ describe('the worker keeps the on-demand code too', () => {
       'assets/en-g.js': chunk('/app/frontend/src/instr/en.js'),
       'assets/en-h.js': chunk('/app/frontend/src/exercise-desc/en.js'),
       'assets/de-i.js': chunk('/app/frontend/src/exercise-desc/de.js'),
+      // draws only on a first visit, which has a network by definition
+      'assets/scene-worker-j.js': { type: 'asset' },
     }
     expect(lazyAssets(bundle)).toEqual(['./assets/de-i.js', './assets/en-g.js', './assets/en-h.js', './assets/index-a.js', './assets/index-f.css', './assets/media-ingest-b.js'])
   })

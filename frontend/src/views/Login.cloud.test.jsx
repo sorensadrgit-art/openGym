@@ -3,7 +3,8 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Login, { sentences } from './Login.jsx'
+import Login from './Login.jsx'
+import { sentences } from './FirstHead.jsx'
 import { takeOidcReturn, clearOidcArrival } from '../lib/oidc.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

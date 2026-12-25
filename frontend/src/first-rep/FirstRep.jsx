@@ -8,7 +8,7 @@ import './first-rep.css'
 
 const preference = 'iv_first_rep_seen'
 const reduced = '(prefers-reduced-motion: reduce)'
-const defaultScene = () => import('./scene.js')
+const defaultScene = () => import('./scene.js').then(scene => scene.open())
 function initialState() {
   if (window.matchMedia?.(reduced).matches) return 'AUTH_READY'
   try {
@@ -150,8 +150,8 @@ export default function FirstRep({ children, onReady, loadScene = defaultScene }
     window.addEventListener('blur', blur)
     window.addEventListener('keydown', key)
     media.addEventListener?.('change', simplify)
-    sceneLoaderRef.current().then(({ createScene }) => {
-      if (!live || !['IDLE', 'RESETTING', 'GRIPPED', 'LIFTING'].includes(current.current)) return
+    sceneLoaderRef.current().then(({ createScene, discard }) => {
+      if (!live || !['IDLE', 'RESETTING', 'GRIPPED', 'LIFTING'].includes(current.current)) { discard?.(); return }
       scene.current = createScene(canvas.current, { fail, rest: () => send('REST') })
       setReady(true)
       readyRef.current?.()

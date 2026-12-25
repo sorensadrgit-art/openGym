@@ -3,10 +3,15 @@ import {
   Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Plane, RepeatWrapping, SRGBColorSpace
 } from 'three'
 
+/** An empty canvas, on the page or in a worker. */
+export function blank(width, height) {
+  if (typeof document === 'undefined') return new OffscreenCanvas(width, height)
+  return Object.assign(document.createElement('canvas'), { width, height })
+}
+
 // All maps are local.
 function paint(size, draw, repeat = 1) {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
+  const canvas = blank(size, size)
   draw(canvas.getContext('2d'), size)
   const map = new CanvasTexture(canvas)
   map.colorSpace = SRGBColorSpace

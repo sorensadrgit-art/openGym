@@ -84,6 +84,8 @@ test('reduced motion shows authentication immediately without requesting the sce
 
 test('missing WebGL keeps the guest action reachable at 320px and in landscape', async ({ page }) => {
   await page.addInitScript(() => {
+    // Init scripts do not reach a worker, so keep the scene on the page, where this can refuse it.
+    delete HTMLCanvasElement.prototype.transferControlToOffscreen
     const original = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
       return kind === 'webgl2' || kind === 'webgl' ? null : original.call(this, kind, ...args)
@@ -99,6 +101,16 @@ test('missing WebGL keeps the guest action reachable at 320px and in landscape',
   }
   await guest(page).click()
   await expect(page).toHaveURL(/#\/home$/)
+})
+
+test('without a worker to draw in, the scene draws on the page and still lifts', async ({ page, browserName }) => {
+  await page.addInitScript(() => { delete HTMLCanvasElement.prototype.transferControlToOffscreen })
+  const workers = []
+  page.on('worker', worker => workers.push(worker.url()))
+  await openScene(page, browserName)
+  expect(workers.filter(url => url.includes('scene-worker'))).toEqual([])
+  await grip(page).press('Space')
+  await ready(page)
 })
 
 test('a failed scene import preserves sign-in', async ({ page }) => {
