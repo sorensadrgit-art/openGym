@@ -5,7 +5,7 @@
 ### 2026-12-25 · Six reviews side by side
 
 Six read-only reviews ran at once: CI and pull requests, this tracker and the release pages, small phones, accessibility, the new
-features, and the owner's deploy and phone checks. The documents were corrected in #416. **Fixed in the app, and not in the next release, `fef1608e`:**
+features, and the owner's deploy and phone checks. The documents were corrected in #416. **Fixed in the app (#419), and not in the next release, `f12f432d`:**
 
 - **Records:** an exercise that is in a workout twice no longer gives a second, false record; a hold that beats the best shows its banner
   when the timer ends it; a record on the last set shows in the window that opens over its banner.
@@ -35,7 +35,7 @@ and a fault on ordinary phones as well: a weight such as 102.5 was cut in an exe
 (#403), and on the current set (#404). Last, an Italian word in the warm-up rows. Captions
 that read one letter a line between 452 and 504 px, and long weights in the lists and at Largest text, are in #406.
 
-**Also fixed on 2026-12-25 (#413)**, and in the next release, `fef1608e`: in Focus, with left and right entered apart, the list of plates ran out of
+**Also fixed on 2026-12-25 (#413)**, and in the next release, `f12f432d`: in Focus, with left and right entered apart, the list of plates ran out of
 its pill and past the card (182.5 kg on a 390 px phone), a weight such as 1002.5 was cut at Largest text on a 440 px phone, and
 the Spanish word for workouts was split on Progress at 320 px. All three are whole now.
 
