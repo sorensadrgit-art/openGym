@@ -44,5 +44,5 @@ web, API, MCP, functions and database ([PRODUCTION-RELEASE-2026-12-24.md](PRODUC
 stay open: no staging proof, no phone run, no hosted restore, no legal sign-off. Read-only checks of the live release the same evening: [LIVE-EVIDENCE-2026-12-24.md](LIVE-EVIDENCE-2026-12-24.md); G15 was measured and misses its targets. Exact steps in [OWNER-ACTION-PACKET.md](OWNER-ACTION-PACKET.md).
 
 **2026-12-25: next release chosen, on hold.** [`f12f432d`](../RELEASE-CANDIDATE-f12f432d.md) passed its code, build and lab checks. It replaced `ad1faba8`, `b79aecf9`, `d8351869`, `4649b8b8` and `fef1608e`, chosen earlier that day. The owner signed in
-on the live site that day and found their data. It waits for the backups (A0) and the owner's written go. Production was [read again](../OWNER_DECISIONS.md#state-on-2026-12-25-1037-utc) at 10:37 UTC
+on the live site that day and found their data. It waits for the backups (A0), the lawyer's review (A2), both restore tests (A7), in any order, and the owner's written go. Staging and phones do not hold it up. Production was [read again](../OWNER_DECISIONS.md#state-on-2026-12-25-1037-utc) at 10:37 UTC
 and matches the record. No gate changed status.

@@ -1,7 +1,7 @@
 # Next release: `f12f432d`
 
 **Checked and on hold, 2026-12-25. Not deployed.** The owner chose `main` with the fix for the Progress screen (#417), and this is that commit. It replaces
-[`fef1608e`](RELEASE-CANDIDATE-fef1608e.md), where one workout with a missing or odd date broke that screen. It still needs the backups below, and then the owner's own go, in writing:
+[`fef1608e`](RELEASE-CANDIDATE-fef1608e.md), where one workout with a missing or odd date broke that screen. **It waits for the lawyer's review, both restore tests and two fresh backups, in any order** ([the rule](OWNER_DECISIONS.md#on-hold-for-the-owner-2026-12-25)), and then for the owner's own go, in writing:
 `Deploy f12f432d to production`. What else waits is on the [owner page](OWNER_DECISIONS.md#on-hold-for-the-owner-2026-12-25).
 
 | | |
@@ -16,7 +16,7 @@
 ## What was checked
 
 Linux, Node 26, synthetic data. This covers code, build and lab speed. It does not cover staging, real phones, restores of
-real data or the legal pages, so G16 to G20 and G22 stay open. **Nobody has used the new features on a real phone.**
+real data or the legal pages, so G16 to G20 and G22 are open. G19 and G20, the restore tests, must pass before the deploy. **Nobody has used the new features on a real phone.**
 
 | Check | Result |
 |---|---|
@@ -73,11 +73,13 @@ Free, and nothing in production changes.
 
 - [ ] Both commands print `PASS`, and the user count looks right.
 - [ ] **Both backups are less than a day old when the deploy starts.** If the deploy moves, look up the newest Supabase backup again and repeat the copy.
+- [ ] **Before the first deploy step, in any order:** the lawyer has answered and nothing in the answers must change in the app first; the [accounts restore test](../deployment/restore-tests/README.md#a-accounts) has passed; the training
+      test above has passed.
 - [ ] Send the agent the backup date and both outputs. Never the passphrase, the SSH key or the backup file.
 
 ## 2. Deploy, after the go
 
-**Do not start without the owner's own words `Deploy f12f432d to production`,** and the two outputs of step 1 checked by an agent.
+**Do not start without the owner's own words `Deploy f12f432d to production`,** and every point of step 1 checked by an agent.
 Plan 30 minutes at a quiet time. The API is down for about a minute in step 2. The owner clicks and an agent checks.
 Each step waits for the one before it. Stop at the first failure and look it up under [if a step fails](#if-a-step-fails).
 
