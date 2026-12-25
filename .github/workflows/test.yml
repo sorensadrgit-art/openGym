@@ -30,6 +30,10 @@ env:
   # The images are node:26-alpine (web/Dockerfile, api/Dockerfile): CI matches production.
   NODE_VERSION: 26
   FORCE_COLOR: '1'
+  # A code download that hangs is given up after a minute under 1 kB/s, so that actions/checkout's own
+  # retry (three tries in all) can start. Without this, git waits until the job's time limit.
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '60'
 
 jobs:
   changes:

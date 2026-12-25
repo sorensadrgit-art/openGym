@@ -2,6 +2,13 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · CI gives up on a code download that hangs
+
+On #389 one browser job spent its whole 25 minutes in `actions/checkout`, waiting for git, and ran no test. `test.yml` now tells
+git to stop after 60 seconds under 1 kB/s, and the action then tries again, three times in all. A download that hangs every
+time still fails the job. Not covered: the browser install is sometimes slow rather than stuck (140 MB of system packages at
+about 160 kB/s, nearly 15 minutes, twice on 2026-12-25 UTC), and a retry would not help that.
+
 ### 2026-12-25 · Words in the tab bar, and the browser half of the accessibility row
 
 Row 6 of section 3 (200 % text, the 3D map by keyboard) is for the owner on real devices. The part a browser can show is
