@@ -619,7 +619,7 @@ users ask; EP15 (rehab) only with a named licensed reviewer.
 | What | State | Who, size |
 |---|---|---|
 | Release verdict | Released on 2026-12-24 with the owner's approval. Staging, phone, restore and legal gates are still open ([gate matrix](release/final-acceptance-2026-12-23/RELEASE-GATE-MATRIX.md)) | owner |
-| What is live versus the repo | Since 2026-12-24 the web app runs `ef3174f92`, the API and the MCP server (0.5.1) run `c3378db4` ([record](release/final-acceptance-2026-12-23/PRODUCTION-RELEASE-2026-12-24.md)). The next release is chosen and on hold ([page](release/RELEASE-CANDIDATE-fef1608e.md)) | owner approves each deploy; agent can prepare, M |
+| What is live versus the repo | Since 2026-12-24 the web app runs `ef3174f92`, the API and the MCP server (0.5.1) run `c3378db4` ([record](release/final-acceptance-2026-12-23/PRODUCTION-RELEASE-2026-12-24.md)). The next release is chosen and on hold ([page](release/RELEASE-CANDIDATE-f12f432d.md)) | owner approves each deploy; agent can prepare, M |
 | Production differs from the repo | Details are in the server's private ops ledger, not in the repo | owner |
 | Isolated hosted QA | Never run: two accounts, real email and OIDC, sync, backup and restore, scoped MCP, restart | owner provides resources, agent runs, L |
 | Production health, OIDC and MCP routing | Earlier drift recorded; recheck the current configuration | owner, S |

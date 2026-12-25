@@ -1,6 +1,6 @@
 # Earlier choice: `b79aecf9`
 
-**Replaced on 2026-12-25 by [`d8351869`](RELEASE-CANDIDATE-d8351869.md), and the current choice is [`fef1608e`](RELEASE-CANDIDATE-fef1608e.md). Do not deploy from this page.** It is kept as the record of what was checked,
+**Replaced on 2026-12-25 by [`d8351869`](RELEASE-CANDIDATE-d8351869.md), and the current choice is [`f12f432d`](RELEASE-CANDIDATE-f12f432d.md). Do not deploy from this page.** It is kept as the record of what was checked,
 and of the faults that led to the new choice. The backup and deploy steps are on the new page.
 
 | | |
@@ -33,7 +33,7 @@ The digest was built outside GitHub with production's public settings, the paid 
 `ad1faba8` gave the digest already on record for it. A changed production variable changes the digest.
 
 At 08:50 UTC on 2026-12-25 the live versions were the ones under
-[the way back](RELEASE-CANDIDATE-fef1608e.md#the-way-back), production has all eight database updates, and new sign-ups are paused.
+[the way back](RELEASE-CANDIDATE-f12f432d.md#the-way-back), production has all eight database updates, and new sign-ups are paused.
 
 ## Known faults in it
 
