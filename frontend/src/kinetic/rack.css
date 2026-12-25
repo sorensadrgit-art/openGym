@@ -57,8 +57,13 @@
 }
 @media(max-width:560px) {
   .iv-library .list:not(.ex-grid) .iv-lib-row { gap:6px }
-  .iv-library .list:not(.ex-grid) .iv-lib-row .item-open { flex-basis:6.5rem }
-  .iv-library .list:not(.ex-grid) .iv-lib-row .iv-lib-actions { flex:0 1 9.375rem }
+  .iv-library .list:not(.ex-grid) .iv-lib-row .item-open { flex-basis:7.75rem; min-width:auto; max-width:calc(100% - 62px) } /* never narrower than its longest word; 62px: the picture */
+  .iv-library .list:not(.ex-grid) .iv-lib-row .item-open :is(.tt,.ss) { overflow-wrap:break-word }
+  .iv-library .list:not(.ex-grid) .iv-lib-row .iv-lib-actions { flex:0 1 auto } /* what Select leaves goes to the name; where both do not fit, Select goes below */
+  /* Selected is as wide as Select: the check sits in the corner, so a tap never moves the buttons to another line. */
+  .iv-library .list:not(.ex-grid) .iv-lib-select { position:relative; font-weight:500 }
+  .iv-library .list:not(.ex-grid) .iv-lib-select .icn { position:absolute; top:4px; inset-inline-end:5px; font-size:.75rem }
+  :root[data-look="blocks"] .iv-library .list:not(.ex-grid) .iv-lib-select .icn { top:5px; inset-inline-end:16px } /* inside the round end */
 }
 .iv-mx-jump {
   display:flex; align-items:center; flex-wrap:wrap; width:100%; gap:4px 12px; min-height:48px;

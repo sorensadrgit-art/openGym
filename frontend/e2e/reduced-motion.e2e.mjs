@@ -69,7 +69,11 @@ test.describe('the phone asks for less motion', () => {
 test.describe('the phone allows motion', () => {
   test.use({ reducedMotion: 'no-preference' })
   test('nothing travels with the app set to Less', async ({ page }) => { expect(await walk(page, 'less')).toEqual([]) })
-  // The control: with motion allowed the same walk is full of it, so the two tests above can see.
+  test('nothing travels with the app set to Reduced', async ({ page }) => {
+    // Fades may stay, so only what moves counts: animate() asks in its own code (lib tests).
+    expect((await walk(page, 'calm')).filter(what => !what.startsWith('animate on'))).toEqual([])
+  })
+  // The control: with motion allowed the same walk is full of it, so the tests above can see.
   test('the recorder sees animations and gliding scrolls', async ({ page }) => {
     const seen = await walk(page)
     expect(seen.length).toBeGreaterThan(5)
