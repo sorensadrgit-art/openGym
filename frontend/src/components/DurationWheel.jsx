@@ -19,6 +19,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { t } from '../lib/i18n.js'
 import { vibrate } from '../lib/sound.js'
+import { glideOrJump } from '../lib/scroll-top.js'
 import { useUI } from '../store/useUI.js'
 import { REST_MAX, clampDuration, splitDuration, joinDuration, fmtDuration, durationText } from '../lib/duration.js'
 import { Button } from './ui.jsx'
@@ -74,10 +75,11 @@ export function WheelColumn({ count, index, onPick, label, unit, format = String
     if (!el) return
     const top = i * WHEEL_ITEM
     if (Math.abs(el.scrollTop - top) < 1) return
+    const behavior = smooth ? glideOrJump() : 'auto'
     programmatic.current = true
-    if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' })
+    if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior })
     else el.scrollTop = top
-    if (!smooth) programmatic.current = false
+    if (behavior === 'auto') programmatic.current = false
   }, [])
 
   const settle = useCallback(() => {
@@ -132,7 +134,7 @@ export function WheelColumn({ count, index, onPick, label, unit, format = String
       const next = clampIdx(live.current + Math.sign(e.deltaY))
       if (next === live.current) return
       programmatic.current = false
-      if (typeof el.scrollTo === 'function') el.scrollTo({ top: next * WHEEL_ITEM, behavior: 'smooth' })
+      if (typeof el.scrollTo === 'function') el.scrollTo({ top: next * WHEEL_ITEM, behavior: glideOrJump() })
       else { el.scrollTop = next * WHEEL_ITEM; onScroll() }
     }
     el.addEventListener('scroll', onScroll, { passive: true })
@@ -160,7 +162,7 @@ export function WheelColumn({ count, index, onPick, label, unit, format = String
     const el = scroller.current
     if (!el || i === live.current) return
     programmatic.current = false
-    if (typeof el.scrollTo === 'function') el.scrollTo({ top: i * WHEEL_ITEM, behavior: 'smooth' })
+    if (typeof el.scrollTo === 'function') el.scrollTo({ top: i * WHEEL_ITEM, behavior: glideOrJump() })
     else onPick(i)
   }
 

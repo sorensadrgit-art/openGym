@@ -102,6 +102,19 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
 .iv-kinetic .iv-home .iv-week-block .week{margin-block:6px}
 .iv-kinetic .iv-you .sp-acct .lrow-s{font-size:.9625rem}
 .iv-kinetic .iv-plan .plan-views .seg-sel{background:var(--surface-3)}
+/* With large text the two views go one above the other, so their words stay whole. */
+@media(max-width:19.99em){
+  .iv-kinetic .iv-plan .plan-views{flex-direction:column}
+  .iv-kinetic .iv-plan .plan-views .seg-sel{display:none}
+  .iv-kinetic .iv-plan .plan-views button{flex:none}
+  .iv-kinetic .iv-plan .plan-views button.on{background:var(--surface-3)}
+}
+@media(max-width:539.98px){
+  .text-big .iv-kinetic .iv-plan .plan-views{flex-direction:column}
+  .text-big .iv-kinetic .iv-plan .plan-views .seg-sel{display:none}
+  .text-big .iv-kinetic .iv-plan .plan-views button{flex:none}
+  .text-big .iv-kinetic .iv-plan .plan-views button.on{background:var(--surface-3)}
+}
 .iv-kinetic #app .iv-stations .iv-tile strong{hyphens:auto}
 .iv-kinetic .iv-library .lib-hdr>.sub.lib-count{white-space:normal;overflow-wrap:anywhere}
 .iv-kinetic .iv-library .iv-lib-shortcuts button{font-size:1rem;min-width:48px;white-space:nowrap;line-height:1.25}
@@ -190,6 +203,9 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
 }
 @media(min-width:366px) and (max-width:539.98px){
   body.iv-kinetic nav#tabbar button.start:not(.rec):is(:lang(de),:lang(es),:lang(fr),:lang(hu),:lang(lt),:lang(pt),:lang(ru),:lang(tr),:lang(uk)){font-size:.8125rem;padding-inline:3px}
+}
+@media(min-width:366px) and (max-width:389.98px){
+  body.iv-kinetic nav#tabbar button[data-tour^="tab-"]:lang(lt){letter-spacing:-.045em}
 }
 /* Start goes under the tabs on a narrow phone, and with large text: the app's own (text-big) or the browser's (em). */
 @media(max-width:365.98px),(max-width:20em){

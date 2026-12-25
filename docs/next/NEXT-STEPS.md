@@ -2,6 +2,23 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · Less motion means less motion, and the last cut words
+
+The rest of row 6 that a browser can show. With less motion asked for, five scrolls still glided, and a strip and a header still
+moved; now they do not, and a browser test walks the main screens with a recorder in both settings. With large text the
+workout's name gets its own lines and the Plan switch keeps its words whole. **For the owner:** the boot screen ignores the
+app's own Motion setting; the fix changes a hash in four server configurations and needs a deploy. Details: [a11y.md](a11y.md).
+
+**Next in the frontend:** nothing in section 3 is left that an agent can finish alone. What each open part waits for:
+
+- real phones, for how smooth the opening's flight is, how fast a set logs (target 200 ms), the gym floor, the journal, the
+  record moment, the tab bar, less motion, and VoiceOver or TalkBack (rows 2 and 6);
+- a named reader for the translations, the exercise guides, the Learn sessions and the movement examples (rows 7, 9, 10, 11
+  and 13);
+- three short clips for the second movement (row 4), and the media licence (row 13);
+- the owner, for any deploy, the boot screen above included, and the gates in
+  [OWNER_DECISIONS.md](../release/OWNER_DECISIONS.md).
+
 ### 2026-12-25 · A clear word while new accounts are paused
 
 New sign-ups are off in production until the legal pages are live. The hosted sign-up form answered with "Something went
@@ -21,7 +38,7 @@ about 160 kB/s, nearly 15 minutes, twice on 2026-12-25 UTC), and a retry would n
 Row 6 of section 3 (200 % text, the 3D map by keyboard) is for the owner on real devices. The part a browser can show is
 done, and it found three faults, now fixed: the phone tab bar split words ("Progres / s") even at the default text size, keyboard
 focus went behind that bar and the rest timer, and Add-ons scrolled sideways with large text. Still to try with a keyboard on
-a real iPhone: Safari may not scroll to an element that is only covered. Row 5 is closed: the baseline is empty.
+a real iPhone; CI's WebKit passes. Row 5 is closed: the baseline is empty.
 Details and what is left: [a11y.md](a11y.md).
 
 ### 2026-12-25 · The first set of a workout, and the season's cost
@@ -1084,12 +1101,12 @@ With no routines or with a proposed plan open, a message uses the plan builder i
 | 3 | ~~EP14 real-model run~~ **Done 2026-11-15**: qwen2.5:7b on the RTX 4070. Test ok, review validated in 8 s, ask in 2.8 s; reasoning quality weak (`devices.md`) | none | ✅ |
 | 4 | **EP10-T04 second movement** (hinge or lunge). Record 3 short clips on a phone first, then tune thresholds against them. | agent, after clips exist | Rep count within ±1 on the 3 clips |
 | 5 | ~~Report the upstream a11y baseline~~ **Closed 2026-12-25**: the baseline is empty (`a11y.md`) | none | ✅ |
-| 6 | Manual a11y on real devices: VoiceOver/TalkBack and 200 % text. The browser half is done, keyboard through the 3D map list included (`a11y.md`) | owner | Notes in `a11y.md` |
+| 6 | Manual a11y on real devices: VoiceOver/TalkBack and 200 % text. The browser half is done, less motion and the keyboard through the 3D map list included (`a11y.md`) | owner | Notes in `a11y.md` |
 | 7 | Native-speaker review of the machine-translated strings (cs, da, fa, id, lt, vi + EP13 labels, the twelve EP24-T03 strings in all packs, and all 49 glossary entries in each pack including the derived Swiss German text) | reviewer | Reviewer named in a PR |
 | 8 | EP09-T03 (apply a progression rule to a routine). Only if users ask for it. | none | none |
 | 9 | EP15: start only after a licensed PT reviewer is named in writing | none | none |
 | 10 | **Read the 56 draft exercise guides** in `frontend/src/content/exercise-guides.js`; correct them or set `review: 'reviewed'` with a name and date (ADR 0012). Then the 36 remaining distinct routine exercises (EP23-T03) | owner, then agent | No guide is `draft` that the owner has read; `lib/exercise-guide.test.js` passes |
-| 11 | Named review of the eight EP24-T03 Learn sessions prepared on `next/EP24-learn-sessions`, EP24-T01 (the glossary on more screens), the remaining exercises of EP23-T03 | agent | Per the plan's acceptance column |
+| 11 | Named review of the eight EP24-T03 Learn sessions prepared on `next/EP24-learn-sessions`, native review of EP24-T01 (the glossary is on Workout, Plan and Progress), the remaining exercises of EP23-T03 | agent | Per the plan's acceptance column |
 | 12 | Cloud, owner's dashboard steps (`supabase/README.md`, "What only the owner can switch on"): leaked-password protection, custom SMTP, the email templates' links, the OAuth server for ADR 0013, `APP_ORIGIN`, and the cloud build's three variables in Vercel | owner | Sign-up and reset emails arrive; the API's "Sign in with Ironvane" completes on a preview |
 | 13 | EP18-T04 (media manifest) and EP26-T01 (mannequin demos). The squat rig (E5a) merged in #130; the eight draft E5b examples await independent and named movement review | agent | Before any live Stripe key |
 

@@ -31,6 +31,7 @@ import { byDate, COMPARE_MAX } from '../lib/photo-compare.js'
 import { dateLocale } from '../lib/i18n-core.js'
 import { sameWorkout } from '../lib/workout-date.js'
 import { syncMedia } from '../lib/media-sync.js'
+import { glideOrJump } from '../lib/scroll-top.js'
 import { useMediaPicker } from '../components/CustomMediaField.jsx'
 import { CustomThumb, MediaView, useMediaUrl } from '../components/CustomMedia.jsx'
 import { Button } from '../components/ui.jsx'
@@ -291,7 +292,7 @@ export default function ProgressPhotos() {
   const jumpTo = iso => {
     const el = listRef.current?.querySelector(`[data-day="${iso}"]`)
     if (!el) return
-    el.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+    el.scrollIntoView?.({ behavior: glideOrJump(), block: 'center' })
     el.classList.add('pp-flash')
     setTimeout(() => el.classList.remove('pp-flash'), 900)
   }

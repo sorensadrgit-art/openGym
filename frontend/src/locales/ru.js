@@ -1693,7 +1693,7 @@ export default {
   'Pause': 'Пауза',
   'Keep timing after target': 'Продолжать отсчёт после цели',
   'Timed sets continue up to 15 extra minutes. Tap Done to log the actual duration.': 'Подходы на время продолжаются ещё до 15 минут. Нажмите «Готово», чтобы записать фактическую длительность.',
-  'Edit workout': 'Редактировать тренировку',
+  'Edit workout': 'Изменить тренировку',
   'Workout updated': 'Тренировка обновлена',
   'Save workout changes?': 'Сохранить изменения тренировки?',
   'Save your edits to this workout, or keep the original record.': 'Сохраните изменения этой тренировки или оставьте исходную запись.',

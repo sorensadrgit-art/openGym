@@ -104,6 +104,7 @@ import { tempoOf, normalizeTempo, guideReps } from '../lib/tempo.js'
 import { usesBands, setBandsOf, toggleSetBand } from '../lib/bands.js'
 import { BandChips } from '../components/Bands.jsx'
 import { isoDir } from '../lib/bidi.js'
+import { glideOrJump } from '../lib/scroll-top.js'
 
 // How long after a key starts a hold the same key is not yet its "Done" (#133). A USB button
 // that bounces, or a double press, sends two presses a moment apart: the first starts the hold,
@@ -1725,7 +1726,7 @@ function ActiveWorkout() {
         const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
         el.scrollIntoView(still ? { block: 'start' } : { block: 'start', behavior: 'smooth' })
       } else {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        el.scrollIntoView({ behavior: glideOrJump(), block: 'center' })
       }
     })
   }, [cur, isSuperset, listMode, A.entries.length])
@@ -1749,7 +1750,7 @@ function ActiveWorkout() {
     let frame
     const measure = () => {
       frame = undefined
-      const line = (hdrRef.current?.getBoundingClientRect().bottom || 0) + 24
+      const line = Math.max(0, hdrRef.current?.getBoundingClientRect().bottom || 0) + 24
       const rows = [...(listRef.current?.querySelectorAll('.wl-unit') || [])]
         .map(el => ({ index: Number(el.dataset.exidx), rect: el.getBoundingClientRect() }))
         .filter(({ rect }) => rect.height > 0 && rect.bottom > line && rect.top < window.innerHeight)
@@ -2728,7 +2729,7 @@ function ActiveWorkout() {
       const el = listRef.current?.querySelector('.wl-unit.cur')
       if (!el || typeof el.getBoundingClientRect !== 'function') return
       const top = el.getBoundingClientRect().top
-      const under = hdrRef.current?.getBoundingClientRect?.().bottom || 0
+      const under = Math.max(0, hdrRef.current?.getBoundingClientRect?.().bottom || 0)
       const screen = window.innerHeight || 0
       if (!screen || (top >= under && top <= screen * 0.55)) return
       scrollToUnit(el, true)
