@@ -47,8 +47,7 @@ sets show it whole. It came with the larger numbers of #365. `ad1faba8` has the 
 **Before the go, the owner decides:** release `b79aecf9` with this fault, or choose a `main` with the fix (#404) and have it checked
 like this one. Suggested: the second. The backups below stay valid for it, as long as the API code is still the same.
 
-The live site has the other faults too, where it has the same screen. Their fixes are on `main`, except #403, which was still open at 12:50 UTC on
-2026-12-25.
+The live site has the other faults too, where it has the same screen. Their fixes are on `main`.
 
 | Fault | Who sees it | Fixed in |
 |---|---|---|
