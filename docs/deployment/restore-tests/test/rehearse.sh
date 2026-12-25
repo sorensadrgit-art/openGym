@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Rehearses the accounts restore test on a throwaway PostgreSQL with 8 made-up accounts: compare a
-# restored copy, apply the four pending updates, check privacy and account deletion, undo them.
+# restored copy, apply the four updates of 2026-12-24, check privacy and account deletion, compare a copy
+# that already has them (a backup taken today), undo them.
 #
 #   docs/deployment/restore-tests/test/rehearse.sh
 #
@@ -68,6 +69,21 @@ left=$(q restored -c "begin;
   select concat_ws('/', (select count(*) from auth.users), (select count(*) from public.profiles), (select count(*) from public.billing_operations), (select count(*) from public.billing_deletion_intents));
   rollback;")
 expect "deleting one account removes its rows and nothing else" "$left" "7/7/0/0"
+
+# A backup taken since 2026-12-24 already has all eight updates, so nothing is applied to its copy.
+rows() { q "$1" -f "$here/billing-rows-readonly.sql"; }
+createdb_ live 'template restored'
+now=$(q live -c "select to_char(clock_timestamp(), 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')")
+createdb_ today 'template live'
+finger live live; finger today today
+compare live today --backup-at "$now" >/dev/null; echo "ok   a copy that already has the updates equals production"
+expect "its billing rows are the same" "$(rows today)" "$(rows live)"
+q today -c "insert into public.billing_operations select id, gen_random_uuid(), now() + interval '1 minute' from public.profiles order by id limit 1"
+[ "$(rows today)" != "$(rows live)" ] || { echo "FAIL a stray billing row was accepted" >&2; exit 1; }; echo "ok   a stray billing row is noticed"
+q today -c "drop trigger on_auth_user_created on auth.users"
+finger today broken
+if compare live broken --backup-at "$now" > "$dir/out"; then echo "FAIL a missing trigger was accepted" >&2; exit 1; fi
+grep -q 'structure differs: triggers' "$dir/out"; echo "ok   a missing piece of structure fails the comparison"
 
 for f in 5a-down-snapshot-and-reservation 5-down-billing-review 6-down-billing-operation-guard; do q restored -f "$kit/$f.sql"; done
 finger restored undone
