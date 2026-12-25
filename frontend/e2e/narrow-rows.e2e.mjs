@@ -12,7 +12,8 @@ const URL_NOTE = 'https://www.example-clinic.com/exercises/shoulder/rehabilitati
 const side = () => ({ w: 62.5, r: 10, done: true, sides: { L: { w: 62.5, r: 10, done: true }, R: { w: 57.5, r: 9, done: true } } })
 const drops = { w: 352.5, r: 8, done: true, type: 'dropset', drops: [{ w: 302.5, r: 8 }, { w: 252.5, r: 10 }] }
 const past = { id: 'p', d: DAY, start: at, end: at + 3_600_000, name: 'Push', prs: [], entries: [
-  { id: EX.bench, target: { mode: 'reps' }, sets: [drops] }, { id: EX.row, target: { mode: 'reps', side: true }, sets: [side(), side()] }] }
+  { id: EX.bench, target: { mode: 'reps' }, sets: [drops] }, { id: EX.row, target: { mode: 'reps', side: true }, sets: [side(), side()] },
+  { id: '2197', target: { mode: 'cardio' }, sets: [{ min: 75, speed: 8.5, incline: 12, level: 10, hr: 150, done: true }] }] }
 
 async function open(page, route, { width = 390, height = 740, text = '', ...extra } = {}) {
   await page.setViewportSize({ width, height })
@@ -81,7 +82,7 @@ test('the Forge\'s section names keep their words whole', async ({ page }) => {
 for (const view of ['cards', 'focus']) {
   test(`a note with a web address and a long gym name stay inside the workout (${view})`, async ({ page }) => {
     const gym = { id: 'g', name: 'Universitätssporthalle Kreuzberg am Südstern', eq: ['barbell', 'body weight'] }
-    await open(page, '/workout', { width: 320, workoutView: view, eqProfiles: [gym, { id: 'h', name: 'Home', eq: ['dumbbell'] }], eqProfileId: 'g',
+    await open(page, '/workout', { width: 320, workoutView: view, equipProfiles: [gym, { id: 'h', name: 'Home', eq: ['dumbbell'] }], activeEquipId: 'g',
       routines: [{ id: 'r', name: 'Push', ex: [{ id: EX.bench, sets: 2, reps: 8, note: URL_NOTE }] }],
       active: { id: 'live', d: DAY, name: 'Push', start: Date.now() - 60_000, cur: 0, routineId: 'r', routineIds: ['r'],
         entries: [{ id: EX.bench, rid: 'r', target: { id: EX.bench, sets: 2, reps: 8, note: URL_NOTE }, sets: [{ w: 60, r: 8, done: false }, { w: 60, r: 8, done: false }] }] } })
@@ -89,7 +90,10 @@ for (const view of ['cards', 'focus']) {
     await expect(note).toBeVisible()
     expect(await faults(note)).toEqual([])
     const name = page.locator('.whdr-gym > span')
-    if (await name.count()) await expect(name).toHaveCSS('text-overflow', 'ellipsis')
+    await expect(name).toHaveCount(1)
+    // Too long for its line: it ends in an ellipsis, not in the middle of a letter.
+    expect(await name.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
+    await expect(name).toHaveCSS('text-overflow', 'ellipsis')
   })
 }
 
