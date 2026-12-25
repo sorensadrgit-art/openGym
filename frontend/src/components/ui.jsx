@@ -260,7 +260,7 @@ export function Stepper({ value, step = 1, min = 0, max = Infinity, onChange, de
       <span className="val" onBlur={() => { const v = +value || 0; if (clamp(v) !== v) onChange(clamp(v)) }}>
         {/* `display`: a word instead of the number at a special value ("Bar" for an empty bar), the
             +/- still step from `value`. */}
-        {display != null ? <span className="stp-word">{display}</span>
+        {display != null ? <span className="stp-word" style={{ '--chars': [...String(display)].length }}>{display}</span>
           : <NumberField value={value} decimal={decimal} step={step} onChange={onChange} disabled={disabled} aria-invalid={invalid ? 'true' : undefined}
             aria-label={ariaLabel || own || undefined} />}
         {display == null && unit && <i>{unit}</i>}

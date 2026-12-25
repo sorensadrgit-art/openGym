@@ -15,7 +15,7 @@ and the rows in Explore are shorter (#397; main at `bce89b3` is the code that pa
 History and the Resume button in the tab bar followed: their labels are no longer cut or split at 390 px (#401). Then the smallest phones (320 px),
 and a fault on ordinary phones as well: a weight such as 102.5 was cut in an exercise's settings and in Tools
 (#403), and on the current set (#404). Last, three small ones: captions that read one letter
-a line at some widths from 452 to 504 px, a weight such as 1002.5 in the list, and an Italian word in the warm-up rows.
+a line at some widths from 452 to 504 px, a weight such as 102.5 at the Largest text size, and an Italian word in the warm-up rows.
 
 **The red Cloudflare run of 2026-12-24** ([51483733471](https://github.com/sorensadrgit-art/openGym/actions/runs/51483733471)) is
 explained, and nothing in it is left to fix: the deploy worked and is the version that is live. Only the check after it failed, because

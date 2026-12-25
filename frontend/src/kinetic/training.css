@@ -221,16 +221,17 @@ body.iv-kinetic.no-tabbar.resting #toast .toast-act { margin-inline-start:auto; 
 .iv-kinetic .setcard .setrow .set-field .stp>button:not(.val) {
   flex:0 0 48px; min-width:48px; height:52px; font-size:1.125rem;
 }
+/* The buttons keep their 48 px at every text size, so the number's box does not grow with it: "102.5" was cut at Largest on a
+   375 px phone. A long number is smaller the longer it is (--chars, ui.jsx); up to "72.5" the chosen size stays. */
 .iv-kinetic .setcard .setrow .set-field .stp .num {
-  font-size:1.125rem; min-height:52px; line-height:1.15;
+  font-size:min(1.125rem, 90px / var(--chars, 1)); min-height:52px; line-height:1.15;
 }
 .iv-kinetic .setcard .setrow .set-field .stp .val { min-width:0; font-size:1.125rem }
 .iv-kinetic .setcard .setrow .set-field .stp button.val { height:50px }
 .iv-kinetic .setcard .setrow .set-field .stp .num:focus-visible { border-radius:6px }
 .iv-kinetic .setcard [data-training-next] .setrow .set-field .stp .num {
   font-size:clamp(1.125rem, 5.3vw, 1.375rem);
-  /* "1002.5" lost 3px of its last digit in the list at 480px: past five characters (--chars, ui.jsx) it shrinks. */
-  font-size:calc(clamp(1.125rem, 5.3vw, 1.375rem) * min(1, 4.9 / var(--chars, 1)));
+  font-size:min(clamp(1.125rem, 5.3vw, 1.375rem), 99px / var(--chars, 1));
 }
 .iv-kinetic .setcard .setrow.done .set-field>* { opacity:1 }
 .iv-kinetic .setcard .setrow.done .stp, .iv-kinetic .setcard .setrow.done .n {

@@ -44,9 +44,10 @@ had all eight database updates. At 14:18 UTC the site, the API and the MCP serve
 |---|---|
 | A weight of 1000 or more with a decimal, such as 1002.5, loses 3 px of its last digit at 480 px wide, in the two list views | Almost nobody: that weight on a screen of that width. The stored weight is right |
 | During a workout, "Weight (kg)", "Reps" and "RIR" read one letter a line when the window is about 452 to 476 px wide, or 480 to 504 px in the list. Found on 2026-12-25 after the checks above; the live version has the same rule | Few people: those widths are between a phone and a tablet. Logging still works |
-| In Italian, the word for an empty bar runs under the + button in an exercise's own warm-ups, at 320 px | Italian, on the smallest phones |
+| At the app's Largest text size, a weight such as 102.5 loses 4 px of its last digit on the waiting sets of a 375 px phone | People who chose Largest text. The current set shows it whole in the card view |
+| In Italian, the word for an empty bar runs under the + button in an exercise's own warm-ups, at 320 px, and up to 412 px at Largest | Italian, on small phones or with large text |
 
-The three are fixed on `main` after this commit, by the pull request that added these two rows. Whether that is worth choosing a newer commit is for the owner.
+All four are fixed on `main` after this commit, by the pull request that added the last three rows. Whether that is worth choosing a newer commit is for the owner.
 
 The faults listed for [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md#known-faults-in-it) are fixed in this commit. `main` keeps moving, and each new choice needs these checks again.
 

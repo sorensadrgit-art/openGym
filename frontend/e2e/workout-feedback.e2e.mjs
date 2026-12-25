@@ -150,10 +150,12 @@ for (const workoutView of ['cards', 'list']) for (const weight of [72.5, 1002.5]
 // The weight on the live set was sized for "92.5": "102.5" read as "102." on most phones, and at 480 px, where reps sit beside it.
 for (const [name, options, weight] of [['102.5', {}, 102.5], ['102.5 with an effort column', { effort: 'rir' }, 102.5], ['102.5 per side', { side: true }, 102.5], ['a timed 102.5', { timed: true }, 102.5],
   ['102.5 and its drops in Focus', { workoutView: 'focus', drops: true }, 102.5], ['102.5 and its drops per side in Focus', { workoutView: 'focus', side: true, drops: true }, 102.5], ['1002.5', {}, 1002.5],
-  ['1002.5 in the list', { workoutView: 'list', effort: 'rir' }, 1002.5], ['1002.5 per side in the list', { workoutView: 'list', effort: 'rir', side: true }, 1002.5]]) {
+  ['1002.5 in the list', { workoutView: 'list', effort: 'rir' }, 1002.5], ['1002.5 per side in the list', { workoutView: 'list', effort: 'rir', side: true }, 1002.5],
+  ['102.5 at the largest text', { text: 'largest' }, 102.5], ['102.5 at the largest text in the list', { text: 'largest', workoutView: 'list', effort: 'rir' }, 102.5]]) {
   test(`the live set shows the whole of ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
-    await seedOnNextLoad(page, ({ options: { side, timed, drops, ...settings }, weight }) => {
+    await seedOnNextLoad(page, ({ options: { side, timed, drops, text, ...settings }, weight }) => {
+      if (text) localStorage.setItem('gym_display', JSON.stringify({ text }))
       localStorage.setItem('gym_guest', '1')
       localStorage.setItem('gym_tour_v1', JSON.stringify({ done: 1 }))
       const work = () => ({ w: weight, r: 8, ...(drops && { drops: [{ w: 125.5, r: 100 }] }) })
@@ -165,9 +167,9 @@ for (const [name, options, weight] of [['102.5', {}, 102.5], ['102.5 with an eff
     await page.goto('/#/workout')
     await expect(page.getByText('Test session', { exact: true }).first()).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
-    const numbers = page.locator('[data-training-next] .num, .focus-card .num')
+    const numbers = page.locator(options.text ? '.setrow .num' : '[data-training-next] .num, .focus-card .num')
     await expect(numbers.and(page.locator(`[value="${weight}"]`)).first()).toBeVisible()
-    for (const [width, height] of [[320, 568], [360, 760], [375, 667], [375, 812], [390, 844], [402, 874], [412, 915], [430, 932], [480, 900], [600, 960], [700, 1000], [768, 1024], [1280, 800]]) {
+    for (const [width, height] of [[320, 568], [360, 760], [375, 667], [375, 812], [390, 844], [402, 874], [412, 915], [430, 932], [480, 900], [600, 960], [664, 1000], [700, 1000], [768, 1024], [1280, 800]]) {
       await page.setViewportSize({ width, height })
       await expect.poll(() => numbers.evaluateAll(all => all.filter(el => el.offsetWidth && el.scrollWidth > el.clientWidth)
         .map(el => `${innerWidth}px: ${el.value} over by ${el.scrollWidth - el.clientWidth}`))).toEqual([])
