@@ -1,8 +1,7 @@
-# Next release: `b79aecf9`
+# Earlier choice: `b79aecf9`
 
-**Checked and on hold, 2026-12-25. Not deployed.** The owner chose a newer `main` over [`ad1faba8`](RELEASE-CANDIDATE-ad1faba8.md), to
-have the fixes for its three display faults. The sign-in on the live site was done on 2026-12-25. This one still needs the backups below, and then
-the owner's own go, in writing. What else waits is on the [owner page](OWNER_DECISIONS.md#on-hold-for-the-owner-2026-12-25).
+**Replaced on 2026-12-25 by [`d8351869`](RELEASE-CANDIDATE-d8351869.md). Do not deploy from this page.** It is kept as the record of what was checked,
+and of the faults that led to the new choice. The backup and deploy steps are on the new page.
 
 | | |
 |---|---|
@@ -33,8 +32,8 @@ real data or the legal pages, so G16 to G20 and G22 stay open. **Nobody has used
 The digest was built outside GitHub with production's public settings, the paid plan off and no legal date. The same steps on
 `ad1faba8` gave the digest already on record for it. A changed production variable changes the digest.
 
-What the steps below rely on was read at 08:50 UTC on 2026-12-25: the live versions are the ones under
-[the way back](#the-way-back), production has all eight database updates, and new sign-ups are paused.
+At 08:50 UTC on 2026-12-25 the live versions were the ones under
+[the way back](RELEASE-CANDIDATE-d8351869.md#the-way-back), production has all eight database updates, and new sign-ups are paused.
 
 ## Known faults in it
 
@@ -44,8 +43,8 @@ Found or fixed after it was checked. None loses data or stops a workout.
 is cut when it has five characters. At 375 px, 102.5 reads as "102.", with a sliver of the 5. The stored weight is right, and later
 sets show it whole. It came with the larger numbers of #365. `ad1faba8` has the same style.
 
-**So the owner chose on 2026-12-25 to release a `main` with the fix (#404) instead.** That commit gets its own checks and its own page. Do not
-deploy `b79aecf9`. The backups below stay valid for the new commit, as long as the API code is still the same.
+**So the owner chose on 2026-12-25 to release a `main` with the fix (#404) instead.** That is
+[`d8351869`](RELEASE-CANDIDATE-d8351869.md). A backup checked with `b79aecf9` counts for it too: the `api` folder is the same.
 
 The live site has the other faults too, where it has the same screen. Their fixes are on `main`.
 
@@ -63,48 +62,3 @@ The live site has the other faults too, where it has the same screen. Their fixe
 | Labels are cut or touch: long exercise names in Tools, values and back labels in Settings, and the word on the Resume button in the tab bar | People on phones, most in languages with long words. Measured in #401; the code is the same in `b79aecf9` | #401 |
 
 Only the first one called for another choice of commit. `main` keeps moving, and each new choice needs these checks again.
-
-## 1. Backups (owner)
-
-Free, and nothing in production changes.
-
-- [ ] **Accounts:** in Supabase, open the production project, then Database > Backups. Note the newest backup's date, time and
-      time zone. It must be from 2026-12-24 01:29 UTC or later, and from the day of the release if the go comes later.
-- [ ] **Training:** follow [part B](../deployment/restore-tests/README.md#b-training), with these two commits:
-
-  ```sh
-  # in the folder that part B makes, ~/iv-src
-  git worktree add --detach ~/iv-next b79aecf99f0c6ab08c541adcf53399b8ad8589c9       # this release
-  git worktree add --detach ~/iv-live c3378db406ee4a95f5253559fd8817fc3e1dbd57       # live now, and the way back
-  ```
-
-  A copy already checked with `ad1faba8` counts too: the `api` folder is the same in both.
-
-- [ ] Both commands print `PASS`, and the user count looks right.
-- [ ] Send the agent the backup date and both outputs. Never the passphrase, the SSH key or the backup file.
-
-## 2. Deploy, after the go
-
-Each line waits for the one before it. Stop at the first failure.
-
-| # | Do | Go on only if |
-|---|---|---|
-| 1 | Read the live versions again | They are the ones under [the way back](#the-way-back), or the new ones are written down |
-| 2 | Render > `ironvane-api` > Manual Deploy > **Deploy a specific commit**, with the full commit. A normal deploy builds the newest `main` instead | The deploy shows `b79aecf9`, and `/api/health` says ok and writable. It is down for a short while |
-| 3 | MCP: nothing. None of the 110 files it loads changed since the live version | `/mcp/health` is ok |
-| 4 | Run the [Cloudflare workflow](../deployment/CLOUDFLARE-RELEASES.md#deploy-production) from `main`: `production`, `deploy`, the full commit, live version `1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec` | Its digest is the one above. Then the owner approves the run |
-| 5 | The [checks after a deploy](../deployment/CLOUDFLARE-RELEASES.md#after-a-production-deploy) | They pass. Skip row 14, because this release has no legal pages. New sign-ups are paused, so use the owner's own account and skip rows 3 to 5 and 15 |
-| 6 | Measure the live site as in the [last measurement](final-acceptance-2026-12-23/LIVE-EVIDENCE-2026-12-24.md) | G15 passes, or its figures are recorded |
-
-The API goes first because the live one drops the new looks from a shared theme. That is the only API file that differs
-(`api/library/clean.js`). Database and functions: nothing to do.
-
-## The way back
-
-| Part | Go back to |
-|---|---|
-| Web | version `1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec`, with the workflow's `rollback` |
-| API | commit `c3378db406ee4a95f5253559fd8817fc3e1dbd57`, deploy `dep-dcm7cht9el5s7386470g` |
-
-Web first, then the API. The data stays: the new features store nothing of their own. The live web version shows a look it
-does not know as Bold. If the proxy secret (A4) is set before this release, the web version id changes, so read it again in step 1.

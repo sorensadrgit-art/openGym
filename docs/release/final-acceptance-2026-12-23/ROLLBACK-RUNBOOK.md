@@ -1,6 +1,6 @@
 # Rollback runbook, read 2026-12-23
 
-**To undo the next release, `b79aecf9`, use [its own page](../RELEASE-CANDIDATE-b79aecf9.md#the-way-back).** The way back from the
+**To undo the next release, `d8351869`, use [its own page](../RELEASE-CANDIDATE-d8351869.md#the-way-back).** The way back from the
 release of 2026-12-24 is [restore-tests/README.md, "The way back"](../../deployment/restore-tests/README.md#the-way-back)
 and the Cloudflare workflow's `rollback` operation ([CLOUDFLARE-RELEASES.md](../../deployment/CLOUDFLARE-RELEASES.md#roll-back)).
 This page only records what was re-read today and what was rehearsed. It adds no second procedure.

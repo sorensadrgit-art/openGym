@@ -29,8 +29,8 @@ and a fault on ordinary phones as well: a weight such as 102.5 was cut in an exe
 
 New sign-ups are off in production until the legal pages are live. The hosted sign-up form answered with "Something went
 wrong. Try again.", which nobody can act on. It now says that new accounts are paused and that the app works on this device
-without one, in every language. The form stays as it is, and signing in is not affected. The release `b79aecf9` does
-not have this. The new sentence in the 24 other languages was not read by native speakers.
+without one, in every language. The form stays as it is, and signing in is not affected. The next release has
+this, the live version does not. The new sentence in the 24 other languages was not read by native speakers.
 
 ### 2026-12-25 · CI gives up on a code download that hangs
 

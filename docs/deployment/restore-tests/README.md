@@ -124,7 +124,7 @@ and 26 on 2026-12-25, so an older WSL with Node 18 is no reason to stop. No chec
 ```sh
 git clone --filter=blob:none --no-checkout https://github.com/sorensadrgit-art/openGym ~/iv-src
 cd ~/iv-src && git sparse-checkout set api
-git worktree add --detach ~/iv-next b79aecf99f0c6ab08c541adcf53399b8ad8589c9       # the next release
+git worktree add --detach ~/iv-next d8351869b2e881269be8b566e41ccdcfcdb5f129       # the next release
 git worktree add --detach ~/iv-live c3378db406ee4a95f5253559fd8817fc3e1dbd57       # live now, and what a rollback returns to
 (cd ~/iv-next/api && npm ci --omit=dev) && (cd ~/iv-live/api && npm ci --omit=dev)
 eval "$(ssh-agent)" && ssh-add ~/.ssh/render_ironvane
@@ -168,8 +168,8 @@ If `copy-data.sh` cannot connect, stop there. Nothing was changed.
 Each line waits for the one before it, and the whole list waits for the owner's written go. The detail is in the
 [promotion order](../../acceptance/RELEASE-READINESS-2026-12-15.md#promotion-order).
 
-Steps 3 to 5 were done on 2026-12-24. `b79aecf9` changes nothing in the database or the functions, so its order is on
-[its own page](../../release/RELEASE-CANDIDATE-b79aecf9.md#2-deploy-after-the-go).
+Steps 3 to 5 were done on 2026-12-24. `d8351869` changes nothing in the database or the functions, so its order is on
+[its own page](../../release/RELEASE-CANDIDATE-d8351869.md#2-deploy-after-the-go).
 
 | # | Do | Go on only if |
 |---|---|---|
@@ -187,8 +187,8 @@ The API is down for a short while in step 6, because a service with a disk canno
 
 ### The way back
 
-**This table undoes the release of 2026-12-24 only.** To undo the next one, `b79aecf9`, use
-[the way back on its own page](../../release/RELEASE-CANDIDATE-b79aecf9.md#the-way-back): the versions below are one release older.
+**This table undoes the release of 2026-12-24 only.** To undo the next one, `d8351869`, use
+[the way back on its own page](../../release/RELEASE-CANDIDATE-d8351869.md#the-way-back): the versions below are one release older.
 
 Read on 2026-12-22 and 2026-12-23. What is live now is in the
 [rollback runbook](../../release/final-acceptance-2026-12-23/ROLLBACK-RUNBOOK.md#after-the-2026-12-24-release).
