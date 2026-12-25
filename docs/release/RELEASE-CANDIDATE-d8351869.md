@@ -40,15 +40,16 @@ had all eight database updates. At 14:18 UTC the site, the API and the MCP serve
 
 ## Known faults in it
 
-All three are about display. None changes a stored value or stops a workout. A build of the live version fails the
-same checks for all three (with 1234.75 for the second), so none of them is new. **None of the fixes is in this commit.** They would make a new one that
+All four are about display. None changes a stored value or stops a workout. A build of the live version fails the
+same checks for the first two (with 1234.75 for the second) and the last, so those are not new. The third was not measured there. **None of the fixes is in this commit.** They would make a new one that
 needs all the checks again, so they wait until this release is live, unless the owner chooses otherwise.
 
 | Fault | Who sees it | Fix |
 |---|---|---|
-| "Weight (kg)", "Reps" and "RIR" read one letter a line, and the reps box leaves the card, when the window is about 450 to 510 px wide | People on a small tablet, a foldable or a split screen of that width. Phones held upright are narrower, up to 440 px | branch `claude/fervent-maxwell-dbklzr` |
-| A weight of six characters or more loses part of its last digit: 999.75 and 1002.5 at 480 to 500 px, 1234.75 also at some phone widths. Whole on the current set in the card view | People with such a weight, mostly in the list views | the same branch for the current set, [#406](https://github.com/sorensadrgit-art/openGym/pull/406) for every set |
-| In Italian, the word for an empty bar runs under the + button in an exercise's own warm-ups, at 320 px | Italian, on the smallest phones | the same branch |
+| "Weight (kg)", "Reps" and "RIR" read one letter a line, and the reps box leaves the card, when the window is about 450 to 510 px wide | People on a small tablet, a foldable or a split screen of that width. Phones held upright are narrower, up to 440 px | [#406](https://github.com/sorensadrgit-art/openGym/pull/406) |
+| A weight of six characters or more loses part of its last digit: 999.75 and 1002.5 at 480 to 500 px, 1234.75 also at some phone widths. Whole on the current set in the card view | People with such a weight, mostly in the list views | #406 |
+| At the app's Largest text size, a weight such as 102.5 loses 4 px of its last digit on waiting sets at 375 px. Whole on the current set in the card view | People who chose Largest text | #406 |
+| In Italian, the word for an empty bar runs under the + button in an exercise's own warm-ups, at 320 px, and up to 412 px at Largest | Italian, on small phones or with large text | [#407](https://github.com/sorensadrgit-art/openGym/pull/407) |
 
 On the day of the checks only 1002.5 at 480 px was known. The faults listed for
 [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md#known-faults-in-it) are fixed in this commit. `main` keeps moving, and each new choice needs these checks again.
@@ -158,7 +159,7 @@ Send for each phone: model, system version, date, and the number of every row th
 
 ## 6. Record it
 
-An agent opens a draft docs PR with: the times, both version ids, the digest, the results of 3 and 4, and G15 and G26 in the [gate matrix](final-acceptance-2026-12-23/RELEASE-GATE-MATRIX.md). The merges that waited, #406 among them, can follow.
+An agent opens a draft docs PR with: the times, both version ids, the digest, the results of 3 and 4, and G15 and G26 in the [gate matrix](final-acceptance-2026-12-23/RELEASE-GATE-MATRIX.md). The merges that waited, #406 and #407, can follow.
 
 ## The way back
 
