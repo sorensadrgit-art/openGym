@@ -19,6 +19,10 @@ repeat every check that the change can affect.
 
 ## Set up staging access, once
 
+**Not usable as written since 2026-12-23:** the staging Supabase project `bdcxmnjcohvufgzweuzt` was deleted. Its address
+and key below stay only until the owner decides on a new project. The same address is in
+`cloudflare/ironvane-preview/live-env.mjs` and `scripts/acceptance/staging-check.mjs`.
+
 Only the owner can do this. Names and places of every setting are in
 [STAGING-VARIABLES.md](STAGING-VARIABLES.md). Nothing here goes into the production cloud environment.
 
