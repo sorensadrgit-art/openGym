@@ -10,13 +10,15 @@ import { createContext } from 'react'
 export const SEEN = ['iv_first_rep_seen', 'gym_owner', 'gym_user', 'gym_guest']
 
 /**
- * @param {{ demo: boolean, location: { hash: string, search: string },
+ * @param {{ demo: boolean, cloud?: boolean, location: { hash: string, search: string },
  *           matchMedia?: (query: string) => { matches: boolean }, storage: { getItem(key: string): string | null } }} env
  */
 export function wantsFirstRep(env) {
   try {
     if (env.demo) return false
-    if (env.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false
+    // Reduced motion goes straight to sign-in, which the entry can open itself only in the Cloud
+    // edition (views/FirstHead.jsx). Elsewhere there is nothing to show before the app.
+    if (!env.cloud && env.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false
     const route = String(env.location.hash || '').replace(/^#/, '')
     const [path, query] = route.split('?')
     if (query !== undefined || (path !== '' && path !== '/' && path !== '/home')) return false

@@ -6,7 +6,8 @@ import FirstRep from './FirstRep.jsx'
 import { setLang } from '../lib/i18n.js'
 
 const setup = vi.hoisted(() => vi.fn())
-vi.mock('./scene.js', () => ({ createScene: setup }))
+const discard = vi.hoisted(() => vi.fn())
+vi.mock('./scene.js', () => ({ open: async () => ({ createScene: setup, discard }) }))
 let root, host
 const login = vi.fn()
 const mount = async () => {
@@ -24,6 +25,7 @@ beforeEach(() => {
   root = createRoot(host)
   setup.mockReset()
   login.mockReset()
+  discard.mockReset()
 })
 afterEach(() => {
   act(() => root.unmount())
@@ -101,4 +103,14 @@ it('re-renders hero controls when the language changes after mount', async () =>
   } finally {
     await act(async () => { await setLang('en') })
   }
+})
+
+it('lets go of a scene that arrives after the visitor has skipped it', async () => {
+  let arrive
+  const arriving = new Promise(resolve => { arrive = resolve })
+  await act(async () => { root.render(<FirstRep loadScene={() => arriving}><button>Login</button></FirstRep>) })
+  act(() => skip().click())
+  await act(async () => { arrive({ createScene: setup, discard }) })
+  expect(setup).not.toHaveBeenCalled()
+  expect(discard).toHaveBeenCalledOnce()
 })
