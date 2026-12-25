@@ -9,7 +9,7 @@
 | Commit | `fef1608ed954812d822373aa91424aef247cced5` (merge of [#413](https://github.com/sorensadrgit-art/openGym/pull/413)) |
 | Live now | web `ef3174f9240036233c3b560c8fae573fec391da3`, API and MCP `c3378db406ee4a95f5253559fd8817fc3e1dbd57` |
 | Added since `4649b8b8` | eight lines in three style sheets, and their tests: the list of plates and long weights in the Focus view, one Spanish word on Progress. Also six runners instead of four for the browser tests (#410), which does not ship |
-| New since the live version | the gym map, the journal binder, the flight from the opening to sign-in, the record moment on every screen, faster set ticks and a faster opening |
+| New since the live version | pushing the bar up to log a set, full-screen moments when you start and finish a workout, the redrawn year in review, the gym map, the journal binder, the flight from the opening to sign-in, the record moment on every screen, the Glass and Blocks looks, faster set ticks and a faster opening |
 | People will notice | the above, and Glass instead of Bold for anyone who never picked a look |
 | Not changed since `4649b8b8` | the API, the MCP server, the database, the functions, the Worker, the deploy workflow, the packages, and what the app stores |
 
@@ -39,7 +39,7 @@ server answered, the page was still the live version, and new sign-ups were paus
 ## Known faults in it
 
 No fault is known beyond two limits. Safari before version 16 cannot measure the box, so a very long weight can still lose part of its last
-digit there. At the Largest text size on a 320 px phone, "entrenamientos" is still split on Progress in Spanish. `main` keeps moving, and each new choice needs these checks again.
+digit there. At the Largest text size, "entrenamientos" is still split on Progress in Spanish on phones (measured from 320 to 412 px). `main` keeps moving, and each new choice needs these checks again.
 
 ## 1. Backups (owner)
 
@@ -140,7 +140,7 @@ A pass closes the lab half of G15. A miss is recorded and is no reason to roll b
 
 ## 5. Phones (A6)
 
-Owner, any time after step 3. [Rows 1 to 18](RELEASE-CHECKS.md#check-4-real-phones) and [rows 2a to 2e](final-acceptance-2026-12-23/DEVICE-ACCEPTANCE.md#the-owners-checklist), on one iPhone and one Android phone, with three changes: open the live site
+Owner, any time after step 3. [Rows 1 to 21](RELEASE-CHECKS.md#check-4-real-phones) and [rows 2a to 2e](final-acceptance-2026-12-23/DEVICE-ACCEPTANCE.md#the-owners-checklist), on one iPhone and one Android phone, with three changes: open the live site
 where the list says staging, use your own account, and delete the workouts you log. G18 stays open until a run on staging, but faults show up now.
 Send for each phone: model, system version, date, and the number of every row that failed.
 

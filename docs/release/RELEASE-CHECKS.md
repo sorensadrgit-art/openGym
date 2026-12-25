@@ -66,7 +66,7 @@ Only the owner can do this. Names and places of every setting are in
 
 | Check | Passed so far | Still needed | Who |
 |---|---|---|---|
-| 1. Separate staging | The staging site answers, names itself as its own web origin and sends sign-in to its own Supabase project | Read access, proof that its data is separate, and this version deployed there | Owner gives access and approves the deploy |
+| 1. Separate staging | The staging site answered and named itself as its own web origin. Its Supabase project was deleted on 2026-12-23, so nobody can sign in | Read access, proof that its data is separate, and this version deployed there | Owner gives access and approves the deploy |
 | 2. Hosted backup restore | Local backup, restore and restart, and the billing recovery rehearsal | A real hosted backup restored to a disposable place | Owner, or an agent with staging access |
 | 3. Two-account privacy | 12 of 12 local API checks, the 11 browser steps on a local copy, and the database rules on local PostgreSQL | The same separation on hosted staging, with real sign-in | Owner, or an agent with staging access |
 | 4. Real phones | Emulated phones in CI, on Chromium and WebKit | One iPhone and one Android phone in someone's hands | Owner only |
@@ -84,7 +84,7 @@ On `fc173423`, 2026-12-23, Linux, Node 26, synthetic data only:
 | Offline Supabase tests | 72 passed |
 | [CI run 51255984521](https://github.com/sorensadrgit-art/openGym/actions/runs/51255984521) | `tests-ok` passed |
 
-On `ed91b4ec`, 2026-12-22. The API server and `supabase` have not changed since:
+On `ed91b4ec`, 2026-12-22. The API has changed since; the [release page](RELEASE-CANDIDATE-fef1608e.md#what-was-checked) has its newer results:
 
 | Command or source | Result |
 |---|---|
@@ -114,8 +114,8 @@ What staging runs, read from public pages on 2026-12-23:
 
 ## Check 1: separate staging runs this version
 
-Staging already exists, so this needs no new hosted resource. Look at the Railway plan's remaining
-credit before deploying.
+Staging needs a new Supabase project first: follow [STAGING-REBUILD.md](STAGING-REBUILD.md). Look at the
+Railway plan's remaining credit before deploying.
 
 1. Finish [the setup](#set-up-staging-access-once), then run
    `node cloudflare/ironvane-preview/settings.mjs --sign-in`. Fix what it names before going on.
@@ -235,21 +235,24 @@ account, one iPhone and one mid-range Android phone. Record results in
 | 4 | Turn airplane mode off and wait a minute | The second workout shows on the desktop once, not twice |
 | 5 | Start a rest timer and lock the phone until it ends. Unlock | The timer shows the right time |
 | 6 | Turn the phone sideways, then set the system text size to large | Nothing important is cut off, and the buttons still work |
-| 7 | Library > More ways to train > Movement lab. Tap "Start camera", allow it and do 10 squats | It counts 9 to 11 |
+| 7 | Explore > More ways to train > Movement lab. Tap "Start camera", allow it and do 10 squats | It counts 9 to 11 |
 | 8 | Repeat 7 but refuse the camera | A clear message, not a blank screen |
-| 9 | Library > 3D muscle map. Turn it, switch apps for a minute and come back | The map still draws |
+| 9 | Explore > 3D muscle map. Turn it, switch apps for a minute and come back | The map still draws |
 | 10 | Turn on VoiceOver or TalkBack and start a workout | Each button is read with a name that makes sense |
 | 11 | Open a workout in History, then its menu > Share as image > Story 9:16 > Share | The picture arrives complete |
 | 12 | Settings > Reminders: turn on "Push notifications" and allow them. Tap "Send test notification" and lock the phone | The notification arrives |
 | 13 | Close the app fully, open it signed out and tap "Sign in or create account". Do this five times | "How old are you?" shows every time |
-| 14 | Open the app signed out. Scroll the page, or tap the round arrow button. Reload, and lift the dumbbell instead. Reload, and tap "Skip to sign in" | Each way ends at the sign-in panel. The picture moves without long stops, and nothing gets stuck |
-| 15 | Library: on the map of the gym, tap an area such as "Racks". Then clear it with the chip that names it | The list shows only exercises for that area, then all of them again. Every name on the map can be read |
+| 14 | Three times, each in a new private window, because the opening shows only once per browser: scroll the page or tap the round arrow button; lift the dumbbell instead; tap "Skip to sign in" | Each way ends at the sign-in panel. The picture moves without long stops, and nothing gets stuck |
+| 15 | Explore: on the map of the gym, tap an area such as "Racks". Then clear it with the chip that names it | The list shows only exercises for that area, then all of them again. Every name on the map can be read |
 | 16 | Progress > Journal, with notes from at least two months. Turn a page with a month at the top, then with the button under the notes | The right month opens each time, and you can still scroll |
 | 17 | In a workout, log a set heavier than your best for that exercise. Repeat with VoiceOver or TalkBack on | "Record!" shows with the set, and does not hide the next button for long. The reader says it once |
 | 18 | Tick the first set of a new workout, then the second | The check shows right after the tap. Write down any wait you notice |
+| 19 | In a workout in card view, push the bar up until it locks and let go. For the next set push it halfway and let go | The first push logs one set. The second logs nothing |
+| 20 | Start a workout and finish one. Do both again and close the full-screen moment early with the X | The workout runs, or is saved, each time, and nothing gets stuck |
+| 21 | Progress > "Your year", then go through every card | Every card can be read, and the last one closes |
 
 Row 12 needs the app on the home screen on an iPhone. Row 13 is there because an automated iPhone check
-missed that question once on 2026-12-22 and the cause was not found. Rows 14 to 18 are features that are new
+missed that question once on 2026-12-22 and the cause was not found. Rows 14 to 21 are features that are new
 in `fef1608e`, the [next release](RELEASE-CANDIDATE-fef1608e.md). They have only been tried in emulated browsers, and the version that is
 live before that release does not have them. Row 14 needs reduced motion off. With an external keyboard on an iPhone, also press
 Tab through Settings: what is selected must never hide behind the bar at the bottom.

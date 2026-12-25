@@ -72,6 +72,8 @@ Result: not run.
 
 ## Local AI coach on a real model (EP14, ADR 0007), 2026-11-15
 
+History: the AI Coach was removed later ([ADR 0018](adr/0018-remove-ai-coach.md)), so these steps no longer work.
+
 Setup:
 - **Hardware:** RTX 4070 Laptop GPU, 8 GB.
 - **Ollama:** 0.40.16, running inside WSL next to the API, on 127.0.0.1 only, with GPU via CUDA ("inference compute … RTX 4070").

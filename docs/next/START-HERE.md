@@ -1,5 +1,7 @@
 # START HERE — openGym Next v2 (instructions + plan in one file)
 
+> The plan of November 2026, kept as a record. For today's work follow [AGENTS.md](../../AGENTS.md) and [NEXT-STEPS.md](NEXT-STEPS.md).
+
 **Folder:** `%USERPROFILE%\OneDrive\Desktop\openGym-Next-v2\`
 - `START-HERE.md`: this file. Part A is instructions, Part B is the full v2 plan.
 - `check_plan.py`: checks the plan's consistency.

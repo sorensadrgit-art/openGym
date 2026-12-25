@@ -17,13 +17,13 @@ If this is your first time in the project, do the steps below in order before yo
 ## 2. Where the code is
 
 - **GitHub:** `sorensadrgit-art/openGym` (fork). Upstream is `DuarteSantos8/openGym`: read-only for you.
-- **Base branch:** `main`. Every openGym Next PR so far (#18–#27) is merged, and CI (`Tests`, including `e2e`) is green on it.
+- **Base branch:** `main`. Finished PRs are merged there, and CI (`Tests`, including `e2e`) is green on it.
 - **Local (WSL2 Ubuntu):** one git worktree per branch under `~/dev/og-<name>`; helper scripts in `~/dev/.ogtools/`.
 - **Node:** run `source ~/.nvm/nvm.sh` first (Node 26, the version CI uses).
 
 ## 3. First-session checklist
 
-1. `git fetch origin`, then `gh pr list --repo sorensadrgit-art/openGym --state open` to confirm the PR map in NEXT-STEPS.md is current.
+1. `git fetch origin`, then `gh pr list --repo sorensadrgit-art/openGym --state open` to see what is in progress.
 2. Take the **first unfinished task** under "Genuinely open" in `NEXT-STEPS.md` §0, the current queue (§3 and the dated notes below §0 are historical). Don't pick your own.
 3. Create a worktree from the base: `git worktree add ~/dev/og-<task> -b next/<EPxx-Tyy-slug> origin/main`.
 4. Install dependencies, then confirm you have a green baseline before changing anything: `cd frontend && npx vitest run --maxWorkers=8`.
