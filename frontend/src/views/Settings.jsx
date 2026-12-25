@@ -103,7 +103,7 @@ import DisplayRows, { openTextSize } from '../components/DisplayRows.jsx'
 import { APP_NAME, SOURCE_URL, UPSTREAM_URL } from '../lib/brand.js'
 import { lookOf } from '../lib/look.js'
 import { exportBackupJson } from '../lib/backup-export.js'
-import { useAgeBand } from '../lib/use-age-band.js'
+import { useAgeBand, useBandPending } from '../lib/use-age-band.js'
 import { canHaveAccount } from '../lib/age-policy.js'
 import { ageQuestionSheet, bandLabel } from '../components/AgeQuestion.jsx'
 
@@ -173,6 +173,7 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
   // On a paired phone only the code for another device uses it (#551).
   // A restricted legacy account has no passkey-management actions to load.
   const ageBand = useAgeBand()
+  const agePending = useBandPending()
   const young = !canHaveAccount(ageBand)
   const passkeys = usePasskeys(!!user && !DEMO && !young && (page === 'account'))
   const [credsV, setCredsV] = useState(0)
@@ -1219,8 +1220,9 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
       {user && young && isCloud() && cloudWho && <Section>
         <Row icon="person" iconTint="var(--acc)" title={t('Account')} subtitle={t('Signed in as {0}', whoIs(cloudWho))} accessory="chevron" onClick={() => nav('/account')} />
       </Section>}
-      {/* The age range (lib/age-policy.js): only the range is kept, and answering again changes it. */}
-      {!DEMO && <Section>
+      {/* The age range (lib/age-policy.js): only the range is kept, and answering again changes it.
+          Not until the account's profile is here: an answer before that would be dropped for its own. */}
+      {!DEMO && !agePending && <Section>
         <Row icon="person" iconTint="var(--blue)" title={t('Age range')} subtitle={bandLabel(ageBand)} accessory="chevron" onClick={changeAge} />
       </Section>}
       {/* Signed in or paired: the account can be deleted from here (App Store rule 5.1.1(v)). A

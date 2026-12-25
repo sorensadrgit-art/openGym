@@ -20,7 +20,7 @@ import { serverLink } from '../../lib/cloud/server-link.js'
 import { setCloudAccount } from '../../lib/account-badge.js'
 import Icon from '../../components/Icon.jsx'
 import { useStore } from '../../store/useStore.js'
-import { ageBandOf } from '../../lib/use-age-band.js'
+import { ageBandOf, bandPendingOf } from '../../lib/use-age-band.js'
 import { APP_NAME } from '../../lib/brand.js'
 import { canHaveAccount, canPay } from '../../lib/age-policy.js'
 import { AgeQuestion, AgePage } from '../../components/AgeQuestion.jsx'
@@ -118,15 +118,18 @@ export default function Account({ client = cloud(), go = url => { location.assig
   // loaded may not be the person at the screen (a shared device), so that profile's band never
   // gates hosted account access: an adult answering "18 or older" reaches the sign-in, and the
   // guest profile keeps its own limits. The app itself still goes by the younger of the two.
-  const gateBand = useStore(s => (s.user ? ageBandOf(s) : s.ageDevice))
+  // Signed in with the account's profile still on its way (bandPending), its band is unknown and
+  // this device's answer goes on standing, as it did a moment before the sign-in.
+  const byProfile = st => !!st.user && !bandPendingOf(st)
+  const gateBand = useStore(s => (byProfile(s) ? ageBandOf(s) : s.ageDevice))
   // The question asked over a hosted session that has no answer yet (see `unanswered` below).
   const [askAge, setAskAge] = useState(false)
-  // An answer here goes where gateBand reads it: the app-server profile while signed in to it,
+  // An answer here goes where gateBand reads it: the app-server profile while it is open here,
   // otherwise this device only, never a guest profile someone else may have left loaded.
   const answerAge = band => {
     setAskAge(false)
     const st = useStore.getState()
-    st.setAgeBand(band, { device: !st.user, profile: !!st.user })
+    st.setAgeBand(band, { device: !byProfile(st), profile: byProfile(st) })
   }
 
   useEffect(() => client?.auth.onChange(setSession), [client])

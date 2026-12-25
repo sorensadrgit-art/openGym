@@ -54,7 +54,7 @@ import { useNfcTagLinks } from './components/Nfc.jsx'
 import { useRoutineLinks } from './components/RoutineShare.jsx'
 import Login from './views/Login.jsx'
 import { AgeQuestion, AgePage, YoungAccountNotice } from './components/AgeQuestion.jsx'
-import { effectiveBand } from './lib/age-policy.js'
+import { useAgeBand, useBandPending } from './lib/use-age-band.js'
 import { persistStorage } from './lib/backup-nudge.js'
 import FirstRep from './first-rep/FirstRep.jsx'
 import PanelWait from './first-rep/PanelWait.jsx'
@@ -182,8 +182,9 @@ function Shell() {
   useEffect(() => { if (!ready) return; wireCircuit(); restoreCircuit() }, [ready])
   const isGuest = useStore(s => s.isGuest())
   // The age band (lib/age-policy.js): the account's while signed in, this device's otherwise.
-  const ageDevice = useStore(s => s.ageDevice)
-  const ageBand = effectiveBand({ state: S.ageBand, device: ageDevice, signedIn: !!user })
+  const ageBand = useAgeBand()
+  // Signed in, but the account's profile is not here yet: its band is unknown, not missing.
+  const agePending = useBandPending()
   // "Under 13" picked in Settings → Account → Age range: this session stops at that screen until
   // another answer is given (lib/age-policy.js STOP_KEY). Nothing about it is stored in the profile.
   const ageStop = useUI(s => s.ageStop)
@@ -395,7 +396,9 @@ function Shell() {
   const ageCarry = useStore(s => s.ageCarry)
   const carrying = !!user && ageCarry?.uid === user.id
   const ageWait = !ready || DEMO
-  const ageAsk = !!authed && !ageWait && !carrying && (!ageBand || ageAgain)
+  // Nor while the account's profile is still on its way (lib/age-policy.js bandPending): the app
+  // is open meanwhile, and an account whose profile has no band is asked as soon as it is in.
+  const ageAsk = !!authed && !ageWait && !carrying && ((!ageBand && !agePending) || ageAgain)
   // Not while that band is on the way either: a guest copy pushed into the new account may say
   // 13 to 15 until the answer given for the account lands.
   const youngAccount = !!user && !ageWait && !carrying && ageBand === 'young'
@@ -437,7 +440,8 @@ function Shell() {
   // screen settles (lib/tour-offer.js): never over a sheet, a dialog or a workout, never right
   // after a tap, and only once the copy is the account's own.
   const tour = useTour()
-  const setupDone = authed && ready && !ageAsk && !youngAccount && !ageStopped
+  // A copy with no band whose account may yet be asked is not through either.
+  const setupDone = authed && ready && !ageAsk && !youngAccount && !ageStopped && !(agePending && !S.ageBand)
   // A tapped NFC sticker (components/Nfc.jsx): one that opened the app waits for the setup.
   useNfcTagLinks(setupDone)
   // A friend's routine link (components/RoutineShare.jsx): the same wait for the setup.

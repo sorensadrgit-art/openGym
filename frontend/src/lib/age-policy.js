@@ -15,6 +15,8 @@
 //   - No band yet (null) is a profile from before this rule. It is not locked out of anything:
 //     accounts and payment stay allowed until the one-time question is answered, so an existing
 //     adult customer is never cut off by an app update. The question closes that gap.
+//   - Signed in, but the account's profile not here yet (a new device, see bandPending): the band
+//     is unknown, which is not the same as missing. Nobody is asked until the profile has arrived.
 //
 // Pure: no imports with side effects, so the store, the screens and the tests can all use it.
 import { presetModules } from './modules.js'
@@ -74,6 +76,22 @@ export function effectiveBand({ state, device, signedIn = false } = {}) {
   if (!s || !d) return s || d
   return RANK[s] <= RANK[d] ? s : d
 }
+
+/**
+ * Whether the account's band is still on its way: signed in, and its profile has not arrived
+ * (`held`, the store's sync.held). What is loaded until then is what this device held before the
+ * sign-in, so its band, or its lack of one, says nothing about the account. An answer given now
+ * would be dropped for the account's own, and the question is not put to someone who has answered
+ * it before. `own`: the copy already belonged to this account (signed in again after its session
+ * ended), so a band in it is the account's and stands.
+ *
+ * The hold lasts for as long as the server cannot be reached for the profile. The app stays open
+ * meanwhile, as it was on this device before the sign-in: nothing of the account is in it and
+ * nothing goes to the account. It is no way around the question, because the hold survives a
+ * reload and only ends with the profile, and a profile without a band is asked right then.
+ */
+export const bandPending = ({ state, signedIn = false, held = false, own = false } = {}) =>
+  !!signedIn && !!held && !(own && isBand(state))
 
 /**
  * The teen defaults: what a profile set up by someone under 18 starts with. Weigh-ins before a
