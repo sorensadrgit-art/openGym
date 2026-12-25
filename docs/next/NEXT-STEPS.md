@@ -2,6 +2,12 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · Release rule: backups, lawyer and both restore tests
+
+The owner decided: `f12f432d`, or the commit that replaces it, goes live only after the backups, the lawyer's review and both restore
+tests have all passed, in any order. The written go comes after them. What each one waits for is on the
+[owner page](../release/OWNER_DECISIONS.md#on-hold-for-the-owner-2026-12-25).
+
 ### 2026-12-25 · Six reviews side by side
 
 Six read-only reviews ran at once: CI and pull requests, this tracker and the release pages, small phones, accessibility, the new
@@ -66,8 +72,12 @@ this, the live version does not. The new sentence in the 24 other languages was 
 
 On #389 one browser job spent its whole 25 minutes in `actions/checkout`, waiting for git, and ran no test. `test.yml` now tells
 git to stop after 60 seconds under 1 kB/s, and the action then tries again, three times in all. A download that hangs every
-time still fails the job. Not covered: the browser install is sometimes slow rather than stuck (140 MB of system packages at
-about 160 kB/s, nearly 15 minutes, twice on 2026-12-25 UTC), and a retry would not help that.
+time still fails the job.
+
+**The browsers' Ubuntu packages are kept between runs.** The install takes about 34 seconds, but now and then the package server
+sends its 140 MB at 120 to 160 kB/s. That took 15 to 20 minutes three times on 2026-12-25 and cost #382 and #419 a run each. The
+packages now come from GitHub's cache; apt still reads the current list and downloads only what changed. The first run after
+a new Playwright version or runner image has nothing kept yet, so it can still be slow.
 
 **Six browser jobs instead of four.** On #407 one of the four ran out of its 25 minutes with no test failed, and a later run
 passed after 24.7. It had about 18 of the 56 minutes of tests; with six the longest has about 12, by an estimate from one run.
