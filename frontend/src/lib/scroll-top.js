@@ -6,6 +6,9 @@
 const reducedMotion = () => {
   try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches } catch { return false }
 }
+/** The `behavior` of a scroll the app starts: a glide, or a jump with less motion. A scroll asked
+ *  for from a script does not hear the reduce-motion rules in index.css. */
+export const glideOrJump = () => (reducedMotion() ? 'auto' : 'smooth')
 
 // Within a few pixels counts as the top: iOS rubber-banding leaves a fraction behind.
 export const AT_TOP = 4

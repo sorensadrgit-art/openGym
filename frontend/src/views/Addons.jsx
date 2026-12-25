@@ -1,5 +1,5 @@
 import { Suspense, lazy, useMemo, useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import { useStore } from '../store/useStore.js'
@@ -22,6 +22,7 @@ import AnatomyViewer from '../components/AnatomyViewer.jsx'
 import { StationTile } from '../kinetic/Station.jsx'
 import './addons.css'
 import './utility-jumps.css'
+import { lowMotion } from '../kinetic/motion.js'
 import { t } from '../lib/i18n.js'
 
 const TrendChart = lazy(() => import('../components/AddonTrendChart.jsx'))
@@ -226,7 +227,6 @@ export default function Addons() {
   // Signing out keeps the config the session fetched; these two need a signed-in profile (the api
   // answers 401 otherwise), so they follow the user, not the config alone.
   const signedIn = !!useStore(s => s.user)
-  const reduceMotion = useReducedMotion()
   const nav = useNavigate()
   // Back to the entry point when there is history, else to Settings → Integrations.
   const canGoBack = (window.history.state?.idx || 0) > 0
@@ -249,7 +249,7 @@ export default function Addons() {
   }
   return <div className="addons-page">
     <button type="button" className="sp-back addons-back" data-back={backPreview} onClick={back}><Icon name="chevronLeft" /><span>{canGoBack ? t('Back') : t('Integrations')}</span></button>
-    <motion.header className="addons-hero" initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+    <motion.header className="addons-hero" initial={lowMotion() ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26 }}>
       <h1>{t('More ways to train')}</h1>
       <p>{t('Optional, isolated additions to the tracker. Existing workout records are not changed here.')}</p>

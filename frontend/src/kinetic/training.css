@@ -7,6 +7,23 @@
   letter-spacing:.015em;
   text-transform:uppercase;
 }
+/* With large text the name goes below the buttons: the app's own size (text-big) gives it two lines.
+   At the browser's 200 % (em) it takes all it needs, and the header scrolls away: pinned, it would
+   cover about half a phone. */
+@media (max-width:19.99em) {
+  .iv-kinetic .whdr-bar { flex-wrap:wrap }
+  .iv-kinetic .whdr-bar>.iconbtn:first-child { margin-inline-end:auto }
+  .iv-kinetic .whdr-mid { order:1; flex:1 0 100% }
+  .iv-kinetic .whdr-name { white-space:normal; overflow-wrap:break-word }
+  .iv-kinetic .whdr.stick { position:static }
+  .iv-kinetic :is(.wl-unit,.workout-list .ss-ex,.workout-list .setrow,.workout-list .setrow-side) { scroll-margin-top:calc(var(--sat) + var(--conn) + 16px) }
+}
+@media (max-width:539.98px) {
+  .text-big .iv-kinetic .whdr-bar { flex-wrap:wrap }
+  .text-big .iv-kinetic .whdr-bar>.iconbtn:first-child { margin-inline-end:auto }
+  .text-big .iv-kinetic .whdr-mid { order:1; flex:1 0 100% }
+  .text-big .iv-kinetic .whdr-name { white-space:normal; overflow-wrap:break-word; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2 }
+}
 .iv-kinetic .whdr-mid .sub { color:var(--label-2); font-variant-numeric:tabular-nums }
 .iv-kinetic .whdr .wvol { color:var(--label); font-weight:650; font-variant-numeric:tabular-nums }
 .iv-kinetic .whdr .wprog { height:6px; background:var(--surface-3) }

@@ -73,6 +73,7 @@ import { exView, exUnitOf, shownWeight } from '../lib/ex-unit.js'
 import { isOn } from '../lib/modules.js'
 import { activityStimuli } from '../lib/activities.js'
 import { isoRun } from '../lib/bidi.js'
+import { glideOrJump } from '../lib/scroll-top.js'
 import './Stats.css'
 
 // Set 1 to 5 on the per-set chart — system colours, so each line keeps its hue in dark mode.
@@ -672,7 +673,7 @@ export function StatsIndex({ sections, entryKey }) {
   const go = (v, smooth = true) => {
     setCur(v)
     quietUntil.current = Date.now() + 900
-    jumpToStatsSection(v, smooth ? 'smooth' : 'auto')
+    jumpToStatsSection(v, smooth ? glideOrJump() : 'auto')
   }
   useEffect(() => {
     if (!asked || !sections.some(x => x.value === asked)) return
@@ -807,7 +808,7 @@ export default function Stats({ entryKey }) {
   const moreOpen = useUI(s => !!s.statsMoreOpen) || planFocus || muscleFocus || sectionFocus
   useEffect(() => {
     if (!planFocus && !muscleFocus) return
-    const frame = window.requestAnimationFrame(() => document.getElementById('weekly-volume')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }))
+    const frame = window.requestAnimationFrame(() => document.getElementById('weekly-volume')?.scrollIntoView?.({ block: 'start', behavior: glideOrJump() }))
     return () => window.cancelAnimationFrame(frame)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [exId, setExId] = useState(null)

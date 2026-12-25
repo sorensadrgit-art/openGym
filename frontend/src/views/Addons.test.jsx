@@ -31,8 +31,7 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => path => mocks.navs.push(
 vi.mock('../components/Icon.jsx', () => ({ default: () => null }))
 vi.mock('motion/react', async () => {
   const React = await import('react')
-  return { motion: { header: ({ initial, animate, transition, ...rest }) => React.createElement('header', rest) },
-    useReducedMotion: () => true }
+  return { motion: { header: ({ initial, animate, transition, ...rest }) => React.createElement('header', rest) } }
 })
 import Addons from './Addons.jsx'
 

@@ -118,7 +118,8 @@ for (const { width, theme, lang, label, title, sideInset = 0, sideInsetEnd = sid
 
 // The phone bar once gave its five tabs equal widths, and "Progress" was split at the default text size.
 for (const [lang, width, text, open] of [['en', 390], ['en', 375], ['en', 366], ['de', 390], ['ru', 390], ['fr', 320], ['en', 390, 'largest'], ['hu', 360, 'largest'],
-  ['ar', 390, 'largest'], ['de', 800, 'largest'], ['ru', 390, '', 'live'], ['de', 390, '', 'edit'], ['en', 390, 'largest', 'live']]) {
+  ['ar', 390, 'largest'], ['de', 800, 'largest'], ['ru', 390, '', 'live'], ['de', 390, '', 'edit'], ['en', 390, 'largest', 'live'],
+  ['lt', 375], ['ru', 390, '', 'edit']]) {
   test.describe(`${lang} ${width}px ${text || 'default'} text ${open || 'no'} workout`, () => {
     test.use({ viewport: { width, height: 844 }, screen: { width, height: 844 } })
 

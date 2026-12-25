@@ -123,6 +123,37 @@ test('large text does not make Add-ons scroll sideways', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 })
 
+test('large text keeps the Plan switch and the workout name whole', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => localStorage.setItem('gym_display', JSON.stringify({ text: 'largest' })))
+  await enterAsGuest(page)
+  await seedOnNextLoad(page, () => {
+    const s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}')
+    Object.assign(s, { lang: 'pl', langAuto: false, weighIn: false, active: { id: 'qa', d: '2026-11-27', start: Date.now(), name: 'Upper body strength', cur: 0, entries: [
+      { id: '0025', target: { mode: 'reps', sets: 1, reps: 8 }, sets: [{ w: 60, r: 8, done: false }] }] } })
+    localStorage.setItem('gym_state_v1', JSON.stringify(s))
+  })
+  await page.reload()
+  await openRoute(page, '/plan')
+  const word = page.locator('.plan-views button').first()
+  await expect(word).toContainText('Harmonogram')
+  await expect.poll(() => word.evaluate(el => {
+    const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode()
+    const range = document.createRange()
+    range.setStart(text, 0); range.setEnd(text, 'Harmonogram'.length)
+    return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size
+  }), { message: 'lines the first word takes' }).toBe(1)
+  await openRoute(page, '/workout')
+  const name = page.locator('.whdr-name')
+  await expect(name).toHaveText('Upper body strength')
+  await expect.poll(() => name.evaluate(el => {
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const text = range.getBoundingClientRect(), box = el.getBoundingClientRect()
+    return Math.max(text.right - box.right, box.left - text.left, text.bottom - box.bottom - 8)
+  }), { message: 'how far the name runs past its box' }).toBeLessThanOrEqual(1)
+})
+
 test('axe: signed-out sign-in and profile creation form', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Continue without account', exact: true })).toBeVisible()

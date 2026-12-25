@@ -145,6 +145,17 @@ describe('durationSheet', () => {
     expect(onDone).toHaveBeenCalledWith(106)
   })
 
+  it('jumps instead of rolling when less motion is asked for', () => {
+    const { min } = mount({ start: 105 })
+    const scroller = min.querySelector('.dw-scroll')
+    const said = []
+    scroller.scrollTo = o => { said.push(o.behavior); scroller.scrollTop = o.top }
+    key(min, 'End')
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    try { key(min, 'Home') } finally { vi.unstubAllGlobals() }
+    expect(said).toEqual(['smooth', 'auto'])
+  })
+
   it('Done straight after a flick saves where the wheel is, not the value from before it', () => {
     vi.useFakeTimers()
     const onDone = vi.fn()
