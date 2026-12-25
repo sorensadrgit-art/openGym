@@ -150,7 +150,6 @@ body.iv-kinetic{
    keeps the smaller size of training.css. */
 .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp .num{min-height:58px;height:58px}
 @supports (width:1cqi){
-  .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp>span.val{container-type:inline-size}
   .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp .num{font-size:min(clamp(1.9rem,8.5vw,3.25rem),calc(100cqi / (.62 * var(--chars,1))))}
 }
 .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp>button:not(.val){height:58px}
