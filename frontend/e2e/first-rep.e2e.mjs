@@ -53,6 +53,7 @@ test('skip keeps sign-in and guest routing usable while the scene is still downl
     await route.continue()
   })
   const loading = page.waitForRequest(sceneChunk)
+  const workerGone = new Promise(resolve => page.once('worker', worker => worker.once('close', resolve)))
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   try {
     await loading
@@ -61,9 +62,10 @@ test('skip keeps sign-in and guest routing usable while the scene is still downl
   } finally {
     release()
   }
-  // The released scene now loads its worker. A reload in the middle of that cancels the download,
-  // and WebKit reports a cancelled worker as an error in the page.
-  await page.waitForLoadState('networkidle')
+  // The released scene now loads its worker, finds the visitor past the opening and ends it. A
+  // reload before that cancels the download, and WebKit reports a cancelled worker as an error in
+  // the page.
+  await workerGone
   await page.reload()
   await state(page, 'AUTH_READY')
   await expect(grip(page)).toHaveCount(0)
