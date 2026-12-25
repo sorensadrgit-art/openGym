@@ -1,6 +1,6 @@
 # IronVane hosted release operations
 
-The acceptance environment is the dedicated staging workspace and organization. The Railway project is named ironvane-staging. Railway assigned its default environment the name production. Verify the project ID is 54b731ec-d1fc-45e4-bf53-27d17b5d8def before any Railway operation. Its API is configured to mount a dedicated 500 MB volume at /data. A mounted volume or a green health response alone is not evidence of isolation. Supabase project bdcxmnjcohvufgzweuzt contains synthetic accounts and the staging OAuth client. The ironvane-staging Worker routes to these two Railway services.
+The acceptance environment is the dedicated staging workspace and organization. The Railway project is named ironvane-staging. Railway assigned its default environment the name production. Verify the project ID is 54b731ec-d1fc-45e4-bf53-27d17b5d8def before any Railway operation. Its API is configured to mount a dedicated 500 MB volume at /data. A mounted volume or a green health response alone is not evidence of isolation. Supabase project bdcxmnjcohvufgzweuzt contained synthetic accounts and the staging OAuth client; it was deleted on 2026-12-23, and [the rebuild steps](../release/STAGING-REBUILD.md) wait for the owner's decision. The ironvane-staging Worker routes to these two Railway services.
 
 ## Merge and push rules
 
