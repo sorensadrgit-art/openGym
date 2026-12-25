@@ -73,6 +73,7 @@ Free, and nothing in production changes.
 
 - [ ] Both commands print `PASS`, and the user count looks right.
 - [ ] **Both backups are less than a day old when the deploy starts.** If the deploy moves, look up the newest Supabase backup again and repeat the copy.
+- [ ] The lawyer's review and the accounts restore test have passed too, in any order ([when each one counts as passed](OWNER_DECISIONS.md#on-hold-for-the-owner-2026-12-25)).
 - [ ] Send the agent the backup date and both outputs. Never the passphrase, the SSH key or the backup file.
 
 ## 2. Deploy, after the go
