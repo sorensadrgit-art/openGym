@@ -89,6 +89,9 @@ commit `f2d05cea`, deployed as `97efd2c5`.
 
 ### The first release from `main`
 
+**Done on 2026-12-24** ([record](../release/final-acceptance-2026-12-23/PRODUCTION-RELEASE-2026-12-24.md)). What follows is kept as it
+was planned. **Do not take a version id from it.** The next release has [its own page](../release/RELEASE-CANDIDATE-b79aecf9.md).
+
 The owner chose on 2026-12-22 to release the latest `main`, with the legal pages and a working sign-in,
 instead of rebuilding the live commit. That choice is not a go to deploy.
 
@@ -121,13 +124,18 @@ This release also repairs opening the app offline, which the live version cannot
 
 Roll back if a check below fails and the cause is the web app, or if the verify step fails.
 
+**The version to put back is the one that was live just before the release you are undoing.** It is in the summary of that
+workflow run and on the release's own page. For `b79aecf9` it is `1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec`, live since
+2026-12-24. Read it again first: setting a secret on the Worker also makes a new version. **Do not go back to
+`20f08d6f`,** the version before 2026-12-24: it has the broken sign-in form, and it was not checked with the API that runs now.
+
 1. Run the workflow from `main`: target `production`, operation `rollback`, and the version id to put
-   back. For the first release from `main` that is `20f08d6f-f212-46ee-b638-2b7a74086931`. Approve it.
+   back. Approve it.
 2. Without GitHub: Cloudflare > Workers > `ironvane-preview` > Deployments > that version > Rollback. Or, on a
    computer signed in to Cloudflare:
 
    ```sh
-   npx wrangler@4.177.0 rollback 20f08d6f-f212-46ee-b638-2b7a74086931 --name ironvane-preview --message "Undo the release"
+   npx wrangler@4.177.0 rollback 1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec --name ironvane-preview --message "Undo the release"
    ```
 
 3. Check it:
@@ -138,8 +146,7 @@ Roll back if a check below fails and the cause is the web app, or if the verify 
    ```
 
 A rollback changes the web app and Worker only. Accounts and workouts made in the meantime stay in
-Supabase and on the API. Going back to `20f08d6f` also brings the broken sign-in form back, and removes
-the legal pages. It does not undo the migrations, functions, API or MCP: see
+Supabase and on the API. It does not undo the migrations, functions, API or MCP: see
 [Rollback and recovery](../next/HOSTED-RELEASE-OPERATIONS.md#rollback-and-recovery).
 
 ## After a production deploy

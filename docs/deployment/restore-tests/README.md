@@ -183,8 +183,11 @@ The API is down for a short while in step 6, because a service with a disk canno
 
 ### The way back
 
-Read on 2026-12-22 and 2026-12-23, before the release of 2026-12-24. These are the versions to go back **to**. What is live
-now is in the [rollback runbook](../../release/final-acceptance-2026-12-23/ROLLBACK-RUNBOOK.md#after-the-2026-12-24-release):
+**This table undoes the release of 2026-12-24 only.** To undo the next one, `b79aecf9`, use
+[the way back on its own page](../../release/RELEASE-CANDIDATE-b79aecf9.md#the-way-back): the versions below are one release older.
+
+Read on 2026-12-22 and 2026-12-23. What is live now is in the
+[rollback runbook](../../release/final-acceptance-2026-12-23/ROLLBACK-RUNBOOK.md#after-the-2026-12-24-release).
 
 | Part | Before the release | How to go back |
 |---|---|---|

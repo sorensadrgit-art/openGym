@@ -1,6 +1,7 @@
 # Rollback runbook, read 2026-12-23
 
-The canonical way back is [restore-tests/README.md, "The way back"](../../deployment/restore-tests/README.md#the-way-back)
+**To undo the next release, `b79aecf9`, use [its own page](../RELEASE-CANDIDATE-b79aecf9.md#the-way-back).** The way back from the
+release of 2026-12-24 is [restore-tests/README.md, "The way back"](../../deployment/restore-tests/README.md#the-way-back)
 and the Cloudflare workflow's `rollback` operation ([CLOUDFLARE-RELEASES.md](../../deployment/CLOUDFLARE-RELEASES.md#roll-back)).
 This page only records what was re-read today and what was rehearsed. It adds no second procedure.
 
@@ -18,7 +19,7 @@ This page only records what was re-read today and what was rehearsed. It adds no
 
 ## After the 2026-12-24 release
 
-The table above is now the way back. Live since 2026-12-24: web version `1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec`
+The table above is the way back from this release only. Live since 2026-12-24, and read again on 2026-12-25 at 10:03 UTC (web and API): web version `1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec`
 (entry `assets/index-LLbaYz2D.js`), API deploy `dep-dcm7cht9el5s7386470g`, MCP deploy `dep-dcm7dgl9el5s73868200` (0.5.1),
 `delete-account` v6, `export-account` v5, 8 migrations. Record: [PRODUCTION-RELEASE-2026-12-24.md](PRODUCTION-RELEASE-2026-12-24.md).
 

@@ -6,11 +6,10 @@ test files that are its evidence, and the gate or owner action that keeps it fro
 [ironvane-capabilities.json](ironvane-capabilities.json). This file is a readable view of it.
 Where they disagree, the JSON wins and this file must be regenerated.
 
-**Snapshot.** The tables below were generated on 2026-12-14 from the current manifest,
-`docs/acceptance/ironvane-capabilities.json`, after the AI Coach was removed (ADR 0018). The
-statuses are those of the integrated verification run of 2026-12-13, for the capabilities that
-remain. They list 72 capabilities: 58 `VERIFIED_LOCAL`, 2 `IMPLEMENTED_UNVERIFIED`, 9 `PARTIAL`, 1 `BLOCKED_EXTERNAL`,
-1 `DISABLED_BY_POLICY` and 1 `NOT_APPLICABLE`.
+**Snapshot.** The tables below were generated on 2026-12-25 from the manifest,
+`docs/acceptance/ironvane-capabilities.json`, last changed on 2026-12-20. The statuses are the manifest's own. They list 74
+capabilities: 65 `VERIFIED_LOCAL`, 6 `PARTIAL`, 1 `BLOCKED_EXTERNAL`, 1 `DISABLED_BY_POLICY` and 1 `NOT_APPLICABLE`.
+The features added after 2026-12-20 (gym map, journal binder, record moment) belong to capabilities already listed.
 
 **How the rows are built.** One row per group and status. "Capability ids" lists every
 capability in that group with that status. "Evidence" is the union of their `tests` fields.
@@ -30,13 +29,12 @@ how a redesign must show each status.
 
 ## Summary
 
-Generated from 72 capabilities.
+Generated from 74 capabilities.
 
 | Status | Count |
 |---|---|
-| VERIFIED_LOCAL | 58 |
-| IMPLEMENTED_UNVERIFIED | 2 |
-| PARTIAL | 9 |
+| VERIFIED_LOCAL | 65 |
+| PARTIAL | 6 |
 | BLOCKED_EXTERNAL | 1 |
 | DISABLED_BY_POLICY | 1 |
 | NOT_APPLICABLE | 1 |
@@ -94,7 +92,7 @@ Generated from 72 capabilities.
 
 | Group | Capability ids | Status | Evidence (test files) | Gate or owner action |
 |---|---|---|---|---|
-| integrations | `integrations.assistants`, `integrations.tokens`, `integrations.webhooks` | VERIFIED_LOCAL | `api/test/oauth.test.js`<br>`api/test/server-oauth.test.js`<br>`frontend/src/lib/connect-resume.test.js`<br>`api/test/tokens.test.js`<br>`api/test/server-tokens.test.js`<br>`api/test/calendar.test.js`<br>`api/test/server-calendar.test.js`<br>`api/test/strava.test.js`<br>`api/test/server-strava.test.js`<br>`frontend/src/lib/integrations.test.js` | `integrations.webhooks`: Strava needs the owner client id and secret. |
+| integrations | `integrations.assistants`, `integrations.tokens`, `integrations.webhooks` | VERIFIED_LOCAL | `api/test/oauth.test.js`<br>`api/test/server-oauth.test.js`<br>`frontend/src/lib/connect-resume.test.js`<br>`api/test/tokens.test.js`<br>`api/test/server-tokens.test.js`<br>`api/test/calendar.test.js`<br>`api/test/server-calendar.test.js`<br>`api/test/settings-schema.test.js`<br>`api/test/token-activity.test.js`<br>`api/test/server-token-settings.test.js`<br>`api/test/strava.test.js`<br>`api/test/server-strava.test.js`<br>`frontend/src/lib/integrations.test.js` | `integrations.webhooks`: Strava needs the owner client id and secret. |
 
 ### learning (4)
 
@@ -107,7 +105,7 @@ Generated from 72 capabilities.
 
 | Group | Capability ids | Status | Evidence (test files) | Gate or owner action |
 |---|---|---|---|---|
-| mcp | `mcp.tools` | VERIFIED_LOCAL | `mcp/test/tools.test.js`<br>`mcp/test/write-tools.test.js`<br>`mcp/test/assistant-tools.test.js`<br>`mcp/test/plan-tools.test.js`<br>`mcp/test/http.e2e.test.js` | None |
+| mcp | `mcp.tools` | VERIFIED_LOCAL | `mcp/test/tools.test.js`<br>`mcp/test/write-tools.test.js`<br>`mcp/test/assistant-tools.test.js`<br>`mcp/test/plan-tools.test.js`<br>`mcp/test/http.e2e.test.js`<br>`mcp/test/settings-tools.test.js`<br>`mcp/test/measurement-tools.test.js` | None |
 
 ### notifications (2)
 
@@ -119,7 +117,7 @@ Generated from 72 capabilities.
 
 | Group | Capability ids | Status | Evidence (test files) | Gate or owner action |
 |---|---|---|---|---|
-| nutrition | `nutrition.diary`, `nutrition.hydration`, `nutrition.import`, `nutrition.lookup`, `nutrition.sister`, `nutrition.targets` | VERIFIED_LOCAL | `frontend/src/lib/nutrition/diary.test.js`<br>`frontend/src/lib/nutrition/entry.test.js`<br>`frontend/src/views/Nutrition.test.jsx`<br>`frontend/src/views/Nutrition.meal-totals.test.jsx`<br>`frontend/src/lib/nutrition-diary.test.js`<br>`frontend/src/components/FoodDiary.test.jsx`<br>`frontend/src/components/nutrition/EntrySheet.reused.test.jsx`<br>`frontend/src/lib/nutrition/read-model.test.js`<br>`frontend/src/views/Nutrition.legacy.test.jsx`<br>`frontend/src/lib/nutrition/foods.test.js`<br>`frontend/src/lib/nutrition/foods.cache.test.js`<br>`frontend/src/components/nutrition/SavedFoods.test.jsx`<br>`frontend/src/store/useStore.nutrition-foods.test.jsx`<br>`frontend/src/lib/contracts-fixtures.test.js`<br>`frontend/src/lib/nutrition/hydration.test.js`<br>`frontend/src/lib/nutrition/hydration.unit.test.js`<br>`frontend/src/components/nutrition/HydrationCard.test.jsx`<br>`frontend/src/components/nutrition/HydrationCard.unit.test.jsx`<br>`frontend/src/store/useStore.hydration.test.jsx`<br>`frontend/src/store/useStore.water-unit.test.jsx`<br>`frontend/src/lib/nutrition/ont-import.test.js`<br>`frontend/src/components/nutrition/OntImport.cancel.test.jsx`<br>`frontend/src/components/ImportReconcile.test.jsx`<br>`frontend/src/lib/nutrition/food-source.test.js`<br>`frontend/src/components/nutrition/FoodLookup.test.jsx`<br>`frontend/src/views/Addons.test.jsx`<br>`api/test/food-lookup.test.js`<br>`api/test/server-addon-food.test.js`<br>`frontend/src/components/NutriTraceCard.test.jsx`<br>`frontend/src/lib/nutrition/provider-entry.test.js`<br>`api/test/nutritrace.test.js`<br>`frontend/src/lib/nutrition/targets.test.js` | `nutrition.hydration`: The owner phone and desktop check is still owed.<br>`nutrition.sister`: Not checked end to end against a real openNutrition or NutriTrace server. |
+| nutrition | `nutrition.diary`, `nutrition.hydration`, `nutrition.import`, `nutrition.lookup`, `nutrition.sister`, `nutrition.targets` | VERIFIED_LOCAL | `frontend/src/lib/nutrition/diary.test.js`<br>`frontend/src/lib/nutrition/entry.test.js`<br>`frontend/src/views/Nutrition.test.jsx`<br>`frontend/src/views/Nutrition.meal-totals.test.jsx`<br>`frontend/src/lib/nutrition-diary.test.js`<br>`frontend/src/components/FoodDiary.test.jsx`<br>`frontend/src/components/nutrition/EntrySheet.reused.test.jsx`<br>`frontend/src/lib/nutrition/read-model.test.js`<br>`frontend/src/views/Nutrition.legacy.test.jsx`<br>`frontend/src/lib/nutrition/foods.test.js`<br>`frontend/src/lib/nutrition/foods.cache.test.js`<br>`frontend/src/components/nutrition/SavedFoods.test.jsx`<br>`frontend/src/store/useStore.nutrition-foods.test.jsx`<br>`frontend/src/lib/contracts-fixtures.test.js`<br>`frontend/e2e/nutrition-foods.e2e.mjs`<br>`frontend/src/components/nutrition/RecipeSheet.invalid.test.jsx`<br>`frontend/src/components/nutrition/useReturnFocus.test.jsx`<br>`frontend/src/lib/nutrition/hydration.test.js`<br>`frontend/src/lib/nutrition/hydration.unit.test.js`<br>`frontend/src/components/nutrition/HydrationCard.test.jsx`<br>`frontend/src/components/nutrition/HydrationCard.unit.test.jsx`<br>`frontend/src/store/useStore.hydration.test.jsx`<br>`frontend/src/store/useStore.water-unit.test.jsx`<br>`frontend/src/lib/nutrition/ont-import.test.js`<br>`frontend/src/components/nutrition/OntImport.cancel.test.jsx`<br>`frontend/src/components/ImportReconcile.test.jsx`<br>`frontend/src/lib/nutrition/food-source.test.js`<br>`frontend/src/components/nutrition/FoodLookup.test.jsx`<br>`frontend/src/views/Addons.test.jsx`<br>`api/test/food-lookup.test.js`<br>`api/test/server-addon-food.test.js`<br>`frontend/src/components/NutriTraceCard.test.jsx`<br>`frontend/src/lib/nutrition/provider-entry.test.js`<br>`api/test/nutritrace.test.js`<br>`frontend/src/lib/nutrition/targets.test.js` | `nutrition.hydration`: The owner phone and desktop check is still owed.<br>`nutrition.sister`: Not checked end to end against a real openNutrition or NutriTrace server. |
 
 ### planning (6)
 
@@ -169,11 +167,11 @@ Generated from 72 capabilities.
 |---|---|---|---|---|
 | sync | `sync.data`, `sync.offline` | VERIFIED_LOCAL | `frontend/src/lib/sync-merge.test.js`<br>`api/test/sync-stamps.test.js`<br>`api/test/server-data-rev.test.js`<br>`frontend/src/lib/sync-stamps-parity.test.js`<br>`api/test/sync-unknown-deletions.test.js`<br>`frontend/src/lib/queue.test.js`<br>`frontend/src/lib/media-sync.test.js` | None |
 
-### workout (9)
+### workout (10)
 
 | Group | Capability ids | Status | Evidence (test files) | Gate or owner action |
 |---|---|---|---|---|
-| workout | `workout.checkin`, `workout.circuits`, `workout.history`, `workout.journal`, `workout.plates`, `workout.rest-timer`, `workout.session`, `workout.sets` | VERIFIED_LOCAL | `frontend/src/lib/nfc-tags.test.js`<br>`frontend/src/views/CheckIn.test.jsx`<br>`frontend/src/lib/circuit.test.js`<br>`frontend/src/lib/supersetFlow.test.js`<br>`frontend/src/lib/backfill.test.js`<br>`frontend/src/lib/session-edit.test.js`<br>`frontend/src/lib/session-repeat.test.js`<br>`frontend/src/lib/log-text.test.js`<br>`frontend/src/lib/journal.test.js`<br>`frontend/src/lib/plates.test.js`<br>`frontend/src/lib/gym-inventory.test.js`<br>`frontend/src/components/RestTimer.dock.test.jsx`<br>`frontend/src/components/RestTimer.ready.test.jsx`<br>`frontend/src/lib/workout-model.test.js`<br>`frontend/src/lib/session-start.test.js`<br>`frontend/src/views/Workout.test.jsx`<br>`frontend/src/lib/set-shorthand.test.js`<br>`frontend/src/lib/effort.test.js`<br>`frontend/src/lib/per-set.test.js`<br>`frontend/src/lib/tempo.test.js` | None |
+| workout | `workout.checkin`, `workout.circuits`, `workout.forge`, `workout.history`, `workout.journal`, `workout.plates`, `workout.rest-timer`, `workout.session`, `workout.sets` | VERIFIED_LOCAL | `frontend/src/lib/nfc-tags.test.js`<br>`frontend/src/views/CheckIn.test.jsx`<br>`frontend/src/lib/circuit.test.js`<br>`frontend/src/lib/supersetFlow.test.js`<br>`frontend/src/lib/forge.test.js`<br>`frontend/src/lib/forge-tour.test.js`<br>`frontend/src/views/Forge.enable.test.jsx`<br>`frontend/e2e/forge.e2e.mjs`<br>`frontend/src/lib/backfill.test.js`<br>`frontend/src/lib/session-edit.test.js`<br>`frontend/src/lib/session-repeat.test.js`<br>`frontend/src/lib/log-text.test.js`<br>`frontend/src/lib/journal.test.js`<br>`frontend/src/lib/plates.test.js`<br>`frontend/src/lib/gym-inventory.test.js`<br>`frontend/src/components/RestTimer.dock.test.jsx`<br>`frontend/src/components/RestTimer.ready.test.jsx`<br>`frontend/src/lib/workout-model.test.js`<br>`frontend/src/lib/session-start.test.js`<br>`frontend/src/views/Workout.test.jsx`<br>`frontend/src/lib/set-shorthand.test.js`<br>`frontend/src/lib/effort.test.js`<br>`frontend/src/lib/per-set.test.js`<br>`frontend/src/lib/tempo.test.js` | None |
 | workout | `workout.pose` | PARTIAL | `frontend/src/lib/pose-core.test.js`<br>`frontend/src/components/MovementLab.test.jsx`<br>`frontend/src/components/MovementLab.privacy.test.jsx` | A second movement waits for clips; not checked on real phones. |
 
 ## Coverage reported by the manifest
