@@ -131,6 +131,7 @@ build.
 |---|---|---|
 | Browse and search 5,632 exercises (6,554 ids with 922 `variantOf` entries), typo-tolerant, by muscle on a body map, filtered by the equipment owned | `catalogue/exercises/*.json`, generated `lib/exercises-data.js`, `lib/exercises.js`, `lib/typo-check.js`, `views/Library.jsx`, `components/MuscleExplorer.jsx`, `lib/equipment.js` | Built |
 | A map of your own gym on Explore: the areas your equipment profile has, the ones today's workout uses marked, a tap filters the exercises | `lib/gym-floor.js`, `views/GymFloor.jsx` | Built |
+| The journal as a binder: one month to a page, turned from the month tabs or under the notes, with every match of a search, filter or folder on one page | `lib/journal.js`, `views/Journal.jsx`, `kinetic/binder.css` | Built |
 | Exercise names and instructions in 22 catalogue languages | `catalogue/i18n/*.json` (22 files) | Built |
 | A 180 px still and clip for every id (6,554 each) | `catalogue/media/still`, `catalogue/media/clip` (counted, not opened) | Built; licensed separately |
 | Level and movement pattern per exercise (O6) | generated `content/exercise-levels.js` (`EXERCISE_LEVELS`, 5,170 ids); 31 catalogue records carry their own `level` and `pattern` | Partial: generated mapping, not reviewed record by record (D1, D2 at their defaults) |

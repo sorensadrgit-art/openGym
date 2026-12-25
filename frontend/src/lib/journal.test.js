@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { collectNotes, filterNotes, normFilter, filterIsEmpty, kindCounts, notedExercises, foldersOf, withFolder, gymNoteFor, gymNoteText, withGymNote, gymNoteKey, readGymNoteKey } from './journal.js'
+import { pagesOf, openPageAt, ALWAYS_PAGE, collectNotes, filterNotes, normFilter, filterIsEmpty, kindCounts, notedExercises, foldersOf, withFolder, gymNoteFor, gymNoteText, withGymNote, gymNoteKey, readGymNoteKey } from './journal.js'
 
 const S = {
   workouts: [
@@ -102,5 +102,27 @@ describe('gym pins', () => {
     expect(gymNoteKey('g1')).toBe('g1|*')
     expect(readGymNoteKey('g1|0025')).toEqual({ gymId: 'g1', exId: '0025' })
     expect(readGymNoteKey('nope')).toBeNull()
+  })
+})
+
+describe('the binder pages', () => {
+  const n = (key, d) => ({ key, d })
+  const pages = pagesOf([n('a', '2026-11-30'), n('b', '2026-11-01'), n('c', '2026-08-02'), n('d', '2025-08-02'), n('e', null), n('f', null)])
+  it('is one page a month, newest first, with the undated notes on the last', () => {
+    expect(pages.map(p => [p.key, p.items.map(i => i.key).join('')])).toEqual([['2026-11', 'ab'], ['2026-08', 'c'], ['2025-08', 'd'], [ALWAYS_PAGE, 'ef']])
+    expect(pagesOf([])).toEqual([])
+  })
+  it('opens at the page last looked at, and at the newest the first time', () => {
+    expect(openPageAt(pages, null)).toBe(0)
+    expect(openPageAt(pages, '2026-08')).toBe(1)
+    expect(openPageAt(pages, ALWAYS_PAGE)).toBe(3)
+  })
+  it('falls back to the month before when a page has lost its last note', () => {
+    expect(openPageAt(pages, '2026-09')).toBe(1)
+    expect(openPageAt(pages, '2026-12')).toBe(0)
+    expect(openPageAt(pages, '2024-01')).toBe(2)
+    expect(openPageAt(pages.slice(0, 3), ALWAYS_PAGE)).toBe(0)
+    expect(openPageAt(pages.slice(3), '2026-08')).toBe(0)
+    expect(openPageAt([], '2026-08')).toBe(-1)
   })
 })

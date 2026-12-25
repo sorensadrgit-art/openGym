@@ -1,0 +1,78 @@
+/* The journal's binder (views/Journal.jsx): a spine with rings, one month to a page, and dividers for
+   the folders and the months. Flat drawing, no 3D. Loaded with the journal, not with the app. */
+.jn-binder{
+  --jn-paper:var(--surface);--jn-spine:var(--surface-3);--jn-hole:var(--bg);--jn-ring:var(--label-2);
+  position:relative;margin-block:12px 0;padding:10px 12px 12px;padding-inline-start:46px;
+  background:var(--jn-paper);border:1px solid var(--sep);border-radius:var(--r-card)
+}
+.jn-folders+.jn-binder{margin-block-start:0}
+/* The spine is one drawn tile, repeated a whole number of times: a hole, and the ring through it. */
+.jn-binder::before,.jn-binder::after{content:'';position:absolute;inset-block:0;pointer-events:none}
+.jn-binder::before{inset-inline-start:0;width:34px;background:var(--jn-spine);border-start-start-radius:inherit;border-end-start-radius:inherit}
+.jn-binder::after{
+  inset-inline-start:-7px;width:41px;background-repeat:no-repeat round;
+  background-image:linear-gradient(transparent 29px,var(--jn-ring) 29px 34px,transparent 34px),radial-gradient(circle at 27px 31.5px,var(--jn-hole) 0 6px,transparent 6.5px);
+  background-size:27px 63px,41px 63px
+}
+[dir=rtl] .jn-binder::after{transform:scaleX(-1)}
+
+/* Divider tabs. The month that is open is filled, underlined and marked for a screen reader. */
+.journal .jn-tabs{gap:4px;margin:0;margin-inline-end:-12px;padding:2px 2px 0;padding-inline-end:12px;border-block-end:2px solid var(--sep)}
+.jn-tabs button{
+  flex:none;min-height:44px;min-width:44px;padding:6px 12px;border:1px solid var(--sep);border-block-end:0;border-radius:10px 10px 0 0;
+  background:var(--surface-2);color:var(--label);font-size:var(--fs-footnote);font-weight:600;white-space:nowrap
+}
+.jn-tabs [aria-current]{background:var(--acc);border-color:var(--acc);color:var(--on-acc);text-decoration:underline;text-underline-offset:.2em}
+.iv-kinetic .journal .jn-folders{margin:16px 0 0;padding:0 14px 0 46px;gap:4px;align-items:flex-end}
+[dir=rtl] .iv-kinetic .journal .jn-folders{padding:0 46px 0 14px}
+.iv-kinetic .journal .jn-folders .chip{--c:var(--label-3);border-radius:10px 10px 0 0;box-shadow:inset 0 4px 0 var(--c);background:var(--surface-2);color:var(--label)}
+.iv-kinetic .journal .jn-folders .chip:nth-child(4n+2){--c:var(--orange)}
+.iv-kinetic .journal .jn-folders .chip:nth-child(4n+3){--c:var(--teal)}
+.iv-kinetic .journal .jn-folders .chip:nth-child(4n){--c:var(--yellow)}
+.iv-kinetic .journal .jn-folders .chip:nth-child(4n+5){--c:var(--pink)}
+.iv-kinetic .journal .jn-folders .chip.on{background:var(--acc);color:var(--on-acc);text-decoration:underline;text-underline-offset:.2em}
+.iv-kinetic .journal .jn-folders .chip.jn-save{--c:transparent;background:transparent;color:var(--acc-ink)}
+
+/* The page: ruled lines, not cards. */
+.iv-kinetic .journal .jn-binder .sec{margin:14px 0 4px;scroll-margin-block-start:6rem}
+.jn-binder .sec small{color:var(--label-2);font-weight:500;margin-inline-start:6px}
+.jn-binder .sec:focus{outline:0}
+.jn-binder .sec:focus-visible{outline:2px solid var(--label);outline-offset:3px}
+.iv-kinetic #app .jn-binder .list{gap:0;background:none;border:0;box-shadow:none;border-radius:0}
+.iv-kinetic #app .jn-binder .jn-row{margin:0;padding-inline:0;background:none;border:0;border-block-start:1px solid var(--sep);border-radius:0;box-shadow:none}
+.iv-kinetic #app .jn-binder .jn-row:active{background:var(--press-fill)}
+.jn-turn{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:10px;padding-block-start:12px;border-block-start:2px solid var(--sep)}
+.jn-turn button{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;padding:8px 12px;border-radius:var(--r-sm);
+  background:var(--surface-2);color:var(--label);font-size:var(--fs-subhead);font-weight:600;overflow-wrap:anywhere;text-align:start;
+  scroll-margin-block:6rem calc(8rem + var(--sab))
+}
+.jn-turn [data-turn=older]{margin-inline-start:auto}
+.jn-turn .icn{color:var(--acc-ink)}
+/* Inside the tab, where the strip cannot cut it off, in the tab's own text colour: it reads on every fill. */
+.journal :is(.jn-tabs,.jn-turn,.jn-folders) button:focus-visible{outline:2px solid currentColor;outline-offset:-5px}
+
+/* Blocks: every divider is a flat colour, and the open month is the white one. */
+:root[data-look="blocks"] .jn-binder{border:0;--jn-spine:var(--blk-coral);--jn-hole:var(--blk-ink);--jn-ring:var(--label)}
+:root[data-look="blocks"] .iv-kinetic .jn-binder .sec{font:italic 700 1.5rem/1.1 var(--font-display);text-transform:uppercase;color:var(--label)}
+:root[data-look="blocks"] .jn-binder .sec small{font-size:var(--fs-footnote);text-transform:none}
+:root[data-look="blocks"] .jn-tabs button{border:0;font:italic 700 .9rem/1 var(--font-display)}
+:root[data-look="blocks"] .iv-kinetic .journal .jn-folders .chip{background:var(--c);color:var(--blk-ink);box-shadow:none;font:italic 700 .9rem/1 var(--font-display)}
+:root[data-look="blocks"] .iv-kinetic .journal .jn-folders .chip:nth-child(3n+2){--c:var(--blk-blue)}
+:root[data-look="blocks"] .iv-kinetic .journal .jn-folders .chip:nth-child(3n){--c:var(--blk-yellow)}
+:root[data-look="blocks"] .iv-kinetic .journal .jn-folders .chip:nth-child(3n+4){--c:var(--blk-coral)}
+:root[data-look="blocks"] .iv-kinetic .journal .jn-folders .chip:first-child{--c:var(--surface-3);color:var(--label)}
+:root[data-look="blocks"] .iv-kinetic .journal .jn-folders .chip.on{background:var(--label);color:var(--bg)}
+:root[data-look="blocks"] .iv-kinetic .journal .jn-folders .chip.jn-save{background:transparent;color:var(--acc-ink)}
+:root[data-look="glass"] .jn-binder{--jn-paper:var(--iv-glass);border-color:var(--iv-rim-lo);border-top-color:var(--iv-rim)}
+:root[data-look="bold"] :is(.jn-binder,.jn-tabs button,.jn-turn button,.iv-kinetic .journal .jn-folders .chip){border-radius:0}
+
+@media(prefers-reduced-motion:no-preference){
+  :root:not(.reduce-motion) .jn-page[data-turn]{animation:jn-turn .22s var(--iv-press)}
+  :root:not(.reduce-motion) .jn-page[data-turn=newer]{--jn-from:-14px}
+}
+@keyframes jn-turn{from{opacity:.4;transform:translateX(var(--jn-from,14px))}}
+@media(forced-colors:active){
+  .jn-tabs [aria-current],.jn-folders .chip.on{outline:2px solid Highlight;outline-offset:-3px}
+  .journal :is(.jn-tabs,.jn-folders) button:focus-visible{outline:6px double CanvasText;outline-offset:-7px}
+}

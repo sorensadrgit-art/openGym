@@ -166,6 +166,36 @@ export function noteDaysIn(notes, month) {
   return out
 }
 
+/* ---------- the binder: a page a month ---------- */
+
+/** The page after the dated ones: notes without a day of their own. */
+export const ALWAYS_PAGE = 'always'
+
+/** `notes` (in collectNotes order) as pages, newest month first: [{ key: 'YYYY-MM' or ALWAYS_PAGE, items }]. */
+export function pagesOf(notes) {
+  const pages = []
+  for (const n of notes) {
+    const key = n.d ? n.d.slice(0, 7) : ALWAYS_PAGE
+    if (pages.at(-1)?.key !== key) pages.push({ key, items: [] })
+    pages.at(-1).items.push(n)
+  }
+  return pages
+}
+
+/**
+ * Which of `pages` lies open when `key` was the last one looked at: that page, or, if its last note is
+ * gone, the month before it (else the oldest month left). No key, or no such page to fall back from: the
+ * first. -1 without pages.
+ */
+export function openPageAt(pages, key) {
+  if (!pages.length) return -1
+  const at = pages.findIndex(p => p.key === key)
+  if (at >= 0 || !key || key === ALWAYS_PAGE) return Math.max(0, at)
+  const dated = pages.filter(p => p.key !== ALWAYS_PAGE)
+  const older = dated.findIndex(p => p.key < key)
+  return older >= 0 ? older : Math.max(0, dated.length - 1)
+}
+
 /* ---------- folders: saved filters ---------- */
 
 /** Every folder, alphabetical, as { id, name, filter }. */
