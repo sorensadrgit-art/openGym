@@ -141,8 +141,36 @@ What the server offers for it now (`api/client-address.js`), not set on the host
   off the public internet except through Cloudflare before turning this on.
 - Leave `TRUST_PROXY_SECRET` unset for the current static `/api` rewrite. The value must never be committed, including in `vercel.json` or a static header transform. If it is exposed, revoke and rotate it before use.
 - Enable this mode only after separately reviewing a server-side proxy that reads a secret from its runtime environment. The proxy must discard client-supplied `X-Proxy-Secret` and forwarding headers, set the client address from a trusted platform source, and inject the secret only on the request to the API. Verify this in isolated staging before enabling it on any live service.
-- The Cloudflare Worker in `cloudflare/ironvane-preview` implements that proxy (`forwardVisitor` in `src/router.js`, tests in `worker.test.mjs`): it always drops a client's `X-Proxy-Secret`; when its `TRUST_PROXY_SECRET` secret is set and Cloudflare supplied `CF-Connecting-IP`, it puts that address first in `X-Forwarded-For` and sends the secret on the request to the API and MCP origins. Without the secret the Worker forwards headers as before and the API counts its egress address. To turn it on: generate one random value of 32 or more characters, set it with `wrangler secret put --env preview TRUST_PROXY_SECRET` on the staging Worker and as `TRUST_PROXY_SECRET` on the staging API service, confirm with two sign-in attempts from different networks that the API counts them apart, then repeat for `--env production` and the production API. Rotate both together; never commit the value.
+- The Cloudflare Worker in `cloudflare/ironvane-preview` implements that proxy (`forwardVisitor` in `src/router.js`, tests in `worker.test.mjs`): it always drops a client's `X-Proxy-Secret`; when its `TRUST_PROXY_SECRET` secret is set and Cloudflare supplied `CF-Connecting-IP`, it puts that address first in `X-Forwarded-For` and sends the secret on the request to the API and MCP origins. Without the secret the Worker forwards headers as before and the API counts its egress address. To turn it on: generate one random value of 32 or more characters, set it with `wrangler secret put --env preview TRUST_PROXY_SECRET` on the staging Worker and as `TRUST_PROXY_SECRET` on the staging API service, pass the [two-network test](#test-the-proxy-secret), then repeat both for `--env production` and the production API. Rotate both together; never commit the value.
 - The MCP service on the private network sends none of these headers and stays its socket.
+
+### Test the proxy secret
+
+The API reads the visitor from the first `X-Forwarded-For` entry, which the Worker writes. The platform in front of the API
+has to leave that entry in place. Railway's documentation does not say what it does with this header, and production is on
+another platform (Render). So run this on staging and again on production. The log cannot show it: it holds no
+addresses while `AUDIT_IP` is off, and the hosted privacy text needs that off.
+
+1. On one network, send 60 sign-in starts and count the refusals. For production, use its own address. That can
+   stop sign-in from this network for up to a minute.
+
+   ```sh
+   seq 1 60 | xargs -P 6 -I{} curl -s -o /dev/null -w "%{redirect_url}\n" https://ironvane-staging.sorensadr.workers.dev/api/oidc/start | grep -c throttled
+   ```
+
+2. **Within the same minute**, open the same address on a phone that uses mobile data, not the same Wi-Fi. It gets
+   through if the address it lands on does not contain `oidc-error=throttled`. While staging has no Supabase project, that page
+   does not load. That is fine.
+
+| Refused in step 1 | Phone in step 2 | Meaning |
+|---|---|---|
+| about 30 | gets through | Works: each visitor has their own limit |
+| about 30 | refused | **Does not work:** everyone shares one limit. Remove the secret from both places |
+| about 0 | either | The secret is not in use: it is missing on one side, the two values differ, or the platform replaced the entry. Before the change, 90 attempts in 4 seconds gave 0 on staging |
+
+The count alone proves nothing. In a local run of the Worker and the API from `ad1faba8` on 2026-12-25, 30 of 60 were
+refused with the right secret, with a wrong one, with none, and with a platform that replaces the header. Only the second
+visitor told them apart: it got through with the right secret on both sides and was refused in every other case.
 
 ## Production address cutover (A4)
 
