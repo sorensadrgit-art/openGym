@@ -242,7 +242,7 @@ account, one iPhone and one mid-range Android phone. Record results in
 | 11 | Open a workout in History, then its menu > Share as image > Story 9:16 > Share | The picture arrives complete |
 | 12 | Settings > Reminders: turn on "Push notifications" and allow them. Tap "Send test notification" and lock the phone | The notification arrives |
 | 13 | Close the app fully, open it signed out and tap "Sign in or create account". Do this five times | "How old are you?" shows every time |
-| 14 | Open the app signed out. Scroll the page, or tap the round arrow button. Reload, and lift the dumbbell instead. Reload, and tap "Skip to sign in" | Each way ends at the sign-in panel. The picture moves without long stops, and nothing gets stuck |
+| 14 | Three times, each in a new private window, because the opening shows only once per browser: scroll the page or tap the round arrow button; lift the dumbbell instead; tap "Skip to sign in" | Each way ends at the sign-in panel. The picture moves without long stops, and nothing gets stuck |
 | 15 | Explore: on the map of the gym, tap an area such as "Racks". Then clear it with the chip that names it | The list shows only exercises for that area, then all of them again. Every name on the map can be read |
 | 16 | Progress > Journal, with notes from at least two months. Turn a page with a month at the top, then with the button under the notes | The right month opens each time, and you can still scroll |
 | 17 | In a workout, log a set heavier than your best for that exercise. Repeat with VoiceOver or TalkBack on | "Record!" shows with the set, and does not hide the next button for long. The reader says it once |
