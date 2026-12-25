@@ -154,6 +154,56 @@ test('large text keeps the Plan switch and the workout name whole', async ({ pag
   }), { message: 'how far the name runs past its box' }).toBeLessThanOrEqual(1)
 })
 
+// At the default text size on an ordinary phone, "Todo" (All) showed as "Tod / o".
+for (const [lang, route, parts] of [['es', '/stats', '.seg-range button, .iv-stats-weeks strong'], ['pl', '/stats', '.seg-range button'],
+  ['de', '/stats', '.seg-range button, .iv-consistency .l'], ['en', '/library', '.iv-lib-row .tt, .iv-lib-select'], ['fr', '/library', '.iv-lib-row .tt, .iv-lib-select']]) {
+  test(`no word is split on ${route} in ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await enterAsGuest(page, [workout(1, EX.squat, 6), workout(2, EX.bench, 6)])
+    await seedOnNextLoad(page, lang => {
+      const s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}')
+      localStorage.setItem('gym_state_v1', JSON.stringify(Object.assign(s, { lang, langAuto: false, bodyweight: [{ d: '2026-01-02', w: 82 }, { d: '2026-01-20', w: 80.5 }] })))
+    }, lang)
+    await page.reload()
+    await openRoute(page, route)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    if (lang !== 'en') await expect(page.locator('#tabbar [data-tour^="tab-"]>span:last-child').nth(3)).not.toHaveText('Progress')
+    for (const part of parts.split(', ')) await expect(page.locator(part).first()).toBeAttached()
+    await page.evaluate(() => document.fonts.ready)
+    await expect.poll(() => page.evaluate(parts => [...document.querySelectorAll(parts)].flatMap(el => {
+      const split = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      for (let node; (node = walk.nextNode());) for (const m of node.data.matchAll(/[\p{L}\p{M}]{2,}/gu)) {
+        const range = document.createRange()
+        range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length)
+        if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) split.push(m[0])
+      }
+      return split
+    }), parts)).toEqual([])
+    for (const width of [390, 375, 320]) {
+      await page.setViewportSize({ width, height: 844 })
+      if (route === '/stats') {
+        // The chosen period is the last one, so a row that scrolls or clips would hide it.
+        expect(await page.locator('.seg-range').evaluateAll(all => all.flatMap(seg => {
+          const box = seg.getBoundingClientRect()
+          return [...seg.querySelectorAll('button')].filter(b => b.offsetWidth).filter(b => {
+            const r = b.getBoundingClientRect()
+            return r.left < box.left - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1
+          }).map(b => b.textContent)
+        })), `periods outside their switch at ${width}px`).toEqual([])
+      } else {
+        const row = page.locator('.iv-lib-row').first(), select = row.locator('.iv-lib-select')
+        const height = () => row.evaluate(el => el.offsetHeight)
+        const before = await height()
+        await select.click()
+        await expect(select).toHaveAttribute('aria-pressed', 'true')
+        expect(await height(), `row height once selected at ${width}px`).toBe(before)
+        await select.click()
+        await expect(select).toHaveAttribute('aria-pressed', 'false')
+      }
+    }
+  })
+}
+
 test('axe: signed-out sign-in and profile creation form', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Continue without account', exact: true })).toBeVisible()

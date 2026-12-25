@@ -556,7 +556,7 @@ function EffortCard({ S }) {
 
   return <div className="card effort-card">
     <h2>{t('Effort')} <span className="dim">· {t('how close to failure')}{estimated ? ' · ' + t('estimated') : ''}</span></h2>
-    <Segmented className="seg-range" of={t('Effort')} value={win} onChange={setWin}
+    <Segmented className="seg-range seg-scroll" of={t('Effort')} value={win} onChange={setWin}
       options={[{ value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 365, label: '1Y' }, { value: 0, label: t('All') }]} />
     {sum.rated === 0 && sum.est === 0 ? <div className="muted small">{t('No rated sets in this period.')}</div> : <>
       {/* One figure leads (the average); the share of hard sets is its sentence, in ink, not a
@@ -604,7 +604,7 @@ export function ExerciseTimeCard({ S }) {
   const nameOf = id => (EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id)
   return <div className="card" data-exercise-time>
     <h2>{t('Time per exercise')} <span className="dim">· {t('Average time a session, counted from when its sets were ticked.')}</span></h2>
-    <Segmented className="seg-range" of={t('Time per exercise')} value={win} onChange={v => { setWin(v); setAll(false) }} options={rangeOptions()} />
+    <Segmented className="seg-range seg-scroll" of={t('Time per exercise')} value={win} onChange={v => { setWin(v); setAll(false) }} options={rangeOptions()} />
     {rows.length ? <div className="sbar-list">{shown.map(r => <BarRow key={r.id} fill={max ? r.avg / max : 0}
       label={nameOf(r.id)} labelClass={exerciseNameClass(EXIDX[r.id])}
       value={fmtDur(Math.max(r.avg, 60000))}
@@ -633,7 +633,7 @@ export function TimeOfDayCard({ S }) {
   const count = n => tn('{0} workout', '{0} workouts', n)
   return <div className="card" data-time-of-day>
     <h2>{t('When you train')} <span className="dim">· {t('Workouts by the hour they started, in local time.')}</span></h2>
-    <Segmented className="seg-range" of={t('When you train')} value={win} onChange={setWin} options={rangeOptions()} />
+    <Segmented className="seg-range seg-scroll" of={t('When you train')} value={win} onChange={setWin} options={rangeOptions()} />
     {tod.total ? <>
       <div className="cardio-bars tod-bars" role="img"
         aria-label={t('When you train') + ': ' + tod.hours.map((n, h) => (n ? hourText(h) + ' ' + count(n) : '')).filter(Boolean).join(', ')}>
@@ -777,7 +777,7 @@ function WeightSection({ S, now }) {
         </div>
       </div>
       {latest && <div className="stats-weight-chart">
-        <Segmented className="seg-range" of={t('Body weight')} value={range} onChange={setRange} options={rangeOptions()} />
+        <Segmented className="seg-range seg-scroll" of={t('Body weight')} value={range} onChange={setRange} options={rangeOptions()} />
         <div className="chart"><LineChart points={bwPts} h={160} unit={S.unit} goal={S.targetW} trend={bwTrend.segs} /></div>
         <WeightRate S={S} />
         <WeighInsights S={S} onOpen={weighInsSheet} />
@@ -1208,7 +1208,7 @@ export default function Stats({ entryKey }) {
             }} />
           {exOpts.length > 1 && <SelectRow title={t('Chart')} value={exMetricValue} onChange={pickMetric} options={exOpts} />}
         </div>
-        <Segmented className="seg-range" of={t('Exercise progress')} value={exRange} onChange={setExRange} options={rangeOptions()} />
+        <Segmented className="seg-range seg-scroll" of={t('Exercise progress')} value={exRange} onChange={setExRange} options={rangeOptions()} />
         <div className="chart">
           {onVolume
             ? volume.points.length

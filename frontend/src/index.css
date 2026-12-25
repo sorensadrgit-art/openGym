@@ -1224,6 +1224,11 @@ body.chips-dragging *{cursor:inherit}
 .seg.seg-scroll::-webkit-scrollbar{display:none}
 .seg.seg-scroll>button{flex:1 0 auto;padding-inline:12px;white-space:nowrap;border-radius:7px;transition:background var(--fast),opacity var(--fast)}
 .seg.seg-scroll>.seg-sel{display:none}
+/* A period switch: four short names and "All", which is a longer word in most languages. Too long for the row, it
+   takes a second one: scrolled away it could be the chosen period, out of sight. */
+.seg-range.seg-scroll{flex-wrap:wrap;overflow:visible}
+.seg-range.seg-scroll>button{padding-inline:6px}
+.seg.seg-range.seg-scroll>button::before{inset:-6px 0}
 .seg.seg-scroll>button.on{background:var(--surface);box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.06)}
 :root[data-theme="light"] .seg.seg-scroll>button.on{background:#fff}
 :root:not([data-theme="light"]) .seg.seg-scroll>button.on{background:#636366}
@@ -4397,6 +4402,10 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 
 /* Settings → Look & Home → Motion: Less (lib/display-prefs.js), the app's own Reduce Motion. */
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+/* Motion: Reduced. Nothing travels; colour and opacity may still fade. Here, not in a stylesheet that comes later, so
+   the first screen is still too. The pseudo-elements stand on their own: inside :is() browsers drop them. */
+.calm-motion *,.calm-motion *::before,.calm-motion *::after{animation-duration:1ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;scroll-behavior:auto !important;
+  transition-property:opacity,color,background-color,border-color,fill,stroke !important}
 
 /* Settings → Timer alerts → Voice (components/VoiceSettings.jsx): speed and pitch as a slider under
    the row's title, with its value beside the title and the two ends named under the track; a
