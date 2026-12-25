@@ -77,6 +77,7 @@ export function NumberField({ value, onChange, decimal = true, nullable = false,
   if (draft !== null && (committed.current ?? null) !== (value ?? null)) { setDraft(null); committed.current = null }
   // Shown clean (lib/format.js cleanNum), so a stored 20.4117 never fills the field; typing replaces it.
   const shown = localiseNumber(draft ?? (typeof value === 'number' ? cleanNum(value, step) : (value ?? '')))
+  const chars = numWidthCh(String(shown))
   const commit = e => {
     const raw = e.target.value
     const kind = e.nativeEvent?.inputType || ''
@@ -105,7 +106,8 @@ export function NumberField({ value, onChange, decimal = true, nullable = false,
       value={shown}
       // `fit` hugs the digits on screen — a big read-out with its unit sitting right beside
       // it — where the default fills whatever cell the field is in.
-      style={fit ? { width: numWidthCh(String(shown)) + 'ch' } : undefined}
+      // `--chars` lets a stylesheet shrink a long number to its cell (kinetic/iron.css).
+      style={{ '--chars': chars, ...(fit && { width: chars + 'ch' }) }}
       onFocus={e => { justFocused.current = true; e.target.select() }}
       onMouseUp={e => { if (justFocused.current) { justFocused.current = false; e.preventDefault() } }}
       onPaste={e => { pasted.current = true; onPaste?.(e) }}
