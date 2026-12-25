@@ -206,7 +206,9 @@ for (const [lang, route, parts] of [['es', '/stats', '.seg-range button, .iv-sta
 
 // Labels that were cut with an ellipsis, or split inside a word, with room to spare.
 for (const [lang, width, route, part] of [['da', 390, '/learn', '.iv-learn-jump .btn'], ['es', 390, '/settings/voice', '.sp-back span'], ['de', 390, '/settings/plan', '.lrow-v'],
-  ['en', 390, '/tools', '.tools-chips .chip'], ['cs', 320, '/history', '.hdr h1'], ['hu', 320, '/history', '.hdr h1'], ['de', 320, '/settings/units', '.lrow-v'], ['es', 320, '/settings/plan', '.lrow-v']]) {
+  ['en', 390, '/tools', '.tools-chips .chip'], ['cs', 320, '/history', '.hdr h1'], ['hu', 320, '/history', '.hdr h1'], ['de', 320, '/settings/units', '.lrow-v'], ['es', 320, '/settings/plan', '.lrow-v'],
+  ['en', 320, '/measurements', '.hdr h1'], ['de', 320, '/home', '.card-head-title'], ['fr', 320, '/home', '.iv-tile-text'], ['ar', 320, '/home', '.week'], ['pl', 320, '/plan', '.plan-views button'],
+  ['ru', 320, '/settings/workout', '.seg button'], ['fr', 320, '/tools', '.seg button'], ['cs', 320, '/tools', '.stp-l'], ['de', 320, '/addons', '.addon-muscles button'], ['ru', 320, '/structural-balance', '.seg button']]) {
   test(`labels on ${route} are whole at ${width}px in ${lang}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await enterAsGuest(page, [workout(1, EX.squat, 6), workout(2, EX.bench, 6)])
@@ -229,6 +231,8 @@ for (const [lang, width, route, part] of [['da', 390, '/learn', '.iv-learn-jump 
           const range = document.createRange()
           range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length)
           if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) bad.push('split: ' + m[0])
+          const box = el.getBoundingClientRect(), word = range.getBoundingClientRect()
+          if (word.width && (word.left < box.left - 1 || word.right > box.right + 1)) bad.push('outside: ' + m[0])
         }
       }
       return bad
@@ -241,6 +245,82 @@ for (const [lang, width, route, part] of [['da', 390, '/learn', '.iv-learn-jump 
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   })
 }
+
+// Three steppers abreast left the first number room for "72." of 72.5, and cut a heavier load at 390px too.
+for (const width of [320, 375, 390]) {
+  test(`a stepper shows the whole of 102.5 at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await enterAsGuest(page, [workout(1, EX.squat, 6)])
+    await openRoute(page, '/tools')
+    const numbers = page.locator('.cfgrow .stp .num')
+    await expect(numbers.first()).toBeVisible()
+    expect(await numbers.count()).toBeGreaterThan(5)
+    expect(await numbers.evaluateAll(all => all.map(el => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '102.5')
+      return el.scrollWidth - el.clientWidth
+    }).filter(over => over > 0))).toEqual([])
+  })
+}
+
+test('the exercise settings show the whole of a 102.5 kg target at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 760 })
+  await enterAsGuest(page, [workout(1, EX.squat, 6)])
+  await seedOnNextLoad(page, () => {
+    const s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}')
+    localStorage.setItem('gym_state_v1', JSON.stringify(Object.assign(s, { routines: [{ id: 'push', name: 'Push', ex: [{ id: '0043', sets: 3, reps: 8, weight: 102.5 }] }] })))
+  })
+  await page.reload()
+  await openRoute(page, '/plan/r/push')
+  await page.getByText(/barbell full squat/i).first().click()
+  const weight = page.locator('.sheet .cfgrow .stp .num').nth(2)
+  await expect(weight).toHaveValue('102.5')
+  expect(await weight.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+})
+
+// A switch whose thumb is hidden on the narrowest phones paints the choice itself: it was white on white here.
+for (const theme of ['light', 'dark']) {
+  test(`the chosen view of the Muscles card reads at 320px, ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 })
+    await enterAsGuest(page, [workout(1, EX.squat, 6), workout(2, EX.bench, 6)])
+    await seedOnNextLoad(page, theme => {
+      const s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}')
+      localStorage.setItem('gym_state_v1', JSON.stringify(Object.assign(s, { theme })))
+    }, theme)
+    await page.reload()
+    await openRoute(page, '/stats')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    await expect(page.locator('.muscles-card .seg button.on')).toHaveCount(2)
+    // Measured here: axe cannot tell the background of a button that has a ::before over it.
+    expect(await page.locator('.muscles-card .seg button.on').evaluateAll(all => all.map(el => {
+      const light = css => {
+        const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+        canvas.fillStyle = css
+        canvas.fillRect(0, 0, 1, 1)
+        const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+        return .2126 * r + .7152 * g + .0722 * b
+      }
+      const { color, backgroundColor } = getComputedStyle(el), [a, b] = [light(color), light(backgroundColor)].sort((x, y) => y - x)
+      return { name: el.textContent, ratio: Math.round((a + .05) / (b + .05) * 10) / 10 }
+    }).filter(({ ratio }) => ratio < 4.5))).toEqual([])
+  })
+}
+
+// Beside the buttons the workout's name had 60px on the narrowest phones: "Test se…".
+test('the open workout shows its whole name at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await seedOnNextLoad(page, () => {
+    localStorage.setItem('gym_guest', '1')
+    localStorage.setItem('gym_tour_v1', JSON.stringify({ done: 1 }))
+    localStorage.setItem('gym_state_v1', JSON.stringify({ lang: 'en', langAuto: false, weighIn: false, active: { id: 'qa', d: '2026-11-27', start: Date.now(), name: 'Upper body strength', cur: 0,
+      entries: [{ id: '0025', target: { mode: 'reps', sets: 1, reps: 8 }, sets: [{ w: 60, r: 8, done: false }] }] } }))
+  })
+  await page.goto('/#/workout')
+  const name = page.locator('.whdr-name')
+  await expect(name).toHaveText('Upper body strength')
+  await page.evaluate(() => document.fonts.ready)
+  await expect.poll(() => name.evaluate(el => [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight].filter(over => over > 1))).toEqual([])
+  await expect(page.locator('.whdr-finish')).toBeInViewport()
+})
 
 // Settings' previews are clamped: the lines past the clamp must not be painted over the next card.
 test('a long preview on Settings stays inside its row', async ({ page }) => {

@@ -52,7 +52,7 @@
 @media(max-width:740px){.addons-layout{grid-template-columns:1fr}.addons-page{padding-left:15px;padding-right:15px}}
 @media(prefers-reduced-motion:reduce){.addons-page *, .addons-page *::before,.addons-page *::after{transition:none!important;animation:none!important}}
 /* Food diary (components/FoodDiary.jsx) */
-.addons-back{margin:0 0 6px -6px}
+.sp-back.addons-back{margin:0 0 6px -6px;max-width:100%}
 .diary{grid-column:1/-1}
 .diary-daynav{display:flex;align-items:center;gap:4px;border:1px solid var(--sep,rgba(255,255,255,.14));border-radius:30px;padding:3px}
 .diary-daynav span{min-width:92px;text-align:center;font-size:13px;font-weight:650}
@@ -149,6 +149,10 @@
 .anatomy-card .addon-muscles button>span:nth-child(2){flex:1 1 80px;min-width:0;overflow-wrap:anywhere}
 .anatomy-card .addon-muscles small{overflow-wrap:anywhere;max-width:100%}
 .anatomy-card .addon-muscles button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft)}
+@media(max-width:365.98px){
+  .anatomy-card .addon-muscles{grid-template-columns:minmax(0,1fr)}
+  .anatomy-card .addon-muscles button>span:nth-child(2){min-width:auto;overflow-wrap:break-word}
+}
 @media(hover:hover) and (pointer:fine){.anatomy-card .addon-muscles button:hover{background:var(--surface-2)}.anatomy-card .addon-muscles button[aria-pressed="true"]:hover{background:var(--acc-soft)}}
 @media(prefers-reduced-motion:no-preference){.anatomy-stage[data-state="ready"] .addon-3d{animation:anatomy-reveal var(--anatomy-enter) var(--ease) both}}
 @keyframes anatomy-reveal{from{opacity:0}to{opacity:1}}

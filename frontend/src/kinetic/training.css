@@ -24,6 +24,14 @@
   .text-big .iv-kinetic .whdr-mid { order:1; flex:1 0 100% }
   .text-big .iv-kinetic .whdr-name { white-space:normal; overflow-wrap:break-word; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2 }
 }
+/* On the narrowest phones the name had 60 px beside the buttons: "Test se…". It goes below them, on up to two lines.
+   Not in the list, where the header is pinned: it would take 40 % of the smallest screen. */
+@media (min-width:20em) and (max-width:365.98px) {
+  .iv-kinetic .whdr:not(.stick) .whdr-bar { flex-wrap:wrap }
+  .iv-kinetic .whdr:not(.stick) .whdr-bar>.iconbtn:first-child { margin-inline-end:auto }
+  .iv-kinetic .whdr:not(.stick) .whdr-mid { order:1; flex:1 0 100% }
+  .iv-kinetic .whdr:not(.stick) .whdr-name { white-space:normal; overflow-wrap:break-word; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2 }
+}
 .iv-kinetic .whdr-mid .sub { color:var(--label-2); font-variant-numeric:tabular-nums }
 .iv-kinetic .whdr .wvol { color:var(--label); font-weight:650; font-variant-numeric:tabular-nums }
 .iv-kinetic .whdr .wprog { height:6px; background:var(--surface-3) }
@@ -184,6 +192,7 @@ body.iv-kinetic.no-tabbar.resting #toast .toast-act { margin-inline-start:auto; 
   border-radius:var(--r-sm); background:var(--surface-2); color:var(--label);
   font-size:var(--fs-subhead); font-weight:600; overflow-wrap:anywhere; line-height:1.2;
 }
+@media (max-width:365.98px) { .iv-kinetic .iv-workout-pause { padding-inline:6px; gap:4px; max-width:54%; overflow-wrap:break-word } }
 .iv-kinetic .iv-workout-pause .icn { flex:none; color:var(--acc-ink) }
 .iv-kinetic .upnext { min-height:64px; border:1px solid var(--sep) }
 .iv-kinetic .upnext-t { white-space:normal; overflow-wrap:anywhere; font-size:var(--fs-body) }
