@@ -17,7 +17,7 @@
 }
 :root[data-look="blocks"] .iv-kinetic #app .card{border:0;box-shadow:none}
 :root[data-look="blocks"] .iv-kinetic .hdr h1{
-  font:italic 700 clamp(2.2rem,9vw,4.2rem)/1 var(--font-display);letter-spacing:-.03em;
+  --tw:.65;font:italic 700 min(clamp(2.2rem,9vw,4.2rem),var(--title-fit))/1 var(--font-display);letter-spacing:-.03em;
   text-transform:uppercase;overflow-wrap:anywhere;
 }
 :root[data-look="blocks"] #timer .t,

@@ -12,7 +12,7 @@ import { importCodeFromImage } from '../lib/scan.js'
 import Icon from '../components/Icon.jsx'
 import QrCanvas from '../components/QrCanvas.jsx'
 import CameraScan from '../components/CameraScan.jsx'
-import { Button, TextField, MenuButton } from '../components/ui.jsx'
+import { Button, TextField, MenuButton, PageTitle } from '../components/ui.jsx'
 import { confirmSheet } from '../sheets.jsx'
 
 // Move the card at `from` to sit at index `to`, returning a new array (the input is left alone).
@@ -83,7 +83,7 @@ export default function CheckIn() {
     <div className="hdr">
       <button className="iconbtn" data-back="/home" onClick={() => nav('/home')} aria-label={t('Today')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginInlineStart: 12 }}>
-        <h1>{t('Check in')}</h1>
+        <PageTitle>{t('Check in')}</PageTitle>
         <div className="sub">{cards.length ? t('Show this at the gym') : t('Add your gym card')}</div>
       </div>
     </div>

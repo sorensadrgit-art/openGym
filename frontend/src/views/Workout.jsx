@@ -57,7 +57,7 @@ import { effortColor } from '../lib/effort.js'
 import Elapsed from '../components/Elapsed.jsx'
 import LiveCard from '../components/LiveCard.jsx'
 import Icon from '../components/Icon.jsx'
-import { Button, Check, NumberField } from '../components/ui.jsx'
+import { Button, Check, NumberField, PageTitle } from '../components/ui.jsx'
 import { defaultIncrement, weightIncrement, stepWeight } from '../lib/progression.js'
 import { progressionGuidance } from '../lib/progression-copy.js'
 import { rpeAs } from '../lib/programmes.js'
@@ -72,7 +72,7 @@ import { isStatsExcluded } from '../lib/stats-exclude.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
 import { bestSetFor, bestSetIn } from '../lib/exercise-history.js'
-import { isWarmupRow, isRecoveryBlockEntry, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited, blockOf } from '../lib/workout-model.js'
+import { isWarmupRow, isRecoveryBlockEntry, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited, blockOf, setNumberAt } from '../lib/workout-model.js'
 import { blockRuns, BLOCK_NAME, BLOCK_ICON } from '../lib/routine-blocks.js'
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry } from '../lib/active-workout-order.js'
 import { nextOpenSet, workoutKeyAction } from '../lib/workout-keys.js'
@@ -92,7 +92,7 @@ import { setTrendOn, setTrendsFor, trendGlyph, trendLabel } from '../lib/set-tre
 import { formulaOf } from '../lib/onerm.js'
 import { cues } from '../lib/spoken-cues.js'
 import { recordMoment } from '../lib/record-moment.js'
-import { recordBaseline, entryRecords, recordHint, liveRecordsOn, recordHintsOn, mergeKinds } from '../lib/set-records.js'
+import { recordBaseline, entryRecords, recordHint, liveRecordsOn, recordHintsOn, mergeKinds, slotsBefore } from '../lib/set-records.js'
 import { RecordMark, RecordHintLine } from '../components/SetRecord.jsx'
 import { setNoteOf } from '../lib/set-notes.js'
 import { SET_TAGS, setTagOf, setTagName, withSetTag } from '../lib/set-tags.js'
@@ -124,7 +124,7 @@ function StartChooser() {
   const idSet = new Set(todayIds)
   const others = S.routines.filter(r => !idSet.has(r.id))
   return <div className="narrow">
-    <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t(DAYN[new Date().getDay()])} · {todayRoutines.length ? t('today is {0}', todayName) : t('rest day, but no one’s stopping you')}</div></div></div>
+    <div className="hdr"><div><PageTitle>{t('Start workout')}</PageTitle><div className="sub">{t(DAYN[new Date().getDay()])} · {todayRoutines.length ? t('today is {0}', todayName) : t('rest day, but no one’s stopping you')}</div></div></div>
     {todayRoutines.length > 0 && <div className="card" style={{ borderColor: 'var(--acc)' }}>
       <h2 className="accent">{t("Today's plan")}{todayOvr ? ' · ' + t('rescheduled') : ''}</h2>
       <div className="row between" style={{ marginBottom: 12 }}>
@@ -404,7 +404,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
   // corrected: its records are History's to show. Holds, carries and cardio have trophies too
   // (R4, lib/motion-records.js, from the same cached baseline); the line before a set is rep work's.
   const recBase = !editing && (liveRecordsOn(S) || (mode === 'reps' && recordHintsOn(S))) ? recordBaseline(H, entry.id, { as: meaning, formula: formulaOf(S) }) : null
-  const recs = recBase && liveRecordsOn(S) ? entryRecords(entry, recBase, formulaOf(S)) : null
+  const recs = recBase && liveRecordsOn(S) ? entryRecords(entry, recBase, formulaOf(S), slotsBefore(S.active.entries, entry)) : null
   const hintAt = recBase && mode === 'reps' && recordHintsOn(S) ? entry.sets.findIndex(x => !x.done && !isWarmupRow(x)) : -1
   const hint = hintAt >= 0 ? (() => {
     const row = entry.sets[hintAt]
@@ -1330,14 +1330,6 @@ const shiftRowRefs = (idx, from, by) => {
   const rest = useUI.getState().timer
   if (rest && rest.forIdx === idx && rest.forSet != null && rest.forSet >= from) setUI({ timer: { ...rest, forSet: rest.forSet + by } })
 }
-/** The number a set row shows: counted per phase (warm-ups and work sets each from 1), and a
- *  timed per-side L/R pair as one set. */
-export function setNumberAt(sets, i) {
-  const s = sets[i]
-  const warm = isWarmupRow(s)
-  const phaseNum = sets.slice(0, i + 1).filter(x => isWarmupRow(x) === warm).length
-  return s?.side ? Math.ceil(phaseNum / 2) : phaseNum
-}
 /** Removes set `i` of active entry `idx`, with an Undo on the toast. In a live session one set
  *  always stays (removeRowAt); the editor of a saved workout may take them all. */
 export function deleteActiveSet(idx, i, { editing = false } = {}) {
@@ -2202,6 +2194,7 @@ function ActiveWorkout() {
     }
   }
   const openViewMenu = () => menuSheet({
+    label: t('Workout options'),
     sections: [
       { items: [
         { icon: 'gear', accent: true, chevron: true, label: t('Workout settings'),
@@ -2450,14 +2443,17 @@ function ActiveWorkout() {
   // and its short buzz would cut the pattern off: a new vibrate call replaces the running one.
   // A set that just set a record (lib/set-records.js) gets its own buzz and, with sounds on, two
   // bright notes after the tick's beep: the trophy on the row says which record it was.
-  const cheerRecord = (idx, i) => {
+  // After a hold's chime the banner comes without either, for the reason above.
+  const cheerRecord = (idx, i, quiet) => {
     const st = useStore.getState().S
     const moment = recordMoment(st, idx, i)
-    if (!moment) return
+    if (!moment) return null
     setRecord(moment)
+    if (quiet) return moment
     cue('record', st)
     // Spoken cues (Settings → Timer alerts → Voice): the style's line for a record, or a clip.
     cues.record()
+    return moment
   }
   const toggle = (idx, i, side, { quiet = false, onFocusProgress, manual = false } = {}) => {
     // Ticking a set ends the typing in that row: drop the keyboard before the rest timer, the
@@ -2513,8 +2509,9 @@ function ActiveWorkout() {
     if (lastSetUndo.current != null && useUI.getState().toastAction?.id === lastSetUndo.current) useUI.getState().dismissToast()
     lastSetUndo.current = null
     if (record) setRecord(null)
-    if (checked && !quiet) cheerRecord(idx, i)
-    if (workoutDone) workoutCompleteSheet()
+    const moment = checked ? cheerRecord(idx, i, quiet) : null
+    // It opens over the banner, so it shows the last set's record itself.
+    if (workoutDone) workoutCompleteSheet(moment)
     else if (exJustDone && cardioEntry) useUI.getState().toast(t('Cardio logged'))
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))
 
@@ -2938,8 +2935,8 @@ function ActiveWorkout() {
         ? <button className="iconbtn" aria-label={t('Close editor')} title={t('Close editor')} onClick={() => exitWorkoutEdit()}><Icon name="xmark" /></button>
         : <button className="iconbtn" aria-label={t('Minimize')} title={t('Minimize')} onClick={() => nav('/home')}><Icon name="chevronDown" /></button>}
       <div className="whdr-mid"><div className="whdr-name">{A.name}</div><div className="sub">{(A.backfill || editing) ? fmtDate(A.d, true) : <>{paused && <span className="whdr-paused">{t('Paused')} </span>}<Elapsed start={A.start} pausedAt={A.pausedAt} /></>} · {t('{0} sets', done + '/' + total)}</div>{gymShown && (gymSwitchable
-        ? <button type="button" className="whdr-gym" onClick={openGymMenu} aria-label={t('Gym: {0}', gymShown)}><Icon name="house" />{gymShown}</button>
-        : <span className="whdr-gym"><Icon name="house" />{gymShown}</span>)}</div>
+        ? <button type="button" className="whdr-gym" onClick={openGymMenu} aria-label={t('Gym: {0}', gymShown)}><Icon name="house" /><span>{gymShown}</span></button>
+        : <span className="whdr-gym"><Icon name="house" /><span>{gymShown}</span></span>)}</div>
       {!chipRow && sessionMap}
       <button className="iconbtn" data-tour="workout-more" aria-label={t('Workout options')} title={t('Workout options')} onClick={openViewMenu}><Icon name="more" /></button>
       <button className="btn primary pill whdr-finish" data-tour="finish" aria-label={editing ? t('Save changes') : undefined}

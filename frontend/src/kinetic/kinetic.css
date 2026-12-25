@@ -30,7 +30,7 @@ body.iv-kinetic{
   }
 }
 :root[data-look="bold"] .iv-kinetic .hdr h1{
-  font:400 clamp(2rem,4.4vw,3.4rem)/1.14 var(--iv-display);letter-spacing:-.008em;
+  --tw:.64;font:400 min(clamp(2rem,4.4vw,3.4rem),var(--title-fit))/1.14 var(--iv-display);letter-spacing:-.008em;
   text-transform:uppercase;overflow-wrap:anywhere;
 }
 .iv-kinetic .card{

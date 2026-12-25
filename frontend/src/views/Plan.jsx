@@ -19,7 +19,7 @@ import {
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import { SeasonDeco } from '../components/Seasonal.jsx'
-import { Button, Row, Section, Segmented } from '../components/ui.jsx'
+import { Button, Row, Section, Segmented, PageTitle } from '../components/ui.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
 import { copyRoutine, deleteRoutine, restoreRoutine, routineSnapshot } from '../lib/routines.js'
 import MiniBodyMap from '../components/MiniBodyMap.jsx'
@@ -209,7 +209,7 @@ export default function Plan({ entryState }) {
   return <div className="narrow plan iv-plan">
     <div className="hdr">
       <SeasonDeco spot="header-bats" />
-      <div><h1>{t('Plan')}</h1><div className="sub">{mode === 'rotation' ? t('Your routines in a loop') : t('Your weekly routine')}</div></div>
+      <div><PageTitle>{t('Plan')}</PageTitle><div className="sub">{mode === 'rotation' ? t('Your routines in a loop') : t('Your weekly routine')}</div></div>
       {!progChip && <Button className="iv-plan-programmes" size="sm" variant="tinted" icon="calendar"
         onClick={() => nav('/plan/programmes')}>{t('Programmes')}</Button>}
     </div>

@@ -1,5 +1,5 @@
 // What the record banner (kinetic/TrainingRecord.jsx) shows for the set that was just ticked.
-import { recordBaseline, entryRecords, liveRecordsOn } from './set-records.js'
+import { recordBaseline, entryRecords, liveRecordsOn, slotsBefore } from './set-records.js'
 import { sessionHistory } from './backfill.js'
 import { formulaOf } from './onerm.js'
 import { entryDbLoad } from './dumbbells.js'
@@ -29,7 +29,8 @@ export function recordMoment(S, idx, i) {
   if (!entry?.sets?.[i] || !liveRecordsOn(S)) return null
   const formula = formulaOf(S)
   const base = recordBaseline(sessionHistory(S), entry.id, { as: entryDbLoad(entry), formula })
-  const records = entryRecords(entry, base, formula)
+  const recordsOf = e => entryRecords(e, base, formula, slotsBefore(S.active.entries, e))
+  const records = recordsOf(entry)
   const kinds = records[i] || []
   if (!kinds.length) return null
 
@@ -52,7 +53,7 @@ export function recordMoment(S, idx, i) {
   return {
     kinds, assisted: base.assisted,
     first: records.filter(k => k.length).length === 1 && !S.active.entries.some(e =>
-      e !== entry && e?.id === entry.id && entryRecords(e, base, formula).some(k => k.length)),
+      e !== entry && e?.id === entry.id && recordsOf(e).some(k => k.length)),
     label: setLabel(entry.id, set, cfg, speedUnitOf(S)) + exUnitTag(S, entry.id),
     iron,
   }

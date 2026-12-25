@@ -95,6 +95,21 @@ describe('Journal', () => {
     act(() => chip('All notes').click())
     expect(tabs()).toHaveLength(2)
   })
+  it('two words can be typed one key at a time', () => {
+    mount()
+    const field = () => container.querySelector('input[aria-label="Search your notes"]')
+    const type = text => act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field(), text)
+      field().dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    for (const key of 'slept bad') type(field().value + key)
+    expect(field().value).toBe('slept bad')
+    expect(container.textContent).toContain('Slept badly')
+    expect(container.textContent).not.toContain('Knees happy')
+    type('')
+    expect(field().value).toBe('')
+  })
+
   it('a kind chip narrows the notes, a folder applies its saved filter', () => {
     mount()
     act(() => chip('Set notes').click())

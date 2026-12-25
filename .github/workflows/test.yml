@@ -22,8 +22,9 @@ permissions:
   contents: read
 
 concurrency:
-  # One run per PR or branch; a newer push makes the older run pointless.
-  group: tests-${{ github.event.pull_request.number || github.ref }}
+  # One run per PR or branch; a newer push makes the older run pointless. On main every commit keeps
+  # its own run: a documents-only merge skips the app jobs, so it cannot stand in for the one before.
+  group: tests-${{ github.event.pull_request.number || (github.ref == 'refs/heads/main' && github.sha) || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -364,6 +365,10 @@ jobs:
         working-directory: frontend
       - name: End-to-end and accessibility tests
         run: npm run test:e2e -- --shard=${{ matrix.shard }}/6
+        env:
+          # Evens out the jobs by measured time, not by number of tests. Playwright stops with an error
+          # when the count is not the shard total.
+          PWTEST_SHARD_WEIGHTS: '28:23:14:20:24:12'
         working-directory: frontend
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: failure()

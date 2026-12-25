@@ -135,7 +135,7 @@ export function DatePicker({ value, min, max, label, onPick, close }) {
 }
 
 export function datePickerSheet(opts) {
-  return useUI.getState().openSheet(close => <DatePicker {...opts} close={close} />)
+  return useUI.getState().openSheet(close => <DatePicker {...opts} close={close} />, { label: opts.label || t('Pick a day') })
 }
 
 export default function DateField({ value, min, max, onChange, label, compact = false, className = '' }) {

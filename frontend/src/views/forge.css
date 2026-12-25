@@ -14,7 +14,7 @@
 .iv-forge nav{margin:18px 0}
 .iv-forge .iv-forge-links button{display:flex;align-items:center;justify-content:space-between;flex:1 1 175px;min-height:64px;border-radius:16px}
 .iv-forge-links span{color:#ffd199}
-@media(max-width:540px){.iv-forge nav button{flex:1 1 105px;padding-inline:8px}.iv-forge .iv-forge-caption button{width:100%}.iv-forge-stage{min-height:clamp(280px,46vh,480px)}}
+@media(max-width:540px){.iv-forge nav button{flex:1 1 auto;padding-inline:12px;overflow-wrap:normal}.iv-forge .iv-forge-caption button{width:100%}.iv-forge-stage{min-height:clamp(280px,46vh,480px)}}
 @media(max-height:480px){.iv-forge-stage{min-height:230px}.iv-forge .iv-forge-caption{padding:12px 18px}}
 @media(prefers-reduced-motion:no-preference){.iv-forge nav button{transition:background-color .18s,color .18s}}
 .iv-forge-tour{display:inline-flex;min-height:48px;align-items:center;color:inherit;text-decoration:underline;padding:8px}

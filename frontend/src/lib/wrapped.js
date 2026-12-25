@@ -22,6 +22,8 @@ import { LB_KG } from './units.js'
 import { isOn } from './modules.js'
 import { DAYPARTS, daypartOf, startHourOf } from './time-of-day.js'
 import { statsS, statsWorkouts, statsExcludedIds } from './stats-exclude.js'
+import { currentDbLoad } from './dumbbells.js'
+import { recordCount, recordLoad } from './record-plates.js'
 
 export const SEASON_FROM = [12, 1]   // Dec 1, local
 export const SEASON_TO = [1, 31]     // to the end of Jan 31: the year just gone stays up a while
@@ -135,8 +137,8 @@ const setWeight = s => Number(s?.w) || 0
 // A mobility or cool-down block (N19) is no training set, as a warm-up is none: not in the totals,
 // the top exercise, a record's load or what was new.
 const workSets = e => (Array.isArray(e?.sets) && !isRecoveryBlockEntry(e) ? e.sets : []).filter(s => !isWarmupRow(s) && doneUnits(s) > 0)
-const recordCount = w => new Set(Array.isArray(w.prs) ? w.prs.filter(id => typeof id === 'string') : []).size
-const entryName = e => (typeof e?.exercise?.n === 'string' ? e.exercise.n : typeof e?.ex?.n === 'string' ? e.ex.n : null)
+// The name kept on the entry when its custom exercise was deleted (`n`), or that an import brought.
+export const entryName = e => [e?.exercise?.n, e?.ex?.n, e?.n].find(n => typeof n === 'string' && n) || null
 
 // The parts of the day (morning 5–11, midday 11–14, afternoon 14–17, evening 17–21, night 21–5)
 // live in lib/time-of-day.js, which Stats' "When you train" card shares.
@@ -317,12 +319,17 @@ export function longestStreak(ws, wkStart) {
 export function biggestPr(S, year, ws) {
   S = statsS(S)
   ws = statsWorkouts(ws || workoutsOfYear(S, year), statsExcludedIds(S))
-  const recorded = new Map() // id -> { w, d }
+  const recorded = new Map() // id -> { w, d, name }
+  const meanings = new Map()
+  const loadIn = (w, id) => {
+    if (!meanings.has(id)) meanings.set(id, currentDbLoad(S, id))
+    return recordLoad(w, id, meanings.get(id))
+  }
   for (const w of ws) {
     for (const id of Array.isArray(w.prs) ? w.prs : []) {
       if (typeof id !== 'string' || isAssisted(id)) continue
-      const top = Math.max(0, ...(w.entries || []).filter(e => e?.id === id).flatMap(e => workSets(e).map(setWeight)))
-      if (top > 0 && top >= (recorded.get(id)?.w || 0)) recorded.set(id, { w: top, d: workoutDay(w) })
+      const top = loadIn(w, id)
+      if (top > 0 && top >= (recorded.get(id)?.w || 0)) recorded.set(id, { w: top, d: workoutDay(w), name: entryName((w.entries || []).find(e => e?.id === id)) })
     }
   }
   if (!recorded.size) return null
@@ -331,17 +338,17 @@ export function biggestPr(S, year, ws) {
   for (const w of Array.isArray(S?.workouts) ? S.workouts : []) {
     const day = w && workoutDay(w)
     if (!day || day >= start) continue
-    for (const e of w.entries || []) {
-      if (!recorded.has(e?.id)) continue
-      const top = Math.max(0, ...workSets(e).map(setWeight))
-      if (top > (before.get(e.id) || 0)) before.set(e.id, top)
+    for (const id of new Set((w.entries || []).map(e => e?.id))) {
+      if (!recorded.has(id)) continue
+      const top = loadIn(w, id)
+      if (top > (before.get(id) || 0)) before.set(id, top)
     }
   }
   let pick = null
   for (const [id, r] of recorded) {
     const prev = before.get(id) || 0
     const gain = prev > 0 ? r.w - prev : null
-    const c = { id, w: r.w, d: r.d, gain, prev: prev || null }
+    const c = { id, w: r.w, d: r.d, gain, prev: prev || null, name: r.name }
     if (!pick) { pick = c; continue }
     // A grown record beats a first one; among grown ones the most gained; else the heaviest.
     const a = c.gain != null && c.gain > 0, b = pick.gain != null && pick.gain > 0

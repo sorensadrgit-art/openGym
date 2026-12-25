@@ -72,6 +72,12 @@ describe('areasFor', () => {
     const S = state({ routines: [routine], week: { 1: ['r'] }, active: { entries: [{ id: idOf('dumbbell') }] } })
     expect([...areasFor(S, ISO)]).toEqual(['weights'])
   })
+  it('keeps to the plan while a past day is logged or corrected', () => {
+    for (const how of [{ backfill: { durationMin: 60 } }, { editingWorkoutId: 'w' }]) {
+      const S = state({ routines: [routine], week: { 1: ['r'] }, active: { ...how, entries: [{ id: idOf('dumbbell') }] } })
+      expect([...areasFor(S, ISO)]).toEqual(['racks', 'cables'])
+    }
+  })
   it('counts your own exercises and skips one that is gone', () => {
     registerCustom([{ id: 'cx1', n: 'Farm walk', eq: 'sandbag', bp: 'full body' }])
     const S = state({ active: { entries: [{ id: 'cx1' }, { id: 'deleted' }] } })

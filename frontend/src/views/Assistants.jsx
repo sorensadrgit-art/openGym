@@ -17,7 +17,7 @@ import { ASSISTANTS, assistantById, connectorsOf, connectionOf, reachability, PR
 import { confirmSheet } from '../sheets.jsx'
 import { DEMO } from '../lib/demo.js'
 import Icon from '../components/Icon.jsx'
-import { Section, Row, Button } from '../components/ui.jsx'
+import { Section, Row, Button, PageTitle } from '../components/ui.jsx'
 import TokenActivity from '../components/TokenActivity.jsx'
 
 const open = url => window.open(url, '_blank', 'noopener')
@@ -76,7 +76,7 @@ export default function Assistants() {
   return <div className="narrow as-page">
     <div className="hdr">
       <button className="iconbtn" data-back="/settings" onClick={() => nav(-1)} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Use your subscription')}</h1></div>
+      <div style={{ flex: 1, marginInlineStart: 12 }}><PageTitle>{t('Use your subscription')}</PageTitle></div>
     </div>
     <p className="as-lead" id="as-privacy">{t('Each site opens in a new tab. Signing in there does not share your training.')}</p>
     <div className="as-signins" role="group" aria-label={t('Sign in')} aria-describedby="as-privacy">

@@ -103,10 +103,10 @@ function AvatarPresetSheet({ close }) {
   }
   return <>
     <h3>{t('Pick an icon')}</h3>
-    <div className="av-presets" role="list">
+    <div className="av-presets" role="group" aria-label={t('Pick an icon')}>
       {AVATAR_PRESETS.map(p => {
         const on = cur?.type === 'preset' && cur.id === p.id
-        return <button key={p.id} type="button" role="listitem" className={'av-preset' + (on ? ' on' : '')} aria-pressed={on}
+        return <button key={p.id} type="button" className={'av-preset' + (on ? ' on' : '')} aria-pressed={on}
           aria-label={p.emoji} onClick={() => choose(p.id)} data-avatar-preset={p.id}>
           <Glyph icon={p.icon} emoji={p.emoji} />
         </button>

@@ -17,7 +17,7 @@ import { TYPE, browseTypes, ownItems, applyImport, importedRefs, cardLine, bylin
 import { exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { exOr } from '../lib/exercises.js'
 import { initialOf } from '../lib/avatar.js'
-import { Button, SearchField, Segmented, Check, TextField, TextArea } from '../components/ui.jsx'
+import { Button, SearchField, Segmented, Check, TextField, TextArea, PageTitle } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import { confirmSheet } from '../sheets.jsx'
 import { useRevealActiveChip } from '../lib/use-sheet-keyboard.js'
@@ -154,7 +154,7 @@ export default function Community() {
 
   if (!on) {
     return <div className="com">
-      <div className="hdr"><div><h1>{t('Community')}</h1></div></div>
+      <div className="hdr"><div><PageTitle>{t('Community')}</PageTitle></div></div>
       <div className="empty com-empty"><div className="ico"><Icon name="globe" /></div>
         <p>{user && !user.guest ? t('This server has no community library.') : t('Sharing works once you are connected to a server.')}</p>
         <Button size="sm" variant="tinted" onClick={() => nav('/settings')}>{t('Settings')}</Button>
@@ -169,7 +169,7 @@ export default function Community() {
   return <div className="com">
     <div className="hdr com-hdr">
       {(window.history.state?.idx || 0) > 0 && <button type="button" className="iconbtn com-back" data-back={pathBefore() || '/library'} onClick={() => nav(-1)} aria-label={t('Back')}><Icon name="chevronLeft" /></button>}
-      <div className="grow"><h1>{t('Community')}</h1>
+      <div className="grow"><PageTitle>{t('Community')}</PageTitle>
         <div className="sub">{t('Shared by people on {0}. Take a copy, it is yours.', serverName())}</div></div>
       <Button size="sm" variant="tinted" icon="plus" onClick={share}>{t('Share yours')}</Button>
     </div>

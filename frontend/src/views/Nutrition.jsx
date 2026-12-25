@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PageTitle } from '../components/ui.jsx'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -81,7 +82,7 @@ export default function Nutrition() {
   return <div className="narrow nutrition">
     <header className="nutrition-header hdr">
       <button type="button" className="iconbtn" data-back="/home" aria-label={t('Back')} onClick={() => nav('/home')}><Icon name="chevronLeft" /></button>
-      <h1>{t('Nutrition diary')}</h1>
+      <PageTitle>{t('Nutrition diary')}</PageTitle>
       <button type="button" className="btn primary" onClick={() => open()}>{t('Add food')}</button>
     </header>
     <div className="iv-nutrition-day">

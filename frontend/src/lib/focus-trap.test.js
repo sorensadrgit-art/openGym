@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
-import { trapTab, canTakeFocusBack } from './focus-trap.js'
+import { trapTab, holdTab, canTakeFocusBack } from './focus-trap.js'
 
 const all = () => true
 function dialog(html) {
@@ -56,5 +56,23 @@ describe('canTakeFocusBack', () => {
     expect(canTakeFocusBack(gone)).toBe(false)
     expect(canTakeFocusBack(document.body)).toBe(false)
     expect(canTakeFocusBack(null)).toBe(false)
+  })
+})
+
+describe('holdTab', () => {
+  const press = () => { const e = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented }
+  it('brings Tab back into the view, not while a sheet covers it, and not once it is let go', () => {
+    const box = dialog('<button id="a">A</button>')
+    document.getElementById('behind').focus()
+    let covered = true
+    const letGo = holdTab(() => box, () => covered)
+    expect(press()).toBe(false)
+    covered = false
+    expect(press()).toBe(true)
+    expect(box.contains(document.activeElement)).toBe(true)
+    document.getElementById('behind').focus()
+    letGo()
+    expect(press()).toBe(false)
+    expect(document.activeElement.id).toBe('behind')
   })
 })

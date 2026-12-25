@@ -156,7 +156,7 @@ export function wrappedCards(st, S) {
     if (b) {
       const unit = exUnitOf(S, b.id)
       const w = fmtNum(shownWeight(S, b.id, b.w)) + ' ' + unit
-      lines.push(t('Biggest: {0}, {1}', exName(b.id), w))
+      lines.push(t('Biggest: {0}, {1}', exName(b.id, b.name), w))
       if (b.gain > 0) lines.push(t('That is {0} more than your best before {1}.', fmtNum(shownWeight(S, b.id, b.gain)) + ' ' + unit, String(y)))
     }
     cards.push({ id: 'records', kicker: t('Records'), big: nf(st.prs), num: st.prs, bigKind: 'number', title: t('New personal records'), lines, plate: yearPlate(st.weeks, { lit: x => x.prs > 0 }) })

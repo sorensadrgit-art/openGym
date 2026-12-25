@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useUI } from '../store/useUI.js'
 import { keyboardOpen } from '../lib/viewport-guard.js'
 import { dismissesOnRelease, scrolledAboveTop } from '../lib/sheet-dismiss.js'
@@ -131,27 +131,33 @@ function Sheet({ sheet }) {
   // page behind. The focus goes to the sheet itself, never to its first field: that would bring
   // the keyboard up on a phone. A sheet that focuses a field of its own (the picker's search)
   // keeps it. Closing hands the focus back to the button that opened the sheet.
+  // A child that takes the focus itself (the date picker's day) has done so before the effect runs,
+  // so the opener is also read while the sheet is first drawn.
   const box = useRef(null)
+  const [before] = useState(() => document.activeElement)
   useEffect(() => {
-    const el = box.current
+    // A viewer draws its own dialog, with its own name.
+    const el = sheet.kind === 'viewer' ? box.current?.querySelector('[role="dialog"]') : box.current
     if (!el) return
-    const opener = document.activeElement
-    const title = el.querySelector('h1, h2, h3')?.textContent?.trim()
+    const now = document.activeElement
+    const opener = el.contains(now) ? before : now
+    if (sheet.kind === 'viewer') el.tabIndex = -1
+    const title = !el.hasAttribute('aria-label') && el.querySelector('h1, h2, h3')?.textContent?.trim()
     if (title) el.setAttribute('aria-label', title)
-    if (!el.contains(opener)) { try { el.focus({ preventScroll: true }) } catch (e) { /* no focus here */ } }
+    if (!el.contains(now)) { try { el.focus({ preventScroll: true }) } catch (e) { /* no focus here */ } }
     return () => {
       const a = document.activeElement
       if (a && a !== document.body && !el.contains(a)) return   // something else took it meanwhile
       if (canTakeFocusBack(opener)) { try { opener.focus({ preventScroll: true }) } catch (e) { /* gone */ } }
     }
   }, [])
-  const dialog = { role: 'dialog', 'aria-modal': 'true', tabIndex: -1 }
+  const dialog = { role: 'dialog', 'aria-modal': 'true', 'aria-label': sheet.label || undefined, tabIndex: -1 }
 
   const close = () => closeSheet(sheet.id)
   // Full screen, on black: a photo or video opened from a workout (WorkoutMedia.jsx). No
   // backdrop to tap, no drag to dismiss — the viewer has its own close button, and back closes
   // it like any sheet.
-  if (sheet.kind === 'viewer') return <div>{sheet.render(close)}</div>
+  if (sheet.kind === 'viewer') return <div ref={box}>{sheet.render(close)}</div>
   if (sheet.kind === 'center') {
     return (
       <div>
