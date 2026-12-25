@@ -20,7 +20,7 @@ password manager. The project's reference is the 20-letter code in its dashboard
 Run these in one terminal window. Put the new reference in the second command.
 
 ```sh
-git clone --filter=blob:none --no-checkout https://github.com/sorensadrgit-art/openGym ~/iv-staging && cd ~/iv-staging && git sparse-checkout set supabase && git checkout b79aecf99f0c6ab08c541adcf53399b8ad8589c9
+git clone --filter=blob:none --no-checkout https://github.com/sorensadrgit-art/openGym ~/iv-staging && cd ~/iv-staging && git sparse-checkout set supabase && git checkout d8351869b2e881269be8b566e41ccdcfcdb5f129
 export REF=your-new-project-ref
 npx supabase@3.8.0 login
 npx supabase@3.8.0 db push --dry-run --remote=$REF

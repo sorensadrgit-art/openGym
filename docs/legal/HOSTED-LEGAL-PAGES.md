@@ -30,7 +30,7 @@ The build variable `VITE_LEGAL_EFFECTIVE`, in Cloud builds only:
    ([CLOUDFLARE-RELEASES.md](../deployment/CLOUDFLARE-RELEASES.md)).
 4. Once the pages are live, the owner turns sign-ups on again: Supabase > Authentication > Sign In / Providers >
    **Allow new users to sign up**. They have been off since 2026-12-25. Until then someone who tries to create an
-   account reads "Something went wrong. Try again." in the live version and in `b79aecf9`. Later versions say that new accounts
+   account reads "Something went wrong. Try again." in the live version. The next release says that new accounts
    are paused.
 
 Before Pro goes on sale the terms need a section on price, renewal and refunds.

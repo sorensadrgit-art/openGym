@@ -250,7 +250,7 @@ account, one iPhone and one mid-range Android phone. Record results in
 
 Row 12 needs the app on the home screen on an iPhone. Row 13 is there because an automated iPhone check
 missed that question once on 2026-12-22 and the cause was not found. Rows 14 to 18 are features that are new
-in `b79aecf9`, the [next release](RELEASE-CANDIDATE-b79aecf9.md). They have only been tried in emulated browsers, and the version that is
+in `d8351869`, the [next release](RELEASE-CANDIDATE-d8351869.md). They have only been tried in emulated browsers, and the version that is
 live before that release does not have them. Row 14 needs reduced motion off. With an external keyboard on an iPhone, also press
 Tab through Settings: what is selected must never hide behind the bar at the bottom.
 
