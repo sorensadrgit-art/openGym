@@ -2911,6 +2911,7 @@ function ActiveWorkout() {
   return <WorkoutScrollAnchor enabled={collapseOn} collapsed={[...collapsed].join(',')}>
     {/* Do not confirm a row that was undone, removed or replaced while the check was visible.
         The UI-only marker follows store draft clones but not replacement rows. */}
+    <div className="iv-set-news">
     {savedVisible &&
       <div key={savedSet.seq} className="iv-set-saved" role="status">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -2920,6 +2921,7 @@ function ActiveWorkout() {
       {t('Saved')}
     </div>}
     {record && <TrainingRecord record={record} onClear={setRecord} focus={focusMode} />}
+    </div>
     {/* In list mode the whole session scrolls under the header, so the header (name, clock,
         set counter, discard/finish, progress) stays pinned — the one thing you want in view
         while you are somewhere in the middle of a long stack. Cards mode never scrolls far. */}

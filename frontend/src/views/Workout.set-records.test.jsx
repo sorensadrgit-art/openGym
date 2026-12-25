@@ -103,6 +103,19 @@ describe('records on the set in the workout', () => {
       expect(inBanner()).toEqual(['B'])
     } finally { Element.prototype.animate = animate }
   })
+  it('keeps the height of the banner off the page, on the box it shares with the Saved pill', () => {
+    const real = globalThis.ResizeObserver
+    globalThis.ResizeObserver = class { constructor(cb) { this.cb = cb } observe(el) { if (el.className === 'training-record') this.cb() } unobserve() {} disconnect() {} }
+    try {
+      mount()
+      act(() => container.querySelectorAll('.setrow')[1].querySelector('[role="checkbox"]').click())
+      const banner = container.querySelector('.training-record')
+      expect(banner.parentElement.className).toBe('iv-set-news')
+      expect(banner.parentElement.style.getPropertyValue('--record-height')).toMatch(/px$/)
+      expect(banner.previousElementSibling.className).toBe('iv-set-saved')
+      expect(document.body.style.getPropertyValue('--record-height')).toBe('')
+    } finally { globalThis.ResizeObserver = real }
+  })
   it('the switches hide the trophy and the hint, and keep the sound out', () => {
     mount({ liveRecords: false, recordHints: false })
     const tick = container.querySelectorAll('.setrow')[1].querySelector('[role="checkbox"], input[type="checkbox"], button.ck, .ck')

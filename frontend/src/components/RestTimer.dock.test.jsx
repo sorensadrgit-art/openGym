@@ -57,6 +57,35 @@ describe('the docked rest bar', () => {
     expect(bar.querySelector('.tclock').getAttribute('aria-label')).toBe('1:30. Change the time left')
   })
 
+  // Both writes restyle the whole page, and the first set of a workout pays for them.
+  it('is measured with the page already in its resting state, and its height is written only when it changes', () => {
+    const style = document.documentElement.style
+    style.removeProperty('--rest-bar-height')
+    const measured = []
+    const rect = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = function () {
+      if (this.id === 'timer') measured.push(document.body.classList.contains('resting'))
+      return { ...rect.call(this), height: 76, width: 0 }
+    }
+    const write = vi.spyOn(style, 'setProperty')
+    const writes = () => write.mock.calls.filter(c => c[0] === '--rest-bar-height').length
+    try {
+      mount()
+      act(() => useUI.getState().startRest(90, 0))
+      expect(measured).toEqual([true])
+      expect(style.getPropertyValue('--rest-bar-height')).toBe('76px')
+      act(() => useUI.getState().stopRest())
+      expect(document.body.classList.contains('resting')).toBe(false)
+      act(() => useUI.getState().startRest(60, 0))
+      expect(document.body.classList.contains('resting')).toBe(true)
+      expect(writes()).toBe(1)
+    } finally {
+      write.mockRestore()
+      Element.prototype.getBoundingClientRect = rect
+      style.removeProperty('--rest-bar-height')
+    }
+  })
+
   // QA 10-05: Ready used to drop the pause button and reflow the row, so the spot +15 had been
   // in became −15. The slots stay put now: the pause slot is kept (inert, invisible) and Skip
   // carries Dismiss in the same cell, so its width does not change either.

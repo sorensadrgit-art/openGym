@@ -17,10 +17,15 @@ export default function TrainingRecord({ record, onClear, focus }) {
   // A new record is a new bar (its key), so the plates of the last one do not slide.
   // Equipment without plates is drawn as itself, and what has no drawing keeps the trophy.
   const kind = load && (load.kind === 'none' ? bellOf(load.eq) : load.kind)
-  // The "Saved" pill hangs below the banner, which is as tall as its words need (training.css).
+  // The "Saved" pill hangs below the banner, which is as tall as its words need (training.css). The height goes
+  // on the box around the two: on <body> it restyled the whole page, in the middle of logging a set.
   useLayoutEffect(() => {
-    document.body.style.setProperty('--record-height', ref.current.offsetHeight + 'px')
-    return () => document.body.style.removeProperty('--record-height')
+    const el = ref.current
+    const box = el.parentElement
+    if (typeof ResizeObserver !== 'function') return
+    const observer = new ResizeObserver(() => box.style.setProperty('--record-height', el.offsetHeight + 'px'))
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [record])
   useEffect(() => {
     const el = ref.current

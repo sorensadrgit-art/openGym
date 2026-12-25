@@ -1,3 +1,4 @@
+.iv-set-news { display: contents; }
 .iv-set-saved {
   position: fixed;
   inset-block-start: calc(var(--sat, 0px) + var(--conn, 0px) + 12px);

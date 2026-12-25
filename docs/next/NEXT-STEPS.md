@@ -2,6 +2,31 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · The first set of a workout, and the season's cost
+
+**Where things stand:** the record moment (#384) is on `main`. Every other row in this file that an agent could take
+is waiting for a person: staging access, real files, real phones, named or native reviewers, the media licence.
+
+The first set was the slowest to log, because the whole page was restyled up to three times in that one tap:
+- **The season.** Two Christmas rules and one Halloween rule ended in `:has(…) > :not(…)`. Chromium then treats every
+  element as affected, so a change on any screen could restyle all of it for as long as the season was on. The
+  decorations now lie behind the header in its own layer. `seasonal/seasonal-css.test.js` keeps such rules out.
+- **The record banner** wrote its height on `<body>` (new in #384). It is now on the box around the banner and the pill.
+- **The rest timer** measured itself before it set `body.resting`, and wrote its height on the root at every rest. The
+  class goes first now, and the height is written only when it changes.
+
+From tap to paint, Chromium with the CPU slowed 4 times, Pixel 7 size, five exercises of five sets, median of three:
+
+| | First set, before | after | Second set, before | after |
+|---|---|---|---|---|
+| List view, Christmas on | 568 ms | 424 ms | 328 ms | 184 ms |
+| Card view, Christmas on | 440 ms | 368 ms | 224 ms | 144 ms |
+
+Two runs with no season on: list 448 to 364 ms and 320 to 212 ms; in card view the first set did not change.
+
+Open: the 200 ms target still needs a phone. The first rest after the app opens still writes the timer's
+real height, and so does a later bar of another height.
+
 ### 2026-12-25 · The record moment on every screen
 
 The bend and the stamp came with #365, but only on the bar in the card: a heavier weight, in card or Focus view, on a
