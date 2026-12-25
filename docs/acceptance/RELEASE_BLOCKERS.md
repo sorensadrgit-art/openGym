@@ -1,6 +1,12 @@
 # Release blockers for backend and functional web acceptance
 
-## Current checkpoint, 2026-12-16 (UTC)
+**History, not the current state.** IronVane was released on 2026-12-24
+([record](../release/final-acceptance-2026-12-23/PRODUCTION-RELEASE-2026-12-24.md)). What is open now is on
+[the owner's page](../release/OWNER_DECISIONS.md) and in the
+[gate matrix](../release/final-acceptance-2026-12-23/RELEASE-GATE-MATRIX.md). Below, "nothing is deployed", the pending
+migrations and the staging project `bdcxmnjcohvufgzweuzt` are out of date.
+
+## Checkpoint of 2026-12-16 (UTC)
 
 The [readiness record](RELEASE-READINESS-2026-12-15.md) holds the status lines, the evidence, the
 promotion order, the rollback steps and the owner actions. This table lists what blocks promotion.
@@ -27,7 +33,7 @@ are stale. The rules are written out in
 
 ## Earlier checkpoint, 2026-12-15 (superseded)
 
-Kept for the record. The checkpoint above replaces it.
+Kept for the record. The checkpoint of 2026-12-16 replaced it.
 
 Review fixes covered legacy nutrition Undo across pending same-owner saves, opaque timestamp
 sorting, cold recap/year-card share actions, and incomplete dependency-audit failures. CI now
