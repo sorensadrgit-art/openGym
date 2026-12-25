@@ -6095,6 +6095,7 @@ export default {
   "Open source (AGPL v3), provided without warranty": "Öppen källkod (AGPL v3), tillhandahålls utan garanti",
   "I live in the United States": "Jag bor i USA",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Konton finns än så länge bara i USA. Du kan använda appen på den här enheten utan konto.",
+  "New accounts are paused for now. You can use the app on this device without one.": "Nya konton är pausade tills vidare. Du kan använda appen på den här enheten utan konto.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "När du skapar ett konto godkänner du användarvillkoren. Integritetspolicyn förklarar hur vi använder dina data.",
   "Racks": "Ställningar",
   "Cables": "Kabelmaskiner",

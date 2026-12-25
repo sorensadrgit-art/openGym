@@ -6040,6 +6040,7 @@ export default {
   "Open source (AGPL v3), provided without warranty": "Atvirasis kodas (AGPL v3), teikiama be garantijos",
   "I live in the United States": "Gyvenu Jungtinėse Valstijose",
   "Accounts are only available in the United States for now. You can use the app on this device without one.": "Paskyros kol kas prieinamos tik Jungtinėse Valstijose. Programėle šiame įrenginyje gali naudotis ir be paskyros.",
+  "New accounts are paused for now. You can use the app on this device without one.": "Naujų paskyrų kūrimas kol kas pristabdytas. Programėle šiame įrenginyje gali naudotis ir be paskyros.",
   "By creating an account you agree to the Terms of service. The Privacy policy explains how we use your data.": "Kurdamas paskyrą sutinki su Paslaugos sąlygomis. Privatumo politika paaiškina, kaip naudojame tavo duomenis.",
   "Racks": "Stovai",
   "Cables": "Trosiniai treniruokliai",

@@ -2,6 +2,13 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · A clear word while new accounts are paused
+
+New sign-ups are off in production until the legal pages are live. The hosted sign-up form answered with "Something went
+wrong. Try again.", which nobody can act on. It now says that new accounts are paused and that the app works on this device
+without one, in every language. The form stays as it is, and signing in is not affected. The release `b79aecf9` does
+not have this. The new sentence in the 24 other languages was not read by native speakers.
+
 ### 2026-12-25 · CI gives up on a code download that hangs
 
 On #389 one browser job spent its whole 25 minutes in `actions/checkout`, waiting for git, and ran no test. `test.yml` now tells

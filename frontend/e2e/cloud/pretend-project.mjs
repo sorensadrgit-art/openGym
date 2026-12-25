@@ -28,6 +28,8 @@ export async function pretendProject(page, { users = [{ id: 'u-1', email: 'sam@e
       return u ? json(route, 200, session(u)) : json(route, 400, { error_code: 'invalid_credentials', msg: 'Invalid login credentials' })
     }
     if (path === '/auth/v1/signup') {
+      // The project's "Allow new users to sign up" switch, off.
+      if (state.signupsPaused) return json(route, 422, { error_code: 'signup_disabled', msg: 'Signups not allowed for this instance' })
       if (state.users.some(x => x.email === body.email)) return json(route, 422, { error_code: 'user_already_exists' })
       state.users.push({ id: `u-${state.users.length + 1}`, email: body.email, password: body.password, name: '' })
       state.emails.push({ kind: 'signup', to: body.email, redirect: url.searchParams.get('redirect_to') })
