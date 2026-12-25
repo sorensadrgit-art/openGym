@@ -12,10 +12,13 @@ The next release is [`d8351869`](RELEASE-CANDIDATE-d8351869.md), checked on 2026
 nothing has been deployed. Item 1 is done. The other seven wait for the owner, in this order, with 2, 3 and 4 next.
 Nobody else can do or decide them. The live site was last [read in full](#state-on-2026-12-25-1037-utc) at 10:37 UTC on 2026-12-25. At 11:18 UTC
 the versions, the health checks and the sign-up pause were the same, and the copy for item 3 did not exist yet. The same again at 12:33 UTC,
-and at 14:18 UTC for the page, the health checks and the pause.
+and at 14:18 UTC for the page, the health checks and the pause. At 15:35 UTC the versions, the health checks, the pause and the missing copy were all the same.
 
 **New on 2026-12-25, for item 5:** the commit to name in the go is `d8351869`. `b79aecf9` cut a weight such as 102.5 during a workout on most iPhones, so the owner
 chose the `main` with the fix (#404). The server code is the same, so items 3 and 4 do not change.
+The day itself is [written out step by step](RELEASE-CANDIDATE-d8351869.md#2-deploy-after-the-go): who clicks what, when to stop, the checks after it, the G15 measurement and the way back.
+
+**Hold until that release is live:** the display fixes in [#406](https://github.com/sorensadrgit-art/openGym/pull/406) and [#407](https://github.com/sorensadrgit-art/openGym/pull/407). They change app code, so they are not in `d8351869`. Merging them does not undo its checks, but `main` would then hold app code that nobody has certified.
 
 | # | Waiting for | How it is unblocked | What happens then |
 |---|---|---|---|
@@ -23,7 +26,7 @@ chose the `main` with the fix (#404). The server code is the same, so items 3 an
 | 2 | Legal review (A2) | Send a lawyer the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `d8351869` |
 | 3 | The accounts copy (A7, part A) | Make the [paid temporary copy](../deployment/restore-tests/README.md#a-accounts). Send the backup's date, time and time zone, and the copy's reference. The date also covers the accounts half of A0 | An agent compares the copy with production and says when to delete it |
 | 4 | The training backup (A0, and A7 part B) | [Copy and check it](RELEASE-CANDIDATE-d8351869.md#1-backups-owner). Send what both commands print | An agent checks both outputs |
-| 5 | The go for `d8351869` | After 4 and the backup date from 3, the owner writes `Deploy d8351869 to production`. The go accepts that G16 to G20 and G22 are still open, that nobody has tried its new features on a real phone, and [its one known fault](RELEASE-CANDIDATE-d8351869.md#known-fault-in-it) | [The deploy steps](RELEASE-CANDIDATE-d8351869.md#2-deploy-after-the-go) |
+| 5 | The go for `d8351869` | After 4 and the backup date from 3, the owner writes `Deploy d8351869 to production`. The go accepts that G16 to G20 and G22 are still open, that nobody has tried its new features on a real phone, and [its five known faults](RELEASE-CANDIDATE-d8351869.md#known-faults-in-it), all about display | [The deploy steps](RELEASE-CANDIDATE-d8351869.md#2-deploy-after-the-go) |
 | 6 | The phone checks (A6) | After 5, [rows 1 to 18](RELEASE-CHECKS.md#check-4-real-phones) and [rows 2a to 2e](final-acceptance-2026-12-23/DEVICE-ACCEPTANCE.md#the-owners-checklist) on one iPhone and one Android phone. G18 closes only with a run on staging | An agent records the results and looks into each failed row |
 | 7 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
 | 8 | An uptime check from outside (G24) | Yes or no to [one free Sentry monitor](#an-uptime-check-from-outside). Nothing is set up, and nobody signs up for anything before the yes | After a yes, the owner or an agent sets it up, an agent checks that it reads the address, and G24 can close |
