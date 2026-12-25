@@ -26,7 +26,7 @@ import { MOTION_KINDS, motionBaseline, motionKindsOf, foldMotion, motionRowMode,
 import { metricRowsForEntry, workoutAt, bestWeightFor } from './history.js'
 import { isAssisted, beatsWeight } from './exercises.js'
 import { estimate1RM, best1RM, e1rmSeries, weightedEstimate, FORMULAS, DEFAULT_FORMULA, REP_CAP } from './onerm.js'
-import { historyAs, currentDbLoad } from './dumbbells.js'
+import { historyAs, currentDbLoad, entryAs, entryDbLoad } from './dumbbells.js'
 import { t, tn } from './i18n.js'
 
 // Rep kinds first, in the order they always had, then the hold and cardio kinds (R4).
@@ -153,8 +153,10 @@ function fold(base, set, formula) {
  * an array of kinds (empty for none). A per-side row lists the kinds either side set. Rows are
  * taken in their order, each held against the history and the done rows above it. A hold, a
  * carry or a cardio set is held against `base.motion` the same way (lib/motion-records.js).
+ * `earlier`: the same exercise's slots before this one in the workout (slotsBefore), whose done
+ * rows count as rows above too.
  */
-export function entryRecords(entry, base, formula = DEFAULT_FORMULA) {
+export function entryRecords(entry, base, formula = DEFAULT_FORMULA, earlier = []) {
   const rows = entry?.sets || []
   const out = rows.map(() => [])
   // Prep and recovery work in a mobility or cool-down block (N19) earns no trophy.
@@ -162,8 +164,8 @@ export function entryRecords(entry, base, formula = DEFAULT_FORMULA) {
   const reps = !!base.any
   let running = base
   let motion = base.motion || null
-  rows.forEach((row, i) => {
-    if (!row || isWarmupRow(row)) return
+  const judge = (row, entry) => {
+    if (!row || isWarmupRow(row)) return []
     const kinds = new Set()
     // A hold, a carry or cardio (R4): its own bests, and nothing in a mode never logged before.
     const mm = motion ? motionRowMode(row, entry) : null
@@ -178,9 +180,19 @@ export function entryRecords(entry, base, formula = DEFAULT_FORMULA) {
       for (const k of recordKindsOf(side, running, formula)) kinds.add(k)
       running = fold(running, side, formula)
     }
-    out[i] = RECORD_KINDS.filter(k => kinds.has(k))
-  })
-  return out
+    return RECORD_KINDS.filter(k => kinds.has(k))
+  }
+  // Read in this entry's meaning of a dumbbell weight, as the history is.
+  for (const slot of earlier) {
+    if (!isRecoveryBlockEntry(slot)) for (const row of entryAs(slot, entryDbLoad(entry)).sets || []) judge(row, slot)
+  }
+  return rows.map(row => judge(row, entry))
+}
+
+/** The slots of the same exercise above `entry` in a workout's `entries`: an exercise can be in it twice. */
+export const slotsBefore = (entries, entry) => {
+  const at = (entries || []).indexOf(entry)
+  return at > 0 ? entries.slice(0, at).filter(e => e?.id === entry.id) : []
 }
 
 /**
@@ -190,7 +202,7 @@ export function entryRecords(entry, base, formula = DEFAULT_FORMULA) {
 export function savedEntryRecords(S, w, entry, { as = 'as', formula = DEFAULT_FORMULA } = {}) {
   const at = workoutAt(w)
   const before = (S?.workouts || []).filter(x => x && x !== w && (w?.id == null || x.id !== w.id) && workoutAt(x) < at)
-  return entryRecords(entry, recordBaseline(beforeView(S, before), entry.id, { as, formula }), formula)
+  return entryRecords(entry, recordBaseline(beforeView(S, before), entry.id, { as, formula }), formula, slotsBefore(w?.entries, entry))
 }
 
 // One state object per "before" list would defeat the cache, so it is keyed on the workout list's

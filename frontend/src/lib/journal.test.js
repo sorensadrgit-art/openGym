@@ -24,6 +24,13 @@ describe('collectNotes', () => {
     expect(notes.map(n => n.kind)).toEqual(['set', 'recovery', 'day', 'body', 'workout', 'exercise', 'set', 'standing', 'tip', 'gym', 'gym'])
     expect(notes[0]).toMatchObject({ d: '2026-11-02', exId: '0043', text: 'depth ok', setNo: 1, title: 'Legs' })
   })
+  it('numbers a set as the workout does, warm-ups apart', () => {
+    const sets = [{ w: 20, r: 8, done: true, warmup: true }, { w: 40, r: 5, done: true, warmup: true, note: 'stiff' }, { w: 60, r: 8, done: true, note: 'fine' }]
+    const [warm, work] = collectNotes({ workouts: [{ id: 'w', d: '2026-10-01', entries: [{ id: '0025', sets }] }] })
+    expect(warm).toMatchObject({ text: 'stiff', setNo: 2, warm: true })
+    expect(work).toMatchObject({ text: 'fine', setNo: 1 })
+    expect(work.warm).toBeUndefined()
+  })
   it('keeps a workout note together with its exercise and set notes', () => {
     const oct1 = notes.filter(n => n.d === '2026-10-01')
     expect(oct1.map(n => n.kind)).toEqual(['workout', 'exercise', 'set'])

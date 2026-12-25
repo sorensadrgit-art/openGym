@@ -72,7 +72,7 @@ import { isStatsExcluded } from '../lib/stats-exclude.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
 import { bestSetFor, bestSetIn } from '../lib/exercise-history.js'
-import { isWarmupRow, isRecoveryBlockEntry, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited, blockOf } from '../lib/workout-model.js'
+import { isWarmupRow, isRecoveryBlockEntry, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited, blockOf, setNumberAt } from '../lib/workout-model.js'
 import { blockRuns, BLOCK_NAME, BLOCK_ICON } from '../lib/routine-blocks.js'
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry } from '../lib/active-workout-order.js'
 import { nextOpenSet, workoutKeyAction } from '../lib/workout-keys.js'
@@ -92,7 +92,7 @@ import { setTrendOn, setTrendsFor, trendGlyph, trendLabel } from '../lib/set-tre
 import { formulaOf } from '../lib/onerm.js'
 import { cues } from '../lib/spoken-cues.js'
 import { recordMoment } from '../lib/record-moment.js'
-import { recordBaseline, entryRecords, recordHint, liveRecordsOn, recordHintsOn, mergeKinds } from '../lib/set-records.js'
+import { recordBaseline, entryRecords, recordHint, liveRecordsOn, recordHintsOn, mergeKinds, slotsBefore } from '../lib/set-records.js'
 import { RecordMark, RecordHintLine } from '../components/SetRecord.jsx'
 import { setNoteOf } from '../lib/set-notes.js'
 import { SET_TAGS, setTagOf, setTagName, withSetTag } from '../lib/set-tags.js'
@@ -404,7 +404,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
   // corrected: its records are History's to show. Holds, carries and cardio have trophies too
   // (R4, lib/motion-records.js, from the same cached baseline); the line before a set is rep work's.
   const recBase = !editing && (liveRecordsOn(S) || (mode === 'reps' && recordHintsOn(S))) ? recordBaseline(H, entry.id, { as: meaning, formula: formulaOf(S) }) : null
-  const recs = recBase && liveRecordsOn(S) ? entryRecords(entry, recBase, formulaOf(S)) : null
+  const recs = recBase && liveRecordsOn(S) ? entryRecords(entry, recBase, formulaOf(S), slotsBefore(S.active.entries, entry)) : null
   const hintAt = recBase && mode === 'reps' && recordHintsOn(S) ? entry.sets.findIndex(x => !x.done && !isWarmupRow(x)) : -1
   const hint = hintAt >= 0 ? (() => {
     const row = entry.sets[hintAt]
@@ -1329,14 +1329,6 @@ const shiftRowRefs = (idx, from, by) => {
   if (wk?.owner && wk.owner.idx === idx && wk.owner.i >= from) setUI({ work: { ...wk, owner: { ...wk.owner, i: wk.owner.i + by } } })
   const rest = useUI.getState().timer
   if (rest && rest.forIdx === idx && rest.forSet != null && rest.forSet >= from) setUI({ timer: { ...rest, forSet: rest.forSet + by } })
-}
-/** The number a set row shows: counted per phase (warm-ups and work sets each from 1), and a
- *  timed per-side L/R pair as one set. */
-export function setNumberAt(sets, i) {
-  const s = sets[i]
-  const warm = isWarmupRow(s)
-  const phaseNum = sets.slice(0, i + 1).filter(x => isWarmupRow(x) === warm).length
-  return s?.side ? Math.ceil(phaseNum / 2) : phaseNum
 }
 /** Removes set `i` of active entry `idx`, with an Undo on the toast. In a live session one set
  *  always stays (removeRowAt); the editor of a saved workout may take them all. */
@@ -2450,11 +2442,13 @@ function ActiveWorkout() {
   // and its short buzz would cut the pattern off: a new vibrate call replaces the running one.
   // A set that just set a record (lib/set-records.js) gets its own buzz and, with sounds on, two
   // bright notes after the tick's beep: the trophy on the row says which record it was.
-  const cheerRecord = (idx, i) => {
+  // After a hold's chime the banner comes without either, for the reason above.
+  const cheerRecord = (idx, i, quiet) => {
     const st = useStore.getState().S
     const moment = recordMoment(st, idx, i)
     if (!moment) return
     setRecord(moment)
+    if (quiet) return
     cue('record', st)
     // Spoken cues (Settings → Timer alerts → Voice): the style's line for a record, or a clip.
     cues.record()
@@ -2513,7 +2507,7 @@ function ActiveWorkout() {
     if (lastSetUndo.current != null && useUI.getState().toastAction?.id === lastSetUndo.current) useUI.getState().dismissToast()
     lastSetUndo.current = null
     if (record) setRecord(null)
-    if (checked && !quiet) cheerRecord(idx, i)
+    if (checked) cheerRecord(idx, i, quiet)
     if (workoutDone) workoutCompleteSheet()
     else if (exJustDone && cardioEntry) useUI.getState().toast(t('Cardio logged'))
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))

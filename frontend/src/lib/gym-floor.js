@@ -60,9 +60,10 @@ export function gymAreas(S, exercises, all = false) {
     .map(a => ({ ...a, kit: [...kit.get(a.id)].sort((x, y) => y[1] - x[1]).map(([eq]) => eq) }))
 }
 
-/** The areas a workout uses: the one in progress, else what the plan has for `iso`. Empty on a rest day. */
+/** The areas a workout uses: the one in progress, else what the plan has for `iso`. Empty on a rest day.
+ *  A past day being logged is not today's workout. */
 export function areasFor(S, iso) {
-  const ids = S.active?.entries?.length ? S.active.entries
+  const ids = S.active?.entries?.length && !S.active.backfill && !S.active.editingWorkoutId ? S.active.entries
     : S.routines?.length ? effectiveRoutines(S, iso).flatMap(r => r.ex || []) : []
   return new Set(ids.map(e => areaOf(EXIDX[e?.id])).filter(Boolean))
 }

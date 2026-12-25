@@ -12,6 +12,7 @@ import { Segmented, Button } from './ui.jsx'
 import Icon from './Icon.jsx'
 import TrainerPhotos from './TrainerPhotos.jsx'
 import { isoRun } from '../lib/bidi.js'
+import { recordCount } from '../lib/record-plates.js'
 
 const TAB_CATS = { overview: ['metrics', 'bodyweight'], workouts: ['workouts'], plan: ['plans'], body: ['bodyweight', 'measurements'], notes: ['notes'] }
 
@@ -104,7 +105,7 @@ function WorkoutCard({ w, d, comments, onComment, onEdit }) {
       <span className="tr-wo-d">{fmtDate(w.d)}</span>
       <span className="tr-wo-n">{w.name || t('Workout')}</span>
       <span className="tr-wo-m">{[w.mins ? t('{0} min', w.mins) : null, w.volume ? `${fmtNum(w.volume)} ${d.unit}` : null, t('{0} sets', w.sets)].filter(Boolean).join(' · ')}</span>
-      {w.prs?.length > 0 && <span className="tr-pill good"><Icon name="trophy" />{t('PRs: {0}', w.prs.length)}</span>}
+      {recordCount(w) > 0 && <span className="tr-pill good"><Icon name="trophy" />{t('PRs: {0}', recordCount(w))}</span>}
       <Icon name={open ? 'chevronUp' : 'chevronDown'} className="tr-wo-c" />
     </button>
     {open && <div className="tr-wo-b">

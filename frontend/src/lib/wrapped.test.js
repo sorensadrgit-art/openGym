@@ -168,6 +168,20 @@ describe('biggestPr', () => {
     expect(yearStats(S(year), 2026).prs).toBe(3)
     expect(biggestPr(S([W('2026-03-01', '10:00', 40, [[ASSISTED, [set(10, 8)]]], { prs: [ASSISTED] })]), 2026)).toBeNull()
   })
+
+  it('counts what was lifted, not a missed attempt', () => {
+    const all = [W('2025-11-01', '10:00', 40, [[BENCH, [set(100, 5)]]]), W('2026-03-01', '10:00', 40, [[BENCH, [set(105, 3), set(130, 0)]]], { prs: [BENCH] })]
+    expect(biggestPr(S(all), 2026)).toMatchObject({ w: 105, gain: 5 })
+  })
+
+  it('compares a dumbbell in one meaning, and keeps the name of a deleted exercise', () => {
+    const bell = (d, w, dbLoad, extra) => ({ ...W(d, '10:00', 40, [], extra), entries: [{ id: '0294', target: { id: '0294', mode: 'reps', dbLoad }, sets: [set(w, 8)] }] })
+    expect(biggestPr(S([bell('2025-11-01', 20, 'each'), bell('2026-03-01', 50, 'total', { prs: ['0294'] })], { dbLoad: { '0294': 'each' } }), 2026)).toMatchObject({ w: 25, gain: 5 })
+    const gone = W('2026-03-01', '10:00', 40, [['cx1', [set(30, 8)]]], { prs: ['cx1'] })
+    gone.entries[0].n = 'My cable press'
+    expect(biggestPr(S([gone]), 2026).name).toBe('My cable press')
+    expect(yearStats(S([gone]), 2026).topExercise.name).toBe('My cable press')
+  })
 })
 
 describe('bodyChange', () => {

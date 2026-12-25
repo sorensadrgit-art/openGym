@@ -21,8 +21,9 @@ const plank = () => ({ id: '1001', target: { mode: 'time', sets: 2, sec: 10 }, s
 let root
 let container
 
-function renderWorkout(entries) {
+function renderWorkout(entries, workouts = []) {
   const S = clone(DEF)
+  S.workouts = workouts
   S.sound = true
   S.active = { id: 'hold-test', d: '2026-09-23', start: Date.now(), routineId: null, name: 'Hold', bw: null, cur: 0, entries }
   useStore.setState({ S, user: null })
@@ -69,6 +70,16 @@ describe('the end of a hold', () => {
     expect(tickBeeps()).toEqual([])
     // The end's buzz goes through alertBuzz, which can buzz as an alarm on silent (#375).
     expect(alertBuzz.mock.calls).toEqual([[[200, 100, 200]]])
+    expect(vibrate).not.toHaveBeenCalled()
+  })
+
+  it('that beat the longest hold shows the banner, and adds no sound to the chime', () => {
+    renderWorkout([plank()], [{ id: 'old', d: '2026-09-01', start: 1, entries: [{ id: '1001', target: { mode: 'time' }, sets: [{ sec: 5, w: 0, done: true }] }] }])
+    startHold()
+    act(() => { vi.advanceTimersByTime(11_000) })
+    expect(container.querySelector('.training-record')).toBeTruthy()
+    expect(chime).toHaveBeenCalledOnce()
+    expect(beep.mock.calls.filter(call => call[1] > 1000)).toEqual([])
     expect(vibrate).not.toHaveBeenCalled()
   })
 

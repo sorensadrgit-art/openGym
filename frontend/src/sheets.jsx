@@ -102,6 +102,7 @@ import { motionRecordList, motionRecordValue } from './lib/motion-records.js'
 import { sessionPrs, buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
 import { refillAfter } from './lib/rotation.js'
 import { isWarmupRow, hasCompletedWork, isSideSet, blockOf, isRecoveryBlockEntry } from './lib/workout-model.js'
+import { recordCount } from './lib/record-plates.js'
 import { BLOCKS, BLOCK_NAME } from './lib/routine-blocks.js'
 import { ownExerciseRest } from './lib/supersetFlow.js'
 import { entryTimes } from './lib/exercise-time.js'
@@ -5718,7 +5719,7 @@ function reachedGoals(before, w) {
 
 function SessionPlateWon({ w, st }) {
   const { total, unit } = plateTotal(w, st)
-  return <div className="iv-plate-won"><SessionPlate records={w.prs?.length || 0}>
+  return <div className="iv-plate-won"><SessionPlate records={recordCount(w)}>
     <text x="50" y="52" textLength={total.length > 6 ? 58 : undefined} lengthAdjust="spacingAndGlyphs">{total}</text><text x="50" y="65">{unit}</text>
   </SessionPlate></div>
 }
@@ -5886,7 +5887,7 @@ function finishLockedWorkout() {
   cue('session-done', st)
   const goals = past ? [] : reachedGoals(st, shown)
   ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} goals={goals} additions={additions} close={close} />, { kind: 'center', locked: true, wide: true })
-  if (!past) finishRitual(st, A.entries, { id: shown.id, name: shown.name || t('Freestyle'), date: fmtDate(shown.d), records: shown.prs?.length || 0, ...plateTotal(shown, st) })
+  if (!past) finishRitual(st, A.entries, { id: shown.id, name: shown.name || t('Freestyle'), date: fmtDate(shown.d), records: recordCount(shown), ...plateTotal(shown, st) })
 }
 
 // What a session's plate is stamped with: the weight moved, or the sets when nothing was loaded.
