@@ -358,11 +358,39 @@ jobs:
         working-directory: frontend
       # The exercise media and the extra pictures (catalogue/photos, catalogue/demos) are staged by
       # `npm run test:e2e` itself, the way the web image places them.
+      # The browsers need about 190 Ubuntu packages (140 MB). Now and then the package server is so slow
+      # that they take 15 to 20 minutes, so they are kept between runs. apt still reads the current package
+      # list, checks what is kept against it, and downloads only what changed. A new key each week.
+      - name: Where the Ubuntu packages are kept
+        id: debs
+        run: |
+          mkdir -p ~/apt-debs
+          echo "Dir::Cache::archives \"$HOME/apt-debs\";" | sudo tee /etc/apt/apt.conf.d/99-kept-debs
+          echo "prefix=debs-$ImageOS-$(node -p "require('playwright-core/package.json').version")-" >> "$GITHUB_OUTPUT"
+          echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+        working-directory: frontend
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: kept
+        continue-on-error: true
+        with:
+          path: ~/apt-debs/*.deb
+          key: ${{ steps.debs.outputs.prefix }}${{ steps.debs.outputs.week }}
+          restore-keys: ${{ steps.debs.outputs.prefix }}
       # Chromium for the default and Pixel 7 projects, WebKit for the iPhone 13 project
       # (Safari's engine: the iOS app is a WKWebView).
       - name: Playwright Chromium and WebKit
         run: npx playwright install --with-deps chromium webkit
         working-directory: frontend
+      # One job of the six keeps them. autoclean drops versions the package list no longer has.
+      - name: Drop outdated Ubuntu packages
+        if: matrix.shard == 1 && steps.kept.outputs.cache-hit != 'true'
+        run: sudo apt-get autoclean -qq
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: matrix.shard == 1 && steps.kept.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: ~/apt-debs/*.deb
+          key: ${{ steps.debs.outputs.prefix }}${{ steps.debs.outputs.week }}
       - name: End-to-end and accessibility tests
         run: npm run test:e2e -- --shard=${{ matrix.shard }}/6
         env:
