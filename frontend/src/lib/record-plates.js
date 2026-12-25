@@ -4,13 +4,16 @@ import { prLoad } from './anniversaries.js'
 import { currentDbLoad, workoutAs } from './dumbbells.js'
 import { statsS } from './stats-exclude.js'
 
+/** Whether a workout says which month it was in. A restored backup can hold one that does not. */
+export const hasMonth = w => typeof w?.d === 'string' && /^\d{4}-(0[1-9]|1[0-2])-/.test(w.d)
+
 /**
  * `[{ exId, load, w }]`, newest record first, one per exercise: `w` the workout that set it and
  * `load` its best work set there, read in the exercise's current meaning for a dumbbell weight
  * (lib/dumbbells.js), as the history sheet reads it. An exercise left out of statistics (R10) has none.
  */
 export function recordPlates(S, limit = 8) {
-  const list = (statsS(S)?.workouts || []).filter(w => w?.d)
+  const list = (statsS(S)?.workouts || []).filter(hasMonth)
     .sort((a, b) => b.d.localeCompare(a.d) || (b.end || 0) - (a.end || 0))
   const seen = new Set(), out = []
   for (const w of list) {
