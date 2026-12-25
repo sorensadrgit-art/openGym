@@ -7,7 +7,7 @@ the owner's own go, in writing. What else waits is on the [owner page](OWNER_DEC
 |---|---|
 | Commit | `ad1faba8592827947a5337f69e2858f2921e8533` (merge of [#377](https://github.com/sorensadrgit-art/openGym/pull/377)) |
 | Live now | web `ef3174f9240036233c3b560c8fae573fec391da3`, API and MCP `c3378db406ee4a95f5253559fd8817fc3e1dbd57` |
-| Not in it | everything merged later: the gym map (#376) and the journal binder (#378) |
+| Not in it | everything merged later: the gym map (#376), the journal binder (#378), the flight from the opening to sign-in (#379), faster set ticks (#382) and the record moment on every screen (#384) |
 | People will notice | a faster opening, and Glass instead of Bold for anyone who never picked a look |
 
 ## What was checked
@@ -32,6 +32,21 @@ on `ef3174f92` gave the digest and entry script that release has on record. A ch
 commit and in the three other completed runs that were compared. The test reloads the page while the opening's worker file
 is still loading, and WebKit reports the cancelled download as an error. A replay in Chromium showed that overlap in 18 of
 24 tries, and in none of 24 once the test waits. WebKit itself was not run. A person who reloads there gets the page again.
+The test waits since [#380](https://github.com/sorensadrgit-art/openGym/pull/380), which is not in this commit. It passed
+there and on `main` afterwards.
+
+### Read again, 2026-12-25, 04:33 UTC
+
+Nothing below replaces step 1 of the deploy.
+
+| What the steps rely on | Found |
+|---|---|
+| Live web version | `1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec`, at 100% |
+| Live API and MCP | both `c3378db4`. The API's deploy is still `dep-dcm7cht9el5s7386470g` |
+| Deploy workflow and tools on `main` | the same files as in `ad1faba8` |
+| Production dependencies of this commit | still 0 known vulnerabilities in the app, the API and the MCP server |
+| The backup check with the two commits below | `PASS` on 5 made-up profiles with 240 workouts. The real copy has not been made |
+| New sign-ups | paused |
 
 ## 1. Backups (owner)
 

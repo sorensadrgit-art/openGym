@@ -9,14 +9,15 @@ a go to merge, deploy, migrate or spend money.
 ## On hold for the owner, 2026-12-25
 
 The next release is chosen: [`ad1faba8`](RELEASE-CANDIDATE-ad1faba8.md). Choosing it was not a go to deploy, and
-nothing has been deployed. These four wait for the owner's own answer, in this order. Nobody else can give it.
+nothing has been deployed. These five wait for the owner, in this order. Nobody else can decide them.
 
 | # | Waiting for | How it is unblocked | What happens then |
 |---|---|---|---|
-| 1 | Legal review (A2) | Send a lawyer the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `ad1faba8` |
-| 2 | Backups (A0) | [The two parts](RELEASE-CANDIDATE-ad1faba8.md#1-backups-owner) | An agent checks the backup's date and both outputs |
-| 3 | The go for `ad1faba8` | After 2, the owner writes: `Deploy ad1faba8 to production`. That accepts that G16 to G20 and G22 are still open | [The deploy steps](RELEASE-CANDIDATE-ad1faba8.md#2-deploy-after-the-go) |
-| 4 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
+| 1 | One sign-in on the live site with an existing account | Open the live site in a private window, sign in and see your workouts. No such sign-in has been recorded since new sign-ups were paused | Works: tell an agent, who notes it here. Fails: tell an agent before anything else. The pause is undone with the same switch, **Allow new users to sign up** |
+| 2 | Legal review (A2) | Send a lawyer the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `ad1faba8` |
+| 3 | Backups (A0) | [The two parts](RELEASE-CANDIDATE-ad1faba8.md#1-backups-owner) | An agent checks the backup's date and both outputs |
+| 4 | The go for `ad1faba8` | After 1 and 3, the owner writes: `Deploy ad1faba8 to production`. That accepts that G16 to G20 and G22 are still open | [The deploy steps](RELEASE-CANDIDATE-ad1faba8.md#2-deploy-after-the-go) |
+| 5 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
 
 ## Decided by the owner
 
