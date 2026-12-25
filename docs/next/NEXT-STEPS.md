@@ -17,7 +17,7 @@ and a fault on ordinary phones as well: a weight such as 102.5 was cut in an exe
 (#403), and on the current set (#404). Last, an Italian word in the warm-up rows. Captions
 that read one letter a line between 452 and 504 px, and long weights in the lists and at Largest text, are in #406.
 
-**After the release was chosen**, so not in `4649b8b8`: in Focus, with left and right entered apart, the list of plates ran out of
+**Also fixed on 2026-12-25 (#413)**, and in the next release, `fef1608e`: in Focus, with left and right entered apart, the list of plates ran out of
 its pill and past the card (182.5 kg on a 390 px phone), a weight such as 1002.5 was cut at Largest text on a 440 px phone, and
 the Spanish word for workouts was split on Progress at 320 px. All three are whole now.
 

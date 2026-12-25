@@ -90,7 +90,7 @@ commit `f2d05cea`, deployed as `97efd2c5`.
 ### The first release from `main`
 
 **Done on 2026-12-24** ([record](../release/final-acceptance-2026-12-23/PRODUCTION-RELEASE-2026-12-24.md)). What follows is kept as it
-was planned. **Do not take a version id from it.** The next release has [its own page](../release/RELEASE-CANDIDATE-4649b8b8.md).
+was planned. **Do not take a version id from it.** The next release has [its own page](../release/RELEASE-CANDIDATE-fef1608e.md).
 
 The owner chose on 2026-12-22 to release the latest `main`, with the legal pages and a working sign-in,
 instead of rebuilding the live commit. That choice is not a go to deploy.
@@ -125,7 +125,7 @@ This release also repairs opening the app offline, which the live version cannot
 Roll back if a check below fails and the cause is the web app, or if the verify step fails.
 
 **The version to put back is the one that was live just before the release you are undoing.** It is in the summary of that
-workflow run and on the release's own page. For `4649b8b8` it is `1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec`, live since
+workflow run and on the release's own page. For `fef1608e` it is `1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec`, live since
 2026-12-24. Read it again first: setting a secret on the Worker also makes a new version. **Do not go back to
 `20f08d6f`,** the version before 2026-12-24: it has the broken sign-in form, and it was not checked with the API that runs now.
 
