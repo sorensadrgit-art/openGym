@@ -146,7 +146,7 @@ for (const workoutView of [undefined, 'list', 'compact']) {
 
 // The weight on the live set was sized for "92.5": "102.5" read as "102." on most phones, and at 480 px, where reps sit beside it.
 for (const [name, options, weight] of [['102.5', {}, 102.5], ['102.5 with an effort column', { effort: 'rir' }, 102.5], ['102.5 per side', { side: true }, 102.5], ['a timed 102.5', { timed: true }, 102.5],
-  ['102.5 and its drops in Focus', { workoutView: 'focus', drops: true }, 102.5], ['102.5 and its drops per side in Focus', { workoutView: 'focus', side: true, drops: true }, 102.5], ['1002.5', {}, 1002.5], ['1234.75 in the list', { workoutView: 'list' }, 1234.75],
+  ['102.5 and its drops in Focus', { workoutView: 'focus', drops: true }, 102.5], ['102.5 and its drops per side in Focus', { workoutView: 'focus', side: true, drops: true }, 102.5], ['1002.5', {}, 1002.5], ['1002.5 in the Refined look', { look: 'refined' }, 1002.5], ['1234.75 in the list', { workoutView: 'list' }, 1234.75],
   ['1234.75 per side in the list', { workoutView: 'list', side: true }, 1234.75]]) {
   test(`the set rows show the whole of ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })

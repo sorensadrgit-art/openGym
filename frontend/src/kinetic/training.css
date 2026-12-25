@@ -230,13 +230,15 @@ body.iv-kinetic.no-tabbar.resting #toast .toast-act { margin-inline-start:auto; 
 .iv-kinetic .setcard [data-training-next] .setrow .set-field .stp .num {
   font-size:clamp(1.125rem, 5.3vw, 1.375rem);
 }
-/* A long number such as "1002.5" gets smaller instead of losing a digit. --chars is its length (ui.jsx), and a character
-   is up to .68em wide here, .62em in the display font of the current set. Safari before 16 cannot measure the box. */
+/* A long number such as "1002.5" gets smaller instead of losing a digit. --chars is its length (ui.jsx). The field is 4px
+   narrower than its box, and a character is up to .7em wide in a wide system font such as DejaVu, .62em in the display
+   font of the current set. Refined has the system font there too. Safari before 16 cannot measure the box. */
 @supports (width:1cqi) {
+  :root[data-look="refined"] { --num-w:.74 }
   .iv-kinetic .setcard .setrow .set-field .stp>span.val { container-type:inline-size }
-  .iv-kinetic .setcard .setrow .set-field .stp .num { font-size:min(1.125rem, calc(100cqi / (.68 * var(--chars, 1)))) }
+  .iv-kinetic .setcard .setrow .set-field .stp .num { font-size:min(1.125rem, calc((100cqi - 4px) / (.7 * var(--chars, 1)))) }
   .iv-kinetic .setcard [data-training-next] .setrow .set-field .stp .num {
-    font-size:min(clamp(1.125rem, 5.3vw, 1.375rem), calc(100cqi / (.62 * var(--chars, 1))));
+    font-size:min(clamp(1.125rem, 5.3vw, 1.375rem), calc(100cqi / (var(--num-w, .62) * var(--chars, 1))));
   }
 }
 .iv-kinetic .setcard .setrow.done .set-field>* { opacity:1 }
