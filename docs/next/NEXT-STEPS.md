@@ -11,8 +11,8 @@ app's own Motion setting; the fix changes a hash in four server configurations a
 
 **After it:** Motion set to Reduced still let four things travel; it no longer does. A measurement of every word on the main
 screens in 26 languages found words split at the default text size, mostly on Progress and in Explore; those are whole now,
-and the rows in Explore are shorter. Main at `3ed0601` passed everything in the pull request; its own run was cancelled by the
-next merge.
+and the rows in Explore are shorter (#397; main at `bce89b3` is the code that passed there). Settings, Tools, Learn,
+History and the Resume button in the tab bar followed: their labels are no longer cut or split at 390 px.
 
 **Next in the frontend:** nothing in section 3 is left that an agent can finish alone. What each open part waits for:
 

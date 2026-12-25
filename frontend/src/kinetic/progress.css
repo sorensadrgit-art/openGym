@@ -2,6 +2,13 @@
 .iv-kinetic :is(.iv-programmes, .iv-history, .iv-routine-edit) .hdr{align-items:center;flex-wrap:wrap}
 .iv-kinetic :is(.iv-programmes, .iv-history, .iv-routine-edit, .iv-plan) .hdr>div{min-width:0}
 .iv-kinetic :is(.iv-stats, .iv-programmes, .iv-history, .iv-plan, .iv-routine-edit) .hdr h1{overflow-wrap:anywhere}
+/* The narrowest phones: less air around the title, and a button goes below rather than split its word. */
+@media(max-width:365.98px){
+  .iv-kinetic .iv-history .hdr{column-gap:4px}
+  .iv-kinetic [data-page-art] .page-in>.iv-history>.hdr>div{min-width:auto;max-width:100%}
+  .iv-kinetic .iv-history .hdr h1{overflow-wrap:break-word}
+  .iv-kinetic .iv-history .hdr>div~.iconbtn:last-child{margin-inline-start:auto}
+}
 .iv-kinetic :is(.iv-stats, .iv-programmes, .iv-history, .iv-plan, .iv-routine-edit) .hdr .iconbtn{min-width:44px;min-height:44px}
 .iv-kinetic :is(.iv-history, .iv-routine-edit, .iv-programmes){margin-inline:auto}
 .iv-kinetic :is(.iv-stats-more, .iv-plan-more, .iv-plan-advanced)>summary{
