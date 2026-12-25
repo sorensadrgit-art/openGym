@@ -827,6 +827,21 @@ h4.sec{
 /* The weekday initials in the readable grey and in their own case (Mo, Tu), as the Plan list writes
    them: the tiny tracked capitals in the faint grey were 2.6:1 (design review 1.4.5). */
 .wday .lbl{font-size:var(--fs-caption);color:var(--label-2);font-weight:500;letter-spacing:0}
+/* Arabic writes the days out: on the narrowest phones Sunday ran off the card. */
+@media (max-width:365.98px){
+  .week{gap:1px}
+  .wday{min-width:0;padding-inline:0}
+  .week:lang(ar) .wday{flex:1 1 auto;min-width:auto}
+}
+/* There too, a card's heading follows its longest word, and its cross goes below rather than split it. */
+@media (max-width:365.98px){
+  .card-head-title{font-size:1rem}
+  .card-head{gap:4px;flex-wrap:wrap}
+  .card-head-main{flex:1 1 0}
+  .card-head-main,.card-head-t{min-width:auto}
+  .text-big .card-head-title{overflow-wrap:anywhere}
+  .card-head>.iconbtn{margin-inline-start:auto}
+}
 .wday .num{font-size:var(--fs-body);font-weight:400;margin:4px 0;letter-spacing:-.012em}
 .wday .dot{width:5px;height:5px;border-radius:50%;background:transparent;margin:0 auto}
 .wday .dot.plan{background:var(--label-3)}
@@ -1250,6 +1265,17 @@ body.chips-dragging *{cursor:inherit}
 .seg-inline button{padding:5px 12px;font-size:var(--fs-footnote);min-height:28px}
 .seg-inline button span{white-space:nowrap}
 .seg-inline button .icn{font-size:.875rem}
+/* The narrowest phones: equal shares cut long names off, so each segment is as wide as its words and a switch
+   too long for the row wraps. The thumb slides by equal shares, so the chosen segment is lifted in place; a card
+   with its own thumb colour names it in --seg-on. */
+@media (max-width:365.98px){
+  .seg:is(.seg-inline,.seg-range:not(.seg-scroll)){display:flex;flex-wrap:wrap;row-gap:6px}
+  .seg:is(.seg-inline,.seg-range:not(.seg-scroll))>button{flex:1 1 auto;border-radius:7px}
+  .seg:is(.seg-inline,.seg-range:not(.seg-scroll))>button::before{inset:-3px 0}
+  .seg:is(.seg-inline,.seg-range:not(.seg-scroll))>.seg-sel{display:none}
+  .seg:is(.seg-inline,.seg-range:not(.seg-scroll))>button.on{background:var(--seg-on,#636366)}
+  :root[data-theme="light"] .seg:is(.seg-inline,.seg-range:not(.seg-scroll))>button.on{background:var(--seg-on,#fff)}
+}
 
 /* native time input, restyled to sit in a row like a value label */
 .timef{
@@ -2186,6 +2212,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
    number stops growing past Large and the buttons give back what the bigger text took. */
 .cfgrow .stp .num{font-size:min(var(--fs-body), calc(17px * 1.12))}
 .cfgrow .stp-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:365.98px){.cfgrow{align-items:flex-end}.cfgrow .stp-l{white-space:normal;overflow-wrap:break-word}}
 /* The double-progression row holds four (Step / Reps from / Reps up to / Deload 1RM). Each stepper
    already spends 64px on its two buttons, so four abreast left the input 1px at 320 and 13px at
    368 — "1.25" showed as "1.2", "90" as "9(". Below 480px the row wraps into two pairs instead;
@@ -2194,6 +2221,9 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 @media (max-width:479px){
   .cfgrow.cfgrow-4{flex-wrap:wrap}
   .cfgrow.cfgrow-4>div{flex-basis:calc(50% - 4px)}
+  /* Three abreast (Sets / Reps / Weight) cut "102.5" up to 390px, in Tools up to 412: the third takes the next line. */
+  .cfgrow:not(.cfgrow-4):has(>:nth-child(3) .stp){flex-wrap:wrap}
+  .cfgrow:not(.cfgrow-4):has(>:nth-child(3) .stp)>div{flex-basis:calc(50% - 4px)}
 }
 /* Three abreast at 320 (Sets / Reps / Weight) left the weight 25px: "72.5" read "72." (night QA
    146). Narrower buttons below 360px give it back 16px; they stay 44px tall, the tap target. */

@@ -42,6 +42,8 @@
   box-shadow:inset 0 0 0 1px var(--edge);
   border-radius:14px;
 }
+:root .card.muscles-card .seg { --seg-on:var(--chip) }
+:root .card.muscles-card .muscle-head .seg { --seg-on:var(--board-accent) }
 :root .card.muscles-card .seg-sel { background:var(--chip); border-radius:12px; box-shadow:none }
 .card.muscles-card .seg button { min-height:40px; padding:6px; font-size:.85rem; color:var(--sub) }
 .card.muscles-card .seg button.on { color:var(--board-accent); font-weight:650 }

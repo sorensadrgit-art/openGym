@@ -102,6 +102,13 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
 .iv-kinetic .iv-home .iv-week-block .week{margin-block:6px}
 .iv-kinetic .iv-you .sp-acct .lrow-s{font-size:.9625rem}
 .iv-kinetic .iv-plan .plan-views .seg-sel{background:var(--surface-3)}
+/* The narrowest phones: a tile gives its arrow's room to its words, and the Plan views their padding. */
+@media(max-width:365.98px){
+  .iv-kinetic #app .iv-home-stations .iv-tile .iv-tile-text{padding-inline-end:0}
+  .iv-kinetic #app .iv-home-stations .iv-tile .iv-tile-mark{display:none}
+  .iv-kinetic #app .iv-home-stations .iv-tile .iv-tile-text>span{font-size:.8125rem}
+  .iv-kinetic .iv-plan .plan-views button{padding-inline:2px}
+}
 /* With large text the two views go one above the other, so their words stay whole. */
 @media(max-width:19.99em){
   .iv-kinetic .iv-plan .plan-views{flex-direction:column}

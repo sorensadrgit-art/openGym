@@ -8,6 +8,8 @@
   .iv-kinetic [data-page-art] .page-in>.iv-history>.hdr>div{min-width:auto;max-width:100%}
   .iv-kinetic .iv-history .hdr h1{overflow-wrap:break-word}
   .iv-kinetic .iv-history .hdr>div~.iconbtn:last-child{margin-inline-start:auto}
+  .iv-kinetic .iv-measurements .hdr{column-gap:4px}
+  .iv-kinetic .iv-measurements .hdr h1{font-size:1.6rem;overflow-wrap:break-word}
 }
 .iv-kinetic :is(.iv-stats, .iv-programmes, .iv-history, .iv-plan, .iv-routine-edit) .hdr .iconbtn{min-width:44px;min-height:44px}
 .iv-kinetic :is(.iv-history, .iv-routine-edit, .iv-programmes){margin-inline:auto}
