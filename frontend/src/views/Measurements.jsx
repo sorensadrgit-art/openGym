@@ -354,7 +354,7 @@ export default function Measurements() {
         options={available.map(f => ({ value: f.key, label: t(f.label) }))} />
       </div>}
       {latest && <>
-        <Segmented className="seg-range" value={range} onChange={setRange}
+        <Segmented className="seg-range seg-scroll" value={range} onChange={setRange}
           options={[{ value: 30, label: '1M' }, { value: 90, label: '3M' }, { value: 365, label: '1Y' }, { value: 0, label: t('All') }]} />
         <div className="chart">{isBp
           ? <LineChart points={bpLines.sys} h={170} unit={unit} series={[{ points: bpLines.sys, color: 'var(--red)' }, { points: bpLines.dia, color: 'var(--blue)' }]} />

@@ -9,6 +9,11 @@ moved; now they do not, and a browser test walks the main screens with a recorde
 workout's name gets its own lines and the Plan switch keeps its words whole. **For the owner:** the boot screen ignores the
 app's own Motion setting; the fix changes a hash in four server configurations and needs a deploy. Details: [a11y.md](a11y.md).
 
+**After it:** Motion set to Reduced still let four things travel; it no longer does. A measurement of every word on the main
+screens in 26 languages found words split at the default text size, mostly on Progress and in Explore; those are whole now,
+and the rows in Explore are shorter (#397; main at `bce89b3` is the code that passed there). Settings, Tools, Learn,
+History and the Resume button in the tab bar followed: their labels are no longer cut or split at 390 px.
+
 **Next in the frontend:** nothing in section 3 is left that an agent can finish alone. What each open part waits for:
 
 - real phones, for how smooth the opening's flight is, how fast a set logs (target 200 ms), the gym floor, the journal, the

@@ -203,7 +203,5 @@ body.iv-kinetic{
 .iv-heat .iv-sleeve{transform-origin:0 50%}
 .iv-heat .iv-sleeve.left{transform-origin:100% 50%}
 
-/* Motion: Reduced. Nothing travels; colour and opacity may still fade. */
-.calm-motion :is(*,::before,::after){animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important;
-  transition-property:opacity,color,background-color,border-color,fill,stroke!important}
+/* Motion: Reduced (the rule itself is in index.css): the bar is not dragged. */
 .calm-motion .iv-lift-handle,.calm-motion .iv-heat[data-lift]::after{display:none!important}

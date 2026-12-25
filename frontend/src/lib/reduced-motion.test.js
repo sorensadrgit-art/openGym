@@ -41,6 +41,12 @@ it("does not ask Motion's own hook, which hears the phone but not the app's sett
   expect(code.filter(f => readFileSync(join(SRC, f), 'utf8').includes('useReducedMotion'))).toEqual([])
 })
 
+it('puts no pseudo-element inside :is(), :where() or :not(), where browsers drop it without a word', () => {
+  const sheets = readdirSync(SRC, { recursive: true }).filter(f => f.endsWith('.css'))
+  const dropped = sheets.filter(f => /:(is|where|not)\((?:[^()]|\([^()]*\))*::/.test(readFileSync(join(SRC, f), 'utf8')))
+  expect(dropped).toEqual([])
+})
+
 it('stills ::before and ::after as well with the system setting', () => {
   const css = readFileSync(join(SRC, 'index.css'), 'utf8')
   expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\{\*,::before,::after\{animation:none!important;transition:none!important\}\}/)
