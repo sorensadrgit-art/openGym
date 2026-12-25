@@ -117,7 +117,6 @@ body.iv-kinetic{
 .iv-kinetic .nutrition .nutrition-header>.iconbtn::before{inset:0}
 .iv-kinetic .nutrition .nutrition-header>.iconbtn{height:max(48px,2em);width:max(48px,2em);flex:none}
 .iv-kinetic .iv-hero .xm-lights{top:-11px}
-.iv-kinetic .iv-stats .iv-stats-month-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr))}
 .iv-kinetic .iv-stats-month-grid .tile.iv-consistency{display:flex;position:relative;align-items:flex-start}
 .iv-kinetic .iv-stats-month-grid .tile.iv-consistency svg{position:absolute;inset-inline-end:0;bottom:12px;width:1.45rem;height:1.45rem}
 .iv-kinetic .iv-stats-month-grid .tile.iv-consistency .v{padding-inline-end:1.45rem}
