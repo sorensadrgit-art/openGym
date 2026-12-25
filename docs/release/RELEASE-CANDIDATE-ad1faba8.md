@@ -59,7 +59,7 @@ Each line waits for the one before it. Stop at the first failure.
 | 2 | Render > `ironvane-api` > Manual Deploy > **Deploy a specific commit**, with the full commit. A normal deploy builds the newest `main` instead | The deploy shows `ad1faba8`, and `/api/health` says ok and writable. It is down for a short while |
 | 3 | MCP: nothing. None of the 110 files it loads changed since the live version | `/mcp/health` is ok |
 | 4 | Run the [Cloudflare workflow](../deployment/CLOUDFLARE-RELEASES.md#deploy-production) from `main`: `production`, `deploy`, the full commit, live version `1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec` | Its digest is the one above. Then the owner approves the run |
-| 5 | The [checks after a deploy](../deployment/CLOUDFLARE-RELEASES.md#after-a-production-deploy) | They pass. Skip row 14, because this release has no legal pages. If sign-ups are paused, use the owner's own account and skip rows 3 to 5 and 15 |
+| 5 | The [checks after a deploy](../deployment/CLOUDFLARE-RELEASES.md#after-a-production-deploy) | They pass. Skip row 14, because this release has no legal pages. New sign-ups are paused, so use the owner's own account and skip rows 3 to 5 and 15 |
 | 6 | Measure the live site as in the [last measurement](final-acceptance-2026-12-23/LIVE-EVIDENCE-2026-12-24.md) | G15 passes, or its figures are recorded |
 
 The API goes first because the live one drops the new looks from a shared theme. Database and functions: nothing to do.
