@@ -9,16 +9,16 @@ a go to merge, deploy, migrate or spend money.
 ## On hold for the owner, 2026-12-25
 
 The next release is chosen: [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md). Choosing it was not a go to deploy, and
-nothing has been deployed. These eight wait for the owner, in this order. Nobody else can do or decide them. State read at
-10:37 UTC on 2026-12-25: none of the eight has been reported done. [What was read](#state-on-2026-12-25-1037-utc).
+nothing has been deployed. Item 1 is done. The other seven wait for the owner, in this order, with 2, 3 and 4 next.
+Nobody else can do or decide them. The live site was last [read in full](#state-on-2026-12-25-1037-utc) at 10:37 UTC on 2026-12-25.
 
 | # | Waiting for | How it is unblocked | What happens then |
 |---|---|---|---|
-| 1 | One sign-in on the live site with an existing account | Open the live site in a private window, sign in and see your workouts. No such sign-in has been recorded since new sign-ups were paused | Works: tell an agent, who notes it here. Fails: tell an agent before anything else. The pause is undone with the same switch, **Allow new users to sign up** |
+| 1 | **Done.** One sign-in on the live site with an existing account | 2026-12-25, 10:56 UTC, reported by the owner: signed in, and the logged workout, the routines and the plan for the day were there | Nothing more. The wider journey in [A9](final-acceptance-2026-12-23/OWNER-ACTION-PACKET.md) is still open and does not hold up `b79aecf9` |
 | 2 | Legal review (A2) | Send a lawyer the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `b79aecf9` |
 | 3 | The accounts copy (A7, part A) | Make the [paid temporary copy](../deployment/restore-tests/README.md#a-accounts). Send the backup's date, time and time zone, and the copy's reference. The date also covers the accounts half of A0 | An agent compares the copy with production and says when to delete it |
 | 4 | The training backup (A0, and A7 part B) | [Copy and check it](RELEASE-CANDIDATE-b79aecf9.md#1-backups-owner). Send what both commands print | An agent checks both outputs |
-| 5 | The go for `b79aecf9` | After 1, 4 and the backup date from 3, the owner writes: `Deploy b79aecf9 to production`. That accepts that G16 to G20 and G22 are still open, that nobody has tried its new features on a real phone, and [its known faults](RELEASE-CANDIDATE-b79aecf9.md#known-faults-in-it) | [The deploy steps](RELEASE-CANDIDATE-b79aecf9.md#2-deploy-after-the-go) |
+| 5 | The go for `b79aecf9` | After 4 and the backup date from 3, the owner writes: `Deploy b79aecf9 to production`. That accepts that G16 to G20 and G22 are still open, that nobody has tried its new features on a real phone, and [its known faults](RELEASE-CANDIDATE-b79aecf9.md#known-faults-in-it) | [The deploy steps](RELEASE-CANDIDATE-b79aecf9.md#2-deploy-after-the-go) |
 | 6 | The phone checks (A6) | After 5, [rows 1 to 18](RELEASE-CHECKS.md#check-4-real-phones) and [rows 2a to 2e](final-acceptance-2026-12-23/DEVICE-ACCEPTANCE.md#the-owners-checklist) on one iPhone and one Android phone. G18 closes only with a run on staging | An agent records the results and looks into each failed row |
 | 7 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
 | 8 | An uptime check from outside (G24) | Yes or no to [one free Sentry monitor](#an-uptime-check-from-outside). Nothing is set up, and nobody signs up for anything before the yes | After a yes, the owner or an agent sets it up, an agent checks that it reads the address, and G24 can close |
@@ -115,8 +115,8 @@ and 4 do not wait for each other. Start the lawyer early, because that takes lon
 | 6 | Do the [phone steps](RELEASE-CHECKS.md#check-4-real-phones) on one iPhone and one Android phone. While there is no staging, a run on the live site after `b79aecf9` finds faults early, but G18 stays open | 5 | Every row passes on both |
 | 7 | For the release with the legal pages: give the go in writing, with the full commit | 1 to 6 | An agent starts the [release order](../deployment/restore-tests/README.md#order-for-the-release) |
 
-`b79aecf9` is a release before that one. It does not contain the legal pages, and the owner may approve it after step 0
-and one sign-in on the live site, with steps 1 to 6 still open.
+`b79aecf9` is a release before that one. It does not contain the legal pages, and the owner may approve it after step 0,
+with steps 1 to 6 still open. The sign-in it also needed was done on 2026-12-25.
 
 **The commit in step 7 cannot be `b79aecf9` or `main` as it is today.** The lawyer's answers go into the app's text, and
 that makes a new commit. Steps 5 and 6 are still worth doing before that, because they find faults early. Afterwards, compare the tested
@@ -134,11 +134,11 @@ Supabase create a temporary preview database, which may be billed.
 | Was open | Evidence |
 |---|---|
 | Supabase deploying to production by itself | 2026-12-23: the owner found **Deploy to production** off in the [integration settings](https://supabase.com/dashboard/project/krpnvhygxvupniurqytj/settings/integrations), and again after reloading the page. So a merge does not start the database updates. Look once more on the release day |
-| Account emails | 2026-12-22: a reset email from production was delivered from `mail.sorensadr.cloud`. Read on 2026-12-23, its link opens `https://ironvane.sorensadr.com/#/account`. The live site could not sign anyone up then. Since the release its sign-in form reaches the production project, but nobody has tried a new sign-up or a full signed-in session yet ([A9](final-acceptance-2026-12-23/OWNER-ACTION-PACKET.md)) |
+| Account emails | 2026-12-22: a reset email from production was delivered from `mail.sorensadr.cloud`. Read on 2026-12-23, its link opens `https://ironvane.sorensadr.com/#/account`. The live site could not sign anyone up then. Since the release its sign-in form reaches the production project, and the owner signed in with an existing account on 2026-12-25. Nobody has tried a new sign-up or the rest of the signed-in journey yet ([A9](final-acceptance-2026-12-23/OWNER-ACTION-PACKET.md)) |
 | Way to deploy the web app | The [Cloudflare workflow](../deployment/CLOUDFLARE-RELEASES.md) passed two staging rehearsals and deployed production on 2026-12-24 ([record](final-acceptance-2026-12-23/PRODUCTION-RELEASE-2026-12-24.md)) |
 | Opening the app offline | Fixed on `main` ([#342](https://github.com/sorensadrgit-art/openGym/pull/342)), with a browser test on three engines. Not tried on a phone |
 | Donation links and "no subscriptions" in Settings | Replaced with the legal pages ([#343](https://github.com/sorensadrgit-art/openGym/pull/343)) |
-| Sign-ups without legal pages | 2026-12-25, 02:52 UTC: **Allow new users to sign up** turned off in production Supabase. Read from outside at 02:56 UTC: the public setting refuses new accounts, and email sign-in is still on. A sign-in with an existing account was not tried. Turning sign-ups on again is a step in [the legal pages](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) |
+| Sign-ups without legal pages | 2026-12-25, 02:52 UTC: **Allow new users to sign up** turned off in production Supabase. Read from outside at 02:56 UTC: the public setting refuses new accounts, and email sign-in is still on. The owner signed in with an existing account at 10:56 UTC the same day, so the pause does not lock out existing users. Turning sign-ups on again is a step in [the legal pages](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) |
 | Plain `http://` and old TLS (A5) | 2026-12-25: set with the owner's approval and read back. `http://ironvane.sorensadr.com` answers 301 to `https://`, the zone's minimum is TLS 1.2, and the page, the API and MCP answered 200 after each change. An old TLS client was not tried |
 | Privacy facts that depend on server settings | 2026-12-23: the API has no setting that turns on IP logging, trainer access or the shared library. See [the legal pages](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) |
 
