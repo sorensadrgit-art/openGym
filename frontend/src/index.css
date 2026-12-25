@@ -626,18 +626,27 @@ h4.sec{
 .acct-id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs-caption);overflow-wrap:anywhere}
 /* flex:none would let a long value ("Follow the routine (Linear progression)") run straight
    through the title next to it, since the title's column only holds out for its longest word.
-   Letting the value shrink and ellipsise instead keeps the two out of each other's way.
+   Letting the value shrink and take a second line keeps the two out of each other's way, and it stays readable.
    The cap is max-width, not flex-basis: .lrow-m is flex:1, so its basis is 0 and it absorbs
    none of the shrink — a long value would otherwise take the whole row and squeeze the title
    to 21px. A basis of 45% fixes that but reserves the space even for "3", costing the title
    141px on the rows that need it most. A cap does neither. */
 .lrow-v{color:var(--label-2);font-size:var(--fs-body);letter-spacing:-.012em;flex:0 1 auto;max-width:55%;min-width:0;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align: end}
+  overflow-wrap:break-word;text-wrap:balance;text-align: end}
 /* A row with a subtitle as well as a value (Settings → Workout → "Rest between warm-ups") is already
    two lines tall, so the value may take two lines too instead of holding 55% of the row on one: the
    title column was left its longest word and stacked "Rest / between / warm-ups" one word a line
    (design review 1.4.5). */
-.lrow:has(.lrow-s)>.lrow-v{max-width:44%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;text-wrap:balance}
+.lrow:has(.lrow-s)>.lrow-v{max-width:44%}
+/* The narrowest phones: a value that does not fit beside the title takes the next line whole. */
+@media (max-width:365.98px){
+  .lrow:not(.lrow-vlong,.sp-root-row,.lrow-stack-value):has(>.lrow-v){flex-wrap:wrap}
+  .lrow:not(.lrow-vlong,.sp-root-row,.lrow-stack-value)>.lrow-v{margin-inline-start:auto;max-width:80%}
+  /* The arrow stays at the edge, in the middle: wrapped, it took a line of its own. */
+  .lrow:not(.lrow-vlong,.sp-root-row,.lrow-stack-value):has(>.lrow-v):has(>.lrow-c){padding-inline-end:36px}
+  .lrow:not(.lrow-vlong,.sp-root-row,.lrow-stack-value)>.lrow-v~.lrow-c{position:absolute;inset-inline-end:14px;top:calc(50% - .5em)}
+  .sp-nav>.sp-back{max-width:60vw}
+}
 /* Still too tight on a phone when the value is words, not a number: in German "Wie die
    Arbeitssätze" beside "Pause vor der nächsten Übung" left the title a narrow column (QA 1.4.5).
    There the value moves under the subtitle, the way Settings' root rows show their preview
@@ -3510,12 +3519,12 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 /* A sub-page's nav bar: the back button names where it goes, the title sits in the middle.
    The back column is at least as wide as its label ("Einstellungen" stays whole), and the two
    side columns share what is left equally, so the title is centred whenever it can be and moves
-   over when the label needs the room. Only a label past half the screen is cut. */
+   over when the label needs the room. A label past half the screen takes a second line. */
 .sp-nav{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,max-content) minmax(0,1fr);align-items:center;column-gap:6px;
   min-height:44px;margin:4px -6px 10px}
 .sp-back{display:inline-flex;align-items:center;gap:2px;color:var(--acc-ink);font-size:var(--fs-body);padding:6px;border-radius:10px;
   min-width:0;max-width:50vw;justify-self:start}
-.sp-back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-back span{min-width:0;text-align:start;line-height:1.2;overflow-wrap:break-word;text-wrap:balance}
 .sp-back .icn{font-size:var(--fs-title2);--icon-stroke:2.2;flex:none}
 /* A long title ("Alertas do temporizador", "Megjelenés és Kezdőlap") takes a second line rather
    than lose its end to an ellipsis next to a whole back label. */
@@ -3572,7 +3581,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
    "Fixed Week · Mon" kept its width. So on every phone width the preview moves under the title,
    as the row's subtitle, in the secondary grey; a tablet or a desktop keeps it beside the title,
    where there is room (redesign 1.4.5, P10). */
-.lrow.sp-root-row .lrow-v{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;
+.lrow.sp-root-row .lrow-v{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;
   min-width:min-content;max-width:62%;line-height:1.25;text-wrap:balance}
 @media (max-width:430px){
   .lrow.sp-root-row:has(.lrow-v){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:1px}
@@ -4215,10 +4224,9 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .tools-h .icn{color:var(--acc-ink);font-size:1.125rem}
 .tools-sub{margin:14px 0 6px;font-size:var(--fs-subhead);font-weight:600}
 .tools-chips{margin-bottom:10px;flex-wrap:wrap;overflow:visible}
-/* A long exercise name (or a long translation of one) stays inside the card: one line, cut with an
-   ellipsis on the name, so the chip keeps its hit area (::before) around it. */
-.tools-chips .chip{flex:none;max-width:100%;display:inline-flex}
-.tools-chips .chip>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* A long exercise name (or a long translation of one) stays inside the card and takes a second line. */
+.tools-chips .chip{flex:none;max-width:100%;display:inline-flex;align-items:center;white-space:normal;border-radius:22px}
+.tools-chips .chip>span{min-width:0;text-align:start;overflow-wrap:break-word}
 .tools-chips .chip.add{display:inline-flex;align-items:center;gap:4px;color:var(--acc-ink)}
 .tools-result{display:flex;flex-direction:column;gap:2px;padding:6px 0 2px}
 .tools-big{font-size:var(--fs-title2);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}

@@ -134,6 +134,7 @@ describe('the root', () => {
     const rule = css.match(/^\.lrow\.sp-root-row \.lrow-v\{([^}]*)\}/m)?.[1] || ''
     expect(rule).toMatch(/white-space:normal/)
     expect(rule).toMatch(/line-clamp:3/)
+    expect(rule).toMatch(/overflow:hidden/) // the lines past the clamp are not painted over the next card
     expect(rule).toMatch(/min-width:min-content/)
     // P10 (redesign 1.4.5): on every phone width the preview is the row's subtitle, under the title
     const phone = css.match(/@media \(max-width:430px\)\{\r?\n  \.lrow\.sp-root-row:has\(\.lrow-v\)\{([^}]*)\}/)?.[1] || ''

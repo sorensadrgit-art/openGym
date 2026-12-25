@@ -119,7 +119,7 @@ for (const { width, theme, lang, label, title, sideInset = 0, sideInsetEnd = sid
 // The phone bar once gave its five tabs equal widths, and "Progress" was split at the default text size.
 for (const [lang, width, text, open] of [['en', 390], ['en', 375], ['en', 366], ['de', 390], ['ru', 390], ['fr', 320], ['en', 390, 'largest'], ['hu', 360, 'largest'],
   ['ar', 390, 'largest'], ['de', 800, 'largest'], ['ru', 390, '', 'live'], ['de', 390, '', 'edit'], ['en', 390, 'largest', 'live'],
-  ['lt', 375], ['ru', 390, '', 'edit']]) {
+  ['lt', 375], ['ru', 390, '', 'edit'], ['en', 390, '', 'live'], ['da', 390, '', 'live']]) {
   test.describe(`${lang} ${width}px ${text || 'default'} text ${open || 'no'} workout`, () => {
     test.use({ viewport: { width, height: 844 }, screen: { width, height: 844 } })
 
@@ -158,6 +158,16 @@ for (const [lang, width, text, open] of [['en', 390], ['en', 375], ['en', 366], 
           small: [...document.querySelectorAll('#tabbar button')].map(b => b.getBoundingClientRect()).filter(r => r.width < 43.5 || r.height < 43.5).length }
       })).toEqual({ split: [], startBesideArrow: true, small: 0 })
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+      if (open === 'live') {
+        // The ring is painted outside the icon, and "Resume" once ran into it.
+        const clear = await page.locator('#tabbar .start').evaluate(button => {
+          const icon = button.querySelector('.cir'), word = document.createRange()
+          word.selectNodeContents(button.querySelector('.tab-resume').firstChild)
+          const i = icon.getBoundingClientRect(), w = word.getBoundingClientRect(), line = button.querySelector('.tab-resume').getBoundingClientRect(), ring = -parseFloat(getComputedStyle(icon, '::after').left)
+          return Math.max(w.left - i.right, i.left - w.right, line.top - i.bottom) - ring
+        })
+        expect(clear, 'room between the ring and the word').toBeGreaterThan(0)
+      }
     })
   })
 }

@@ -103,8 +103,11 @@
   [dir="rtl"] .iv-kinetic nav#tabbar button.start{border-radius:0 12px 12px 0}
   [dir="rtl"] .iv-kinetic nav#tabbar button.start-picker{border-radius:12px 0 0 12px;box-shadow:inset -1px 0 0 #10151040}
   .iv-kinetic nav#tabbar button.start.rec{
-    grid-column:6/8;border-radius:12px;gap:3px;flex-wrap:wrap;padding:4px 2px;font-size:var(--fs-caption)
+    grid-column:6/8;border-radius:12px;gap:4px 6px;flex-wrap:wrap;padding:4px 2px;font-size:var(--fs-caption)
   }
+  /* The ring around the icon is painted outside it: the gap above leaves room for both. */
+  .iv-kinetic nav#tabbar button.start.rec .cir{width:22px;height:22px}
+  .iv-kinetic nav#tabbar button.start.rec .cir::after{inset:-3px}
   .iv-kinetic nav#tabbar button.start .cir{flex:none}
   .iv-kinetic nav#tabbar button.start .tab-time{font-size:var(--fs-caption2)}
   .iv-kinetic nav#tabbar button.start-picker:focus-visible{outline-color:var(--on-acc);outline-offset:-4px}
