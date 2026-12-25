@@ -8,13 +8,14 @@ a go to merge, deploy, migrate or spend money.
 
 ## On hold for the owner, 2026-12-25
 
-The next release is chosen: [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md). Choosing it was not a go to deploy, and
+The next release is a `main` with the fix of #404, in place of [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md). Choosing it was not a go to deploy, and
 nothing has been deployed. Item 1 is done. The other seven wait for the owner, in this order, with 2, 3 and 4 next.
 Nobody else can do or decide them. The live site was last [read in full](#state-on-2026-12-25-1037-utc) at 10:37 UTC on 2026-12-25. At 11:18 UTC
 the versions, the health checks and the sign-up pause were the same, and the copy for item 3 did not exist yet. The same again at 12:33 UTC.
 
-**New on 2026-12-25, for item 5:** `b79aecf9` cuts a weight such as 102.5 during a workout on most iPhones, and the live site does not. The owner decides
-[which commit to release](RELEASE-CANDIDATE-b79aecf9.md#known-faults-in-it) before the go. Items 2, 3 and 4 do not wait for that.
+**New on 2026-12-25, for item 5:** `b79aecf9` [cuts a weight such as 102.5](RELEASE-CANDIDATE-b79aecf9.md#known-faults-in-it) during a workout on most iPhones, and the
+live site does not. The owner chose to release a `main` with the fix (#404) instead. Its commit is named here once it has passed the same checks. Items 2, 3
+and 4 do not wait for that.
 
 | # | Waiting for | How it is unblocked | What happens then |
 |---|---|---|---|
@@ -22,7 +23,7 @@ the versions, the health checks and the sign-up pause were the same, and the cop
 | 2 | Legal review (A2) | Send a lawyer the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `b79aecf9` |
 | 3 | The accounts copy (A7, part A) | Make the [paid temporary copy](../deployment/restore-tests/README.md#a-accounts). Send the backup's date, time and time zone, and the copy's reference. The date also covers the accounts half of A0 | An agent compares the copy with production and says when to delete it |
 | 4 | The training backup (A0, and A7 part B) | [Copy and check it](RELEASE-CANDIDATE-b79aecf9.md#1-backups-owner). Send what both commands print | An agent checks both outputs |
-| 5 | The go for `b79aecf9` | After 4 and the backup date from 3, the owner writes: `Deploy b79aecf9 to production`, or first chooses a `main` with the fix for the cut weight, which an agent then checks. The go accepts that G16 to G20 and G22 are still open, that nobody has tried its new features on a real phone, and [its known faults](RELEASE-CANDIDATE-b79aecf9.md#known-faults-in-it) | [The deploy steps](RELEASE-CANDIDATE-b79aecf9.md#2-deploy-after-the-go) |
+| 5 | The go for the commit with the fix | After 4 and the backup date from 3, and once the commit with the fix is certified, the owner writes the go with that commit in it. The go accepts that G16 to G20 and G22 are still open, that nobody has tried its new features on a real phone, and [its known faults](RELEASE-CANDIDATE-b79aecf9.md#known-faults-in-it) | [The deploy steps](RELEASE-CANDIDATE-b79aecf9.md#2-deploy-after-the-go) |
 | 6 | The phone checks (A6) | After 5, [rows 1 to 18](RELEASE-CHECKS.md#check-4-real-phones) and [rows 2a to 2e](final-acceptance-2026-12-23/DEVICE-ACCEPTANCE.md#the-owners-checklist) on one iPhone and one Android phone. G18 closes only with a run on staging | An agent records the results and looks into each failed row |
 | 7 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
 | 8 | An uptime check from outside (G24) | Yes or no to [one free Sentry monitor](#an-uptime-check-from-outside). Nothing is set up, and nobody signs up for anything before the yes | After a yes, the owner or an agent sets it up, an agent checks that it reads the address, and G24 can close |

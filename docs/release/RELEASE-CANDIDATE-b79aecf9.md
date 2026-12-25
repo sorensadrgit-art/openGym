@@ -44,14 +44,15 @@ Found or fixed after it was checked. None loses data or stops a workout.
 is cut when it has five characters. At 375 px, 102.5 reads as "102.", with a sliver of the 5. The stored weight is right, and later
 sets show it whole. It came with the larger numbers of #365. `ad1faba8` has the same style.
 
-**Before the go, the owner decides:** release `b79aecf9` with this fault, or choose a `main` with the fix (#404) and have it checked
-like this one. Suggested: the second. The backups below stay valid for it, as long as the API code is still the same.
+**So the owner chose on 2026-12-25 to release a `main` with the fix (#404) instead.** That commit gets its own checks and its own page. Do not
+deploy `b79aecf9`. The backups below stay valid for the new commit, as long as the API code is still the same.
 
 The live site has the other faults too, where it has the same screen. Their fixes are on `main`.
 
 | Fault | Who sees it | Fixed in |
 |---|---|---|
-| **The weight on the current set is cut when it has five characters, such as 102.5 or 132.5.** Measured at 375, 384, 390, 393 and 402 px; whole at 360, 412 and 430 px | Anyone training with such a weight on a phone of those widths, which most iPhones have | #404 |
+| **The weight on the current set is cut when it has five characters, such as 102.5 or 132.5.** Measured at 375, 384, 390, 393 and 402 px, and at 480 px, where weight and reps share a row; per side and timed sets at 600 px too | Anyone training with such a weight on most iPhones, some foldables and small tablets | #404 |
+| In Focus and Guided view, the load of a drop set is cut from 100 up: 125.5 reads as "125." at 402 px. The live site has this too | People who log drop sets there | #404 |
 | The same weights are cut in an exercise's settings (320 to 390 px) and in Tools (320 to 390 px) | People on phones. Measured in `b79aecf9` with the checks of #403 | #403 |
 | Creating an account answers "Something went wrong. Try again." while new accounts are paused | New visitors | #395 |
 | Some scrolls still glide, and the Add-ons header still slides, with less motion on | People who turned motion down | #393 |
@@ -61,7 +62,7 @@ The live site has the other faults too, where it has the same screen. Their fixe
 | Some words are split at the default text size, for example "hyperextension" in Explore and "All" in the period switch in nine languages | Mostly Progress and Explore, on phones. Measured in #397; the code is the same in `b79aecf9` | #397 |
 | Labels are cut or touch: long exercise names in Tools, values and back labels in Settings, and the word on the Resume button in the tab bar | People on phones, most in languages with long words. Measured in #401; the code is the same in `b79aecf9` | #401 |
 
-Only the first one calls for another choice of commit. `main` keeps moving, and each new choice needs these checks again.
+Only the first one called for another choice of commit. `main` keeps moving, and each new choice needs these checks again.
 
 ## 1. Backups (owner)
 

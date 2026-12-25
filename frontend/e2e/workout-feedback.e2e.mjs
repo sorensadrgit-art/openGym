@@ -119,24 +119,26 @@ for (const collapse of [false, true]) {
   })
 }
 
-// The weight on the live set was sized for "92.5": "102.5" read as "102." on most phones.
-for (const [name, options, weight] of [['102.5', {}, 102.5], ['102.5 with an effort column', { effort: 'rir' }, 102.5], ['102.5 per side', { side: true }, 102.5], ['102.5 in one-at-a-time view', { workoutView: 'focus' }, 102.5], ['1002.5', {}, 1002.5]]) {
+// The weight on the live set was sized for "92.5": "102.5" read as "102." on most phones, and at 480 px, where reps sit beside it.
+for (const [name, options, weight] of [['102.5', {}, 102.5], ['102.5 with an effort column', { effort: 'rir' }, 102.5], ['102.5 per side', { side: true }, 102.5], ['a timed 102.5', { timed: true }, 102.5],
+  ['102.5 and its drops in Focus', { workoutView: 'focus', drops: true }, 102.5], ['102.5 and its drops per side in Focus', { workoutView: 'focus', side: true, drops: true }, 102.5], ['1002.5', {}, 1002.5]]) {
   test(`the live set shows the whole of ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
-    await seedOnNextLoad(page, ({ options: { side, ...settings }, weight }) => {
+    await seedOnNextLoad(page, ({ options: { side, timed, drops, ...settings }, weight }) => {
       localStorage.setItem('gym_guest', '1')
       localStorage.setItem('gym_tour_v1', JSON.stringify({ done: 1 }))
-      const set = () => ({ w: weight, r: 8, done: false, ...(side && { sides: { L: { w: weight, r: 8 }, R: { w: weight, r: 8 } } }) })
+      const work = () => ({ w: weight, r: 8, ...(drops && { drops: [{ w: 125.5, r: 100 }] }) })
+      const set = () => ({ ...(timed ? { w: weight, sec: 120 } : work()), done: false, ...(drops && { type: 'dropset' }), ...(side && { sides: { L: work(), R: work() } }) })
       localStorage.setItem('gym_state_v1', JSON.stringify({ lang: 'en', langAuto: false, weighIn: false, sound: false, ...settings, active: {
         id: 'active', d: '2026-11-27', start: Date.now(), name: 'Test session', cur: 0,
-        entries: [{ id: '0025', target: { mode: 'reps', sets: 2, reps: 8, weight, ...(side && { side: true }) }, sets: [set(), set()] }] } }))
+        entries: [{ id: '0025', target: { ...(timed ? { mode: 'time', sec: 120 } : { mode: 'reps', reps: 8 }), sets: 2, weight, ...(side && { side: true }) }, sets: [set(), set()] }] } }))
     }, { options, weight })
     await page.goto('/#/workout')
     await expect(page.getByText('Test session', { exact: true }).first()).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
-    const numbers = page.locator('[data-training-next] .num, .focus-set .num')
-    await expect(numbers.first()).toHaveValue(String(weight))
-    for (const [width, height] of [[320, 568], [360, 760], [375, 667], [375, 812], [390, 844], [402, 874], [412, 915], [430, 932]]) {
+    const numbers = page.locator('[data-training-next] .num, .focus-card .num')
+    await expect(numbers.and(page.locator(`[value="${weight}"]`)).first()).toBeVisible()
+    for (const [width, height] of [[320, 568], [360, 760], [375, 667], [375, 812], [390, 844], [402, 874], [412, 915], [430, 932], [480, 900], [600, 960], [700, 1000], [768, 1024], [1280, 800]]) {
       await page.setViewportSize({ width, height })
       await expect.poll(() => numbers.evaluateAll(all => all.filter(el => el.offsetWidth && el.scrollWidth > el.clientWidth)
         .map(el => `${innerWidth}px: ${el.value} over by ${el.scrollWidth - el.clientWidth}`))).toEqual([])

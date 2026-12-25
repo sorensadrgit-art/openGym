@@ -145,9 +145,14 @@ body.iv-kinetic{
 .iv-kinetic .setcard [data-training-next] .setrow .set-field .stp :is(.num,.val){
   font-family:var(--iv-display);font-weight:700;letter-spacing:-.05em
 }
-/* 8.5vw, not more: "92.5" (3.5 characters) has to fit its box on a 375 px phone with the RIR column shown.
-   A longer number shrinks by as much as it is longer, where the caption takes a third of the row (training.css). */
-.iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp .num{font-size:clamp(1.9rem,8.5vw,3.25rem);min-height:58px;height:58px}
+/* As large as 8.5vw, but never wider than its own box: that is narrow wherever weight and reps share a row, and "102.5" was
+   cut to "102." there. A character is up to .62em wide (--chars, ui.jsx). Safari before 16 cannot measure the box and
+   keeps the smaller size of training.css. */
+.iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp .num{min-height:58px;height:58px}
+@supports (width:1cqi){
+  .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp>span.val{container-type:inline-size}
+  .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp .num{font-size:min(clamp(1.9rem,8.5vw,3.25rem),calc(100cqi / (.62 * var(--chars,1))))}
+}
 .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp>button:not(.val){height:58px}
 .iv-kinetic .training-input .num:enabled:not(:focus){background-image:none}
 .iv-kinetic .setcard [data-training-next] .setrow:not(.done) .stp{box-shadow:none;background:var(--surface)}
@@ -168,13 +173,13 @@ body.iv-kinetic{
 @media (max-height:740px){
   .iv-heat,.iv-hero-map,.iv-kinetic .howto-s{display:none}
   .iv-kinetic .setcard.roomy{margin-top:4px!important}
-  .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp .num{font-size:min(2.25rem,8.5vw);min-height:48px;height:48px}
+  .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp .num{min-height:48px;height:48px}
   .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp>button:not(.val){height:48px}
   .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp{min-height:48px}
+  @supports (width:1cqi){
+    .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp .num{font-size:min(2.25rem,8.5vw,calc(100cqi / (.62 * var(--chars,1))))}
+  }
   :root[data-look] .iv-kinetic .setcard .setrow .iv-set-action{min-height:52px}
-}
-@container (min-width:307px) and (max-width:412px){
-  .iv-kinetic .setcard.roomy [data-training-next] .setrow .set-field .stp .num{font-size:min(8.5vw,2.25rem,calc(29.75vw / var(--chars,1)))}
 }
 :root[data-look="bold"] .iv-kinetic .setcard :is(.swrow,.swrow *){border-radius:0}
 

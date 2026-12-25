@@ -64,9 +64,12 @@
 .focus-extras:empty{display:none}
 .focus-extra{display:grid;grid-template-columns:minmax(56px,auto) 1fr 1fr;align-items:end;gap:8px;padding:8px;border-radius:var(--r-sm);background:var(--surface-2)}
 .focus-extra .stp-l{font-size:var(--fs-caption2)}
-@media (max-width:400px){
+/* A drop's load needs 150px for "125.5". Three across have less on a phone and beside the other side, so the name goes above. */
+.focus-sides .focus-extra{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.focus-sides .focus-extra>span:first-child{grid-column:1/-1}
+@media (max-width:430px){
   .focus-sides{grid-template-columns:1fr}
-  .focus-extra{grid-template-columns:1fr 1fr}
+  .focus-extra{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
   .focus-extra>span:first-child{grid-column:1/-1}
 }
 
