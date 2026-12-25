@@ -242,9 +242,17 @@ account, one iPhone and one mid-range Android phone. Record results in
 | 11 | Open a workout in History, then its menu > Share as image > Story 9:16 > Share | The picture arrives complete |
 | 12 | Settings > Reminders: turn on "Push notifications" and allow them. Tap "Send test notification" and lock the phone | The notification arrives |
 | 13 | Close the app fully, open it signed out and tap "Sign in or create account". Do this five times | "How old are you?" shows every time |
+| 14 | Open the app signed out. Scroll the page, or tap the round arrow button. Reload, and lift the dumbbell instead. Reload, and tap "Skip to sign in" | Each way ends at the sign-in panel. The picture moves without long stops, and nothing gets stuck |
+| 15 | Library: on the map of the gym, tap an area such as "Racks". Then clear it with the chip that names it | The list shows only exercises for that area, then all of them again. Every name on the map can be read |
+| 16 | Progress > Journal, with notes from at least two months. Turn a page with a month at the top, then with the button under the notes | The right month opens each time, and you can still scroll |
+| 17 | In a workout, log a set heavier than your best for that exercise. Repeat with VoiceOver or TalkBack on | "Record!" shows with the set, and does not hide the next button for long. The reader says it once |
+| 18 | Tick the first set of a new workout, then the second | The check shows right after the tap. Write down any wait you notice |
 
 Row 12 needs the app on the home screen on an iPhone. Row 13 is there because an automated iPhone check
-missed that question once on 2026-12-22 and the cause was not found.
+missed that question once on 2026-12-22 and the cause was not found. Rows 14 to 18 are features that are new
+in `b79aecf9`, the [next release](RELEASE-CANDIDATE-b79aecf9.md). They have only been tried in emulated browsers, and the version that is
+live before that release does not have them. Row 14 needs reduced motion off. With an external keyboard on an iPhone, also press
+Tab through Settings: what is selected must never hide behind the bar at the bottom.
 
 **Pass:** every row passes on both phones. A failed row becomes an issue, and the owner decides whether
 it blocks the release.
