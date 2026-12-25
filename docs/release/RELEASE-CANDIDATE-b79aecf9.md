@@ -61,6 +61,7 @@ Free, and nothing in production changes.
 - [ ] **Training:** follow [part B](../deployment/restore-tests/README.md#b-training), with these two commits:
 
   ```sh
+  # in the folder that part B makes, ~/iv-src
   git worktree add --detach ~/iv-next b79aecf99f0c6ab08c541adcf53399b8ad8589c9       # this release
   git worktree add --detach ~/iv-live c3378db406ee4a95f5253559fd8817fc3e1dbd57       # live now, and the way back
   ```

@@ -10,7 +10,8 @@ a go to merge, deploy, migrate or spend money.
 
 The next release is chosen: [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md). Choosing it was not a go to deploy, and
 nothing has been deployed. Item 1 is done. The other seven wait for the owner, in this order, with 2, 3 and 4 next.
-Nobody else can do or decide them. The live site was last [read in full](#state-on-2026-12-25-1037-utc) at 10:37 UTC on 2026-12-25.
+Nobody else can do or decide them. The live site was last [read in full](#state-on-2026-12-25-1037-utc) at 10:37 UTC on 2026-12-25. At 11:18 UTC
+the versions, the health checks and the sign-up pause were the same, and the copy for item 3 did not exist yet.
 
 | # | Waiting for | How it is unblocked | What happens then |
 |---|---|---|---|

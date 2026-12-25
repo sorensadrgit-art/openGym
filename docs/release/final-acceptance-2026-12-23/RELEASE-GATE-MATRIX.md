@@ -25,7 +25,7 @@ A gate is PASS only on evidence named in [VERIFICATION-EVIDENCE.json](VERIFICATI
 | G17 Hosted synthetic account journeys | BLOCKED | needs two staging users and the candidate on staging. One sign-in by the owner on production worked on 2026-12-25; that is one account, on the older version | Owner A3 |
 | G18 Physical-device acceptance | BLOCKED | [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md) | Owner A6 |
 | G19 Current hosted account-backup restore | BLOCKED | [BACKUP-RESTORE-VERIFICATION.md](BACKUP-RESTORE-VERIFICATION.md); synthetic and real-row rehearsals passed | Owner A7 (paid copy) |
-| G20 Current hosted training-backup restore | BLOCKED | same; `server-ops-drill` 3 passed | Owner A7 |
+| G20 Current hosted training-backup restore | BLOCKED | same; `server-ops-drill` 3 passed. The owner's commands were rehearsed from an empty folder with made-up data on 2026-12-25: `PASS` | Owner A7 |
 | G21 Tested rollback and recovery | PASS (staging) / NOT RUN (production; way back recorded 2026-12-24) | [ROLLBACK-RUNBOOK.md](ROLLBACK-RUNBOOK.md): web rehearse+rollback run 51244959730; Render rollback not rehearsed. On 2026-12-25 Cloudflare still held the version to go back to, `1ba4eaf4` | A rollback on production has never been run |
 | G22 Legal and operator approval | BLOCKED | 12 `[LAWYER:` + 2 `[CONFIRM:` marks (13 and 3 counted a code comment); pages hidden in production | Owner A2 |
 | G23 Third-party and media rights | PASS (documented), with draft marks | licence checks in CI (`tests-ok` on fc17342); exercise guides marked drafts; media hashes check ok | Content review listed as post-launch in OWNER_DECISIONS |
