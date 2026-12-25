@@ -13,7 +13,7 @@ testing against production. OWASP and STRIDE used as checklists, not as certific
 | S3 | MEDIUM | Production bundle | `assets/index-BEAib7ZS.js` inlines `https://preview-placeholder.supabase.co` and a placeholder publishable key; that host does not resolve, so hosted sign-up cannot work today | Not a defect of the candidate: the deploy workflow builds production with `OPENGYM_CLOUD_RELEASE=production` and the real `VITE_SUPABASE_*` secrets, and `check-cloud-bundle-config` refuses a placeholder. Cleared by the production release itself (G26) |
 | S4 | MEDIUM | Production HTML | `Cache-Control: public, max-age=0, must-revalidate` without `no-transform`; Cloudflare RUM (`auto_install`) injects `static.cloudflareinsights.com/beacon.min.js` into HTML. Observed in a real browser: the CSP blocks the script (console error), no third-party request completes | Candidate sends `no-cache, must-revalidate, no-transform` on HTML (`router.js`, `_headers`; commits 59e4d22/e9ec116) and `check-privacy-headers.test.mjs` guards it. Zone setting "Web Analytics auto-install" is the owner's; turning it off is recommended but is a production setting change: OWNER-ACTION-PACKET A5 |
 | S5 | LOW | Production HTML | No `Strict-Transport-Security` on production; staging sends it | Candidate Worker sends HSTS (`HSTS` export in `router.js`, tested). Cleared by the release |
-| S6 | LOW | Zone | `min_tls_version` 1.0, `always_use_https` off on the zone (owner settings) | Report only. Recommended: TLS 1.2 minimum and Always Use HTTPS. Not changed |
+| S6 | LOW | Zone | `min_tls_version` 1.0, `always_use_https` off on the zone (owner settings) | **CLOSED 2026-12-25**: both set with the owner's approval and read back. When this report was written: report only, not changed |
 | S7 | LOW | Self-hosted nginx | Calendar feed tokens appear in nginx access logs (URL path) | Documented limit of the self-hosted edition; hosted edition proxies through the Worker, which does not log paths. No change |
 | S8 | LOW | Sessions | `POST /api/logout` ends only the cookie's session, not a paired bearer; `logout/all` does. Account delete needs no recent sign-in beyond the owner proof | Design as documented; no change |
 | S9 | LOW | API memory | Rest-timer push `next` string is unbounded per subscription | Bounded by the per-profile subscription limit; no change |
@@ -49,7 +49,7 @@ Offline Supabase policy tests: 72 passed. Hosted two-account check: NOT RUN (nee
 
 ## Privacy and legal consistency (G22, G23)
 
-13 `[LAWYER:` and 3 `[CONFIRM:` marks remain in `frontend/src/lib/cloud/legal-text.js`; the pages stay hidden while
+12 `[LAWYER:` and 2 `[CONFIRM:` marks remain in `frontend/src/lib/cloud/legal-text.js`; the pages stay hidden while
 `VITE_LEGAL_EFFECTIVE` is unset in production (`draft` on staging). `AUDIT_IP`, `LIBRARY`, `TRAINERS` are absent from
-the live API environment (Render connector, names only), so the three `[CONFIRM:` facts hold today. Media and exercise
+the live API environment (Render connector, names only), so the `[CONFIRM:` facts hold today. Media and exercise
 content stays marked as drafts. No legal conclusion is asserted here.

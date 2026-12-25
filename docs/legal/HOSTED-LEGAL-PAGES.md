@@ -18,8 +18,9 @@ The build variable `VITE_LEGAL_EFFECTIVE`, in Cloud builds only:
 ## Before they go live
 
 1. A lawyer answers every `[LAWYER: ...]` mark. Outside the text, also: is a separate consent for health
-   data needed at sign-up (the app has none), does the FTC Health Breach Notification Rule apply, and
-   should a company run the service instead of a person?
+   data needed at sign-up (the app has none), does the FTC Health Breach Notification Rule apply,
+   should a company run the service instead of a person, and what should happen for new and existing accounts
+   until the pages are in force?
 2. The owner checks both `[CONFIRM: ...]` marks on the live server: IP logging (`AUDIT_IP`) is off, and
    member sharing and trainer access are off. Read on 2026-12-23: the live API has none of the settings that
    turn these on (`AUDIT_IP`, `LIBRARY`, `TRAINERS`), and all three are off by default. The marks stay in the text
