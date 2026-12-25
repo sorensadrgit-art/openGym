@@ -277,6 +277,31 @@ test('the exercise settings show the whole of a 102.5 kg target at 360px', async
   expect(await weight.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
 })
 
+for (const [width, text] of [[320, 'default'], [320, 'largest'], [375, 'largest'], [412, 'largest']]) test(`a warm-up at the empty bar shows its whole word at ${width}px in it, text ${text}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 760 })
+  await enterAsGuest(page, [workout(1, EX.squat, 6)])
+  await seedOnNextLoad(page, text => {
+    localStorage.setItem('gym_display', JSON.stringify({ text }))
+    const s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}')
+    localStorage.setItem('gym_state_v1', JSON.stringify(Object.assign(s, { lang: 'it', routines: [{ id: 'push', name: 'Push', ex: [
+      { id: '0043', sets: 3, reps: 8, weight: 100, warmup: 'own', warmupRows: [{ wb: true, r: 10 }, { wp: 95, r: 12 }] }] }] })))
+  }, text)
+  await page.reload()
+  await openRoute(page, '/plan/r/push')
+  await page.locator('#app').getByText(/squat/i).first().click()
+  const word = page.locator('.warmup-row .stp-word').first()
+  await expect(word).toHaveText('Bilanciere')
+  await page.evaluate(() => document.fonts.ready)
+  expect(await word.evaluate(el => {
+    const text = document.createRange()
+    text.selectNodeContents(el)
+    const { left, right } = text.getBoundingClientRect()
+    const [less, more] = [...el.closest('.stp').querySelectorAll('button')].map(b => b.getBoundingClientRect())
+    return left >= less.right && right <= more.left
+  })).toBe(true)
+  expect(await page.locator('.warmup-row .num').evaluateAll(all => all.filter(el => el.scrollWidth > el.clientWidth).map(el => el.value))).toEqual([])
+})
+
 // A switch whose thumb is hidden on the narrowest phones paints the choice itself: it was white on white here.
 for (const theme of ['light', 'dark']) {
   test(`the chosen view of the Muscles card reads at 320px, ${theme}`, async ({ page }) => {
