@@ -1,6 +1,6 @@
 # Earlier choice: `ad1faba8`
 
-**Replaced on 2026-12-25 by [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md), and that one by [`d8351869`](RELEASE-CANDIDATE-d8351869.md). Do not deploy from this page.** It is kept as the record of what was checked.
+**Replaced on 2026-12-25 by [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md), and that one by [`4649b8b8`](RELEASE-CANDIDATE-4649b8b8.md). Do not deploy from this page.** It is kept as the record of what was checked.
 
 **Checked and on hold, 2026-12-25. Not deployed.** The owner chose this commit. It still needs the backups below and then
 the owner's own go, in writing. What else waits is on the [owner page](OWNER_DECISIONS.md#on-hold-for-the-owner-2026-12-25).
