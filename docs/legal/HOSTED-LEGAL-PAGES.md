@@ -37,7 +37,7 @@ Before Pro goes on sale the terms need a section on price, renewal and refunds.
 
 ## Facts to correct in the text
 
-On 2026-12-25 the text was compared with the code of `f12f432d`. It is unchanged, because the owner approved it and a lawyer has it to review.
+On 2026-12-25 the text was compared with the code of `f12f432d`. It is unchanged, because the owner approved it and a lawyer is still to review it.
 The packet for the lawyer lists these points. Whoever puts the answers into the text must cover them too:
 
 | Point | What the app does |
