@@ -9,6 +9,11 @@ describe('record plates', () => {
     expect(recordPlates({ workouts: [] })).toEqual([])
     expect(recordPlates({})).toEqual([])
   })
+  it('skips a workout without a readable month, as a restored backup can hold', () => {
+    const bad = [undefined, null, '', 20261201, '2026-1-5', '2026-13-01'].map(d => workout(d, ['0032'], [entry('0032', 150)]))
+    const S = { unit: 'kg', workouts: [null, ...bad, workout('2026-12-01', ['0025'], [entry('0025', 85)])] }
+    expect(recordPlates(S).map(r => r.exId)).toEqual(['0025'])
+  })
   it('keeps the standing record of each exercise, newest first', () => {
     const S = { unit: 'kg', workouts: [
       workout('2026-11-01', ['0025'], [entry('0025', 80)]),
