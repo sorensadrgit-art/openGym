@@ -20,7 +20,7 @@ real data or the legal pages, so G16 to G20 and G22 stay open. **Nobody has used
 
 | Check | Result |
 |---|---|
-| CI | green on the commit itself: frontend, layout, the six browser jobs (iPhone engine included) ([run 51834289348](https://github.com/sorensadrgit-art/openGym/actions/runs/51834289348)) and the Windows sign-in check ([run 51834289369](https://github.com/sorensadrgit-art/openGym/actions/runs/51834289369)). A later merge had cancelled part of the first run, so those jobs were started again. The API, MCP, Worker, image and catalogue jobs were skipped, because none of their files changed. They passed on `b79aecf9` |
+| CI | green on the commit itself: frontend, layout, the six browser jobs (iPhone engine included) ([run 51834289348](https://github.com/sorensadrgit-art/openGym/actions/runs/51834289348)) and the Windows sign-in check ([run 51834289369](https://github.com/sorensadrgit-art/openGym/actions/runs/51834289369)). A later merge had cancelled part of the first run, so those jobs were started again. The API, MCP, Worker, image and catalogue jobs did not run on it. They last ran, and passed, on #410 ([run 51821932425](https://github.com/sorensadrgit-art/openGym/actions/runs/51821932425)). Only three style sheets, two browser tests and docs changed after that |
 | Unit tests | frontend 12,382 passed; API 1,349 passed; MCP 277 passed; Worker and release tools 43 passed |
 | Build, bundle size, Safari 15.5 syntax, languages, generated files, media | pass |
 | Production dependencies | 0 known vulnerabilities in the app, the API and the MCP server |
@@ -29,6 +29,8 @@ real data or the legal pages, so G16 to G20 and G22 stay open. **Nobody has used
 | The faults of `4649b8b8`, Chromium | the Focus view at 320, 375, 390, 412 and 440 px with 60, 102.5 and 182.5 kg, and 1002.5 and 1234.75 kg at Largest text: nothing is cut or runs over |
 | Production build | digest `04fc93b4caa6c8695541e9ad86069b8edc7f850694c61dc4ae5cac9902d11895`, entry `assets/index-CGYBUnz3.js`. Built on the commit itself after a clean `npm ci`, as the deploy workflow does |
 | Steps below | the three guest checks of step 3 pass on a local copy of this build, the app without a network included. The backup commands were rehearsed with `4649b8b8`, whose `api` folder is the same |
+| The site's own security rules | this build behind the real Worker of the same commit, Chromium: the opening draws in its background worker, a guest starts a workout through the full-screen moment, finishes it, and finds it in History after a reload. No rule was broken and no script failed |
+| From the live version to this one, and back | sync merges old and new copies without losing a workout or a look. In Chromium, an old tab showed no blank screen, and a reload always gave the served version. The live build was not on hand, so `4649b8b8` stood in for it there |
 
 The digest was built outside GitHub with production's public settings, the paid plan off and no legal date. A changed production variable changes it.
 
@@ -38,7 +40,12 @@ server answered, the page was still the live version, and new sign-ups were paus
 
 ## Known faults in it
 
-No fault is known beyond two limits. Safari before version 16 cannot measure the box, so a very long weight can still lose part of its last
+**One workout with a missing or odd date breaks the whole Progress screen.** It shows "Something went wrong", and a reload does not help. No data is lost.
+Tried with no date, an empty one, `2026-1-5`, `12/01/2026` and `2026-13-01`: this release fails on each, and the live version opens. It came with the rack of plates (#365).
+The app itself always writes a good date, so it takes a restored or hand-made backup, or another program writing through the API. Whether a real profile holds such a row is not known.
+The fix is [#417](https://github.com/sorensadrgit-art/openGym/pull/417). It is not in `fef1608e`.
+
+Two display limits also remain. Safari before version 16 cannot measure the box, so a very long weight can still lose part of its last
 digit there. At the Largest text size, "entrenamientos" is still split on Progress in Spanish on phones (measured from 320 to 412 px). `main` keeps moving, and each new choice needs these checks again.
 
 ## 1. Backups (owner)
@@ -46,7 +53,7 @@ digit there. At the Largest text size, "entrenamientos" is still split on Progre
 Free, and nothing in production changes.
 
 - [ ] **Accounts:** in Supabase, open the production project, then Database > Backups. Note the newest backup's date, time and
-      time zone. It must be from 2026-12-24 01:29 UTC or later, and from the day of the release if the go comes later.
+      time zone. It must be from 2026-12-24 01:29 UTC (December 23, 8:29 PM Eastern) or later.
 - [ ] **Training:** follow [part B](../deployment/restore-tests/README.md#b-training). It already has these two lines, so run them once. If git says
       a folder already exists, it is from an earlier try: go on with the next line.
 
@@ -56,16 +63,17 @@ Free, and nothing in production changes.
   git worktree add --detach ~/iv-live c3378db406ee4a95f5253559fd8817fc3e1dbd57       # live now, and the way back
   ```
 
-  A copy already checked with `ad1faba8`, `b79aecf9`, `d8351869` or `4649b8b8` counts too: the `api` folder is the same in all five.
+  A copy already checked with `ad1faba8`, `b79aecf9`, `d8351869` or `4649b8b8` counts too, if it is less than a day old: the `api` folder is the same in all five.
 
 - [ ] Both commands print `PASS`, and the user count looks right.
+- [ ] **Both backups are less than a day old when the deploy starts.** If the deploy moves, look up the newest Supabase backup again and repeat the copy.
 - [ ] Send the agent the backup date and both outputs. Never the passphrase, the SSH key or the backup file.
 
 ## 2. Deploy, after the go
 
 **Do not start without the owner's own words `Deploy fef1608e to production`,** and the two outputs of step 1 checked by an agent.
 Plan 30 minutes at a quiet time. The API is down for about a minute in step 2. The owner clicks and an agent checks.
-Each step waits for the one before it. Stop at the first failure.
+Each step waits for the one before it. Stop at the first failure and look it up under [if a step fails](#if-a-step-fails).
 
 | # | Who | Do | Go on only if |
 |---|---|---|---|
@@ -74,16 +82,28 @@ Each step waits for the one before it. Stop at the first failure.
 | 3 | Agent | `curl -s https://ironvane.sorensadr.com/api/health`. A 502 during the switch is normal for a minute or two | It says `{"ok":true,"writable":true}` |
 | 4 | | The MCP server, the database and the functions: nothing. None of the 110 files the MCP server loads changed | |
 | 5 | Owner | [The Cloudflare workflow](https://github.com/sorensadrgit-art/openGym/actions/workflows/cloudflare-deploy.yml) > **Run workflow**. Branch `main`. *Which site*: `production`. *What to do*: `deploy`. *Full commit SHA*: `fef1608ed954812d822373aa91424aef247cced5`. *Cloudflare version id*: `1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec` | `plan` and `build` are green, and the run waits for approval |
-| 6 | Agent, then owner | Compare the build digest in the run's summary with `04fc93b4caa6c8695541e9ad86069b8edc7f850694c61dc4ae5cac9902d11895`. Then **Review deployments** > approve | They are equal. If not, **reject the run**: a production variable or the build changed |
-| 7 | Agent | Read the end of the run and write down the new version id | All steps are green, "The public site serves this build" included |
+| 6 | Owner, then agent, then owner | Open the run's **Summary**, copy the line `Build digest: …` and send it to the agent. An agent cannot read it: before the approval the digest is on that page only, not in the log. The agent compares all 64 characters with `04fc93b4caa6c8695541e9ad86069b8edc7f850694c61dc4ae5cac9902d11895`. Then **Review deployments** > approve | They are equal. If not, **reject the run**, leave the API as it is, and do not start again until the cause is known: a production variable, the Node version or the build changed |
+| 7 | Agent | Read the end of the run and write down the new version id | The run is green, "The public site serves this build" included. "Put the earlier version back" is skipped on every deploy, and that is right |
 
 **About the red runs of 2026-12-24.** Two were for staging, whose Supabase project was gone. The production run deployed well and only failed
 its last check, on `robots.txt`. #362 fixed that. On 2026-12-25 the same check passed on the live site against a rebuild of the live
-version: 852 files, digest `5b27d6f3…`, as recorded. So a red last step now means a real difference.
+version: 852 files, digest `5b27d6f3…`, as recorded. So a red last step now usually means a real difference. It also turns red when `/api/health` or `/mcp/health` does not answer, or when a file times out.
+
+### If a step fails
+
+| Stopped at | What is live | Do |
+|---|---|---|
+| 2, the Render deploy failed | Usually still the old API. Read `/api/health` | No web step |
+| 6, digest different, or nobody approved within 30 days | New API, old web | Safe to leave: the new API only accepts more looks |
+| "Production still runs the version this deploy was approved against" | New API, and a web version nobody expected | Nothing was uploaded. Find out who changed it |
+| "Deploy" is red, or the run was cancelled | Not known | Read the live version id and the page's entry script first |
+| "The public site serves this build" is red | **The new web version** | Read the files it names. If the difference is real, [go back](#the-way-back) |
+
+Never start a second run beside the first, and do not press **Re-run**: once the new version is live, the version check refuses it.
 
 ## 3. Right after the deploy
 
-**Agent, about ten minutes.** From the root of a checkout of `fef1608e`, after `npm ci` in `frontend/`. Reads as a signed-out visitor and writes nothing to the server:
+**Agent, about ten minutes.** From the root of a checkout of `fef1608e`, after `npm ci` and `npx playwright install chromium` in `frontend/` (or set `CHROMIUM_PATH`). Reads as a signed-out visitor and writes nothing to the server:
 
 ```sh
 curl -s https://ironvane.sorensadr.com/ | grep -o 'assets/index-[^"]*\.js' | head -1     # assets/index-CGYBUnz3.js
@@ -120,7 +140,7 @@ These are rows 6 to 10 of the [full list](../deployment/CLOUDFLARE-RELEASES.md#a
 
 ## 4. Measure G15 on the live site
 
-Agent. Nothing else may run on that machine. Same tool and settings as [the last time](final-acceptance-2026-12-23/LIVE-EVIDENCE-2026-12-24.md), three runs in each mode:
+Agent. Needs Node 22.19 or newer, Chrome and `jq`. Nothing else may run on that machine. Same tool and settings as [the last time](final-acceptance-2026-12-23/LIVE-EVIDENCE-2026-12-24.md), three runs in each mode:
 
 ```sh
 for i in 1 2 3; do for mode in normal reduced; do
@@ -151,13 +171,14 @@ An agent opens a draft docs PR with: the times, both version ids, the digest, th
 
 ## The way back
 
-Go back if step 7 or a check in 3 fails and the new version is the cause. Accounts and workouts made in the meantime stay: the new features store nothing of
-their own. **Web first, then the API.** The live web version shows a look it does not know as Bold.
+Go back if step 7 or a check in 3 fails and the new version is the cause. Accounts and workouts made in the meantime stay: the older version reads all of it. The new version adds only small
+display choices: the looks Glass and Blocks, and on the device the Calm motion setting and how many start and finish moments were seen. On the older version, Calm turns back into the system's own motion setting. **Put back only the part that is broken, usually the web. If both are, web first, then the API.** The live web version shows a look it does not know as Bold.
 
 | Part | Go back to | How (owner) |
 |---|---|---|
-| Web | version `1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec` | The same workflow: `production`, `rollback`, that version id, then approve. Without GitHub: Cloudflare > Workers > `ironvane-preview` > Deployments > that version > Rollback |
-| API | commit `c3378db406ee4a95f5253559fd8817fc3e1dbd57`, deploy `dep-dcm7cht9el5s7386470g` | Render > `ironvane-api` > Deploys > the one of 2026-12-24 > **Rollback**. If that is not offered: **Deploy a specific commit** with that commit |
+| Web, the site still opens | version `1ba4eaf4-e2bd-4bf8-b01c-6192aab48aec` | First let the deploy run end, or reject it if it still waits: a second run cannot start before that. Then the same workflow: branch `main`, *Which site* `production`, *What to do* `rollback`, *Full commit SHA* empty, that version id. Approve |
+| Web, the site is down or the workflow fails | the same version | Cloudflare > Workers & Pages > `ironvane-preview` > **Deployments** > the three dots beside that version > **Rollback**. The workflow reads the public page first, so it stops when the page does not open |
+| API | commit `c3378db406ee4a95f5253559fd8817fc3e1dbd57`, deploy `dep-dcm7cht9el5s7386470g` | Render > `ironvane-api` > Deploys > the one with that commit, of 2026-12-24 01:32 UTC (December 23, 8:32 PM Eastern) > **Rollback**. If that is not offered: **Deploy a specific commit** with that commit |
 
 Then check it: the page loads `assets/index-LLbaYz2D.js` again, and `/api/health` is ok and writable. If the web step fails but the API is fine, leave the API: it works with
 the older web version too, because the one changed file (`api/library/clean.js`) only accepts more looks.

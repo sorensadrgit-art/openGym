@@ -9,7 +9,7 @@ a go to merge, deploy, migrate or spend money.
 ## On hold for the owner, 2026-12-25
 
 The next release is [`fef1608e`](RELEASE-CANDIDATE-fef1608e.md), checked on 2026-12-25. Choosing it was not a go to deploy, and
-nothing has been deployed. Item 1 is done. The other seven wait for the owner, in this order, with 2, 3 and 4 next.
+nothing has been deployed. Item 1 is done. The other seven wait for the owner. **The go (5) needs only the training backup (4) and the free backup date in 3.** The lawyer (2), the paid copy (3) and 6 to 8 do not hold it up.
 Nobody else can do or decide them. The live site was last [read in full](#state-on-2026-12-25-1037-utc) at 10:37 UTC on 2026-12-25. At 11:18 UTC
 the versions, the health checks and the sign-up pause were the same, and the copy for item 3 did not exist yet. The same again at 12:33 UTC,
 and at 14:18 UTC for the page, the health checks and the pause. At 15:35 UTC the versions, the health checks, the pause and the missing copy were all the same.
@@ -18,12 +18,13 @@ and at 14:18 UTC for the page, the health checks and the pause. At 15:35 UTC the
 The server code is the same, so items 3 and 4 do not change.
 The day itself is [written out step by step](RELEASE-CANDIDATE-fef1608e.md#2-deploy-after-the-go): who clicks what, when to stop, the checks after it, the G15 measurement and the way back.
 
-**No pull request waits for it.** #406, #407 and #413 are in `fef1608e`.
+**One choice first, for the owner:** `fef1608e` as it is, or a newer `main` with the fix in [#417](https://github.com/sorensadrgit-art/openGym/pull/417). A workout with a missing or odd date breaks the Progress screen in `fef1608e`,
+which the live version does not do ([details](RELEASE-CANDIDATE-fef1608e.md#known-faults-in-it)). A newer commit needs the checks again and has its own sentence for the go. The backups stay the same.
 
 | # | Waiting for | How it is unblocked | What happens then |
 |---|---|---|---|
 | 1 | **Done.** One sign-in on the live site with an existing account | 2026-12-25, 10:56 UTC, reported by the owner: signed in, and the logged workout, the routines and the plan for the day were there | Nothing more. The wider journey in [A9](final-acceptance-2026-12-23/OWNER-ACTION-PACKET.md) is still open and does not hold up `fef1608e` |
-| 2 | Legal review (A2) | Send a lawyer the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `fef1608e` |
+| 2 | Legal review (A2) | Send a lawyer `IronVane-legal-review-packet.docx`, which the owner has. It holds the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `fef1608e` |
 | 3 | The accounts copy (A7, part A) | Make the [paid temporary copy](../deployment/restore-tests/README.md#a-accounts). Send the backup's date, time and time zone, and the copy's reference. The date also covers the accounts half of A0 | An agent compares the copy with production and says when to delete it |
 | 4 | The training backup (A0, and A7 part B) | [Copy and check it](RELEASE-CANDIDATE-fef1608e.md#1-backups-owner). Send what both commands print | An agent checks both outputs |
 | 5 | The go for `fef1608e` | After 4 and the backup date from 3, the owner writes `Deploy fef1608e to production`. The go accepts that G16 to G20 and G22 are still open and that nobody has tried its new features on a real phone | [The deploy steps](RELEASE-CANDIDATE-fef1608e.md#2-deploy-after-the-go) |
@@ -88,6 +89,7 @@ Read only. Nothing was changed.
 - No production deploy, migration or data change without an explicit go, and not before the lawyer's review and
   both restore tests (2026-12-22). On 2026-12-24 the owner approved `ef3174f92` in writing before those were done. That
   approval covers this one commit only.
+- **The rule above still stands.** A go for `fef1608e` before the lawyer's review and both restore tests would be a second exception, for that commit only, and only the owner can make it.
 - The next release is `main` with the display fixes of #413, which is `fef1608e` (2026-12-25). It replaces `ad1faba8`, `b79aecf9`, `d8351869` and `4649b8b8`, chosen
   earlier the same day. This names the commit. It is not the go.
 - New sign-ups are paused until the legal pages are in force (2026-12-25). The site shows none of those pages yet.
@@ -117,7 +119,7 @@ and 4 do not wait for each other. Start the lawyer early, because that takes lon
 
 | # | Step | Waits for | Done when |
 |---|---|---|---|
-| 0 | Take the backups: copy the training data, and confirm a Supabase backup dated 2026-12-24 or later ([A0](final-acceptance-2026-12-23/OWNER-ACTION-PACKET.md)) | nothing | The copy is on your computer and you have the backup's date |
+| 0 | Take the backups: copy the training data, and confirm a Supabase backup. Both less than a day old when a deploy starts, and the Supabase one from 2026-12-24 01:29 UTC or later ([A0](final-acceptance-2026-12-23/OWNER-ACTION-PACKET.md)) | nothing | The copy is on your computer and you have the backup's date |
 | 1 | Send [the approved text](https://claude.ai/artifact/ENT6ZihpHSFaWFtuCDZGQf) and the four questions in [the legal pages](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) to a lawyer. The text is private, so share it or export it first | nothing | Every mark and question has an answer |
 | 2 | The [workouts restore test](../deployment/restore-tests/README.md#b-training). It is the same run as the copy in step 0. Free | 0 | Both commands print `PASS` |
 | 3 | Make the copy for the [accounts restore test](../deployment/restore-tests/README.md#a-accounts), chosen on 2026-12-25. It is paid while it exists, [a few cents by the list price](../deployment/restore-tests/README.md#a-accounts) | nothing | The copy exists, and an agent has the backup's time and the copy's reference. Then the comparison passes and you delete the copy |
@@ -126,7 +128,7 @@ and 4 do not wait for each other. Start the lawyer early, because that takes lon
 | 6 | Do the [phone steps](RELEASE-CHECKS.md#check-4-real-phones) on one iPhone and one Android phone. While there is no staging, a run on the live site after `fef1608e` finds faults early, but G18 stays open | 5 | Every row passes on both |
 | 7 | For the release with the legal pages: give the go in writing, with the full commit | 1 to 6 | An agent starts the [release order](../deployment/restore-tests/README.md#order-for-the-release) |
 
-`fef1608e` is a release before that one. It does not contain the legal pages, and the owner may approve it after step 0,
+`fef1608e` is a release before that one. It does not contain the legal pages, and the owner may approve it after step 0, as an exception to the rule above,
 with steps 1 to 6 still open. The sign-in it also needed was done on 2026-12-25.
 
 **The commit in step 7 cannot be `fef1608e` or `main` as it is today.** The lawyer's answers go into the app's text, and

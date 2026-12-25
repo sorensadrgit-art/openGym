@@ -19,7 +19,7 @@ overwrites the live data. Neither test is a go for the release. The owner gives 
 | A, tools on this page | `test/rehearse.sh` passed on PostgreSQL 17.12 on 2026-12-22. On 2026-12-25 it passed on 16.16 with 8 made-up accounts, now with a copy that already has all eight updates |
 | A, the two queries on production | Ran on 2026-12-25 at 12:37 UTC on PostgreSQL 17.12, read only, with just the row counts returned: all ten tables readable, time zone UTC, a date on every row, every billing count 0 |
 | B, real data | Passed 2026-11-27 ([record](../DATA_MIGRATION.md#status)), too old to rely on. Nobody has opened real data with the new version |
-| B, tools on this page | Passed 2026-12-25 with 5 made-up profiles and 240 workouts, on the two commits below, with every command of part B run from an empty folder. A local stand-in took the place of Render, so the SSH connection itself was not tried |
+| B, tools on this page | Passed 2026-12-25 with 5 made-up profiles and 240 workouts, with `4649b8b8`, whose `api` folder is the same as in `fef1608e`, and `c3378db4`, with every command of part B run from an empty folder. A local stand-in took the place of Render, so the SSH connection itself was not tried |
 | **A and B, current production backup** | **Not run.** The owner chose on 2026-12-25 to make the copy for A |
 
 Production has had all eight database updates since 2026-12-24 01:29 UTC, and the steps below are written for a backup
@@ -119,7 +119,9 @@ In Render, open **Account settings > SSH public keys > Add**. Then open `ironvan
 copy the address, which looks like `srv-…@ssh.virginia.render.com`.
 
 **Prepare, on the same computer.** You need `git`, `gpg`, `npm` and Node 20 or newer (`node -v`). These steps passed on Node 18, 20, 22
-and 26 on 2026-12-25, so an older WSL with Node 18 is no reason to stop. No checkout of the project is needed: this fetches the `api` folder only.
+and 26 on 2026-12-25, so an older WSL with Node 18 is no reason to stop. No checkout of the project is needed: this fetches the `api` folder only. With git older than 2.36 it may download the whole project. It still works.
+
+**If the copy says "Nothing was copied"**, it has already made the empty folder. Run `rmdir ~/iv-backup` before you try again. In a new terminal window, run the `ssh-agent` line again first.
 
 ```sh
 git clone --filter=blob:none --no-checkout https://github.com/sorensadrgit-art/openGym ~/iv-src
@@ -138,7 +140,7 @@ backup is useless.
 ~/iv-next/api/scripts/copy-data.sh <address from Render> ~/iv-backup
 ```
 
-It takes at least 12 characters. For another copy later, use a new folder name such as `~/iv-backup-2` here and below: the script
+The passphrase needs at least 12 characters. For another copy later, use a new folder name such as `~/iv-backup-2` here and below: the script
 stops when the folder exists.
 
 **Check that both versions open it:**
@@ -178,7 +180,7 @@ Steps 3 to 5 were done on 2026-12-24. `fef1608e` changes nothing in the database
 |---|---|---|
 | 0 | Check that Supabase's GitHub integration cannot deploy to production by itself ([where](../../release/OWNER_DECISIONS.md#no-longer-open)) | **Deploy to production** is off, as the owner saw on 2026-12-23 |
 | 1 | Record the way back: the values below, read again | They match, or the new values are written down |
-| 2 | Repeat the copy in B, and confirm a Supabase backup from the same day | `PASS`, and the owner has seen the date |
+| 2 | Repeat the copy in B, and look up the newest Supabase backup. Both less than a day old when the deploy starts | `PASS`, and the owner has seen the date |
 | 3 | Kit files 0, 1, 1b on production | Every "must be 0" is 0 |
 | 4 | The four updates, with the method that passed in A. Kit file 2 after the second | Zeros again, eight versions listed, fingerprint `--updates` passes |
 | 5 | Deploy `delete-account` and `export-account`, keeping "Verify JWT" off as it is now. The four billing functions stay undeployed while Pro is off | Both answer 401 without a session |

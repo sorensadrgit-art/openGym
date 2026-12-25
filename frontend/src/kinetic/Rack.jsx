@@ -2,16 +2,16 @@ import { t, exerciseNameFor } from '../lib/i18n.js'
 import { fmtDate, fmtNum, fmtVol, fmtWeight } from '../lib/format.js'
 import { EXIDX } from '../lib/exercises.js'
 import { exUnitOf, shownWeight } from '../lib/ex-unit.js'
-import { recordCount, recordPlates } from '../lib/record-plates.js'
+import { hasMonth, recordCount, recordPlates } from '../lib/record-plates.js'
 import { sessionVolume, setsDone } from '../lib/history.js'
 import SessionPlate from './SessionPlate.jsx'
 
 const LIMIT = 24 // the rest is one tap away under All Workouts
 
 // Every workout hangs here as its plate. Area follows the weight moved, so the eye compares it right;
-// a session without weight gets one standard size.
+// a session without weight gets one standard size. A workout without a readable month has no row to hang on.
 export default function Rack({ S, onOpen }) {
-  const recent = [...S.workouts].sort((a, b) => b.d.localeCompare(a.d) || (b.end || 0) - (a.end || 0)).slice(0, LIMIT)
+  const recent = S.workouts.filter(hasMonth).sort((a, b) => b.d.localeCompare(a.d) || (b.end || 0) - (a.end || 0)).slice(0, LIMIT)
   if (!recent.length) return null
   const rows = recent.map(w => ({ w, vol: sessionVolume(w, S), records: recordCount(w) }))
   const top = Math.max(...rows.map(r => r.vol), 1)
