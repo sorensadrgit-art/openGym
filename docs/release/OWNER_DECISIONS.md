@@ -8,15 +8,15 @@ a go to merge, deploy, migrate or spend money.
 
 ## On hold for the owner, 2026-12-25
 
-The next release is chosen: [`ad1faba8`](RELEASE-CANDIDATE-ad1faba8.md). Choosing it was not a go to deploy, and
+The next release is chosen: [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md). Choosing it was not a go to deploy, and
 nothing has been deployed. These five wait for the owner, in this order. Nobody else can decide them.
 
 | # | Waiting for | How it is unblocked | What happens then |
 |---|---|---|---|
 | 1 | One sign-in on the live site with an existing account | Open the live site in a private window, sign in and see your workouts. No such sign-in has been recorded since new sign-ups were paused | Works: tell an agent, who notes it here. Fails: tell an agent before anything else. The pause is undone with the same switch, **Allow new users to sign up** |
-| 2 | Legal review (A2) | Send a lawyer the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `ad1faba8` |
-| 3 | Backups (A0) | [The two parts](RELEASE-CANDIDATE-ad1faba8.md#1-backups-owner) | An agent checks the backup's date and both outputs |
-| 4 | The go for `ad1faba8` | After 1 and 3, the owner writes: `Deploy ad1faba8 to production`. That accepts that G16 to G20 and G22 are still open, and [three small faults](RELEASE-CANDIDATE-ad1faba8.md#known-faults-in-it) that the live site already has | [The deploy steps](RELEASE-CANDIDATE-ad1faba8.md#2-deploy-after-the-go) |
+| 2 | Legal review (A2) | Send a lawyer the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `b79aecf9` |
+| 3 | Backups (A0) | [The two parts](RELEASE-CANDIDATE-b79aecf9.md#1-backups-owner) | An agent checks the backup's date and both outputs |
+| 4 | The go for `b79aecf9` | After 1 and 3, the owner writes: `Deploy b79aecf9 to production`. That accepts that G16 to G20 and G22 are still open, and that nobody has tried its new features on a real phone | [The deploy steps](RELEASE-CANDIDATE-b79aecf9.md#2-deploy-after-the-go) |
 | 5 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
 
 ## Decided by the owner
@@ -28,7 +28,8 @@ nothing has been deployed. These five wait for the owner, in this order. Nobody 
 - No production deploy, migration or data change without an explicit go, and not before the lawyer's review and
   both restore tests (2026-12-22). On 2026-12-24 the owner approved `ef3174f92` in writing before those were done. That
   approval covers this one commit only.
-- The next release is `ad1faba8`, without the later gym map (2026-12-25). This names the commit. It is not the go.
+- The next release is `b79aecf9`, with the gym map and the display fixes (2026-12-25). It replaces the choice of `ad1faba8` made
+  the same day. This names the commit. It is not the go.
 - New sign-ups are paused until the legal pages are in force (2026-12-25). The site shows none of those pages yet.
 - The accounts restore test will be run on a temporary paid copy that the owner makes and deletes (2026-12-25).
 - Cloudflare: Always Use HTTPS on and TLS 1.2 minimum, approved and set on 2026-12-25.
@@ -42,8 +43,8 @@ nothing has been deployed. These five wait for the owner, in this order. Nobody 
 | **O1. Staging** | [Checks 1 and 3](RELEASE-CHECKS.md). The site runs an older build, and its Supabase project was deleted on 2026-12-23 | A new Supabase project, access in an environment of its own, two test users, approval of the staging deploy | Owner, then an agent |
 | **O2. Real phones** | [Check 4](RELEASE-CHECKS.md#check-4-real-phones) | One iPhone and one Android phone, after staging runs the candidate | Owner |
 | **O3. Legal** | Pages are built, and hidden until a build sets their date | A lawyer answers every open mark in [the legal pages](../legal/HOSTED-LEGAL-PAGES.md) | Lawyer, through the owner |
-| **O4. Go** | Given and used on 2026-12-24 for `ef3174f92`. Next: [`ad1faba8`](RELEASE-CANDIDATE-ad1faba8.md), chosen and checked | The go for `ad1faba8`, in writing | Owner |
-| **G15. Performance** | [Measured on the live site](final-acceptance-2026-12-23/LIVE-EVIDENCE-2026-12-24.md): it misses its lab targets. The fix ([#377](https://github.com/sorensadrgit-art/openGym/pull/377)) is in `ad1faba8` and meets them on a local copy | A measurement of the live site after that release | Agent, after the go |
+| **O4. Go** | Given and used on 2026-12-24 for `ef3174f92`. Next: [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md), chosen and checked | The go for `b79aecf9`, in writing | Owner |
+| **G15. Performance** | [Measured on the live site](final-acceptance-2026-12-23/LIVE-EVIDENCE-2026-12-24.md): it misses its lab targets. The fix ([#377](https://github.com/sorensadrgit-art/openGym/pull/377)) is in `b79aecf9` and meets them on a local copy | A measurement of the live site after that release | Agent, after the go |
 | **G24. Monitoring** | Health addresses answer | Yes or no to an uptime check from outside | Owner |
 
 ## Your steps, in order
@@ -59,13 +60,13 @@ and 4 do not wait for each other. Start the lawyer early, because that takes lon
 | 3 | Make the copy for the [accounts restore test](../deployment/restore-tests/README.md#a-accounts), chosen on 2026-12-25. It is paid while it exists, [a few cents by the list price](../deployment/restore-tests/README.md#a-accounts) | nothing | The copy exists, and an agent has the backup's time and the copy's reference. Then the comparison passes and you delete the copy |
 | 4 | Decide on a new staging Supabase project and its organization, [make it](STAGING-REBUILD.md), then set up [staging access](RELEASE-CHECKS.md#set-up-staging-access-once) with its address | nothing | An agent can read staging |
 | 5 | Approve the staging deploy, and any database update staging lacks | 4 | Checks 1 and 3 pass there |
-| 6 | Do the [phone steps](RELEASE-CHECKS.md#check-4-real-phones) on one iPhone and one Android phone. While there is no staging, a run on the live site after `ad1faba8` finds faults early, but G18 stays open | 5 | Every row passes on both |
+| 6 | Do the [phone steps](RELEASE-CHECKS.md#check-4-real-phones) on one iPhone and one Android phone. While there is no staging, a run on the live site after `b79aecf9` finds faults early, but G18 stays open | 5 | Every row passes on both |
 | 7 | For the release with the legal pages: give the go in writing, with the full commit | 1 to 6 | An agent starts the [release order](../deployment/restore-tests/README.md#order-for-the-release) |
 
-`ad1faba8` is a release before that one. It does not contain the legal pages, and the owner may approve it after step 0
+`b79aecf9` is a release before that one. It does not contain the legal pages, and the owner may approve it after step 0
 alone, with steps 1 to 6 still open.
 
-**The commit in step 7 cannot be `ad1faba8` or `main` as it is today.** The lawyer's answers go into the app's text, and
+**The commit in step 7 cannot be `b79aecf9` or `main` as it is today.** The lawyer's answers go into the app's text, and
 that makes a new commit. Steps 5 and 6 are still worth doing before that, because they find faults early. Afterwards, compare the tested
 commit with the final one, using the command at the top of [the release checks](RELEASE-CHECKS.md):
 
