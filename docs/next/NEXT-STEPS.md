@@ -47,6 +47,10 @@ git to stop after 60 seconds under 1 kB/s, and the action then tries again, thre
 time still fails the job. Not covered: the browser install is sometimes slow rather than stuck (140 MB of system packages at
 about 160 kB/s, nearly 15 minutes, twice on 2026-12-25 UTC), and a retry would not help that.
 
+**Six browser jobs instead of four.** On #407 one of the four ran out of its 25 minutes with no test failed, and a later run
+passed after 24.7. It had about 18 of the 56 minutes of tests; with six the longest has about 12, by an estimate from one run.
+Five would not have helped. The same 1,103 tests run, each once, and `tests-ok` is still the only required check.
+
 ### 2026-12-25 · Words in the tab bar, and the browser half of the accessibility row
 
 Row 6 of section 3 (200 % text, the 3D map by keyboard) is for the owner on real devices. The part a browser can show is
