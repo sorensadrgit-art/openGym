@@ -27,7 +27,7 @@ The day itself is [written out step by step](RELEASE-CANDIDATE-fef1608e.md#2-dep
 | 3 | The accounts copy (A7, part A) | Make the [paid temporary copy](../deployment/restore-tests/README.md#a-accounts). Send the backup's date, time and time zone, and the copy's reference. The date also covers the accounts half of A0 | An agent compares the copy with production and says when to delete it |
 | 4 | The training backup (A0, and A7 part B) | [Copy and check it](RELEASE-CANDIDATE-fef1608e.md#1-backups-owner). Send what both commands print | An agent checks both outputs |
 | 5 | The go for `fef1608e` | After 4 and the backup date from 3, the owner writes `Deploy fef1608e to production`. The go accepts that G16 to G20 and G22 are still open and that nobody has tried its new features on a real phone | [The deploy steps](RELEASE-CANDIDATE-fef1608e.md#2-deploy-after-the-go) |
-| 6 | The phone checks (A6) | After 5, [rows 1 to 18](RELEASE-CHECKS.md#check-4-real-phones) and [rows 2a to 2e](final-acceptance-2026-12-23/DEVICE-ACCEPTANCE.md#the-owners-checklist) on one iPhone and one Android phone. G18 closes only with a run on staging | An agent records the results and looks into each failed row |
+| 6 | The phone checks (A6) | After 5, [rows 1 to 21](RELEASE-CHECKS.md#check-4-real-phones) and [rows 2a to 2e](final-acceptance-2026-12-23/DEVICE-ACCEPTANCE.md#the-owners-checklist) on one iPhone and one Android phone. G18 closes only with a run on staging | An agent records the results and looks into each failed row |
 | 7 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
 | 8 | An uptime check from outside (G24) | Yes or no to [one free Sentry monitor](#an-uptime-check-from-outside). Nothing is set up, and nobody signs up for anything before the yes | After a yes, the owner or an agent sets it up, an agent checks that it reads the address, and G24 can close |
 
@@ -108,6 +108,9 @@ Read only. Nothing was changed.
 | **G24. Monitoring** | Health addresses answer | Yes or no to an uptime check from outside | Owner |
 
 ## Your steps, in order
+
+These are the steps to the later release with the legal pages. For the next release, `fef1608e`, follow the
+[table at the top](#on-hold-for-the-owner-2026-12-25). The two lists have their own numbers.
 
 **Step 0 comes first**, because production has run since the release without the backups that were due before it. Steps 1, 3
 and 4 do not wait for each other. Start the lawyer early, because that takes longest and can change the app.

@@ -2,6 +2,8 @@
 
 16 December 2026 · Frontend implementation and local acceptance
 
+A record of that day. Later changes are in [NEXT-STEPS.md](NEXT-STEPS.md).
+
 ## Audit and priorities
 
 The baseline was main immediately after The First Rep merged. The original routes, conditional modules, device-only data, settings search, three workout views, gesture navigation, tour anchors and offline shell were worth retaining. The most costly decisions were finding an alternate workout, reaching a programme, knowing where a secondary feature lived, and getting back to a set after leaving the logger.

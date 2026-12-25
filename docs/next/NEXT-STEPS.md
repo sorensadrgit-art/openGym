@@ -1,4 +1,4 @@
-# openGym Next: next development steps (as of 2026-12-16)
+# openGym Next: next development steps (as of 2026-12-25)
 
 ## 0. Release takeover, 2026-12-12
 
@@ -265,7 +265,8 @@ orders point to it. Recovery steps no longer say to start the API by hand on a c
 
 [The restore tests](../deployment/restore-tests/README.md) cover the Supabase accounts and the API's `/data`
 disk: scripts, pass criteria, the owner's steps, the release order and the way back. The tools passed on
-made-up data. Neither test has run on a current production backup, so both stay release blockers.
+made-up data. Neither test has run on a current production backup. What each release needs is in
+[OWNER_DECISIONS.md](../release/OWNER_DECISIONS.md).
 
 ### 2026-12-22 · Legal pages of the hosted service
 
@@ -279,7 +280,7 @@ say they live in the United States, and Settings no longer asks for donations to
 [CLOUDFLARE-RELEASES.md](../deployment/CLOUDFLARE-RELEASES.md) has the setup, the rollback and the
 checks after a deploy. The token stays in GitHub. The two environments (`cloudflare-staging`,
 `cloudflare-production`), their Cloudflare secrets and the variables were created on 2026-12-23 and
-read back the same day, names only, no values. No production deploy has been made with it.
+read back the same day, names only, no values. It deployed production on 2026-12-24.
 
 ### 2026-12-22 · Release checks
 
@@ -446,7 +447,7 @@ The grid beside Search opens Overview. Its five groups use the same available de
 
 ### 2026-12-16 (UTC) · Universal interactive experience
 
-The [frontend review](UNIVERSAL-EXPERIENCE.md) covers Home shortcuts, the five existing navigation destinations, direct exercise and plan search, larger set controls, accessible feedback, local rendering and rollback. The ten synthetic touch paths took 20 taps before and 14 after. Continue with older-adult usability sessions, physical screen readers and hardware checks before drawing field conclusions. The draft changes neither hosting nor account data.
+The frontend review covers Home shortcuts, the five existing navigation destinations, direct exercise and plan search, larger set controls, accessible feedback, local rendering and rollback. The ten synthetic touch paths took 20 taps before and 14 after. Continue with older-adult usability sessions, physical screen readers and hardware checks before drawing field conclusions. The draft changes neither hosting nor account data.
 
 ### 2026-12-16 (UTC) · Assistant sign-in shortcuts
 
@@ -521,9 +522,9 @@ status lines, the evidence, the promotion order, the rollback steps and the owne
   `ironvane-mcp` still on their deploys of 2026-12-06. The check after the PR #290 merge also found
   `delete-account` v4 and `export-account` v3.
 - **Look at what a PR does to `supabase/` before merging it.** The Supabase GitHub integration is
-  connected to production and skips a PR that has no change there. The next merge that changes
-  `supabase/` can start a production sync that applies both pending billing migrations. The recovery
-  kit stays outside `supabase/` for this reason.
+  connected to production and skips a PR that has no change there. A merge that changes `supabase/`
+  can start a production sync. Production has had all eight database updates since 2026-12-24. The
+  recovery kit stays outside `supabase/` for this reason.
 - **Check auto-merge before any push.** [PR #286](https://github.com/sorensadrgit-art/openGym/pull/286)
   merged by itself on 2026-12-15 at 21:45:55Z (merge `821425d6e`): auto-merge had been enabled earlier,
   and a push of `87621398f` turned `tests-ok` green. It was not a separately approved merge.
@@ -540,20 +541,18 @@ status lines, the evidence, the promotion order, the rollback steps and the owne
   job stopped on `87621398f` is still not known.
 - Hosted acceptance is BLOCKED: the connected Railway and Supabase accounts have no access to the
   staging projects. Human acceptance is BLOCKED: it needs the owner, real files and devices.
-- PR #285 (age policy) and PR #287 (Remove the AI Coach) conflict with `main`. #287 contradicts the
-  instruction to keep the Coach. Both are owner decisions.
+- PR #285 (age policy) and PR #287 (Remove the AI Coach) waited for the owner then. Both are merged.
 
-**Genuinely open (agent-executable, updated 2026-12-16; replaces the 2026-12-05 list in section 0b):**
-1. Check the release branch with the commands in the
-   [continuation checkpoint](IRONVANE-COMPLETION.md#resume-verification). Confirm the CI revision
-   and leave merging to the owner.
-2. When the owner gives access to the staging projects, run the staging steps in
-   [HOSTED-RELEASE-OPERATIONS.md](HOSTED-RELEASE-OPERATIONS.md#stage-a-release) and the
-   [hosted acceptance plan](HOSTED-ACCEPTANCE-PLAN.md).
+**Genuinely open (updated 2026-12-25):**
+1. Nothing an agent can finish alone. "Next in the frontend", at the top of this section, says what each open part waits for.
+2. After the owner decides on a new staging Supabase project: [STAGING-REBUILD.md](../release/STAGING-REBUILD.md), then
+   checks 1 and 3 in [RELEASE-CHECKS.md](../release/RELEASE-CHECKS.md).
 3. When the owner provides real files, run the importers on them: a Flex `graphs.csv`, a Garmin
    strength `.fit`, a Health Connect export and a Gadgetbridge database.
 
-**Owner-gated:** the owner actions in the readiness record, in priority order. They are staging
+Everything else waits for the owner: [OWNER_DECISIONS.md](../release/OWNER_DECISIONS.md).
+
+**Owner-gated on 2026-12-16 (history):** the owner actions in the readiness record, in priority order. They are staging
 access for Railway and Supabase, the auto-merge check, the decision on the email address and Cloudflare
 account id in [INFRASTRUCTURE-INVENTORY.md](INFRASTRUCTURE-INVENTORY.md), the decisions on PR #287 and
 PR #285, review of the follow-up PR, the phone and desktop check of water units, real files, real phones
@@ -633,7 +632,7 @@ Draft review: [PR #286](https://github.com/sorensadrgit-art/openGym/pull/286), m
 above). At that time repository-level GitHub Actions was disabled: both Tests and Windows web
 acceptance dispatches returned HTTP 422 (`Actions has been disabled for this repository.`). That is
 resolved: Actions works again.
-### 2026-12-14: the AI Coach was removed (newest; read first)
+### 2026-12-14: the AI Coach was removed
 
 The fork removed the AI Coach ([ADR 0018](adr/0018-remove-ai-coach.md)): `api/coach/`, its 22 routes,
 its job runner and prompts, the provider runtimes of the `coach` image target, and the `COACH_*`
@@ -1101,11 +1100,10 @@ With no routines or with a proposed plan open, a message uses the plan builder i
   In the live preview, the first confirmation added Push Day and retained Wednesday’s existing
   pull routine. The repeat produced a text reply with no changes. See [the schedule and restored daily limit](CLOUD-SERVER.md#live-schedule-check-after-99).
 
-## 2. Merging (only the owner merges)
+## 2. Merging (the owner, or Muse under [AGENTS.md](../../AGENTS.md) section 4)
 
 - **Target:** every PR targets `main`.
-- **Merge method:** "Create a merge commit", not squash, so each change stays one revert point (`rollback.md`).
-  PR #290 (`9c8c98c9a`) and PR #291 (`bae13fe3b`) merged that way on 2026-12-16.
+- **Merge method:** squash, the only one `main` allows. Each change is one commit, and so one revert point (`rollback.md`).
 - **Before merging:** wait for `Tests / tests-ok` to be green, and look at what the PR does to
   `supabase/`. The Supabase GitHub integration is connected to production and skips a PR that has no
   change there (see the [merge and push rules](HOSTED-RELEASE-OPERATIONS.md#merge-and-push-rules)).
@@ -1129,7 +1127,7 @@ With no routines or with a proposed plan open, a message uses the plan builder i
 | 9 | EP15: start only after a licensed PT reviewer is named in writing | none | none |
 | 10 | **Read the 56 draft exercise guides** in `frontend/src/content/exercise-guides.js`; correct them or set `review: 'reviewed'` with a name and date (ADR 0012). Then the 36 remaining distinct routine exercises (EP23-T03) | owner, then agent | No guide is `draft` that the owner has read; `lib/exercise-guide.test.js` passes |
 | 11 | Named review of the eight EP24-T03 Learn sessions prepared on `next/EP24-learn-sessions`, native review of EP24-T01 (the glossary is on Workout, Plan and Progress), the remaining exercises of EP23-T03 | agent | Per the plan's acceptance column |
-| 12 | Cloud, owner's dashboard steps (`supabase/README.md`, "What only the owner can switch on"): leaked-password protection, custom SMTP, the email templates' links, the OAuth server for ADR 0013, `APP_ORIGIN`, and the cloud build's three variables in Vercel | owner | Sign-up and reset emails arrive; the API's "Sign in with Ironvane" completes on a preview |
+| 12 | Cloud, owner's dashboard steps (`supabase/README.md`, "What only the owner can switch on"): leaked-password protection, custom SMTP, the email templates' links, the OAuth server for ADR 0013, `APP_ORIGIN`, and the cloud build's variables. What of this is still open is in [OWNER_DECISIONS.md](../release/OWNER_DECISIONS.md) | owner | Sign-up and reset emails arrive; the API's "Sign in with Ironvane" completes on a preview |
 | 13 | EP18-T04 (media manifest) and EP26-T01 (mannequin demos). The squat rig (E5a) merged in #130; the eight draft E5b examples await independent and named movement review | agent | Before any live Stripe key |
 
 ## 4. Environment (WSL2 Ubuntu)
@@ -1152,7 +1150,7 @@ npm run test:e2e                         # Playwright + axe; starts API and prev
 
 ## 5. Rules (unchanged)
 
-- **PRs and merging:** draft PRs on the fork only, with `--repo sorensadrgit-art/openGym`; never upstream. Nothing is merged without the owner.
+- **PRs and merging:** draft PRs on the fork only, with `--repo sorensadrgit-art/openGym`; never upstream. The owner merges, or Muse under AGENTS.md section 4.
 - **Charter:** local-first; no telemetry; no third-party runtime calls (every E2E test fails on an external request); AGPL; respect media licences.
 - **Before every push:** scan the diff for absolute personal paths, emails and secrets, because the fork is public.
 - **Dependencies:** a new one must pass `check-bundle-syntax` (Safari 15.5). Pin the last compatible version (three 0.178.0) or strip the call with a build plugin that fails loudly.
@@ -1160,7 +1158,7 @@ npm run test:e2e                         # Playwright + axe; starts API and prev
 
 ## 6. Resume prompt for a coding agent
 
-> Repo: `sorensadrgit-art/openGym`. Read `AGENTS.md`, then `docs/next/NEXT-STEPS.md`. Take the first unfinished task in section 3 that an agent can do. Create a worktree from `main`. Write the tests first. Then run the full suite with `--maxWorkers=8`, the build, `check-bundle-syntax` and `test:e2e`. Open a draft PR on the fork with a body that says what was verified and what wasn't. Follow section 5. Stop and ask before anything irreversible.
+> Repo: `sorensadrgit-art/openGym`. Read `AGENTS.md`, then `docs/next/NEXT-STEPS.md`. Take the first unfinished task under "Genuinely open" in section 0 that an agent can do. Create a worktree from `main`. Write the tests first. Then run the full suite with `--maxWorkers=8`, the build, `check-bundle-syntax` and `test:e2e`. Open a draft PR on the fork with a body that says what was verified and what wasn't. Follow section 5. Stop and ask before anything irreversible.
 
 D2 follow-up bundles the 13 training-screen definitions for offline use and leaves the full Learn library on demand. The full-screen accessibility check covers Workout, Plan and Progress.
 

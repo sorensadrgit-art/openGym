@@ -92,6 +92,8 @@ Free, and nothing in production changes.
 
 ## 2. Deploy, after the go
 
+For the record only. Do not run these steps.
+
 Each line waits for the one before it. Stop at the first failure.
 
 | # | Do | Go on only if |
