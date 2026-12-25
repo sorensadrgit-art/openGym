@@ -10,7 +10,7 @@ a go to merge, deploy, migrate or spend money.
 
 The next release is chosen: [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md). Choosing it was not a go to deploy, and
 nothing has been deployed. These eight wait for the owner, in this order. Nobody else can do or decide them. State read at
-10:03 UTC on 2026-12-25: none of the eight has been reported done.
+10:37 UTC on 2026-12-25: none of the eight has been reported done. [What was read](#state-on-2026-12-25-1037-utc).
 
 | # | Waiting for | How it is unblocked | What happens then |
 |---|---|---|---|
@@ -21,18 +21,55 @@ nothing has been deployed. These eight wait for the owner, in this order. Nobody
 | 5 | The go for `b79aecf9` | After 1, 4 and the backup date from 3, the owner writes: `Deploy b79aecf9 to production`. That accepts that G16 to G20 and G22 are still open, that nobody has tried its new features on a real phone, and [its known faults](RELEASE-CANDIDATE-b79aecf9.md#known-faults-in-it) | [The deploy steps](RELEASE-CANDIDATE-b79aecf9.md#2-deploy-after-the-go) |
 | 6 | The phone checks (A6) | After 5, [rows 1 to 18](RELEASE-CHECKS.md#check-4-real-phones) and [rows 2a to 2e](final-acceptance-2026-12-23/DEVICE-ACCEPTANCE.md#the-owners-checklist) on one iPhone and one Android phone. G18 closes only with a run on staging | An agent records the results and looks into each failed row |
 | 7 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
-| 8 | An uptime check from outside (G24) | Yes or no, and which service. [What it needs](#an-uptime-check-from-outside) | An agent checks that it reads both addresses, and G24 can close |
+| 8 | An uptime check from outside (G24) | Yes or no to [one free Sentry monitor](#an-uptime-check-from-outside). Nothing is set up, and nobody signs up for anything before the yes | After a yes, the owner or an agent sets it up, an agent checks that it reads the address, and G24 can close |
 
 ### An uptime check from outside
 
-Nothing tells the owner today when the site is down. A yes is suggested. It would read two public addresses and no personal data.
+Nothing tells the owner today when the site is down. **Suggested: yes, one Sentry monitor.** The owner already has a Sentry
+organization, it can ask with `GET`, and one monitor is free. It adds no script to the site and reads no personal data.
 
-- Ask `https://ironvane.sorensadr.com/api/health` and `https://ironvane.sorensadr.com/mcp/health` every five minutes. Each must
-  answer 200 with `"ok":true` in the text. The API answers 503 when it cannot save workouts, so this finds that too.
-- **Set the request to `GET`.** The API answers `HEAD` with 404, so a service that asks with `HEAD` reports an outage that is
-  not there (tried on 2026-12-25).
-- Alert after two failures in a row, by email to the owner. The API is down for a short while during its own deploy.
-- Check the service's price and terms before choosing. It must not add a script to the site.
+**What is free.** [Every Sentry plan includes one uptime monitor](https://docs.sentry.io/pricing/quotas/manage-cron-monitors/), and none is in
+use (read on 2026-12-25). A second one needs a paid plan with a pay-as-you-go budget. So it watches the API only: that request
+passes the Cloudflare Worker as well, and the API answers 503 when it cannot save workouts. It does not notice when only the
+MCP server is down, or when the page loads but does not start.
+
+**After a yes** (names from [Sentry's guide](https://docs.sentry.io/product/monitors-and-alerts/monitors/uptime-monitoring/); the screens were not opened):
+
+1. In Sentry, look at **Organization Settings > Subscription**. Leave the pay-as-you-go budget at 0 and choose no paid plan.
+2. Create a project named `ironvane`. The organization has none, and a monitor belongs to a project. Do not add Sentry's code to the app.
+3. [Create a monitor](https://sentry.io/monitors/new/), type **Uptime**:
+
+   | Setting | Value |
+   |---|---|
+   | URL | `https://ironvane.sorensadr.com/api/health` |
+   | Method | **`GET`**. The API answers `HEAD` with 404, which would look like an outage |
+   | Interval | 5 minutes |
+   | Timeout | 10 seconds. The form starts at 5 |
+   | Failure tolerance | 2, so an alert comes after about 10 minutes. The API is down for a short while during its own deploy |
+   | Recovery tolerance | 1 |
+   | Headers, body, sampling | leave empty or off |
+
+4. Create an alert for downtime issues that sends an email to the owner. Without it, Sentry records an outage and tells nobody.
+5. An agent reads the monitor back and checks that its first results are good. Then G24 can close.
+
+If a screen asks for a card or a paid plan, stop. To undo it, delete the monitor.
+
+**Not chosen:** UptimeRobot, Better Stack and HetrixTools each need a new account. Their own terms could not be read from here, and
+other sites disagree on whether the free plans allow use by a business. Pro is planned for later, so that matters.
+
+### State on 2026-12-25, 10:37 UTC
+
+Read only. Nothing was changed.
+
+| Part | Read |
+|---|---|
+| Web | version `1ba4eaf4` at 100 %, entry `assets/index-LLbaYz2D.js`. Page, API and MCP answer 200, `http://` answers 301 |
+| API and MCP | `c3378db4`, deploys `dep-dcm7cht9el5s7386470g` and `dep-dcm7dgl9el5s73868200`, both live |
+| Supabase | healthy, 8 updates applied, `delete-account` v6, `export-account` v5. Security advisor: no errors or warnings, one note about tables that only the server reads. New sign-ups off, email sign-in on |
+| Way back | Cloudflare still holds `1ba4eaf4` and the three versions before it |
+| Proxy secret (A4) | the live Worker has no secrets, so A4 has not been started there |
+| `main` | `be2a9c92`, CI passed. Since `b79aecf9` nothing changed in the API, the MCP server, the database, the Worker, the deploy workflow or the packages |
+| Known vulnerabilities | none in what ships. The three in a test-only package (`linkedom`) are still there, with no fixed version |
 
 ## Decided by the owner
 
