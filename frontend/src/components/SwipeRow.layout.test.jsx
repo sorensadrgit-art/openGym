@@ -34,3 +34,20 @@ it('reads the row width once per swipe, not once per move', async () => {
   expect(host.querySelector('.swfront').style.transform).toBe('translateX(-60px)')
   act(() => root.unmount()); host.remove()
 })
+
+// Ticking a set resets every row of the exercise. Measuring each one laid the page out once per row.
+it('does not measure a row that resets at rest, and still closes one that was open', async () => {
+  const host = document.createElement('div'); document.body.appendChild(host)
+  const root = createRoot(host)
+  const show = key => act(async () => { root.render(<SwipeRow onDelete={() => {}} closeKey={key}><span>row</span></SwipeRow>) })
+  reads = 0
+  await show(0); await show(1)
+  expect(reads).toBe(0)
+  const row = host.querySelector('.swrow')
+  await act(async () => { row.dispatchEvent(pe('pointerdown', 300, 0)) })
+  for (let k = 1; k <= 10; k++) await act(async () => { row.dispatchEvent(pe('pointermove', 300 - k * 6, k * 60)) })
+  expect(host.querySelector('.swfront').style.transform).not.toBe('')
+  await show(2)
+  expect(host.querySelector('.swfront').style.transform).toBe('')
+  act(() => root.unmount()); host.remove()
+})

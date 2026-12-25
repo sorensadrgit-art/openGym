@@ -2,6 +2,21 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · Less work when a set is ticked
+
+**Where things stand:** the four features the owner picked are on `main`: Year in review (#370), Gym floor
+(#376), the Journal binder (#378) and the flight from the opening to sign-in (#379). Their real-phone and
+screen reader checks are still open and belong to the owner, before launch.
+
+Ticking a set reset every swipe row of the exercise, and each reset read the row's width right after the row
+before had written its styles, so the page was laid out once per row. A row at rest is no longer measured
+(`lib/use-swipe-row.js`). Script time per tick, Chromium with the CPU slowed 4 times, five exercises of five
+sets, median of ten taps: list view 186 to 64 ms, card view 73 to 32 ms.
+
+Open: the 200 ms target from tap to paint. It could not be judged where this was measured, since software
+rendering takes most of that time. Measure it on a phone. The first set of a workout costs the most, because
+the rest timer opens with it.
+
 ### 2026-12-25 · The opening flies on to sign-in
 
 A first visitor can still lift the weight, and can now also scroll: the lens flies along it past three stops,
@@ -117,8 +132,8 @@ Next, each tried on a phone before the one after it starts:
 
 Also agreed: Motion as Full, Reduced and Off, and iron sounds that are off by default.
 
-Open: logging a set takes about 220 ms with the CPU slowed 4 times, over the 200 ms target. It did before
-the gesture too. Per-side sets in both views have no push, since each side is logged on its own.
+Open: logging a set took about 220 ms with the CPU slowed 4 times, over the 200 ms target. It did before
+the gesture too. Part of it is gone since 2026-12-25 (see the entry at the top). Per-side sets in both views have no push, since each side is logged on its own.
 
 ### 2026-12-23 · Kinetic iron redesign
 

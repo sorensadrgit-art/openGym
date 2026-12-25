@@ -174,7 +174,9 @@ export function useSwipeRow({ canDelete = true, canCopy = true, canSwipe, onComm
     if (!outer || !front) return
     // Mid-drag the row's width is the one read as the swipe locked: reading it again on every
     // move, right after the last move wrote the panes' widths, forced a layout per frame (#431).
-    const w = g.current?.w || outer.clientWidth || 1
+    // A row at rest has no side armed whatever its width, and is not measured at all: every row of
+    // the exercise resets as a set is ticked, and each read forced a layout after the last row's writes.
+    const w = off || o.current ? g.current?.w || outer.clientWidth || 1 : 1
     const copy = props.current.canCopy !== false
     const prevArmed = armedFor(o.current, w, copy)
     o.current = off
