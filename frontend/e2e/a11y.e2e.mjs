@@ -64,6 +64,65 @@ for (const [route, ready] of SCREENS) {
   })
 }
 
+test('the 3D map and its muscle list work by keyboard, and the tab bar never covers the focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await enterAsGuest(page, [workout(1, EX.squat, 6), workout(2, EX.bench, 6)])
+  await openRoute(page, '/addons')
+  await page.getByRole('button', { name: 'Show in 3D' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Close 3D' })).toBeFocused()
+  const muscles = page.locator('.addon-muscles button')
+  const count = await muscles.count()
+  await muscles.first().focus()
+  for (let i = 0; i < count; i++) {
+    await expect(muscles.nth(i)).toBeFocused()
+    await expect.poll(() => muscles.nth(i).evaluate(el =>
+      el.getBoundingClientRect().bottom - document.querySelector('#tabbar').getBoundingClientRect().top), { message: `muscle ${i + 1} above the tab bar` }).toBeLessThanOrEqual(1)
+    if (i < count - 1) await page.keyboard.press('Tab')
+  }
+  await page.keyboard.press('Space')
+  await expect(muscles.last()).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('the rest timer above the tab bar never covers the focus either', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await enterAsGuest(page)
+  await seedOnNextLoad(page, () => {
+    const s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}')
+    Object.assign(s, { restSec: 90, workoutView: 'cards', weighIn: false })
+    s.active = { id: 'qa', d: '2026-11-27', start: Date.now(), name: 'QA', cur: 0, entries: [
+      { id: '0025', target: { mode: 'reps', sets: 2, reps: 8, rest: 90 }, sets: [{ w: 60, r: 8, done: false }, { w: 60, r: 8, done: false }] }] }
+    localStorage.setItem('gym_state_v1', JSON.stringify(s))
+  })
+  await page.reload()
+  await openRoute(page, '/workout')
+  await click(page.locator('[data-tour="tick"]'))
+  await expect(page.locator('#timer')).toBeVisible()
+  // Not openRoute: its skipTour presses the first "Skip" on the page, and here that ends the rest.
+  await page.evaluate(() => { location.hash = '#/settings' })
+  await expect(page.locator('.sp-root-title')).toBeVisible()
+  await expect(page.locator('#timer')).toBeVisible()
+  const rows = page.locator('#app .page:not(.under) button:visible')
+  await rows.first().focus()
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press('Tab')
+    await expect.poll(() => page.evaluate(() => {
+      const el = document.activeElement
+      if (!el.closest('#app')) return 0
+      return el.getBoundingClientRect().bottom - document.querySelector('#timer').getBoundingClientRect().top
+    }), { message: `stop ${i + 1} above the rest timer` }).toBeLessThanOrEqual(1)
+  }
+})
+
+test('large text does not make Add-ons scroll sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => localStorage.setItem('gym_display', JSON.stringify({ text: 'largest' })))
+  await enterAsGuest(page, [workout(1, EX.squat, 6), workout(2, EX.bench, 6)])
+  await openRoute(page, '/addons')
+  await expect(page.locator('.addon-chart-fallback')).toBeAttached()
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+})
+
 test('axe: signed-out sign-in and profile creation form', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Continue without account', exact: true })).toBeVisible()

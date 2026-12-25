@@ -167,10 +167,44 @@ body.iv-kinetic{--motion-enter:290ms;--fs-body:1.125rem;--iv-target:48px;--iv-pr
   body.iv-kinetic nav#tabbar button:is(.start,.start-picker){min-height:56px}
   body.iv-kinetic nav#tabbar button.start-picker{min-width:48px}
 }
-@media(min-width:366px) and (max-width:539.98px){
-  body.iv-kinetic nav#tabbar{grid-template-columns:repeat(5,minmax(44px,1fr)) minmax(56px,15%) 48px}
-  body.iv-kinetic nav#tabbar button.start:not(.rec){flex-direction:column;gap:0;max-width:78px;font-size:.875rem}
+/* The bar covers the page's bottom edge: what the keyboard moves to stops above it, not behind it. */
+@media(max-width:999.98px){
+  :root:has(#tabbar){scroll-padding-bottom:calc(var(--tabbar-height) + 12px)}
+  :root:has(body.resting #tabbar){scroll-padding-bottom:calc(var(--tabbar-height) + var(--rest-bar-height) + 20px)}
+}
+/* Each tab is as wide as its word: at equal widths "You" had room to spare and "Progress" was split. */
+@media(max-width:999.98px){
+  body.iv-kinetic nav#tabbar{grid-template-columns:repeat(5,minmax(44px,auto)) minmax(var(--launch),var(--launch-max,max-content)) 48px;justify-content:stretch}
+  /* No arrow: a workout is open, and its longer label ("Edit workout") wraps instead of narrowing the tabs. */
+  body.iv-kinetic nav#tabbar:not(.has-start-picker){--launch-max:var(--launch)}
+  body.iv-kinetic nav#tabbar button>span:last-child{overflow-wrap:break-word}
+}
+@media(max-width:539.98px){
+  body.iv-kinetic nav#tabbar{--launch:56px}
+  body.iv-kinetic nav#tabbar button.start:not(.rec){flex-direction:column;gap:0;padding-inline:5px;font-size:.875rem}
   body.iv-kinetic nav#tabbar button.start:not(.rec)>span:last-child{position:static;clip-path:none;width:auto;height:auto;overflow:visible}
+  /* The vw caps bind with large text on the narrowest phones, where the word would be split instead. */
+  body.iv-kinetic nav#tabbar button[data-tour^="tab-"]{font-size:clamp(13px,.8125rem,5vw)}
+  /* Languages whose five words do not fit a phone at 13px. 11px is the floor index.css sets for the bar. */
+  body.iv-kinetic nav#tabbar button[data-tour^="tab-"]:is(:lang(de),:lang(es),:lang(fr),:lang(hu),:lang(lt),:lang(pt),:lang(ru),:lang(tr),:lang(uk)){font-size:clamp(11px,.6875rem,3.9vw);letter-spacing:-.02em}
+}
+@media(min-width:366px) and (max-width:539.98px){
+  body.iv-kinetic nav#tabbar button.start:not(.rec):is(:lang(de),:lang(es),:lang(fr),:lang(hu),:lang(lt),:lang(pt),:lang(ru),:lang(tr),:lang(uk)){font-size:.8125rem;padding-inline:3px}
+}
+/* Start goes under the tabs on a narrow phone, and with large text: the app's own (text-big) or the browser's (em). */
+@media(max-width:365.98px),(max-width:20em){
+  body.iv-kinetic nav#tabbar{grid-template:auto minmax(44px,auto)/repeat(4,minmax(44px,auto)) minmax(48px,auto);row-gap:7px}
+  body.iv-kinetic nav#tabbar button:is(.start,.start.rec){grid-area:2/1/3/5;margin:0;padding:4px;min-height:44px}
+  body.iv-kinetic nav#tabbar button.start:not(.rec){flex-direction:row;gap:5px;font-size:var(--fs-subhead)}
+  body.iv-kinetic nav#tabbar button.start.rec{grid-column:1/-1}
+  body.iv-kinetic nav#tabbar button.start-picker{grid-area:2/5;min-height:44px;width:100%}
+}
+@media(max-width:539.98px){
+  .text-big body.iv-kinetic nav#tabbar{grid-template:auto minmax(44px,auto)/repeat(4,minmax(44px,auto)) minmax(48px,auto);row-gap:7px}
+  .text-big body.iv-kinetic nav#tabbar button:is(.start,.start.rec){grid-area:2/1/3/5;margin:0;padding:4px;min-height:44px}
+  .text-big body.iv-kinetic nav#tabbar button.start:not(.rec){flex-direction:row;gap:5px;font-size:var(--fs-subhead)}
+  .text-big body.iv-kinetic nav#tabbar button.start.rec{grid-column:1/-1}
+  .text-big body.iv-kinetic nav#tabbar button.start-picker{grid-area:2/5;min-height:44px;width:100%}
 }
 @media(min-width:1000px){
   body.iv-kinetic nav#tabbar button{min-height:48px}
