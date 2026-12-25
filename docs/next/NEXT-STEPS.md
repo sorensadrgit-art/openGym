@@ -5,7 +5,7 @@
 ### 2026-12-25 · Six reviews side by side
 
 Six read-only reviews ran at once: CI and pull requests, this tracker and the release pages, small phones, accessibility, the new
-features, and the owner's deploy and phone checks. The documents were corrected in #416. **Fixed in the app, and not in the next release, `fef1608e`:**
+features, and the owner's deploy and phone checks. The documents were corrected in #416. **Fixed in the app (#419), and not in the next release, `f12f432d`:**
 
 - **Records:** an exercise that is in a workout twice no longer gives a second, false record; a hold that beats the best shows its banner
   when the timer ends it; a record on the last set shows in the window that opens over its banner.

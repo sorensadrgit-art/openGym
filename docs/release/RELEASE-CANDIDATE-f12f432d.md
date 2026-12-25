@@ -49,8 +49,8 @@ still opened for 60. The other 26 are files it needs to start, and `/api/config`
 
 - Safari before version 16 cannot measure the box, so a very long weight can still lose part of its last digit there.
 - At the Largest text size, "entrenamientos" is still split on Progress in Spanish on phones (measured from 320 to 412 px).
-- [#419](https://github.com/sorensadrgit-art/openGym/pull/419) lists more, found by six reviews after this commit: "Record!" shown twice for one record, keyboard focus that leaves the year in review and the circuit timer, and cut text on small phones. It is not in this
-  release, and its faults were not measured again here.
+- [#419](https://github.com/sorensadrgit-art/openGym/pull/419) fixed more after this commit, found by six reviews: "Record!" shown twice for one record, keyboard focus that leaves the year in review and the circuit timer, and cut text on
+  small phones. It is on `main`, not in this release, and its faults were not measured again here.
 
 `main` keeps moving, and each new choice needs these checks again.
 
@@ -60,7 +60,8 @@ Free, and nothing in production changes.
 
 - [ ] **Accounts:** in Supabase, open the production project, then Database > Backups. Note the newest backup's date, time and
       time zone. It must be from 2026-12-24 01:29 UTC (December 23, 8:29 PM Eastern) or later.
-- [ ] **Training:** follow [part B](../deployment/restore-tests/README.md#b-training), which already has these two lines. Run them once:
+- [ ] **Training:** follow [part B](../deployment/restore-tests/README.md#b-training), which already has these two lines, so run them once. If git says
+      a folder already exists, it is from an earlier try: go on with the next line.
 
   ```sh
   # in the folder that part B makes, ~/iv-src
@@ -188,5 +189,6 @@ display choices: the looks Glass and Blocks, and on the device the Calm motion s
 Then check it: the page loads `assets/index-LLbaYz2D.js` again, and `/api/health` is ok and writable. If the web step fails but the API is fine, leave the API: it works with
 the older web version too, because the one changed file (`api/library/clean.js`) only accepts more looks.
 
-**Stop and ask first** if a workout is missing or someone sees another person's data. Take a new copy as in step 1 before anything else, into a new folder such as `~/iv-backup-2`.
+**Stop and ask first** if a workout is missing or someone sees another person's data. Take a new copy as in step 1 before anything else, into a new
+folder such as `~/iv-backup-2`: the script refuses one that exists.
 A rollback has never been run on production. If the proxy secret (A4) is set before this release, the web version id changes, so step 1 reads it again.

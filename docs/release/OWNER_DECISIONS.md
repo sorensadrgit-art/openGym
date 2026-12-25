@@ -18,7 +18,7 @@ and at 14:18 UTC for the page, the health checks and the pause. At 15:35 UTC the
 The server code is the same, so items 3 and 4 do not change.
 The day itself is [written out step by step](RELEASE-CANDIDATE-f12f432d.md#2-deploy-after-the-go): who clicks what, when to stop, the checks after it, the G15 measurement and the way back.
 
-**No pull request waits for it.** #406, #407, #413 and #417 are in `f12f432d`. #419 is for the release after it.
+**No pull request waits for it.** #406, #407, #413 and #417 are in `f12f432d`. #419 has merged after it and is for the release after this one.
 
 | # | Waiting for | How it is unblocked | What happens then |
 |---|---|---|---|
