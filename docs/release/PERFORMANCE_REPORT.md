@@ -64,3 +64,18 @@ The LCP element differs between the methods. The simulated runs name `<strong>Dr
 **Direction 3** was tried in the lab only: `FirstRep.jsx` rendered the meter, the grip and the instruction before `ready`, with `stage.css` in the entry CSS. It cannot help either. Under real throttling the first render is what is late, and it is late upstream of the scene: the entry script takes about 4.1 s to transfer (823 kB at 1,638.4 kbps) and 1.5 to 1.7 s to evaluate at 4× CPU (bootup time: entry 1,673 ms in the baseline run and 1,521 ms with direction 3, against 514 and 531 ms for the scene chunk). The first render lands at about 8.2 s with or without the scene.
 
 The remaining lever is the entry itself, which is direction 1: it is large (`sheets.jsx` is a 5,894-line module that `App.jsx` imports statically, and many components and test files import it too), and nothing here measures how much of the entry it would remove.
+
+## 2026-12-25 · The first visit against the G15 targets (lab, not deployed)
+
+Lighthouse 13.9.1, mobile, simulated throttling, headless Chromium with software WebGL. Both builds are the Cloud edition, served from one machine by the same small server (gzip, 40 ms per answer, production's `/api/config` answers). Two runs per build and mode, one at a time. `main` is `a1cdc862`.
+
+| First visit | Build | Score (target 90) | LCP (target 2.5 s) | Blocking time | CLS (target 0.1) |
+|---|---|---|---|---|---|
+| Normal motion | `main` | 65 / 65 | 2,040 / 2,009 ms | 4,347 / 4,073 ms | 0.012 |
+| Normal motion | this change | 90 / 93 | 2,009 / 1,969 ms | 369 / 304 ms | 0.012 |
+| Reduced motion | `main` | 68 / 70 | 7,082 / 6,926 ms | 353 / 302 ms | 0 |
+| Reduced motion | this change | 97 / 97 | 1,979 / 1,968 ms | 168 / 169 ms | 0 |
+
+- **Normal motion: the scene now draws in a worker.** A browser trace put the longest main-thread task, about a second unthrottled, in `ReadPixels`: without a graphics card the page thread copies each finished canvas back and waits for the shaders first. A phone with a working GPU does not make that copy, so part of the old figure belonged to the lab. Building the shaders earlier on the page was tried first and did not lower the Lighthouse figure. In a worker the wait is off the page thread whatever its cause.
+- **Reduced motion: the boot entry draws the sign-in screen's opening words.** Before, it painted nothing until the whole app had arrived.
+- **What this is not.** Not the live site (production is unchanged and still measures as in [LIVE-EVIDENCE-2026-12-24.md](final-acceptance-2026-12-23/LIVE-EVIDENCE-2026-12-24.md)), not a phone, and not Safari. G15 needs the same runs against the deployed release.

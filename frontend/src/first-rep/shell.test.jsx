@@ -4,15 +4,17 @@
 // that same screen. A device that has been here goes straight to the app, as before.
 import React, { act, useContext } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Shell from './shell.jsx'
 import { EntranceContext } from './entrance.js'
 import { hideBoot } from '../lib/boot.js'
 
 vi.mock('./scene.js', () => ({
-  createScene: vi.fn(() => ({ dispose() {}, finish() {}, lift() {}, grip() {}, complete() {} })),
+  open: async () => ({ createScene: () => ({ dispose() {}, finish() {}, lift() {}, grip() {}, complete() {} }) }),
 }))
 vi.mock('../lib/boot.js', () => ({ hideBoot: vi.fn() }))
+const edition = vi.hoisted(() => ({ cloud: false }))
+vi.mock('../lib/edition.js', async original => ({ ...await original(), isCloud: () => edition.cloud }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 let host, root
@@ -37,6 +39,7 @@ const app = () => host.querySelector('[data-testid="app"]')
 
 beforeEach(() => {
   localStorage.clear()
+  edition.cloud = false
   window.location.hash = ''
   vi.mocked(hideBoot).mockClear()
   host = document.body.appendChild(document.createElement('div'))
@@ -156,4 +159,33 @@ it('lifts the boot splash and shows a reload fallback when the app chunk fails f
     expect(alert).not.toBeNull()
     expect(alert.querySelector('button')).not.toBeNull()
   } finally { errSpy.mockRestore() }
+})
+
+describe('with reduced motion', () => {
+  const matchMedia = window.matchMedia
+  beforeEach(() => { window.matchMedia = query => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} }) })
+  afterEach(() => { window.matchMedia = matchMedia })
+
+  it('draws the hosted sign-in opening before the app arrives, and asks for the app at once', async () => {
+    edition.cloud = true
+    const arriving = deferred()
+    const load = vi.fn(() => arriving.promise)
+    const loadScene = vi.fn()
+    await render(load, loadScene)
+    expect(panel().querySelector('h1').textContent).toBe('Your workouts.Your weights.Your profile.')
+    expect(hideBoot).toHaveBeenCalled()
+    expect(load).toHaveBeenCalledTimes(1)
+    expect(loadScene).not.toHaveBeenCalled()
+    // The held space for the buttons is neither read out nor reachable.
+    expect(panel().querySelectorAll('button, a')).toHaveLength(0)
+    await act(async () => { arriving.resolve({ default: MockApp }) })
+    expect(panel().querySelector('h1')).toBeNull()
+    expect(app().dataset.owned).toBe('true')
+  })
+
+  it('leaves a self-hosted server to the app, as before', async () => {
+    await render(() => Promise.resolve({ default: MockApp }))
+    await settle()
+    expect(host.querySelector('.first-rep')).toBeNull()
+  })
 })

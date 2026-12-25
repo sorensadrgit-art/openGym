@@ -34,7 +34,7 @@ export function createRitual(canvas, { iron, glass, light, accent, ink, bg, font
   const world = new Scene()
   const camera = new PerspectiveCamera(30, 1, 0.1, 80)
   const pmrem = new PMREMGenerator(renderer)
-  const room = pmrem.fromScene(new RoomEnvironment(), 0.05, 0.1, 100, { size: 64 }) // as first-rep/scene.js
+  const room = pmrem.fromScene(new RoomEnvironment(), 0.05, 0.1, 100, { size: 64 }) // as first-rep/stage.js
   pmrem.dispose()
   world.environment = room.texture
   world.environmentIntensity = glass ? 0.9 : 0.5

@@ -22,7 +22,10 @@ Completing a lift only reveals choices. It cannot create an account or session.
   or selecting an authentication control. Existing local profile owners also
   go straight to sign-in. Blocked storage does not prevent access. To repeat
   the first-visit test, use a fresh temporary browser profile.
-- Reduced motion avoids loading graphics entirely. If a graphics chunk or
+- Reduced motion avoids loading graphics entirely. In the Cloud edition the boot
+  entry draws the opening words of the sign-in screen (`views/FirstHead.jsx`)
+  before the app has arrived, and the app fills in the buttons under them. A
+  self-hosted server goes straight to the app, as before. If a graphics chunk or
   context fails, the same form appears with a small static weight. No telemetry,
   camera, audio, external asset host or new network service is required.
 
@@ -37,8 +40,12 @@ to the floor. The meter tracks the gesture directly. It does not advance with
 elapsed time.
 
 `FirstRep.jsx` owns the active pointer, focus and accessible live feedback.
-`scene.js` uses the existing Three.js 0.178 renderer and GSAP 3.15.1 for the
-lighting and lens timeline. The existing Motion library controls the form
+`stage.js` uses the existing Three.js 0.178 renderer and GSAP 3.15.1 for the
+lighting and lens timeline. It never reads the page, so it runs in a worker
+(`scene-worker.js`): building the shaders and waiting for the graphics driver
+then holds up no tap or scroll. `scene.js` is the page's side. It watches the
+canvas and passes the lift on. Where a worker cannot draw with WebGL (Safari
+before 17), or does not load, `scene.js` runs `stage.js` on the page. The existing Motion library controls the form
 slide and button stagger. The form becomes usable as the reveal starts.
 The scene is loaded separately from the login controls. Rendering stops at
 rest, offscreen and in a background tab. The canvas uses a 2.4 million pixel

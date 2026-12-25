@@ -17,7 +17,7 @@ import { oidcWebOn, oidcOnly, oidcLabel, startWebSignIn, oidcArrival, clearOidcA
 import { isCloud } from '../lib/edition.js'
 import { AgeQuestion, AgePage, YoungNoAccount } from '../components/AgeQuestion.jsx'
 import { APP_NAME } from '../lib/brand.js'
-import './first-screen.css'
+import FirstHead from './FirstHead.jsx'
 
 // The hosted service's legal pages are linked from its first screen (views/cloud/LegalLinks.jsx).
 const LegalLinks = import.meta.env.VITE_EDITION === 'cloud' && import.meta.env.VITE_LEGAL_EFFECTIVE ? lazy(() => import('./cloud/LegalLinks.jsx')) : null
@@ -76,10 +76,6 @@ function RegisterSheet({ close }) {
     <Button variant="primary" onClick={go}>{t('Create passkey')}</Button>
   </>
 }
-
-/** A line of short sentences, one to a row: "A. B. C." becomes ["A.", "B.", "C."]. Any script's
-    full stop counts; a line with none stays whole. */
-export const sentences = line => String(line || '').match(/[^.!?。！？]+[.!?。！？]*/g)?.map(s => s.trim()).filter(Boolean) || []
 
 /** To the account, through the router: that numbers the step in this session's history, which is
     how the account's Back can return here. Its own component so that only the Cloud edition's
@@ -211,10 +207,7 @@ export default function Login() {
   // from them. A server with other ways in beside the provider offers them all, below.
   if (isCloud() && (!config || ssoOnly)) return (
     <div className="narrow iv-first">
-      <div className="iv-first-mark"><BrandLogo size={30} /></div>
-      {/* The statement is the screen: one sentence a line, set large. */}
-      <h1 className="iv-first-say">{sentences(t('Your workouts. Your weights. Your profile.')).map((line, i) => <span key={i}>{line}</span>)}</h1>
-      <p className="iv-first-lead">{t('Answer six questions for a plan that fits you, or pick one yourself.')}</p>
+      <FirstHead />
       {ssoNote}
       <div className="iv-first-do">
         <AccountButton gate={createGo} />

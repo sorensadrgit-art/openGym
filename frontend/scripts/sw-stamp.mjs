@@ -30,6 +30,8 @@ export function lazyAssets(bundle) {
   for (const [file, item] of Object.entries(bundle)) {
     if (!/\.(?:js|css)$/.test(file)) continue
     const ids = item.type === 'chunk' ? (item.moduleIds?.length ? item.moduleIds : Object.keys(item.modules || {})) : []
+    // The opening scene's worker draws only on a device's first visit, which needs the network anyway.
+    if (file.includes('/scene-worker-')) continue
     // The independent Motion studio is cached on first visit. Keep its renderer
     // and replay tools out of the tracker install even when they share vendors.
     if (file.includes('/recovery-worker-') || item.originalFileNames?.some(id => /[\\/]?kinelab[\\/]/.test(id))) continue
