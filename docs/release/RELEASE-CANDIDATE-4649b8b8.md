@@ -39,7 +39,16 @@ paused, and Render showed no error or warning in the logs of the API and the MCP
 
 ## Known faults in it
 
-None is known. The five in `d8351869` are fixed here. One limit stays: Safari before version 16 cannot measure the box, so a very long
+Three, found after this page was written and fixed on `main` by [#413](https://github.com/sorensadrgit-art/openGym/pull/413), which is not in this commit. All are about
+display: none changes a stored value or stops a workout.
+
+| Fault | Who sees it | On the live version too? |
+|---|---|---|
+| In the Focus view, the list of plates runs out of its pill, and with a long list past the edge of the screen. At 182.5 kg the end is lost at 320 px, and it is 13 to 28 px too wide for the pill but readable at 375 and 390 px | People who enter left and right apart, with several plates a side | Yes, the same to the pixel, measured on 2026-12-25 |
+| In the same view at the Largest text size, a long weight such as 1002.5 loses part of its last digit at about 431 to 450 px, and 1234.75 at 320 px | People with such a weight and Largest text | Yes for 1002.5, and there also at 412 px. 1234.75 was not measured there |
+| On Progress in Spanish, "entrenamientos" is split at 320 px | Spanish, on the smallest phones | Not measured |
+
+The five faults of [`d8351869`](RELEASE-CANDIDATE-d8351869.md#known-faults-in-it) are fixed here. Safari before version 16 cannot measure the box, so a very long
 weight can still lose part of its last digit there. `main` keeps moving, and each new choice needs these checks again.
 
 ## 1. Backups (owner)
