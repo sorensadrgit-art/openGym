@@ -61,6 +61,9 @@ test('skip keeps sign-in and guest routing usable while the scene is still downl
   } finally {
     release()
   }
+  // The released scene now loads its worker. A reload in the middle of that cancels the download,
+  // and WebKit reports a cancelled worker as an error in the page.
+  await page.waitForLoadState('networkidle')
   await page.reload()
   await state(page, 'AUTH_READY')
   await expect(grip(page)).toHaveCount(0)
