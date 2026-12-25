@@ -9,15 +9,14 @@ a go to merge, deploy, migrate or spend money.
 ## On hold for the owner, 2026-12-25
 
 The next release is chosen: [`ad1faba8`](RELEASE-CANDIDATE-ad1faba8.md). Choosing it was not a go to deploy, and
-nothing has been deployed. These five wait for the owner's own answer, in this order. Nobody else can give it.
+nothing has been deployed. These four wait for the owner's own answer, in this order. Nobody else can give it.
 
 | # | Waiting for | How it is unblocked | What happens then |
 |---|---|---|---|
-| 1 | New sign-ups: pause them until the legal pages are in force, or leave them open. Recommended: pause | Pause: [Supabase sign-in settings](https://supabase.com/dashboard/project/krpnvhygxvupniurqytj/auth/providers) > **Allow new users to sign up** off, **Email** provider left on. Then sign in once with an existing account | An agent reads the public setting back. Undo: the same switch |
-| 2 | Legal review (A2) | Send a lawyer the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `ad1faba8` |
-| 3 | Backups (A0) | [The two parts](RELEASE-CANDIDATE-ad1faba8.md#1-backups-owner) | An agent checks the backup's date and both outputs |
-| 4 | The go for `ad1faba8` | After 3, the owner writes: `Deploy ad1faba8 to production`. That accepts that G16 to G20 and G22 are still open | [The deploy steps](RELEASE-CANDIDATE-ad1faba8.md#2-deploy-after-the-go) |
-| 5 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
+| 1 | Legal review (A2) | Send a lawyer the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `ad1faba8` |
+| 2 | Backups (A0) | [The two parts](RELEASE-CANDIDATE-ad1faba8.md#1-backups-owner) | An agent checks the backup's date and both outputs |
+| 3 | The go for `ad1faba8` | After 2, the owner writes: `Deploy ad1faba8 to production`. That accepts that G16 to G20 and G22 are still open | [The deploy steps](RELEASE-CANDIDATE-ad1faba8.md#2-deploy-after-the-go) |
+| 4 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
 
 ## Decided by the owner
 
@@ -29,6 +28,7 @@ nothing has been deployed. These five wait for the owner's own answer, in this o
   both restore tests (2026-12-22). On 2026-12-24 the owner approved `ef3174f92` in writing before those were done. That
   approval covers this one commit only.
 - The next release is `ad1faba8`, without the later gym map (2026-12-25). This names the commit. It is not the go.
+- New sign-ups are paused until the legal pages are in force (2026-12-25). The site shows none of those pages yet.
 - Cloudflare: Always Use HTTPS on and TLS 1.2 minimum, approved and set on 2026-12-25.
 
 ## Open gates
@@ -83,6 +83,7 @@ Supabase create a temporary preview database, which may be billed.
 | Way to deploy the web app | The [Cloudflare workflow](../deployment/CLOUDFLARE-RELEASES.md) passed two staging rehearsals and deployed production on 2026-12-24 ([record](final-acceptance-2026-12-23/PRODUCTION-RELEASE-2026-12-24.md)) |
 | Opening the app offline | Fixed on `main` ([#342](https://github.com/sorensadrgit-art/openGym/pull/342)), with a browser test on three engines. Not tried on a phone |
 | Donation links and "no subscriptions" in Settings | Replaced with the legal pages ([#343](https://github.com/sorensadrgit-art/openGym/pull/343)) |
+| Sign-ups without legal pages | 2026-12-25, 02:52 UTC: **Allow new users to sign up** turned off in production Supabase. Read from outside at 02:56 UTC: the public setting refuses new accounts, and email sign-in is still on. A sign-in with an existing account was not tried. Turning sign-ups on again is a step in [the legal pages](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) |
 | Plain `http://` and old TLS (A5) | 2026-12-25: set with the owner's approval and read back. `http://ironvane.sorensadr.com` answers 301 to `https://`, the zone's minimum is TLS 1.2, and the page, the API and MCP answered 200 after each change. An old TLS client was not tried |
 | Privacy facts that depend on server settings | 2026-12-23: the API has no setting that turns on IP logging, trainer access or the shared library. See [the legal pages](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) |
 
