@@ -221,7 +221,7 @@ export default function Home() {
               <div className="ttl">{x.done ? t('{0} (done)', name) : name}</div>
             </div>
           </div>
-          {x.done ? <span className="tag" style={{ color: 'var(--green)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
+          {x.done ? <span className="tag" data-done style={{ color: 'var(--green-ink)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
             : <span className="row" style={{ gap: 8 }}><MiniBodyMap routines={x.routines} body={S.body} /><span className="tag acc">{t('Start')}</span></span>}
         </div>
       }) : <div className="today-row" data-tour="today" {...tappable(onToday)}>
@@ -247,7 +247,7 @@ export default function Home() {
           </div>
         </div>
         {S.active ? <span className="tag" style={{ color: 'var(--orange-ink)' }} data-active-session>{editingSaved ? t('Edit') : t('Resume')}</span>
-          : doneToday ? <span className="tag" style={{ color: 'var(--green)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
+          : doneToday ? <span className="tag" data-done style={{ color: 'var(--green-ink)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
           : routine ? <span className="row" style={{ gap: 8 }}><MiniBodyMap routines={todayRoutines} body={S.body} /><span className="tag acc">{t('Start')}</span></span>
           : <Icon name="plus" className="chev" />}
       </div>}

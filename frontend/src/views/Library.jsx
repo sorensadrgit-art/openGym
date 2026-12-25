@@ -16,7 +16,7 @@ import { exerciseDetailSheet, addToRoutineSheet, customExSheet } from '../sheets
 import Icon from '../components/Icon.jsx'
 import ExerciseViewToggle from '../components/ExerciseViewToggle.jsx'
 import GymHiddenLine from '../components/GymHiddenLine.jsx'
-import { Button } from '../components/ui.jsx'
+import { Button, PageTitle } from '../components/ui.jsx'
 import { tappable, useRevealActiveChip } from '../lib/use-sheet-keyboard.js'
 import { useAutoMore } from '../lib/use-auto-more.js'
 import { isFav, sortYoursFirst, toggleFav, usageOf } from '../lib/favourites.js'
@@ -174,7 +174,7 @@ export default function Library({ searchRequest }) {
   return <div className="iv-library">
     {/* in season, a string of lights or a few bats along the header (components/Seasonal.jsx) */}
     <div className="iv-explore-head">
-      <div className="hdr lib-hdr"><SeasonDeco spot="header-bats" /><div><h1>{t('Library')}</h1></div>
+      <div className="hdr lib-hdr"><SeasonDeco spot="header-bats" /><div><PageTitle>{t('Library')}</PageTitle></div>
         <div className="sub lib-count">{ownCount
           ? tn('{1} animated exercises + 1 of your own', '{1} animated exercises + {0} of your own', ownCount, EXDB.length)
           : t('{0} exercises with animations', EXDB.length)}</div>

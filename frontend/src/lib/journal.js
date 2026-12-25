@@ -16,6 +16,7 @@
 //     without one ('*') at the top of the workout, both only while that gym is the active one.
 import { NOTE_MAX } from './history.js'
 import { setNoteOf } from './set-notes.js'
+import { isWarmupRow, setNumberAt } from './workout-model.js'
 import { dayNoteOf, DAY_NOTE_LABEL } from './day-notes.js'
 import { recoverySessionsOf, RECOVERY_LABEL } from './recovery-sessions.js'
 import { workoutMediaOf } from './media-refs.js'
@@ -65,7 +66,7 @@ export function collectNotes(S) {
       if (txt(en.note)) out.push({ key: `e:${wid}:${ei}`, kind: 'exercise', text: txt(en.note), exId: en.id, ...(en.notePin ? { pinned: true } : {}), ...base })
       ;(Array.isArray(en.sets) ? en.sets : []).forEach((s, si) => {
         const n = setNoteOf(s)
-        if (n) out.push({ key: `s:${wid}:${ei}:${si}`, kind: 'set', text: n, exId: en.id, setNo: si + 1, ...base })
+        if (n) out.push({ key: `s:${wid}:${ei}:${si}`, kind: 'set', text: n, exId: en.id, setNo: setNumberAt(en.sets, si), ...(isWarmupRow(s) ? { warm: true } : {}), ...base })
       })
     })
   }

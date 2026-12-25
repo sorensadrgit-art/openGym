@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { asLogged, recordPlates } from './record-plates.js'
+import { asLogged, recordCount, recordPlates } from './record-plates.js'
 
 const entry = (id, w) => ({ id, target: { id }, sets: [{ w, r: 5, done: true }] })
 const workout = (d, prs, entries) => ({ id: d, d, start: 1, end: 2, prs, entries })
 
 describe('record plates', () => {
+  it('counts an exercise that is in a workout twice as one record', () => {
+    expect(recordCount({ prs: ['0025', '0025', '0043'] })).toBe(2)
+    expect(recordCount({})).toBe(0)
+  })
   it('has nothing for a new user', () => {
     expect(recordPlates({ workouts: [] })).toEqual([])
     expect(recordPlates({})).toEqual([])

@@ -23,6 +23,7 @@ import { viewAspect, CARD_FONT } from '../lib/workout-card.js'
 import { tickAt } from '../lib/year-plate.js'
 import { lowMotion } from '../kinetic/motion.js'
 import { t, useLang, dateLocale } from '../lib/i18n.js'
+import { trapTab } from '../lib/focus-trap.js'
 import Icon from './Icon.jsx'
 import BodyMap from './BodyMap.jsx'
 import ShareCardSheet from './ShareCard.jsx'
@@ -205,6 +206,10 @@ export default function Wrapped() {
     const onKey = e => {
       if (sheetOpen()) return
       if (e.key === 'Escape') { e.preventDefault(); close() }
+      else if (e.key === 'Tab') {
+        const to = trapTab(root.current, document.activeElement, e.shiftKey)
+        if (to) { e.preventDefault(); to.focus() }
+      }
       else if (e.key === 'ArrowRight') { e.preventDefault(); rtl ? prev() : next() }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); rtl ? next() : prev() }
     }
@@ -255,13 +260,13 @@ export default function Wrapped() {
       </div>
     </div>
     <div className="wr-foot">
-      <button type="button" className="wr-nav" onClick={prev} disabled={idx === 0} aria-label={t('Previous card')}><Icon name={rtl ? 'chevronRight' : 'chevronLeft'} /></button>
+      <button type="button" className="wr-nav" onClick={prev} disabled={idx === 0} aria-label={t('Previous card')}><Icon name="chevronLeft" /></button>
       {last
         ? <button type="button" className="wr-cta" onClick={() => share(card)}><Icon name="share" /><span>{month ? t('Share my month') : t('Share my year')}</span></button>
         : <button type="button" className="wr-cta ghost" onClick={() => share(card)}><Icon name="share" /><span>{t('Share')}</span></button>}
       {last
         ? <button type="button" className="wr-nav" onClick={close} aria-label={t('Done')}><Icon name="check" /></button>
-        : <button type="button" className="wr-nav" onClick={next} aria-label={t('Next card')}><Icon name={rtl ? 'chevronLeft' : 'chevronRight'} /></button>}
+        : <button type="button" className="wr-nav" onClick={next} aria-label={t('Next card')}><Icon name="chevronRight" /></button>}
     </div>
   </div>
 }

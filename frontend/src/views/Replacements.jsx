@@ -27,7 +27,7 @@ import { setTagName, setTagOf } from '../lib/set-tags.js'
 import { tempoOf } from '../lib/tempo.js'
 import { isMissedAttempt, isSideSet, isWarmupRow, modeForSet } from '../lib/workout-model.js'
 import { canonicalWorkout, conflictUsage, choiceStands } from '../lib/replacement-lineage.js'
-import { Button } from '../components/ui.jsx'
+import { Button, PageTitle } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import './Replacements.css'
@@ -250,7 +250,7 @@ export default function Replacements() {
   return <>
     <div className="hdr">
       <button className="iconbtn" data-back="/history" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Replaced workouts')}</h1></div>
+      <div style={{ flex: 1, marginInlineStart: 12 }}><PageTitle>{t('Replaced workouts')}</PageTitle></div>
     </div>
     {usage.over && <div className="repl-over" role="status">
       {t('The conflict records are over their limit. Nothing was deleted, but older records may not fit in a sync.')}

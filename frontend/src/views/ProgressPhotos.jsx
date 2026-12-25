@@ -34,7 +34,7 @@ import { syncMedia } from '../lib/media-sync.js'
 import { glideOrJump } from '../lib/scroll-top.js'
 import { useMediaPicker } from '../components/CustomMediaField.jsx'
 import { CustomThumb, MediaView, useMediaUrl } from '../components/CustomMedia.jsx'
-import { Button } from '../components/ui.jsx'
+import { Button, PageTitle } from '../components/ui.jsx'
 import DateField, { datePickerSheet } from '../components/DateField.jsx'
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -308,7 +308,7 @@ export default function ProgressPhotos() {
   </div>
   return <div className="iv-progress-photos">
     <div className="hdr"><button className="iconbtn" data-back="/stats" onClick={() => nav('/stats')} aria-label={t('Progress')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Progress photos')}</h1>
+      <div style={{ flex: 1, marginInlineStart: 12 }}><PageTitle>{t('Progress photos')}</PageTitle>
         <div className="sub">{tn('{0} photo', '{0} photos', photos.length)}</div></div>
       {photos.length >= 2 && (comparing
         ? <Button size="sm" variant="ghost" onClick={cancelCompare}>{t('Cancel')}</Button>

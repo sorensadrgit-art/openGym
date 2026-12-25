@@ -6,7 +6,7 @@ import { exOr } from '../lib/exercises.js'
 import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { fmtNum } from '../lib/format.js'
 import Icon from '../components/Icon.jsx'
-import { Button, Segmented, Stepper, TextField } from '../components/ui.jsx'
+import { Button, Segmented, Stepper, TextField, PageTitle } from '../components/ui.jsx'
 import { StationTile } from '../kinetic/Station.jsx'
 import './utility-jumps.css'
 import { exercisePicker } from '../sheets.jsx'
@@ -79,7 +79,7 @@ function Calculators() {
   }
   return <div className="iv-tools narrow">
     <div className="hdr"><button className="iconbtn" data-back="/stats" onClick={() => nav('/stats')} aria-label={t('Progress')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Tools')}</h1>
+      <div style={{ flex: 1, marginInlineStart: 12 }}><PageTitle>{t('Tools')}</PageTitle>
         <div className="sub">{t('Calculators, already filled in from your log.')}</div></div></div>
     <div className="iv-tools-jump iv-utility-jumps" role="group" aria-label={t('Tools')}>
       <fieldset>

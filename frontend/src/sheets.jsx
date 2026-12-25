@@ -97,11 +97,12 @@ import { savedEntryRecords, repRecordTable, liveRecordsOn, sessionRank, sessionR
 import { goalOf, withExGoal, goalProgress } from './lib/ex-goals.js'
 import { isStatsExcluded, withStatsOff, statsPrs } from './lib/stats-exclude.js'
 import { goalLineText } from './components/ExGoalLine.jsx'
-import { RecordBadge, recordKindLabel } from './components/SetRecord.jsx'
+import { RecordBadge, recordKindLabel, recordKindsText } from './components/SetRecord.jsx'
 import { motionRecordList, motionRecordValue } from './lib/motion-records.js'
 import { sessionPrs, buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
 import { refillAfter } from './lib/rotation.js'
 import { isWarmupRow, hasCompletedWork, isSideSet, blockOf, isRecoveryBlockEntry } from './lib/workout-model.js'
+import { recordCount } from './lib/record-plates.js'
 import { BLOCKS, BLOCK_NAME } from './lib/routine-blocks.js'
 import { ownExerciseRest } from './lib/supersetFlow.js'
 import { entryTimes } from './lib/exercise-time.js'
@@ -279,7 +280,7 @@ function MenuSheet({ title, titleClass = '', subtitle, items, sections, close })
   </>
 }
 export function menuSheet(opts) {
-  ui().openSheet(close => <MenuSheet {...opts} close={close} />)
+  ui().openSheet(close => <MenuSheet {...opts} close={close} />, { label: opts.title ? '' : opts.label })
 }
 
 // Themed replacement for window.confirm — callback-based (no blocking).
@@ -2213,7 +2214,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
       {narrowed && <span className="search-count" role="status" aria-label={exCount(f.length)}>{fmtNum(f.length)}</span>}
       {q && <button className="clear" onClick={() => { setQ(''); setShown(50) }} aria-label={t('Clear')}><Icon name="xmark" /></button>}</div>
       <ExerciseViewToggle /></div></div>
-    {profile && !(like && profiles.length) && <div className="small dim row" style={{ margin: '8px 0 2px', gap: 6, alignItems: 'center' }}>
+    {profile && !(like && profiles.length) && <div className="small dim row" style={{ margin: '8px 0 2px', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
       <Icon name="kettlebell" style={{ fontSize: 'var(--fs-footnote)' }} />
       {showAll ? t('Showing all equipment') : t('Showing what you have in "{0}"', profile.name)}
       <button className="chip nocap" style={{ marginInlineStart: 'auto', padding: '3px 10px', fontSize: 'var(--fs-caption)' }} onClick={() => setShowAll(v => !v)}>
@@ -3495,7 +3496,7 @@ function EffortPicker({ kind, value, onPick, close, cardio = false }) {
         const on = curRir != null && curRir === p.rir
         return <div key={p.rir} className={'item menu-item' + (on ? ' on' : '')} style={{ '--bc': p.color }}
           {...tappable(() => pick(p.rir))}>
-          <span className="lrow-i effpick-n">{label}</span>
+          <span className={'lrow-i effpick-n' + (p.tail ? ' tail' : '')}>{label}</span>
           <div className="grow"><div className="tt">{t(cardio ? p.cardioFeel : p.feel)}</div></div>
           <span className={'menu-on' + (on ? ' is-on' : '')}><Icon name="check" /></span>
         </div>
@@ -3813,7 +3814,7 @@ function WorkoutDateEdit({ w, onDone, close }) {
     <Row icon="calendar" title={t('Date')}>
       <DateField compact value={date} max={today} onChange={setDate} label={t('Date')} /></Row>
     <Row icon="clock" title={t('Start time')}>
-      <input type="time" className="timef" value={time} onChange={e => setTime(e.target.value)} /></Row>
+      <input type="time" className="timef" value={time} aria-label={t('Start time')} onChange={e => setTime(e.target.value)} /></Row>
     <div style={{ height: 18 }} />
     <Button variant="primary" onClick={save}>{t('Save')}</Button>
   </>
@@ -3918,9 +3919,10 @@ function WorkoutDetail({ w, close }) {
     const unit = exUnitOf(st, e.id)
     const shown = ve.sets.map((s, j) => [s, j]).filter(([s]) => hasCompletedWork(s))
     if (!shown.length) return t('no sets')
+    const textOf = s => (sideOfHold(s) ? t(sideOfHold(s)) + ' ' : '') + setLabel(e.id, s, e.target, speedUnitOf(st)) + hrLabel(s)
     return shown.map(([s, j], k) => <Fragment key={j}>
       {k > 0 && '  ·  '}
-      <span className="wd-set">{(sideOfHold(s) ? t(sideOfHold(s)) + ' ' : '') + setLabel(e.id, s, e.target, speedUnitOf(st)) + hrLabel(s)}{trends[j] && <span className={'settrend inline ' + (trends[j].dir > 0 ? 'up' : trends[j].dir < 0 ? 'down' : 'same')} role="img" aria-label={trendLabel(trends[j], unit)} title={trendLabel(trends[j], unit)}>{trendGlyph(trends[j])}</span>}{recs[j]?.length > 0 && <RecordBadge kinds={recs[j]} assisted={isAssisted(e.id)} />}{setNoteOf(s) && <Icon name="note" className="setnote-mark" role="img" aria-hidden="false" aria-label={t('Note: {0}', setNoteOf(s))} />}{setTagOf(s) && <span className="settag" role="img" style={{ '--tag': setTagOf(s).color }} aria-label={t('Colour tag: {0}', setTagName(setTagOf(s).id))}>{setTagOf(s).shape}</span>}</span>
+      <span className={'wd-set' + (textOf(s).length > 20 ? ' long' : '')}>{textOf(s)}{trends[j] && <span className={'settrend inline ' + (trends[j].dir > 0 ? 'up' : trends[j].dir < 0 ? 'down' : 'same')} role="img" aria-label={trendLabel(trends[j], unit)} title={trendLabel(trends[j], unit)}>{trendGlyph(trends[j])}</span>}{recs[j]?.length > 0 && <RecordBadge kinds={recs[j]} assisted={isAssisted(e.id)} />}{setNoteOf(s) && <Icon name="note" className="setnote-mark" role="img" aria-hidden="false" aria-label={t('Note: {0}', setNoteOf(s))} />}{setTagOf(s) && <span className="settag" role="img" style={{ '--tag': setTagOf(s).color }} aria-label={t('Colour tag: {0}', setTagName(setTagOf(s).id))}>{setTagOf(s).shape}</span>}</span>
     </Fragment>)
   }
   // Every set's note of an entry, numbered the way the workout numbers its rows (warm-ups apart).
@@ -4942,7 +4944,7 @@ function LogPastWorkout({ initial, close }) {
     <Row icon="calendar" title={t('Date')}>
       <DateField compact value={date} max={today} onChange={setDate} label={t('Date')} /></Row>
     <Row icon="clock" title={t('Start time')}>
-      <input type="time" className="timef" value={time} onChange={e => setTime(e.target.value)} /></Row>
+      <input type="time" className="timef" value={time} aria-label={t('Start time')} onChange={e => setTime(e.target.value)} /></Row>
     <Stepper label={t('Duration')} unit={t('min')} value={dur} step={5} min={0} decimal={false} invalid={!(dur >= 1) || dur > MAX_DURATION_MIN} onChange={v => setDur(Math.round(v))} />
     {!(dur >= 1) && <div className="small" style={{ color: 'var(--red)', marginTop: 6 }}>{t('Enter how long it took (at least 1 minute).')}</div>}
     {dur > MAX_DURATION_MIN && <div className="small" style={{ color: 'var(--red)', marginTop: 6 }}>{t('That’s more than a day. Keep it to 24 hours or less.')}</div>}
@@ -5522,17 +5524,18 @@ export const supersetSheet = (meta, onSave, opts = {}) => ui().openSheet(close =
    by tapping "+ Drop"/"+ Burst", which appends with the same suggested-next-value math. */
 
 // Shown when the last exercise's last set is checked — finish, or keep going.
-function WorkoutComplete({ close }) {
+function WorkoutComplete({ close, record }) {
   return <div className="iv-logged-session" style={{ '--completion-art': 'url("' + new URL('./station/plates.webp', document.baseURI).href + '")', textAlign: 'center', padding: '8px 0' }}>
     <div style={{ fontSize: '2.75rem', display: 'flex', justifyContent: 'center', color: 'var(--acc-ink)' }}><Icon name="checkCircle" /></div>
     <h3 style={{ margin: '8px 0' }}>{t("That's the whole workout!")}</h3>
+    {record && <p className="iv-last-record"><Icon name="trophy" /><strong>{t('Record!')}</strong> <b>{record.label}</b><span>{recordKindsText(record.kinds, record.assisted)}</span></p>}
     <div className="muted small" style={{ marginBottom: 16 }}>{t('All exercises done. Nice work! Finish up, or add another one if you’ve got more in you.')}</div>
     <Button variant="primary" icon="flag" onClick={() => { close(); finishWorkout() }}>{t('Finish workout')}</Button>
     <div style={{ height: 8 }} />
     <Button onClick={() => { close(); useUI.getState().toast(t('Keep going: tap “+ Add exercise” below')) }}>{t('Continue workout')}</Button>
   </div>
 }
-export const workoutCompleteSheet = () => ui().openSheet(close => <WorkoutComplete close={close} />, { kind: 'center' })
+export const workoutCompleteSheet = record => ui().openSheet(close => <WorkoutComplete close={close} record={record} />, { kind: 'center' })
 
 export function saveWorkoutEdits(onExit = () => nav('/history')) {
   // A save decision left open after the editor already closed (a second prompt from a route
@@ -5718,7 +5721,7 @@ function reachedGoals(before, w) {
 
 function SessionPlateWon({ w, st }) {
   const { total, unit } = plateTotal(w, st)
-  return <div className="iv-plate-won"><SessionPlate records={w.prs?.length || 0}>
+  return <div className="iv-plate-won"><SessionPlate records={recordCount(w)}>
     <text x="50" y="52" textLength={total.length > 6 ? 58 : undefined} lengthAdjust="spacingAndGlyphs">{total}</text><text x="50" y="65">{unit}</text>
   </SessionPlate></div>
 }
@@ -5886,7 +5889,7 @@ function finishLockedWorkout() {
   cue('session-done', st)
   const goals = past ? [] : reachedGoals(st, shown)
   ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} goals={goals} additions={additions} close={close} />, { kind: 'center', locked: true, wide: true })
-  if (!past) finishRitual(st, A.entries, { id: shown.id, name: shown.name || t('Freestyle'), date: fmtDate(shown.d), records: shown.prs?.length || 0, ...plateTotal(shown, st) })
+  if (!past) finishRitual(st, A.entries, { id: shown.id, name: shown.name || t('Freestyle'), date: fmtDate(shown.d), records: recordCount(shown), ...plateTotal(shown, st) })
 }
 
 // What a session's plate is stamped with: the weight moved, or the sets when nothing was loaded.

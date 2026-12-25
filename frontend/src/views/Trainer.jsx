@@ -18,7 +18,7 @@ import {
   sortMembers, trainerError, trainerRoles, showsDashboard,
 } from '../lib/trainer-api.js'
 import { confirmSheet } from '../sheets.jsx'
-import { Section, Row, Button, SearchField, Segmented, Check, TextField, openSelectSheet } from '../components/ui.jsx'
+import { Section, Row, Button, SearchField, Segmented, Check, TextField, openSelectSheet, PageTitle } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import TrainerMember, { Avatar, FlagPill } from '../components/TrainerMember.jsx'
 import { InviteSheet, GymCodeSheet, AssignSheet, CommentSheet, WeighSheet, WorkoutEditSheet, WorkoutAddSheet, MeasureSheet } from '../components/TrainerSheets.jsx'
@@ -132,7 +132,7 @@ function MemberList({ list, overview, reload, selected, setSelected, openMember,
   const mixed = new Set((list?.members || []).map(m => m.gym?.id || '')).size > 1
   return <div className="tr-list">
     <div className="hdr">
-      <div><h1>{t('Trainer')}</h1><div className="sub">{n ? t('{0} people trust you with their training', n) : t('Nobody connected yet')}</div></div>
+      <div><PageTitle>{t('Trainer')}</PageTitle><div className="sub">{n ? t('{0} people trust you with their training', n) : t('Nobody connected yet')}</div></div>
       <div className="hdr-actions">
         {n > 0 && <Button size="sm" variant="plain" onClick={selecting ? stop : () => setSelecting(true)}>{selecting ? t('Done') : t('Select')}</Button>}
         <button className="iconbtn" onClick={invite} aria-label={t('Connect a member')}><Icon name="qr" /></button>
@@ -193,7 +193,7 @@ function GymView({ gymId, openMember }) {
   })
   return <div className="tr-list">
     <div className="hdr">
-      <div><h1>{g.gym.name}</h1><div className="sub">{t('Members: {0} · Trainers: {1}', g.members.length, g.trainers.length)}</div></div>
+      <div><PageTitle>{g.gym.name}</PageTitle><div className="sub">{t('Members: {0} · Trainers: {1}', g.members.length, g.trainers.length)}</div></div>
       <div className="hdr-actions"><button className="iconbtn" onClick={() => openSheet(close => <GymCodeSheet gym={g.gym} close={close} />)} aria-label={t('Gym join code')}><Icon name="qr" /></button></div>
     </div>
     <Section title={t('Trainers')} footer={t('Add a trainer by the account id from their Settings. Members still decide what each trainer sees.')}>

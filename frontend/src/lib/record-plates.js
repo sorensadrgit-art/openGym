@@ -3,6 +3,14 @@
 import { prLoad } from './anniversaries.js'
 import { currentDbLoad, workoutAs } from './dumbbells.js'
 import { statsS } from './stats-exclude.js'
+import { isRecoveryBlockEntry } from './workout-model.js'
+
+/** How many records a workout set: an exercise in it twice can be in `prs` twice. */
+export const recordCount = w => new Set(Array.isArray(w?.prs) ? w.prs.filter(id => typeof id === 'string') : []).size
+
+/** The load of `exId` in `w` as a record counts it: lifted, not missed, and in `meaning` (currentDbLoad) for a dumbbell. */
+export const recordLoad = (w, exId, meaning) =>
+  prLoad(workoutAs({ ...w, entries: (w.entries || []).filter(e => e && !isRecoveryBlockEntry(e)) }, exId, meaning), exId)
 
 /** Whether a workout says which month it was in. A restored backup can hold one that does not. */
 export const hasMonth = w => typeof w?.d === 'string' && /^\d{4}-(0[1-9]|1[0-2])-/.test(w.d)

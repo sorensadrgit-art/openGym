@@ -2,6 +2,24 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · Six reviews side by side
+
+Six read-only reviews ran at once: CI and pull requests, this tracker and the release pages, small phones, accessibility, the new
+features, and the owner's deploy and phone checks. The documents were corrected in #416. **Fixed in the app, and not in the next release, `fef1608e`:**
+
+- **Records:** an exercise that is in a workout twice no longer gives a second, false record; a hold that beats the best shows its banner
+  when the timer ends it; a record on the last set shows in the window that opens over its banner.
+- **Year in review and Your month:** the biggest record leaves out missed attempts, compares dumbbells in one meaning, and keeps the
+  name of a deleted exercise. **Journal:** two words can be typed in the search, and a set note has the set's own number.
+  **Gym floor:** "Today" is not a past day being logged.
+- **Keyboard and contrast** in dialogs and full-screen views: [a11y.md](a11y.md).
+- **Small phones:** twelve rows, titles and notes that were cut, covered or split, the three names of "Count weeks by" in a
+  programme first: they printed over each other from 366 to 480 px. Also in [a11y.md](a11y.md).
+- **CI:** every commit on `main` keeps its own test run, and the six browser jobs are weighted by measured time.
+
+**For the owner to decide:** correcting the reps of an old workout can remove a true dumbbell record or add a false one
+(`lib/workout-date.js`). The fix changes saved records, so it was not made.
+
 ### 2026-12-25 · Less motion means less motion, and the last cut words
 
 The rest of row 6 that a browser can show. With less motion asked for, five scrolls still glided, and a strip and a header still

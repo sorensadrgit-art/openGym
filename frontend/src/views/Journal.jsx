@@ -18,7 +18,7 @@ import { copyText } from '../lib/clipboard.js'
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import DateField from '../components/DateField.jsx'
-import { Button, SearchField, TextField } from '../components/ui.jsx'
+import { Button, SearchField, TextField, PageTitle } from '../components/ui.jsx'
 import { recoverySheet } from '../components/RecoverySheet.jsx'
 import { menuSheet, confirmSheet, workoutDetailSheet, exerciseHistorySheet, dayNoteSheet } from '../sheets.jsx'
 import '../kinetic/binder.css'
@@ -48,7 +48,7 @@ function noteHead(n) {
 function noteSub(n) {
   const bits = []
   if (n.d) bits.push(fmtDate(n.d, true))
-  if (n.kind === 'set') bits.push(t('Set {0}', n.setNo))
+  if (n.kind === 'set') bits.push(n.warm ? t('Warm-up') + ' ' + n.setNo : t('Set {0}', n.setNo))
   if (n.kind === 'exercise' || n.kind === 'set') bits.push(n.title)
   if (n.kind === 'standing') bits.push(t('Every session'))
   if (n.kind === 'tip') bits.push(t('In {0}', n.title))
@@ -243,6 +243,10 @@ export default function Journal() {
   }, [todayNote]) // eslint-disable-line react-hooks/exhaustive-deps
   const folder = folders.find(f => f.id === folderId) || null
   const f = normFilter(filter)
+  // The filter trims its text, so the field keeps what was typed: a space between two words is one
+  // keystroke in which the filter does not change. Text set elsewhere (a folder, Clear) wins.
+  const [typed, setTyped] = useState('')
+  const search = normFilter({ q: typed }).q === f.q ? typed : f.q || ''
   const shown = filterNotes(all, f, exName)
   const counts = kindCounts(filterNotes(all, { ...f, kinds: undefined }, exName))
   const kinds = new Set(f.kinds || [])
@@ -297,14 +301,14 @@ export default function Journal() {
   return <div className="narrow journal">
     <div className="hdr">
       <button className="iconbtn" data-back="/stats" onClick={() => nav('/stats')} aria-label={t('Progress')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Journal')}</h1>
+      <div style={{ flex: 1, marginInlineStart: 12 }}><PageTitle>{t('Journal')}</PageTitle>
         <div className="sub" role="status">{tn('{0} note', '{0} notes', shown.length)}</div></div>
       <Button className="jn-today" size="sm" variant="tinted" icon="pencil" aria-haspopup="dialog"
         onClick={() => dayNoteSheet(todayISO())}>{t('Day note')} · {t('Today')}</Button>
     </div>
 
-    <SearchField value={f.q || ''} placeholder={t('Search your notes')} aria-label={t('Search your notes')}
-      onChange={e => setFilter({ ...f, q: e.target.value })} onClear={() => setFilter({ ...f, q: '' })} />
+    <SearchField value={search} placeholder={t('Search your notes')} aria-label={t('Search your notes')}
+      onChange={e => { setTyped(e.target.value); setFilter({ ...f, q: e.target.value }) }} onClear={() => { setTyped(''); setFilter({ ...f, q: '' }) }} />
 
     <div className="chips jn-filters" role="toolbar" aria-label={t('Filter')}>
       <button type="button" className={'chip nocap ichip' + (f.exId ? ' on' : '')} onClick={pickExercise} disabled={!exList.length}>

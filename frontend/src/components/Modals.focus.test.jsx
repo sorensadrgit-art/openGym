@@ -69,6 +69,25 @@ describe('a sheet as a dialog', () => {
     expect(document.activeElement).toBe(opener)
   })
 
+  it('hands it back too when a child took the focus first, as the date picker does', async () => {
+    const Child = () => { React.useEffect(() => { document.getElementById('day').focus() }, []); return <button id="day">12</button> }
+    opener.focus()
+    await set([{ id: 3, kind: 'sheet', label: 'Date', render: () => <Child /> }])
+    expect(document.activeElement.id).toBe('day')
+    expect(dialogs()[0].getAttribute('aria-label')).toBe('Date')
+    await set([])
+    expect(document.activeElement).toBe(opener)
+  })
+
+  it('a full-screen viewer takes the focus and gives it back, and keeps its own name', async () => {
+    opener.focus()
+    await set([{ id: 4, kind: 'viewer', render: () => <div role="dialog" aria-label="Photo"><h3>12 Oct</h3><button>Close</button></div> }])
+    expect(document.activeElement).toBe(dialogs()[0])
+    expect(dialogs()[0].getAttribute('aria-label')).toBe('Photo')
+    await set([])
+    expect(document.activeElement).toBe(opener)
+  })
+
   it('does not put the focus back into a text field (the keyboard would come up again)', async () => {
     document.getElementById('field').focus()
     await set([weighIn])

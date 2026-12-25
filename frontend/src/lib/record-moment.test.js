@@ -33,6 +33,13 @@ describe('recordMoment', () => {
     twice.active.entries.push({ id: BENCH, target: { mode: 'reps' }, sets: [done(100, 8)] })
     expect(recordMoment(twice, 1, 0)).toMatchObject({ first: false, label: '100×8' })
   })
+  it('is held against the slot above when an exercise is in the workout twice', () => {
+    const twice = state([done(110, 5)], { past: [done(100, 5)] })
+    twice.active.entries.push({ id: BENCH, target: { mode: 'reps' }, sets: [done(105, 5), done(112.5, 5)] })
+    expect(recordMoment(twice, 0, 0).kinds).toContain('weight')
+    expect(recordMoment(twice, 1, 0)).toBeNull()
+    expect(recordMoment(twice, 1, 1).kinds).toContain('weight')
+  })
   it('reads both sides of a left/right set, and draws no bar for two different loads', () => {
     const sides = (L, R) => ({ w: 0, r: 0, done: true, sides: { L: done(...L), R: done(...R) } })
     const even = recordMoment(state([sides([100, 8], [100, 7])]), 0, 0)

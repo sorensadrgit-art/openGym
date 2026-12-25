@@ -13,6 +13,8 @@ import { runStep, stepEndsAt, leftOf, nextWorkAfter, stationNow, stationSuggesti
 import { circuitLine, roundLabel, resultLine, compareLine, fmtClock } from '../lib/circuit-copy.js'
 import { useWakeLock } from '../lib/wakelock.js'
 import { setOverlayBack } from '../lib/back.js'
+import { holdTab, canTakeFocusBack } from '../lib/focus-trap.js'
+import { useUI } from '../store/useUI.js'
 import { circuitUnitAt } from '../store/useCircuit.js'
 import { stationsOf } from '../lib/circuit.js'
 import { modeOf, fmtMetres } from '../lib/history.js'
@@ -246,12 +248,16 @@ export default function CircuitPlayer() {
   useWakeLock(open && running)
   useEffect(() => {
     if (!open) return
-    const onKey = e => { if (e.key === 'Escape') close() }
+    const opener = document.activeElement
+    const covered = () => useUI.getState().sheets.length > 0
+    const onKey = e => { if (e.key === 'Escape' && !covered()) close() }
     window.addEventListener('keydown', onKey)
+    // It covers the whole screen, so the workout behind it is not there to tab to.
+    const letGo = holdTab(() => box.current, covered)
     // Android's back closes the player (the clock keeps running), as Escape does.
     setOverlayBack(() => { close(); return true })
     box.current?.focus?.()
-    return () => { window.removeEventListener('keydown', onKey); setOverlayBack(null) }
+    return () => { window.removeEventListener('keydown', onKey); letGo(); setOverlayBack(null); if (canTakeFocusBack(opener)) opener.focus({ preventScroll: true }) }
   }, [open])
   if (!open || !S?.active && !result) return null
   return <div ref={box} className="cp-screen" role="dialog" aria-modal="true" aria-label={t('Circuit timer')} tabIndex={-1}>

@@ -9,11 +9,13 @@
 // import) is asked sessionPrs against the history before it, so it is judged by the same rule.
 // Reads the profile, stores nothing, sends nothing.
 import { workoutDay, workoutDuration, sessionVolume, doneUnits } from './history.js'
-import { isWarmupRow, isMissedAttempt, isSideSet, isRecoveryBlockEntry } from './workout-model.js'
+import { isWarmupRow, isRecoveryBlockEntry } from './workout-model.js'
 import { isAssisted } from './exercises.js'
 import { MUSCLES, MUSCLE_NAME, loadOfWorkouts, levelsOf } from './muscles.js'
 import { sessionPrs } from './finish-workout.js'
-import { comparisonFor } from './wrapped.js'
+import { comparisonFor, entryName } from './wrapped.js'
+import { currentDbLoad } from './dumbbells.js'
+import { recordLoad } from './record-plates.js'
 import { volumeParts, hoursOf, comparisonLine, exName } from './wrapped-cards.js'
 import { weekKey, weekStartOf, fmtDur, fmtNum, MONTHS_LONG } from './format.js'
 import { shownWeight, exUnitOf } from './ex-unit.js'
@@ -31,11 +33,8 @@ const all = S => (Array.isArray(S?.workouts) ? S.workouts : []).filter(w => w &&
 // A mobility or cool-down block (N19) is no training set, as a warm-up is none: not in the totals,
 // the top exercise, a record's load or what was new.
 const workSets = e => (Array.isArray(e?.sets) && !isRecoveryBlockEntry(e) ? e.sets : []).filter(s => !isWarmupRow(s) && doneUnits(s) > 0)
-// A missed attempt (N15) is in the month's work, but not in the weight it lifted. A per-side row
-// is read side by side: its aggregate carries the heavier side's weight even when that side missed.
-const liftedOf = (s, target) => (isSideSet(s) ? [s.sides.L, s.sides.R].filter(side => side?.done === true) : [s])
-  .filter(x => !isMissedAttempt(x, target))
-const topWeight = e => Math.max(0, ...workSets(e).flatMap(s => liftedOf(s, e.target)).map(s => Number(s.w) || 0))
+
+const nameIn = (w, id) => entryName((w.entries || []).find(e => e?.id === id))
 
 /** 'YYYY-MM' of the month before. */
 export function prevMonth(ym) {
@@ -103,8 +102,8 @@ export function monthStats(S, ym, today = null) {
     if (dur >= MIN_SESSION_MS) { ms += dur; timed++ }
     const before = list.slice(0, list.indexOf(w))
     for (const id of new Set(recordsOf(w, before, S))) {
-      const top = Math.max(0, ...(w.entries || []).filter(e => e?.id === id).map(topWeight))
-      if (!records.has(id) || top > records.get(id).w) records.set(id, { w: top, d: workoutDay(w) })
+      const top = recordLoad(w, id, currentDbLoad(S, id))
+      if (!records.has(id) || top > records.get(id).w) records.set(id, { w: top, d: workoutDay(w), name: nameIn(w, id) })
     }
     for (const e of w.entries || []) {
       if (!e || typeof e.id !== 'string') continue
@@ -113,7 +112,7 @@ export function monthStats(S, ym, today = null) {
       sets += n
       const cur = perEx.get(e.id) || { sets: 0, name: null }
       cur.sets += n
-      cur.name = cur.name || (typeof e.ex?.n === 'string' ? e.ex.n : null)
+      cur.name = cur.name || (entryName(e))
       perEx.set(e.id, cur)
     }
   }
@@ -126,9 +125,12 @@ export function monthStats(S, ym, today = null) {
 
   // Records: the heaviest gain past the best before the month first, assisted lifts left out of the
   // list (less help is the record there, and "+10 kg" would read the wrong way round).
-  const bestBefore = id => Math.max(0, ...list.filter(w => workoutDay(w) < start).flatMap(w => (w.entries || []).filter(e => e?.id === id).map(topWeight)))
+  const bestBefore = id => {
+    const meaning = currentDbLoad(S, id)
+    return Math.max(0, ...list.filter(w => workoutDay(w) < start).map(w => recordLoad(w, id, meaning)))
+  }
   const recordList = [...records].filter(([id, r]) => !isAssisted(id) && r.w > 0)
-    .map(([id, r]) => { const prev = bestBefore(id); return { id, w: r.w, d: r.d, gain: prev > 0 ? r.w - prev : null } })
+    .map(([id, r]) => { const prev = bestBefore(id); return { ...r, id, gain: prev > 0 ? r.w - prev : null } })
     .sort((a, b) => (b.gain ?? -1) - (a.gain ?? -1) || b.w - a.w || (a.id < b.id ? -1 : 1))
 
   const monthWeeks = weeksOfMonth(ym, wkStart)
@@ -148,6 +150,7 @@ export function monthStats(S, ym, today = null) {
     topMuscle: topMuscle ? { id: topMuscle } : null,
     load,
     newExercises: [...firstSeen].filter(([, d]) => d.slice(0, 7) === ym).map(([id]) => id),
+    names: Object.fromEntries([...perEx].map(([id, x]) => [id, x.name])),
     prev: pws.length ? { ym: prevYm, workouts: pws.length, volume: pws.reduce((v, w) => v + sessionVolume(w, S), 0) } : null,
     running: !!nowWeek,
   }
@@ -232,7 +235,7 @@ export function monthCards(st, S, extras = null) {
   }
 
   if (st.prs > 0) {
-    const shown = st.records.slice(0, 3).map(r => `${exName(r.id)}, ${fmtNum(shownWeight(S, r.id, r.w))} ${exUnitOf(S, r.id)}`)
+    const shown = st.records.slice(0, 3).map(r => `${exName(r.id, r.name)}, ${fmtNum(shownWeight(S, r.id, r.w))} ${exUnitOf(S, r.id)}`)
     cards.push({ id: 'records', kicker: t('Records'), big: nf(st.prs), num: st.prs, bigKind: 'number', title: t('New personal records'), lines: shown })
   }
 
@@ -246,7 +249,7 @@ export function monthCards(st, S, extras = null) {
   if (st.newExercises.length) {
     const n = st.newExercises.length
     cards.push({ id: 'new', kicker: t('Something new'), big: nf(n), num: n, bigKind: 'number', title: tn('Exercise you tried for the first time', 'Exercises you tried for the first time', n),
-      lines: st.newExercises.slice(0, 3).map(id => exName(id)) })
+      lines: st.newExercises.slice(0, 3).map(id => exName(id, st.names[id])) })
   }
 
   // Beyond the gym (gm-hooks): runs and matches, then what openNutrition says you ate.
