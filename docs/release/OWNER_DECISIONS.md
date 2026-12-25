@@ -30,6 +30,7 @@ nothing has been deployed. These five wait for the owner, in this order. Nobody 
   approval covers this one commit only.
 - The next release is `ad1faba8`, without the later gym map (2026-12-25). This names the commit. It is not the go.
 - New sign-ups are paused until the legal pages are in force (2026-12-25). The site shows none of those pages yet.
+- The accounts restore test will be run on a temporary paid copy that the owner makes and deletes (2026-12-25).
 - Cloudflare: Always Use HTTPS on and TLS 1.2 minimum, approved and set on 2026-12-25.
 
 ## Open gates
@@ -47,18 +48,18 @@ nothing has been deployed. These five wait for the owner, in this order. Nobody 
 
 ## Your steps, in order
 
-**Step 0 comes first**, because production has run since the release without the backups that were due before it. Steps 1 to 4
-do not wait for each other. Start the lawyer early, because that takes longest and can change the app.
+**Step 0 comes first**, because production has run since the release without the backups that were due before it. Steps 1, 3
+and 4 do not wait for each other. Start the lawyer early, because that takes longest and can change the app.
 
 | # | Step | Waits for | Done when |
 |---|---|---|---|
 | 0 | Take the backups: copy the training data, and confirm a Supabase backup dated 2026-12-24 or later ([A0](final-acceptance-2026-12-23/OWNER-ACTION-PACKET.md)) | nothing | The copy is on your computer and you have the backup's date |
 | 1 | Send [the approved text](https://claude.ai/artifact/ENT6ZihpHSFaWFtuCDZGQf) and the four questions in [the legal pages](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) to a lawyer. The text is private, so share it or export it first | nothing | Every mark and question has an answer |
-| 2 | Run the [workouts restore test](../deployment/restore-tests/README.md#b-training) on your computer. Free | nothing | Both commands print `PASS` |
-| 3 | Decide on the [accounts restore test](../deployment/restore-tests/README.md#a-accounts). It needs a paid copy for a few hours, [a few cents by the list price](../deployment/restore-tests/README.md#a-accounts) | nothing | Yes: the copy exists and an agent has the backup's date. Then the comparison passes and you delete the copy |
+| 2 | The [workouts restore test](../deployment/restore-tests/README.md#b-training). It is the same run as the copy in step 0. Free | 0 | Both commands print `PASS` |
+| 3 | Make the copy for the [accounts restore test](../deployment/restore-tests/README.md#a-accounts), chosen on 2026-12-25. It is paid while it exists, [a few cents by the list price](../deployment/restore-tests/README.md#a-accounts) | nothing | The copy exists, and an agent has the backup's time and the copy's reference. Then the comparison passes and you delete the copy |
 | 4 | Decide on a new staging Supabase project, then set up [staging access](RELEASE-CHECKS.md#set-up-staging-access-once) with its address | nothing | An agent can read staging |
 | 5 | Approve the staging deploy, and any database update staging lacks | 4 | Checks 1 and 3 pass there |
-| 6 | Do the [phone steps](RELEASE-CHECKS.md#check-4-real-phones) on one iPhone and one Android phone | 5 | Every row passes on both |
+| 6 | Do the [phone steps](RELEASE-CHECKS.md#check-4-real-phones) on one iPhone and one Android phone. While there is no staging, a run on the live site after `ad1faba8` finds faults early, but G18 stays open | 5 | Every row passes on both |
 | 7 | For the release with the legal pages: give the go in writing, with the full commit | 1 to 6 | An agent starts the [release order](../deployment/restore-tests/README.md#order-for-the-release) |
 
 `ad1faba8` is a release before that one. It does not contain the legal pages, and the owner may approve it after step 0

@@ -39,4 +39,6 @@ The data itself is restored only by the owner, as a last resort, from the backup
 ## Not covered here
 
 - A production rollback has never been executed. The web path was rehearsed on staging only.
-- The API's `/data` on Render has no automated snapshot; README part B (copy the disk) is the backup, owner-run.
+- Corrected 2026-12-25: Render [snapshots the API's `/data` disk every 24 hours and keeps each for seven days](https://render.com/docs/disks#disk-snapshots).
+  An earlier version said there was none. Nobody has looked at the list on the service's Disk page or restored one, and a
+  restore overwrites the live disk. README part B (copy the disk) is still the backup to rely on, owner-run.

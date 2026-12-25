@@ -1,7 +1,7 @@
 # Backup and restore verification, 2026-12-23
 
 Canonical procedure and pass criteria: [restore-tests/README.md](../../deployment/restore-tests/README.md).
-Status table there, "State on 2026-12-23", is current. Summary:
+The status table there is kept current. Summary on 2026-12-23:
 
 | Requirement | Status | Evidence |
 |---|---|---|

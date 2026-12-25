@@ -11,30 +11,18 @@ production changes:
 Both tests work on separate copies. **Never press Restore on the production project or disk**: it
 overwrites the live data. Neither test is a go for the release. The owner gives that separately.
 
-## State on 2026-12-23
+## State on 2026-12-25
 
 | | Result |
 |---|---|
 | A, copy of the real rows | Passed 2026-12-22 on PostgreSQL 17.12: 10 of 10 tables equal, four updates changed no row, undo worked. That copy was deleted, and it was not Supabase's own backup |
-| A, tools on this page | `test/rehearse.sh` passed on PostgreSQL 17.12 with 8 made-up accounts |
+| A, tools on this page | `test/rehearse.sh` passed on PostgreSQL 17.12 on 2026-12-22. On 2026-12-25 it passed on 16.16 with 8 made-up accounts, now with a copy that already has all eight updates |
 | B, real data | Passed 2026-11-27 ([record](../DATA_MIGRATION.md#status)), too old to rely on. Nobody has opened real data with the new version |
-| B, tools on this page | Passed with 5 made-up profiles and 240 workouts, live commit `a71f7318` and `main` `972184de` |
-| **A and B, current production backup** | **Not run** |
+| B, tools on this page | Passed 2026-12-25 with 5 made-up profiles and 240 workouts, on the two commits below |
+| **A and B, current production backup** | **Not run.** The owner chose on 2026-12-25 to make the copy for A |
 
-## Since the release of 2026-12-24
-
-Production now has the four database updates and runs the released API. Two steps below were written for
-the time before that:
-
-- **A:** a backup dated 2026-12-24 01:29 UTC or later already holds all eight migrations. Do steps 1 to 5, then
-  read the copy's migration list and the security advisor (steps 8 and 10), and delete the copy. **Skip steps
-  6, 7 and 9**: they rehearse updates that are already in the backup.
-- **B:** use `c3378db4` for `iv-next`. That is the commit Render built, and its `api/` and `mcp/` are the same as the
-  released `ef3174f92`. Keep `a71f7318` for `iv-live`: it is the version a rollback returns to, so the check
-  shows that today's data opens on it, on the released version, and on it again.
-- **B, before the next release:** use `ad1faba8592827947a5337f69e2858f2921e8533` for `iv-next` and
-  `c3378db406ee4a95f5253559fd8817fc3e1dbd57` for `iv-live`, because that is now the version a rollback returns to
-  ([release candidate](../../release/RELEASE-CANDIDATE-ad1faba8.md)).
+Production has had all eight database updates since 2026-12-24 01:29 UTC, and the steps below are written for a backup
+taken after that. An older backup lacks four of them: see [an older backup](#an-older-backup).
 
 ## A. Accounts
 
@@ -47,12 +35,14 @@ buffers, read 2026-12-23) fit the smallest paid size, Micro: 0.01344 US dollars 
 **Owner:**
 
 1. Open the production project in Supabase, then **Database > Backups > Restore to new project**.
-2. Pick the newest backup. Write down its date and time, with the time zone.
+2. Pick the newest backup, from 2026-12-24 01:29 UTC or later. Write down its date and time, with the time zone.
 3. Name the new project `ironvane-restore-test`, read the cost, and confirm only if you accept it. Create it in
    the same organization, so the connected account can read it.
-4. Do not add its address to any app, and send nobody to it.
+4. Do not add its address to any app, and send nobody to it. Give the agent the backup's time and the project's reference,
+   never a key or a password.
 
-**Agent or operator, on the copy only.** Check the project reference before every command.
+**Agent or operator.** Steps 5 to 7 only read, on production and on the copy. Anything that writes goes on the copy only.
+Check the project reference before every command.
 
 5. Run [`accounts-fingerprint-readonly.sql`](accounts-fingerprint-readonly.sql) on production and on
    the copy. Save the answers outside the repository, then compare:
@@ -61,43 +51,61 @@ buffers, read 2026-12-23) fit the smallest paid size, Micro: 0.01344 US dollars 
    node api/scripts/compare-accounts.mjs production.json copy.json --backup-at <backup time, UTC>
    ```
 
-6. On the copy, run [recovery kit](../billing-review-recovery/README.md) files 0, 1 and 1b.
-7. On the copy, apply the four files below in order, exactly as they are. Run kit file 2 right after the second.
-   1. `20261213094500_billing_operation_guard`
-   2. `20261213120000_billing_review`
-   3. `20261216130000_stripe_snapshot`
-   4. `20261218151000_billing_reservation_confirmation`
-8. Read the copy's migration list. It must show those four **version numbers**. Some tools record the
-   time of the run instead, and then the next `supabase db push` would try to apply the files again. If that happens,
-   correct the list as in [supabase/README.md](../../../supabase/README.md) and use the same method in production.
-9. Take the copy's fingerprint again and compare it with the one from step 5:
-
-   ```sh
-   node api/scripts/compare-accounts.mjs copy.json copy-updated.json --updates
-   ```
-
-10. Run Supabase's security advisor on the copy.
+6. Run [`billing-rows-readonly.sql`](billing-rows-readonly.sql) on both. It covers what the fingerprint leaves out.
+7. Read the copy's migration list and run Supabase's security advisor on it.
 
 **Owner:** delete `ironvane-restore-test` once the result is recorded. It holds real accounts.
 
 **Pass, all of these:**
 
-- [ ] Both comparisons print `PASS`. Step 5 lists any row that changed after the backup, and nothing unexplained.
-- [ ] Every "must be 0" column of kit files 1b and 2 is 0.
-- [ ] The copy has eight migrations with the right version numbers.
-- [ ] The advisor shows no warning that production did not have before.
+- [ ] The comparison prints `PASS`. It lists any row that changed after the backup, and nothing unexplained.
+- [ ] Both answers of step 6 are the same. While Pro is off, every count in them is 0.
+- [ ] The copy has eight migrations with the version numbers in `supabase/migrations/`.
+- [ ] The advisor shows no warning that production does not have.
 
 **Fail:** anything else. Stop, keep the copy, and change nothing in production.
 
 A row that only the copy has means someone deleted their account after the backup. Confirm that in
 the production auth logs. Such an account must not come back if this backup is ever used.
 
-This proves the data and the updates. It does not prove sign-in on the copy: Supabase does not carry
+This proves the data. It does not prove sign-in on the copy: Supabase does not carry
 over auth settings, functions or keys to a new project.
+
+A copied database starts its own scheduled jobs and outgoing calls [as soon as it is
+restored](https://supabase.com/docs/guides/platform/clone-project). Production had no extension for either on 2026-12-25
+(`pg_cron`, `pg_net`, `http`, `wrappers`). Look again if one is added.
+
+### An older backup
+
+A backup from before 2026-12-24 01:29 UTC lacks four updates. Compare it as in step 5, then on the copy only:
+
+1. Run [recovery kit](../billing-review-recovery/README.md) files 0, 1 and 1b.
+2. Apply the four files below in order, exactly as they are. Run kit file 2 right after the second.
+   1. `20261213094500_billing_operation_guard`
+   2. `20261213120000_billing_review`
+   3. `20261216130000_stripe_snapshot`
+   4. `20261218151000_billing_reservation_confirmation`
+3. Read the copy's migration list. It must show those four **version numbers**. Some tools record the
+   time of the run instead, and then the next `supabase db push` would try to apply the files again. If that happens,
+   correct the list as in [supabase/README.md](../../../supabase/README.md) and use the same method in production.
+4. Take the copy's fingerprint again and compare it with its first one:
+
+   ```sh
+   node api/scripts/compare-accounts.mjs copy.json copy-updated.json --updates
+   ```
+
+5. Do steps 6 and 7 above.
+
+It passes if both comparisons print `PASS`, every "must be 0" column of kit files 1b and 2 is 0, and the rest of the
+list above holds.
 
 ## B. Training
 
 This reads the live disk and changes nothing on it. It costs nothing.
+
+Render also [takes a snapshot of the disk every 24 hours and keeps it for seven days](https://render.com/docs/disks#disk-snapshots).
+That does not replace this copy: restoring a snapshot overwrites the live disk, and nobody has checked that one opens.
+**Never press Restore on the disk** as part of this test.
 
 **Once, owner:** add an SSH key to Render. In a terminal (on Windows, use WSL):
 
@@ -113,9 +121,9 @@ copy the address, which looks like `srv-…@ssh.virginia.render.com`.
 
 ```sh
 cd <your openGym checkout> && git fetch origin
-git worktree add --detach ~/iv-next c3378db406ee4a95f5253559fd8817fc3e1dbd57       # what Render runs since 2026-12-24
-git worktree add --detach ~/iv-live a71f7318f130ce6b19cd35d8aefd4660d2e87545       # the version a rollback returns to
-(cd ~/iv-next/api && npm ci --omit=dev) && (cd ~/iv-live/api && npm ci --omit=dev --omit=optional)
+git worktree add --detach ~/iv-next ad1faba8592827947a5337f69e2858f2921e8533       # the next release
+git worktree add --detach ~/iv-live c3378db406ee4a95f5253559fd8817fc3e1dbd57       # live now, and what a rollback returns to
+(cd ~/iv-next/api && npm ci --omit=dev) && (cd ~/iv-live/api && npm ci --omit=dev)
 eval "$(ssh-agent)" && ssh-add ~/.ssh/render_ironvane
 ```
 
@@ -155,6 +163,9 @@ If `copy-data.sh` cannot connect, stop there. Nothing was changed.
 
 Each line waits for the one before it, and the whole list waits for the owner's written go. The detail is in the
 [promotion order](../../acceptance/RELEASE-READINESS-2026-12-15.md#promotion-order).
+
+Steps 3 to 5 were done on 2026-12-24. `ad1faba8` changes nothing in the database or the functions, so its order is on
+[its own page](../../release/RELEASE-CANDIDATE-ad1faba8.md#2-deploy-after-the-go).
 
 | # | Do | Go on only if |
 |---|---|---|
