@@ -8,6 +8,8 @@
 @supports (height:100svh){.first-rep{--screen:100svh}}
 .rep-stage{position:relative;width:100%;height:var(--stage);overflow:hidden;isolation:isolate;
   background:#000;user-select:none;-webkit-user-select:none}
+.rep-opening{position:absolute;inset:0 0 auto;height:var(--stage);overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none}
+.rep-opening button{pointer-events:auto}
 .rep-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .rep-header{position:absolute;z-index:3;inset:calc(var(--sat,0px) + clamp(20px,4.5vh,52px)) var(--rim) auto;
   display:flex;align-items:center;justify-content:space-between;gap:12px}

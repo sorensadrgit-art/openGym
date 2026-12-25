@@ -6,6 +6,9 @@ is available before graphics load. The real controls also follow the hero in
 document order, so scroll, Tab and assistive navigation work independently.
 Completing a lift only reveals choices. It cannot create an account or session.
 
+Scrolling instead flies the lens along the weight to the same sign-in: see
+**The flight** below.
+
 [Desktop](evidence/first-rep/1440.jpg) · [Mobile](evidence/first-rep/390.jpg) ·
 [Mid-lift](evidence/first-rep/390-lifting.jpg) · [Sign-in](evidence/first-rep/390-auth.jpg)
 
@@ -28,6 +31,28 @@ Completing a lift only reveals choices. It cannot create an account or session.
   self-hosted server goes straight to the app, as before. If a graphics chunk or
   context fails, the same form appears with a small static weight. No telemetry,
   camera, audio, external asset host or new network service is required.
+
+## The flight
+
+Between the opening and the sign-in panel the page is 3.2 screens longer. The
+stage stays put while they scroll, and the lens goes from the hero view to the
+grip ("Your workouts."), round to the face of the weight ("Your weights.") and
+back to the whole of it ("Your profile."), while the light in the glass rises.
+The panel follows. Lifting still goes straight to sign-in.
+
+- `first-rep/flight.js` holds the path as plain numbers. Its tests check that the
+  lens never passes through the weight, never jumps, and that the light only rises.
+- The round button does the same as scrolling, a stop at a time, and goes from the
+  last stop to sign-in. **Skip to sign in** stays on screen all the way.
+- The words are the three sentences the sign-in panel already says. A language that
+  says them in one line (Thai, Traditional Chinese) keeps that line up. A
+  screen reader hears each from the status line.
+- The title, the meter and the lift controls belong to the page and not to the
+  stage, so they scroll away with the first screen. Focusing one a little way off brings
+  the opening back.
+- There is no flight with reduced motion or without WebGL (as for the scene itself),
+  on a screen under 611 px high, before the boot screen has gone, or for a visitor
+  who had already scrolled on when the scene arrived.
 
 ## Implementation
 

@@ -1,11 +1,12 @@
 import {
   CanvasTexture, Color, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial,
-  PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Scene, SRGBColorSpace, WebGLRenderer
+  PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Scene, SRGBColorSpace, Vector3, WebGLRenderer
 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { gsap } from 'gsap'
 import { blank, buildWeight } from './model.js'
 import { liftConfig, springStep } from './lift.js'
+import { STAND, flightPose, toWeight } from './flight.js'
 
 // A grainy studio sweep behind the geometry. Lighting is baked once, not a
 // per-pixel postprocessing pass. The contact patches below move in world space.
@@ -90,6 +91,7 @@ export function createStage(canvas, view, { fail, rest }) {
   renderer.localClippingEnabled = true
   renderer.transmissionResolutionScale = 0.6
   const camera = new PerspectiveCamera(36, 1, 0.1, 80)
+  const spot = new Vector3()
   let raf = 0, previous = 0, disposed = false, compiled = false
   let timeline
   const lost = () => fail()
@@ -127,6 +129,7 @@ export function createStage(canvas, view, { fail, rest }) {
 
   let weight, shadow, key, gripLight, edge, studio
   let target = 0, position = { x: 0, v: 0 }, returning = false
+  let goal = 0, way = { x: 0, v: 0 } // how far the visitor has scrolled along the flight, and the lens after it
   let width = 0, height = 0, slow = 0, ratio = 0
   let limit = navigator.hardwareConcurrency <= 4 ? 1.25 : 2
   function fit() {
@@ -155,6 +158,9 @@ export function createStage(canvas, view, { fail, rest }) {
         position = { x: target, v: 0 }
         if (returning) { returning = false; rest() }
       }
+      way = springStep(way, goal, dt)
+      const flying = Math.abs(way.x - goal) > 0.0002 || Math.abs(way.v) > 0.002
+      if (!flying) way = { x: goal, v: 0 }
       const { entry, hold, flash, frame } = pose
       const amount = position.x * (1 - frame)
       const span = Math.max(6.45 - frame * 1.7, (width < 700 ? 5.7 : 6.1) / camera.aspect)
@@ -168,11 +174,11 @@ export function createStage(canvas, view, { fail, rest }) {
         const dx = (view.innerWidth - width) * (view.rtl ? 0.5 : -0.5)
         const dy = (view.innerHeight - height) * -0.25
         camera.setViewOffset(width, height, dx * (1 - frame), dy * (1 - frame), width, height)
-      } else camera.updateProjectionMatrix()
-      weight.position.x = 0.08
+      } else { camera.clearViewOffset(); camera.updateProjectionMatrix() }
+      weight.position.x = STAND.x
       weight.position.y = amount * Math.min(span * 0.23, span * (liftConfig.distance + 12) / height)
       weight.userData.fill(0.16 + 0.84 * Math.min(1, position.x) * entry)
-      weight.rotation.y = -0.86 - frame * 0.085 + 0.055 * (1 - entry) - amount * liftConfig.rotation
+      weight.rotation.y = STAND.turn - frame * 0.085 + 0.055 * (1 - entry) - amount * liftConfig.rotation
       weight.rotation.x = hold * 0.07 + amount * 0.08
       weight.rotation.z = amount * 0.075
       key.intensity = 0.12 + entry * 4.3 + flash * 3
@@ -180,8 +186,21 @@ export function createStage(canvas, view, { fail, rest }) {
       edge.intensity = 1.6 + 4 * amount + 6 * flash
       shadow.opacity = 0.98 - amount * 0.72
       world.backgroundIntensity = 0.18 + entry * 0.82
+      if (way.x > 0) {
+        const lens = flightPose(way.x, {
+          at: toWeight(camera.position.toArray()), to: toWeight([0, 0.1, 0]), fov: camera.fov, light: 0.16, room: 1
+        }, { aspect: camera.aspect, rtl: view.rtl })
+        weight.rotation.set(0, STAND.turn, 0)
+        weight.updateMatrixWorld()
+        camera.position.copy(weight.localToWorld(spot.fromArray(lens.at)))
+        camera.lookAt(weight.localToWorld(spot.fromArray(lens.to)))
+        camera.fov = lens.fov
+        camera.setViewOffset(width, height, width * lens.shift[0], height * lens.shift[1], width, height)
+        weight.userData.fill(lens.light)
+        world.backgroundIntensity *= lens.room
+      }
       renderer.render(world, camera)
-      if (moving) request()
+      if (moving || flying) request()
       else if (!timeline?.isActive()) previous = 0
     } catch { fail() }
   }
@@ -235,7 +254,12 @@ export function createStage(canvas, view, { fail, rest }) {
       if (returning) sequence().to(pose, { entry: 1, hold: 0, duration: 0.18 })
       request()
     },
+    fly(share) {
+      goal = share
+      request()
+    },
     complete() {
+      goal = 0
       sequence().to(pose, { flash: 1, entry: 1, duration: 0.14 })
         .to(pose, { flash: 0, duration: 0.25 })
         .to(pose, { frame: 1, hold: 0, duration: 0.58, ease: 'power2.inOut' }, 0.37)
@@ -243,7 +267,8 @@ export function createStage(canvas, view, { fail, rest }) {
     finish() {
       timeline?.kill()
       pose.frame = pose.entry = 1
-      pose.hold = pose.flash = target = 0
+      pose.hold = pose.flash = target = goal = 0
+      way = { x: 0, v: 0 }
       request()
     },
     dispose
