@@ -3,6 +3,9 @@
 Every setting staging needs, where it goes, and how to tell that it is right. No values are written
 here. The test steps are in [STAGING-ACCEPTANCE-CHECKLIST.md](STAGING-ACCEPTANCE-CHECKLIST.md).
 
+**The Supabase project named here was deleted on 2026-12-23.** Until there is a new one, every check that signs in fails.
+[STAGING-REBUILD.md](STAGING-REBUILD.md) has the steps.
+
 **Never** put a value from the "Secret" rows in a chat, a file or a commit, and never copy a
 production value into staging.
 
