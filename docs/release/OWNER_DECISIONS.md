@@ -1,10 +1,23 @@
 # What is still open after the release of 2026-12-24
 
-Read again on 2026-12-24. **`ef3174f92` is live** ([record](final-acceptance-2026-12-23/PRODUCTION-RELEASE-2026-12-24.md)),
+Read again on 2026-12-25. **`ef3174f92` is live** ([record](final-acceptance-2026-12-23/PRODUCTION-RELEASE-2026-12-24.md)),
 and the gates below are still open. This is the short list: the current state of each gate and who can move it. The gate
 numbers are the ones older records use; the full list is the [gate matrix](final-acceptance-2026-12-23/RELEASE-GATE-MATRIX.md),
 and the exact procedures are in the [owner action packet](final-acceptance-2026-12-23/OWNER-ACTION-PACKET.md). Nothing here is
 a go to merge, deploy, migrate or spend money.
+
+## On hold for the owner, 2026-12-25
+
+The next release is chosen: [`ad1faba8`](RELEASE-CANDIDATE-ad1faba8.md). Choosing it was not a go to deploy, and
+nothing has been deployed. These five wait for the owner's own answer, in this order. Nobody else can give it.
+
+| # | Waiting for | How it is unblocked | What happens then |
+|---|---|---|---|
+| 1 | New sign-ups: pause them until the legal pages are in force, or leave them open. Recommended: pause | Pause: [Supabase sign-in settings](https://supabase.com/dashboard/project/krpnvhygxvupniurqytj/auth/providers) > **Allow new users to sign up** off, **Email** provider left on. Then sign in once with an existing account | An agent reads the public setting back. Undo: the same switch |
+| 2 | Legal review (A2) | Send a lawyer the 16 questions and the three drafts: 12 marks in the text, and four [outside it](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) | An agent puts the answers into the text as a draft pull request. The pages need a release after `ad1faba8` |
+| 3 | Backups (A0) | [The two parts](RELEASE-CANDIDATE-ad1faba8.md#1-backups-owner) | An agent checks the backup's date and both outputs |
+| 4 | The go for `ad1faba8` | After 3, the owner writes: `Deploy ad1faba8 to production`. That accepts that G16 to G20 and G22 are still open | [The deploy steps](RELEASE-CANDIDATE-ad1faba8.md#2-deploy-after-the-go) |
+| 5 | Staging (A3) and the proxy secret (A4) | A3: yes or no to a new free Supabase project, and in which organization. A4: a time to set the secret, staging first. A4 can be tested without A3 | A3: an agent replaces the old project's address in the checks and guides. A4: an agent checks the limit on staging, then on production |
 
 ## Decided by the owner
 
@@ -15,6 +28,8 @@ a go to merge, deploy, migrate or spend money.
 - No production deploy, migration or data change without an explicit go, and not before the lawyer's review and
   both restore tests (2026-12-22). On 2026-12-24 the owner approved `ef3174f92` in writing before those were done. That
   approval covers this one commit only.
+- The next release is `ad1faba8`, without the later gym map (2026-12-25). This names the commit. It is not the go.
+- Cloudflare: Always Use HTTPS on and TLS 1.2 minimum, approved and set on 2026-12-25.
 
 ## Open gates
 
@@ -22,11 +37,11 @@ a go to merge, deploy, migrate or spend money.
 |---|---|---|---|
 | **O1. Restore tests** | [Scripts, steps and pass criteria](../deployment/restore-tests/README.md), rehearsed on made-up data | Part B, the workouts: copy the live disk to the owner's computer. Free | Owner |
 | | | Part A, the accounts: restore a Supabase backup to a new project. **Costs money** while the project exists | Owner creates and deletes it, an agent compares |
-| **O1. Staging** | [Checks 1 and 3](RELEASE-CHECKS.md). The site runs an older build | Access in an environment of its own, two test users, approval of the staging deploy | Owner, then an agent |
+| **O1. Staging** | [Checks 1 and 3](RELEASE-CHECKS.md). The site runs an older build, and its Supabase project was deleted on 2026-12-23 | A new Supabase project, access in an environment of its own, two test users, approval of the staging deploy | Owner, then an agent |
 | **O2. Real phones** | [Check 4](RELEASE-CHECKS.md#check-4-real-phones) | One iPhone and one Android phone, after staging runs the candidate | Owner |
 | **O3. Legal** | Pages are built, and hidden until a build sets their date | A lawyer answers every open mark in [the legal pages](../legal/HOSTED-LEGAL-PAGES.md) | Lawyer, through the owner |
-| **O4. Go** | Given and used on 2026-12-24 for `ef3174f92`. [Release order and way back](../deployment/restore-tests/README.md#order-for-the-release) | For any later release: one named commit, approved in writing | Owner |
-| **G15. Performance** | [Measured on the live site](final-acceptance-2026-12-23/LIVE-EVIDENCE-2026-12-24.md): it misses its lab targets | A fix, or written acceptance of the figures | Owner |
+| **O4. Go** | Given and used on 2026-12-24 for `ef3174f92`. Next: [`ad1faba8`](RELEASE-CANDIDATE-ad1faba8.md), chosen and checked | The go for `ad1faba8`, in writing | Owner |
+| **G15. Performance** | [Measured on the live site](final-acceptance-2026-12-23/LIVE-EVIDENCE-2026-12-24.md): it misses its lab targets. The fix ([#377](https://github.com/sorensadrgit-art/openGym/pull/377)) is in `ad1faba8` and meets them on a local copy | A measurement of the live site after that release | Agent, after the go |
 | **G24. Monitoring** | Health addresses answer | Yes or no to an uptime check from outside | Owner |
 
 ## Your steps, in order
@@ -37,16 +52,19 @@ do not wait for each other. Start the lawyer early, because that takes longest a
 | # | Step | Waits for | Done when |
 |---|---|---|---|
 | 0 | Take the backups: copy the training data, and confirm a Supabase backup dated 2026-12-24 or later ([A0](final-acceptance-2026-12-23/OWNER-ACTION-PACKET.md)) | nothing | The copy is on your computer and you have the backup's date |
-| 1 | Send [the approved text](https://claude.ai/artifact/ENT6ZihpHSFaWFtuCDZGQf) and the three questions in [the legal pages](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) to a lawyer. The text is private, so share it or export it first | nothing | Every mark and question has an answer |
+| 1 | Send [the approved text](https://claude.ai/artifact/ENT6ZihpHSFaWFtuCDZGQf) and the four questions in [the legal pages](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) to a lawyer. The text is private, so share it or export it first | nothing | Every mark and question has an answer |
 | 2 | Run the [workouts restore test](../deployment/restore-tests/README.md#b-training) on your computer. Free | nothing | Both commands print `PASS` |
 | 3 | Decide on the [accounts restore test](../deployment/restore-tests/README.md#a-accounts). It needs a paid copy for a few hours, [a few cents by the list price](../deployment/restore-tests/README.md#a-accounts) | nothing | Yes: the copy exists and an agent has the backup's date. Then the comparison passes and you delete the copy |
-| 4 | Set up [staging access](RELEASE-CHECKS.md#set-up-staging-access-once) | nothing | An agent can read staging |
+| 4 | Decide on a new staging Supabase project, then set up [staging access](RELEASE-CHECKS.md#set-up-staging-access-once) with its address | nothing | An agent can read staging |
 | 5 | Approve the staging deploy, and any database update staging lacks | 4 | Checks 1 and 3 pass there |
 | 6 | Do the [phone steps](RELEASE-CHECKS.md#check-4-real-phones) on one iPhone and one Android phone | 5 | Every row passes on both |
-| 7 | For the next release: give the go in writing, with the full commit | 1 to 6 | An agent starts the [release order](../deployment/restore-tests/README.md#order-for-the-release) |
+| 7 | For the release with the legal pages: give the go in writing, with the full commit | 1 to 6 | An agent starts the [release order](../deployment/restore-tests/README.md#order-for-the-release) |
 
-**The commit in step 7 cannot be `main` as it is today.** The lawyer's answers go into the app's text, and that makes a
-new commit. Steps 5 and 6 are still worth doing before that, because they find faults early. Afterwards, compare the tested
+`ad1faba8` is a release before that one. It does not contain the legal pages, and the owner may approve it after step 0
+alone, with steps 1 to 6 still open.
+
+**The commit in step 7 cannot be `ad1faba8` or `main` as it is today.** The lawyer's answers go into the app's text, and
+that makes a new commit. Steps 5 and 6 are still worth doing before that, because they find faults early. Afterwards, compare the tested
 commit with the final one, using the command at the top of [the release checks](RELEASE-CHECKS.md):
 
 - Only the legal text changed: deploy the final commit to staging, run the public check and read the pages.
@@ -65,6 +83,7 @@ Supabase create a temporary preview database, which may be billed.
 | Way to deploy the web app | The [Cloudflare workflow](../deployment/CLOUDFLARE-RELEASES.md) passed two staging rehearsals and deployed production on 2026-12-24 ([record](final-acceptance-2026-12-23/PRODUCTION-RELEASE-2026-12-24.md)) |
 | Opening the app offline | Fixed on `main` ([#342](https://github.com/sorensadrgit-art/openGym/pull/342)), with a browser test on three engines. Not tried on a phone |
 | Donation links and "no subscriptions" in Settings | Replaced with the legal pages ([#343](https://github.com/sorensadrgit-art/openGym/pull/343)) |
+| Plain `http://` and old TLS (A5) | 2026-12-25: set with the owner's approval and read back. `http://ironvane.sorensadr.com` answers 301 to `https://`, the zone's minimum is TLS 1.2, and the page, the API and MCP answered 200 after each change. An old TLS client was not tried |
 | Privacy facts that depend on server settings | 2026-12-23: the API has no setting that turns on IP logging, trainer access or the shared library. See [the legal pages](../legal/HOSTED-LEGAL-PAGES.md#before-they-go-live) |
 
 ## Can wait

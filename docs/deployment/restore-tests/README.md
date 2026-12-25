@@ -32,6 +32,9 @@ the time before that:
 - **B:** use `c3378db4` for `iv-next`. That is the commit Render built, and its `api/` and `mcp/` are the same as the
   released `ef3174f92`. Keep `a71f7318` for `iv-live`: it is the version a rollback returns to, so the check
   shows that today's data opens on it, on the released version, and on it again.
+- **B, before the next release:** use `ad1faba8592827947a5337f69e2858f2921e8533` for `iv-next` and
+  `c3378db406ee4a95f5253559fd8817fc3e1dbd57` for `iv-live`, because that is now the version a rollback returns to
+  ([release candidate](../../release/RELEASE-CANDIDATE-ad1faba8.md)).
 
 ## A. Accounts
 
