@@ -38,7 +38,7 @@ What the steps below rely on was read at 08:50 UTC on 2026-12-25: the live versi
 
 ## Known faults in it
 
-Found or fixed after it was checked. All are on `main`. None loses data or stops a workout, and the live site has them too
+Found or fixed after it was checked. The fixes from #393 and #395 are on `main`. None loses data or stops a workout, and the live site has them too
 where it has the same screen.
 
 | Fault | Who sees it | Fixed in |
@@ -47,6 +47,8 @@ where it has the same screen.
 | Some scrolls still glide, and the Add-ons header still slides, with less motion on | People who turned motion down | #393 |
 | With large text, the workout's name and the two Plan views are cut | People using large text | #393 |
 | The tab bar splits a word in Lithuanian on 375 px phones, and in Russian while editing a past workout | Those languages | #393 |
+| With Motion set to Reduced, four small things still move, for example the bars on Home | People who chose Reduced in Settings | #397 |
+| Some words are split at the default text size, for example "hyperextension" in Explore and "All" in the period switch in nine languages | Mostly Progress and Explore, on phones. Measured in #397; the code is the same in `b79aecf9` | #397 |
 
 They do not call for another choice of commit. `main` keeps moving, and each new choice needs these checks again.
 
