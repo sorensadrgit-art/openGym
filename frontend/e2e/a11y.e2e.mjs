@@ -207,7 +207,7 @@ for (const [lang, route, parts] of [['es', '/stats', '.seg-range button, .iv-sta
 // Labels that were cut with an ellipsis, or split inside a word, with room to spare.
 for (const [lang, width, route, part] of [['da', 390, '/learn', '.iv-learn-jump .btn'], ['es', 390, '/settings/voice', '.sp-back span'], ['de', 390, '/settings/plan', '.lrow-v'],
   ['en', 390, '/tools', '.tools-chips .chip'], ['cs', 320, '/history', '.hdr h1'], ['hu', 320, '/history', '.hdr h1'], ['de', 320, '/settings/units', '.lrow-v'], ['es', 320, '/settings/plan', '.lrow-v'],
-  ['en', 320, '/measurements', '.hdr h1'], ['de', 320, '/home', '.card-head-title'], ['fr', 320, '/home', '.iv-tile-text'], ['ar', 320, '/home', '.week'], ['pl', 320, '/plan', '.plan-views button'],
+  ['es', 320, '/stats', '.iv-stats-weeks strong'], ['en', 320, '/measurements', '.hdr h1'], ['de', 320, '/home', '.card-head-title'], ['fr', 320, '/home', '.iv-tile-text'], ['ar', 320, '/home', '.week'], ['pl', 320, '/plan', '.plan-views button'],
   ['ru', 320, '/settings/workout', '.seg button'], ['fr', 320, '/tools', '.seg button'], ['cs', 320, '/tools', '.stp-l'], ['de', 320, '/addons', '.addon-muscles button'], ['ru', 320, '/structural-balance', '.seg button']]) {
   test(`labels on ${route} are whole at ${width}px in ${lang}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })

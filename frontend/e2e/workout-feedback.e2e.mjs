@@ -147,11 +147,16 @@ for (const workoutView of [undefined, 'list', 'compact']) {
 // The weight on the live set was sized for "92.5": "102.5" read as "102." on most phones, and at 480 px, where reps sit beside it.
 for (const [name, options, weight] of [['102.5', {}, 102.5], ['102.5 with an effort column', { effort: 'rir' }, 102.5], ['102.5 per side', { side: true }, 102.5], ['a timed 102.5', { timed: true }, 102.5],
   ['102.5 and its drops in Focus', { workoutView: 'focus', drops: true }, 102.5], ['102.5 and its drops per side in Focus', { workoutView: 'focus', side: true, drops: true }, 102.5], ['1002.5', {}, 1002.5], ['1002.5 in the Refined look', { look: 'refined' }, 1002.5], ['1234.75 in the list', { workoutView: 'list' }, 1234.75],
-  ['1234.75 per side in the list', { workoutView: 'list', side: true }, 1234.75]]) {
+  ['1234.75 per side in the list', { workoutView: 'list', side: true }, 1234.75],
+  ['182.5 per side in Focus', { workoutView: 'focus', side: true }, 182.5],
+  // Left and right stand side by side in Focus from 431 px: each number has about 80 px there.
+  ['1234.75 in Focus at Largest', { workoutView: 'focus', text: 'largest' }, 1234.75], ['1002.5 per side in Focus at Largest', { workoutView: 'focus', side: true, text: 'largest' }, 1002.5],
+  ['1234.75 per side in Focus at Largest, Refined', { workoutView: 'focus', look: 'refined', side: true, text: 'largest' }, 1234.75]]) {
   test(`the set rows show the whole of ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
-    await seedOnNextLoad(page, ({ options: { side, timed, drops, ...settings }, weight }) => {
+    await seedOnNextLoad(page, ({ options: { side, timed, drops, text, ...settings }, weight }) => {
       localStorage.setItem('gym_guest', '1')
+      if (text) localStorage.setItem('gym_display', JSON.stringify({ text }))
       localStorage.setItem('gym_tour_v1', JSON.stringify({ done: 1 }))
       const work = () => ({ w: weight, r: 8, ...(drops && { drops: [{ w: 125.5, r: 100 }] }) })
       const set = () => ({ ...(timed ? { w: weight, sec: 120 } : work()), done: false, ...(drops && { type: 'dropset' }), ...(side && { sides: { L: work(), R: work() } }) })
@@ -164,10 +169,13 @@ for (const [name, options, weight] of [['102.5', {}, 102.5], ['102.5 with an eff
     await page.evaluate(() => document.fonts.ready)
     const numbers = page.locator('.setcard .setrow .num, .focus-card .num')
     await expect(numbers.and(page.locator(`[value="${weight}"]`)).first()).toBeVisible()
-    for (const [width, height] of [[320, 568], [360, 760], [375, 667], [375, 812], [390, 844], [402, 874], [412, 915], [430, 932], [480, 900], [600, 960], [700, 1000], [768, 1024], [1280, 800]]) {
+    for (const [width, height] of [[320, 568], [360, 760], [375, 667], [375, 812], [390, 844], [402, 874], [412, 915], [430, 932], [440, 956], [480, 900], [600, 960], [700, 1000], [768, 1024], [1280, 800]]) {
       await page.setViewportSize({ width, height })
       await expect.poll(() => numbers.evaluateAll(all => all.filter(el => el.offsetWidth && el.scrollWidth > el.clientWidth)
         .map(el => `${innerWidth}px: ${el.value} over by ${el.scrollWidth - el.clientWidth}`))).toEqual([])
+      // The plates of a set entered per side are plain text in Focus: they ran out of their pill, and out of the card.
+      expect(await page.locator('.focus-badge.plate').evaluateAll(all => all.filter(el => el.offsetWidth && el.scrollWidth > el.clientWidth)
+        .map(el => `${innerWidth}px: plates over by ${el.scrollWidth - el.clientWidth}`))).toEqual([])
     }
   })
 }
