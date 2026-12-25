@@ -121,7 +121,7 @@ copy the address, which looks like `srv-…@ssh.virginia.render.com`.
 
 ```sh
 cd <your openGym checkout> && git fetch origin
-git worktree add --detach ~/iv-next ad1faba8592827947a5337f69e2858f2921e8533       # the next release
+git worktree add --detach ~/iv-next b79aecf99f0c6ab08c541adcf53399b8ad8589c9       # the next release
 git worktree add --detach ~/iv-live c3378db406ee4a95f5253559fd8817fc3e1dbd57       # live now, and what a rollback returns to
 (cd ~/iv-next/api && npm ci --omit=dev) && (cd ~/iv-live/api && npm ci --omit=dev)
 eval "$(ssh-agent)" && ssh-add ~/.ssh/render_ironvane
@@ -164,8 +164,8 @@ If `copy-data.sh` cannot connect, stop there. Nothing was changed.
 Each line waits for the one before it, and the whole list waits for the owner's written go. The detail is in the
 [promotion order](../../acceptance/RELEASE-READINESS-2026-12-15.md#promotion-order).
 
-Steps 3 to 5 were done on 2026-12-24. `ad1faba8` changes nothing in the database or the functions, so its order is on
-[its own page](../../release/RELEASE-CANDIDATE-ad1faba8.md#2-deploy-after-the-go).
+Steps 3 to 5 were done on 2026-12-24. `b79aecf9` changes nothing in the database or the functions, so its order is on
+[its own page](../../release/RELEASE-CANDIDATE-b79aecf9.md#2-deploy-after-the-go).
 
 | # | Do | Go on only if |
 |---|---|---|
