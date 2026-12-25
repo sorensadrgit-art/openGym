@@ -112,10 +112,10 @@ const TOAST_MS = 2200
 const TOAST_ACTION_MS = 5000
 let toastLeft = 0
 let toastT0 = 0
-let toastPaused = false
+const toastHeld = new Set()   // what rests on the toast: 'pointer', 'focus'. It runs on once both are gone
 let toastSeq = 0
 const runToast = set => {
-  toastPaused = false
+  toastHeld.clear()
   toastT0 = Date.now()
   clearTimeout(toastTm)
   toastTm = setTimeout(() => set({ toastMsg: '', toastAction: null, starterToast: null }), toastLeft)
@@ -353,18 +353,19 @@ export const useUI = create((set, get) => ({
   // The toast's ×: gone now, its action with it (what it would have undone stays done).
   dismissToast() {
     clearTimeout(toastTm)
-    toastPaused = false
+    toastHeld.clear()
     set({ toastMsg: '', toastAction: null, starterToast: null })
   },
-  pauseToast() {
-    if (!get().toastAction || toastPaused) return
-    toastPaused = true
+  pauseToast(by = 'pointer') {
+    if (!get().toastAction) return
+    const running = !toastHeld.size
+    toastHeld.add(by)
+    if (!running) return
     clearTimeout(toastTm)
     toastLeft = Math.max(400, toastLeft - (Date.now() - toastT0))
   },
-  resumeToast() {
-    if (!toastPaused) return
-    toastPaused = false
+  resumeToast(by = 'pointer') {
+    if (!toastHeld.delete(by) || toastHeld.size) return
     if (get().toastMsg) runToast(set)
   },
 

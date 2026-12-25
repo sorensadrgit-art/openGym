@@ -5,6 +5,9 @@ two security fixes, one Windows-only test fix, this package). Statuses: PASS, FA
 A gate is PASS only on evidence named in [VERIFICATION-EVIDENCE.json](VERIFICATION-EVIDENCE.json).
 The statuses were set on that candidate. For the next release, `f12f432d`, only the checks on [its own page](../RELEASE-CANDIDATE-f12f432d.md#what-was-checked) were repeated.
 
+**Release rule, set by the owner on 2026-12-25:** `f12f432d`, or the commit that replaces it, goes live only after the backups (A0) are taken and G19, G20 and G22 are PASS,
+in any order. The owner's written go comes after them and names the commit.
+
 | Gate | Status | Evidence | What is missing |
 |---|---|---|---|
 | G01 Requirements and existing feature scope | PASS | Route inventory of 33 hash routes; `nutrition` and `forge` modules off by default; no placeholder copy found; owner decisions (free US launch, Pro later) unchanged | none. `IRONVANE-FUNCTIONAL-MATRIX.md` was regenerated from the manifest on 2026-12-25 |

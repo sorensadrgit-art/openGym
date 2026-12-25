@@ -65,6 +65,7 @@
 :root[data-look="blocks"] .iv-kinetic .setcard .setrow.done{background:var(--acc);border-radius:var(--r);color:var(--on-acc);--label:var(--on-acc);--label-2:var(--on-acc);--label-dim:var(--on-acc);--label-3:var(--on-acc)}
 :root[data-look="blocks"] .iv-kinetic .setcard .setrow.done :is(.stp,.n,.effcell,.chk){background:rgb(6 8 7/.12);border-color:transparent;color:var(--on-acc)}
 :root[data-look="blocks"] .iv-kinetic .setcard .setrow.done .stp .num{color:var(--on-acc)}
+:root[data-look="blocks"]:not([data-theme="light"]) .setrow.done{--eff-ink:#fdfefe} /* the logged effort keeps its dark tint on the lime row */
 :root[data-look="blocks"] .iv-kinetic .wchip.done::before{background-color:var(--acc)}
 :root[data-look="blocks"] .iv-kinetic .wchip.done{color:var(--on-acc)}
 :root[data-look="blocks"] #timer.rest{background:var(--blk-blue);border-color:transparent;color:var(--blk-ink);--label:var(--blk-ink);--label-2:var(--blk-ink);--label-dim:var(--blk-ink);--label-3:var(--blk-ink);--acc:var(--blk-ink);--acc-ink:var(--blk-ink);--surface-3:rgb(6 8 7/.2)}

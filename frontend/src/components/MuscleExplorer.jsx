@@ -165,7 +165,7 @@ export default function MuscleExplorer({ renderMap, onPick, onDetail, onPlan, on
           const w = musclesOf(e)
           const primary = lit.some(m => w[m] === 1)
           // The name is the row's button, stretched over it; Plan is its sibling (card dismiss pass).
-          return <div key={e.id} className="item tap-host">
+          return <div key={e.id} className="item tap-host mx-row">
             <Thumb ex={e} />
             <button type="button" className="grow item-open tap-main" onClick={() => choose(e)}><span className={`tt ${exerciseNameClass(e)}`}>{isFav(S, e.id) && <Icon name="starFill" className="fav-star" />}{exerciseNameFor(e)}</span><span className="ss">{t(primary ? 'Primary target' : 'Also trains')} · <span className="capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</span></span></button>
             {onPick ? <Icon name={pickIcon} className="chev" /> : <>
