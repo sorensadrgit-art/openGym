@@ -47,7 +47,7 @@ had all eight database updates. At 14:18 UTC the site, the API and the MCP serve
 | At the app's Largest text size, a weight such as 102.5 loses 4 px of its last digit on the waiting sets of a 375 px phone | People who chose Largest text. The current set shows it whole in the card view |
 | In Italian, the word for an empty bar runs under the + button in an exercise's own warm-ups, at 320 px, and up to 412 px at Largest | Italian, on small phones or with large text |
 
-All four are fixed on `main` after this commit, by the pull request that added the last three rows. Whether that is worth choosing a newer commit is for the owner.
+None is fixed in this commit. [#406](https://github.com/sorensadrgit-art/openGym/pull/406) fixes the first three, and the pull request that added this list fixes the Italian word. Whether that is worth choosing a newer commit is for the owner.
 
 The faults listed for [`b79aecf9`](RELEASE-CANDIDATE-b79aecf9.md#known-faults-in-it) are fixed in this commit. `main` keeps moving, and each new choice needs these checks again.
 

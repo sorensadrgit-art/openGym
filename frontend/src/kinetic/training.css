@@ -221,17 +221,14 @@ body.iv-kinetic.no-tabbar.resting #toast .toast-act { margin-inline-start:auto; 
 .iv-kinetic .setcard .setrow .set-field .stp>button:not(.val) {
   flex:0 0 48px; min-width:48px; height:52px; font-size:1.125rem;
 }
-/* The buttons keep their 48 px at every text size, so the number's box does not grow with it: "102.5" was cut at Largest on a
-   375 px phone. A long number is smaller the longer it is (--chars, ui.jsx); up to "72.5" the chosen size stays. */
 .iv-kinetic .setcard .setrow .set-field .stp .num {
-  font-size:min(1.125rem, 90px / var(--chars, 1)); min-height:52px; line-height:1.15;
+  font-size:1.125rem; min-height:52px; line-height:1.15;
 }
 .iv-kinetic .setcard .setrow .set-field .stp .val { min-width:0; font-size:1.125rem }
 .iv-kinetic .setcard .setrow .set-field .stp button.val { height:50px }
 .iv-kinetic .setcard .setrow .set-field .stp .num:focus-visible { border-radius:6px }
 .iv-kinetic .setcard [data-training-next] .setrow .set-field .stp .num {
   font-size:clamp(1.125rem, 5.3vw, 1.375rem);
-  font-size:min(clamp(1.125rem, 5.3vw, 1.375rem), 99px / var(--chars, 1));
 }
 .iv-kinetic .setcard .setrow.done .set-field>* { opacity:1 }
 .iv-kinetic .setcard .setrow.done .stp, .iv-kinetic .setcard .setrow.done .n {
@@ -262,8 +259,6 @@ body.iv-kinetic.no-tabbar.resting #toast .toast-act { margin-inline-start:auto; 
   .iv-kinetic [data-training-next] .iv-log-row .n { grid-row:1/3 }
 }
 @container (min-width:307px) and (max-width:412px) {
-  /* The caption sits beside its field here, so there is one column: two left it no width, and it read a letter a line. */
-  .iv-kinetic .setcard .iv-log-row .set-fields { grid-template-columns:minmax(0,1fr) }
   .iv-kinetic .setcard .iv-log-row .set-field {
     grid-template-columns:minmax(0,1fr) minmax(165px,66%); align-items:center;
   }
