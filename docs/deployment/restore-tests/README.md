@@ -19,7 +19,7 @@ overwrites the live data. Neither test is a go for the release. The owner gives 
 | A, tools on this page | `test/rehearse.sh` passed on PostgreSQL 17.12 on 2026-12-22. On 2026-12-25 it passed on 16.16 with 8 made-up accounts, now with a copy that already has all eight updates |
 | A, the two queries on production | Ran on 2026-12-25 at 12:37 UTC on PostgreSQL 17.12, read only, with just the row counts returned: all ten tables readable, time zone UTC, a date on every row, every billing count 0 |
 | B, real data | Passed 2026-11-27 ([record](../DATA_MIGRATION.md#status)), too old to rely on. Nobody has opened real data with the new version |
-| B, tools on this page | Passed 2026-12-25 with 5 made-up profiles and 240 workouts, with `4649b8b8`, whose `api` folder is the same as in `fef1608e`, and `c3378db4`, with every command of part B run from an empty folder. A local stand-in took the place of Render, so the SSH connection itself was not tried |
+| B, tools on this page | Passed 2026-12-25 with 5 made-up profiles and 240 workouts, with `4649b8b8`, whose `api` folder is the same as in `f12f432d`, and `c3378db4`, with every command of part B run from an empty folder. A local stand-in took the place of Render, so the SSH connection itself was not tried |
 | **A and B, current production backup** | **Not run.** The owner chose on 2026-12-25 to make the copy for A |
 
 Production has had all eight database updates since 2026-12-24 01:29 UTC, and the steps below are written for a backup
@@ -126,7 +126,7 @@ and 26 on 2026-12-25, so an older WSL with Node 18 is no reason to stop. No chec
 ```sh
 git clone --filter=blob:none --no-checkout https://github.com/sorensadrgit-art/openGym ~/iv-src
 cd ~/iv-src && git sparse-checkout set api
-git worktree add --detach ~/iv-next fef1608ed954812d822373aa91424aef247cced5       # the next release
+git worktree add --detach ~/iv-next f12f432db8f675edc61ee70cf7c495bb42a0f2bb       # the next release
 git worktree add --detach ~/iv-live c3378db406ee4a95f5253559fd8817fc3e1dbd57       # live now, and what a rollback returns to
 (cd ~/iv-next/api && npm ci --omit=dev) && (cd ~/iv-live/api && npm ci --omit=dev)
 eval "$(ssh-agent)" && ssh-add ~/.ssh/render_ironvane
@@ -170,8 +170,8 @@ If `copy-data.sh` cannot connect, stop there. Nothing was changed.
 Each line waits for the one before it, and the whole list waits for the owner's written go. The detail is in the
 [promotion order](../../acceptance/RELEASE-READINESS-2026-12-15.md#promotion-order).
 
-Steps 3 to 5 were done on 2026-12-24. `fef1608e` changes nothing in the database or the functions, so its order is on
-[its own page](../../release/RELEASE-CANDIDATE-fef1608e.md#2-deploy-after-the-go).
+Steps 3 to 5 were done on 2026-12-24. `f12f432d` changes nothing in the database or the functions, so its order is on
+[its own page](../../release/RELEASE-CANDIDATE-f12f432d.md#2-deploy-after-the-go).
 
 | # | Do | Go on only if |
 |---|---|---|
@@ -189,8 +189,8 @@ The API is down for a short while in step 6, because a service with a disk canno
 
 ### The way back
 
-**This table undoes the release of 2026-12-24 only.** To undo the next one, `fef1608e`, use
-[the way back on its own page](../../release/RELEASE-CANDIDATE-fef1608e.md#the-way-back): the versions below are one release older.
+**This table undoes the release of 2026-12-24 only.** To undo the next one, `f12f432d`, use
+[the way back on its own page](../../release/RELEASE-CANDIDATE-f12f432d.md#the-way-back): the versions below are one release older.
 
 Read on 2026-12-22 and 2026-12-23. What is live now is in the
 [rollback runbook](../../release/final-acceptance-2026-12-23/ROLLBACK-RUNBOOK.md#after-the-2026-12-24-release).
