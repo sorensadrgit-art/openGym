@@ -2,6 +2,27 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-24 · The age question on a second device
+
+Fixed. Signing in on a new device showed "How old are you?" to an account that had answered it before, until
+its profile arrived. Every sign-in had this window, not only the Cloud one: passkey, password, device link and
+signing in again too.
+
+The rule is now `bandPending` in `lib/age-policy.js`: between a sign-in and the arrival of the account's profile
+(`sync.held` in the store) the band is unknown, not missing, and nobody is asked. An account whose profile has
+no band is asked as soon as it is in.
+
+If the server cannot be reached for the profile, the app stays open as it was on that device before the sign-in,
+and syncs nothing. That is no way around the question for good: the hold survives a reload, the app keeps trying,
+and it ends only with the profile. Someone signing in again on their own copy keeps the band in it, so a 13 to 15
+account keeps its notice even without a server.
+
+Until the profile is in, Settings → Account has no Age range row (an answer there would be dropped), and the Cloud
+account screen goes by this device's answer, as it does before the sign-in.
+
+`e2e/cloud/age-arrival.e2e.mjs` holds the second device's profile back and fails if the question shows at all. The
+allowance for a question that closes by itself is gone from `e2e/cloud/in-app.mjs`.
+
 ### 2026-12-24 · Year in review, as one plate
 
 The year's stories (`components/Wrapped.jsx`, open from Home in December and January and from Progress) now

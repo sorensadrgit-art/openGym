@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   BANDS, ANSWERS, DEVICE_KEY, isBand, bandFor, canHaveAccount, canPay, isUnder18, effectiveBand,
-  teenDefaults, applyTeenDefaults, limitsFor, STOP_KEY, readStop, writeStop,
+  teenDefaults, applyTeenDefaults, limitsFor, bandPending, STOP_KEY, readStop, writeStop,
 } from './age-policy.js'
 import { presetOf, isOn, MODULE_IDS } from './modules.js'
 import { LIMITS } from './planner.js'
@@ -21,6 +21,25 @@ describe('age bands', () => {
     expect(bandFor('teen')).toBe('teen')
     expect(bandFor('adult')).toBe('adult')
     expect(bandFor('nonsense')).toBe(null)
+  })
+})
+
+describe('bandPending', () => {
+  it('signed in with the profile still on its way, whatever this device\'s copy says', () => {
+    for (const state of [null, undefined, 'young', 'teen', 'adult']) expect(bandPending({ state, signedIn: true, held: true })).toBe(true)
+  })
+
+  it('a copy that is the account\'s own already: its band stands, a missing one is still open', () => {
+    expect(bandPending({ state: 'young', signedIn: true, held: true, own: true })).toBe(false)
+    expect(bandPending({ state: 'adult', signedIn: true, held: true, own: true })).toBe(false)
+    expect(bandPending({ state: null, signedIn: true, held: true, own: true })).toBe(true)
+    expect(bandPending({ state: 'bogus', signedIn: true, held: true, own: true })).toBe(true)
+  })
+
+  it('never once the profile is in, nor for a guest', () => {
+    expect(bandPending({ state: null, signedIn: true, held: false })).toBe(false)
+    expect(bandPending({ state: null, signedIn: false, held: true })).toBe(false)
+    expect(bandPending()).toBe(false)
   })
 })
 
