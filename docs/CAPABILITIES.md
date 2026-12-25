@@ -303,7 +303,7 @@ the connector sign-in). See `mcp/README.md` and [MCP_REMOTE.md](MCP_REMOTE.md).
 |---|---|---|
 | axe (WCAG 2.0 and 2.1 A and AA) on Home, Plan, Stats, Library and Add-ons, failing on serious or critical violations | `frontend/e2e/a11y.e2e.mjs`, [next/a11y.md](next/a11y.md) | Built; the baseline is empty (passed on Chromium; WebKit not run in this container) |
 | Contrast and tap-target unit tests; focus traps in sheets; reduced motion respected | `a11y-contrast-transparency.test.js`, `tap-targets.test.js`, `lib/focus-trap.js`, `lib/a11y-name.js` | Built |
-| VoiceOver, TalkBack, 200 % text, keyboard through the 3D map | `docs/next/a11y.md` | Not done (manual, people task) |
+| VoiceOver, TalkBack and 200 % text on real devices | `docs/next/a11y.md` | Not done (manual, people task); the browser half, the 3D map list by keyboard included, is done |
 
 ### 2.18 Learning and beginner help
 

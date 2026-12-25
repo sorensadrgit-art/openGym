@@ -2,6 +2,14 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · Words in the tab bar, and the browser half of the accessibility row
+
+Row 6 of section 3 (200 % text, the 3D map by keyboard) is for the owner on real devices. The part a browser can show is
+done, and it found three faults, now fixed: the phone tab bar split words ("Progres / s") even at the default text size, keyboard
+focus went behind that bar and the rest timer, and Add-ons scrolled sideways with large text. Still to try with a keyboard on
+a real iPhone: Safari may not scroll to an element that is only covered. Row 5 is closed: the baseline is empty.
+Details and what is left: [a11y.md](a11y.md).
+
 ### 2026-12-25 · The first set of a workout, and the season's cost
 
 **Where things stand:** the record moment (#384) is on `main`. Every other row in this file that an agent could take
@@ -1061,8 +1069,8 @@ With no routines or with a proposed plan open, a message uses the plan builder i
 | 2 | **EP16-T03 devices.** **Emulated: done** (WebKit iPhone 13 + Pixel 7 projects in CI, `devices.md`). Still open: real phones, using the checklist in `devices.md` | owner | Real-phone table in `devices.md` filled |
 | 3 | ~~EP14 real-model run~~ **Done 2026-11-15**: qwen2.5:7b on the RTX 4070. Test ok, review validated in 8 s, ask in 2.8 s; reasoning quality weak (`devices.md`) | none | ✅ |
 | 4 | **EP10-T04 second movement** (hinge or lunge). Record 3 short clips on a phone first, then tune thresholds against them. | agent, after clips exist | Rep count within ±1 on the 3 clips |
-| 5 | Report the upstream a11y baseline (`a11y.md`: label-in-name on /home, /plan, /stats) to DuarteSantos8/openGym. Drop each baseline entry once fixed upstream. | owner | Upstream issue linked in `a11y.md` |
-| 6 | Manual a11y: VoiceOver/TalkBack, 200 % text, keyboard through the 3D map list | owner | Notes in `a11y.md` |
+| 5 | ~~Report the upstream a11y baseline~~ **Closed 2026-12-25**: the baseline is empty (`a11y.md`) | none | ✅ |
+| 6 | Manual a11y on real devices: VoiceOver/TalkBack and 200 % text. The browser half is done, keyboard through the 3D map list included (`a11y.md`) | owner | Notes in `a11y.md` |
 | 7 | Native-speaker review of the machine-translated strings (cs, da, fa, id, lt, vi + EP13 labels, the twelve EP24-T03 strings in all packs, and all 49 glossary entries in each pack including the derived Swiss German text) | reviewer | Reviewer named in a PR |
 | 8 | EP09-T03 (apply a progression rule to a routine). Only if users ask for it. | none | none |
 | 9 | EP15: start only after a licensed PT reviewer is named in writing | none | none |

@@ -115,3 +115,48 @@ for (const { width, theme, lang, label, title, sideInset = 0, sideInsetEnd = sid
     })
   })
 }
+
+// The phone bar once gave its five tabs equal widths, and "Progress" was split at the default text size.
+for (const [lang, width, text, open] of [['en', 390], ['en', 375], ['en', 366], ['de', 390], ['ru', 390], ['fr', 320], ['en', 390, 'largest'], ['hu', 360, 'largest'],
+  ['ar', 390, 'largest'], ['de', 800, 'largest'], ['ru', 390, '', 'live'], ['de', 390, '', 'edit'], ['en', 390, 'largest', 'live']]) {
+  test.describe(`${lang} ${width}px ${text || 'default'} text ${open || 'no'} workout`, () => {
+    test.use({ viewport: { width, height: 844 }, screen: { width, height: 844 } })
+
+    test('the phone bar keeps every word whole and Start beside its arrow', async ({ page }) => {
+      await seedOnNextLoad(page, ({ lang, text, open }) => {
+        localStorage.setItem('gym_guest', '1')
+        localStorage.setItem('gym_tour_v1', JSON.stringify({ done: 1 }))
+        if (text) localStorage.setItem('gym_display', JSON.stringify({ text }))
+        localStorage.setItem('gym_state_v1', JSON.stringify({ lang, langAuto: false, weighIn: false, seasonal: { halloween: 'off', christmas: 'off' },
+          active: open ? { id: 'qa', d: '2026-11-27', start: Date.now(), name: 'QA', cur: 0, ...(open === 'edit' && { editingWorkoutId: 'w1' }),
+            entries: [{ id: '0025', target: { mode: 'reps', sets: 1, reps: 8 }, sets: [{ w: 60, r: 8, done: false }] }] } : null }))
+      }, { lang, text, open })
+      await page.goto('/#/stats')
+      await expect(page.locator('html')).toHaveAttribute('lang', lang)
+      const labels = page.locator('#tabbar [data-tour^="tab-"]>span:last-child')
+      await expect(labels).toHaveCount(5)
+      // The language pack loads after the first paint: measure its words, not the English ones.
+      if (lang !== 'en') await expect(labels.nth(3)).not.toHaveText('Progress')
+      await expect(page.locator('#tabbar .start-picker')).toHaveCount(open ? 0 : 1)
+      await page.evaluate(() => document.fonts.ready)
+      // Polled: the bar takes its shape when the last stylesheet arrives.
+      await expect.poll(() => page.evaluate(() => {
+        const split = []
+        for (const label of document.querySelectorAll('#tabbar button:not(.start-picker)>span:last-child:not(.tab-resume)')) {
+          const node = label.firstChild
+          for (const m of node.data.matchAll(/\S+/g)) {
+            const range = document.createRange()
+            range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length)
+            if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) split.push(m[0])
+          }
+        }
+        const start = document.querySelector('#tabbar .start').getBoundingClientRect()
+        const arrow = document.querySelector('#tabbar .start-picker')?.getBoundingClientRect()
+        const gap = arrow ? Math.max(arrow.left - start.right, start.left - arrow.right) : 0
+        return { split, startBesideArrow: Math.abs(gap) < 1.5,
+          small: [...document.querySelectorAll('#tabbar button')].map(b => b.getBoundingClientRect()).filter(r => r.width < 43.5 || r.height < 43.5).length }
+      })).toEqual({ split: [], startBesideArrow: true, small: 0 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    })
+  })
+}

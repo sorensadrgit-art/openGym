@@ -28,7 +28,8 @@ export default function AddonTrendChart({ rows, unit = 'kg' }) {
   return <>
     <div ref={ref} className="addon-chart" role="img"
       aria-label={t('Recorded training volume by day across {0} days', rows.length)} />
-    <table className="addon-chart-fallback"><caption>{t('Recorded training volume by day')}</caption><thead><tr><th scope="col">{t('Date')}</th><th scope="col">{t('Volume ({0})', unit)}</th></tr></thead>
-      <tbody>{rows.map(r => <tr key={r.day}><th scope="row">{r.day}</th><td>{r.volume}</td></tr>)}</tbody></table>
+    {/* The box is hidden, not the table: a table grows to its content whatever width it is given, and widened the page. */}
+    <div className="addon-chart-fallback"><table><caption>{t('Recorded training volume by day')}</caption><thead><tr><th scope="col">{t('Date')}</th><th scope="col">{t('Volume ({0})', unit)}</th></tr></thead>
+      <tbody>{rows.map(r => <tr key={r.day}><th scope="row">{r.day}</th><td>{r.volume}</td></tr>)}</tbody></table></div>
   </>
 }
