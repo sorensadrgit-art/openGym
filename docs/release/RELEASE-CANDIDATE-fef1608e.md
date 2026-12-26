@@ -1,6 +1,6 @@
 # Earlier choice: `fef1608e`
 
-**Replaced on 2026-12-25 by [`f12f432d`](RELEASE-CANDIDATE-f12f432d.md). Do not deploy from this page.** It is kept as the record of what was checked,
+**Replaced on 2026-12-25 by [`f12f432d`](RELEASE-CANDIDATE-f12f432d.md), and the current choice is [`ef5a8da2`](RELEASE-CANDIDATE-ef5a8da2.md). Do not deploy from this page.** It is kept as the record of what was checked,
 and of the fault that the new one fixes. The backup and deploy steps are on the new page.
 
 | | |
@@ -33,7 +33,7 @@ real data or the legal pages, so G16 to G20 and G22 stay open. **Nobody has used
 
 The digest was built outside GitHub with production's public settings, the paid plan off and no legal date. A changed production variable changes it.
 
-What the deploy steps rely on was read on 2026-12-25. At 18:33 UTC the live versions were the ones under [the way back](RELEASE-CANDIDATE-f12f432d.md#the-way-back), production had all
+What the deploy steps rely on was read on 2026-12-25. At 18:33 UTC the live versions were the ones under [the way back](RELEASE-CANDIDATE-ef5a8da2.md#the-way-back), production had all
 eight database updates, and Render showed no error or warning in the logs of the API and the MCP server since the release of 2026-12-24. At 19:49 UTC the site, the API and the MCP
 server answered, the page was still the live version, and new sign-ups were paused.
 
