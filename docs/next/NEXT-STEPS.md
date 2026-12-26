@@ -16,6 +16,9 @@ tests have all passed, in any order. The written go comes after them. What each 
   in 25 languages. The new phrases had a second automated review, not a native speaker.
 - A Community title is shown to its last word, in the list and under "Share one of yours", where a long one also pushed the
   Share button off a small phone. The server keeps titles to 60 characters.
+- **The body picker's photo** (`lib/body-photo.js`): reading one takes seconds. One still being read at sign-out or "Reset everything" was
+  saved after the photos had been deleted, so it stayed on the device; now nothing of it is kept. And leaving Today meanwhile no longer hides
+  it when you come back. Found because CI's Safari run on this change failed on that photo once; that this was the cause is likely, not proven.
 - Two release documents were behind: the number of open marks in the legal text (12 and 2), and that the hosted legal pages exist.
 
 **Left:** on a server whose library offers no exercises, Community opens with no kind selected until one is tapped. The hosted server has no library.

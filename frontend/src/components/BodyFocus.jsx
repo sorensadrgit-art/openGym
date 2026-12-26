@@ -7,7 +7,7 @@ import {
   AREAS, areaOfMuscle, toggleArea, focusMuscles, builderTerms, exploreHref, loadFocus, saveFocus,
   poseProblem, areasFromPose, hitArea, toPhoto,
 } from '../lib/body-focus.js'
-import { sharedPhotoStore, preparePhoto, detectPose } from '../lib/body-photo.js'
+import { sharedPhotoStore, preparePhoto, detectPose, timesForgotten } from '../lib/body-photo.js'
 import BodyMap from './BodyMap.jsx'
 import CardHead from './CardHead.jsx'
 import { Button, Segmented } from './ui.jsx'
@@ -27,6 +27,10 @@ let STORE = null
 const store = () => STORE || sharedPhotoStore()
 /** Tests swap the photo store and the pose model. */
 export const __test = { setStore: s => { STORE = s }, detect: detectPose, prepare: preparePhoto }
+
+// The cards on screen now. The one a photo was picked in can be gone when the photo has been read
+// (you left Today and came back), so the photo goes to whichever card is there.
+const cards = new Set()
 
 function PhotoAreas({ rec, url, view, picked, onTap }) {
   const shapes = useMemo(() => areasFromPose(rec.lm, rec.w, rec.h, view), [rec, view])
@@ -74,11 +78,18 @@ export default function BodyFocus() {
     urls.current[rec.view] = url
     setPhotos(p => ({ ...p, [rec.view]: { rec, url } }))
   }
+  // The photo just added is the one on screen, even where a Back view was saved without any photo.
+  // Read the picks as they are now: the model took seconds, and the user may have tapped meanwhile.
+  const added = rec => {
+    show(rec)
+    setFocus(f => { const next = { ...f, view: rec.view }; saveFocus(local(), next); return next })
+  }
   useEffect(() => {
     mounted.current = true
+    cards.add(added)
     Promise.all(['front', 'back'].map(v => store().get(v).catch(() => null)))
       .then(recs => { for (const rec of recs) if (rec?.lm && !poseProblem(rec.lm, rec.w, rec.h)) show(rec) })
-    return () => { mounted.current = false; for (const v of Object.keys(urls.current)) release(v) }
+    return () => { mounted.current = false; cards.delete(added); for (const v of Object.keys(urls.current)) release(v) }
   }, [])
   // After Remove photo the button that had focus is gone: hand it to the one that takes its place.
   useEffect(() => { if (refocus) addButton.current?.focus() }, [refocus])
@@ -96,6 +107,7 @@ export default function BodyFocus() {
     const f = e.target.files?.[0]
     e.target.value = ''
     if (!f) return
+    const before = timesForgotten()
     setBusy(true)
     setNote('')
     try {
@@ -104,12 +116,11 @@ export default function BodyFocus() {
       let lm
       try { lm = await __test.detect(p.canvas) } catch { setNote(t('This device can’t look for the body in photos. The drawn body works the same way.')); return }
       if (poseProblem(lm, p.w, p.h)) { setNote(t('Couldn’t find your whole body in this photo. Stand straight with your head and feet in view, then try again.')); return }
+      if (timesForgotten() !== before) return   // signed out or reset meanwhile: nothing of it stays
       const rec = { view, data: p.data, mime: p.mime, w: p.w, h: p.h, lm, at: Date.now() }
       const kept = await store().put(rec).then(() => store().open(), () => false)
-      show(rec)
-      // The photo just added is the one on screen, even where a Back view was saved without any photo.
-      // Read the picks as they are now: the model took seconds, and the user may have tapped meanwhile.
-      if (mounted.current) setFocus(f => { const next = { ...f, view: rec.view }; saveFocus(local(), next); return next })
+      if (timesForgotten() !== before) return
+      for (const card of cards) card(rec)
       if (!kept && mounted.current) setNote(t('This browser can’t keep your photo, so it’s gone when you close the app.'))
     } finally { if (mounted.current) setBusy(false) }
   }

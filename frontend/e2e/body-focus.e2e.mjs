@@ -57,3 +57,20 @@ test('a photo is read on the device, takes taps, and goes again', async ({ page 
   await expect(card(page).locator('.bf-photo')).toHaveCount(0)
   await expect(card(page).locator('.bm-v')).toHaveCount(2)
 })
+
+test('a photo still being read when you leave Today is there when you come back', async ({ page }) => {
+  test.setTimeout(120_000)
+  // The model's file waits until Today has been left and opened again.
+  let release
+  const back = new Promise(resolve => { release = resolve })
+  await page.route(/pose_landmarker[^/]*\.task/, async route => { await back; await route.continue() })
+  await enterAsGuest(page)
+  await openRoute(page, '/home')
+  await card(page).locator('input[type=file]').setInputFiles(PHOTO)
+  await expect(card(page).getByText('Finding you in the photo…')).toBeVisible()
+  await openRoute(page, '/stats')
+  await openRoute(page, '/home')
+  await expect(card(page).locator('.bf-photo')).toHaveCount(0)
+  release()
+  await expect(card(page).locator('.bf-photo img')).toBeVisible({ timeout: 90_000 })
+})
