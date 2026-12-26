@@ -71,6 +71,25 @@ it('keeps the rail at the frame asked for while the video is still on its way th
   expect(Number(rail.value)).toBeCloseTo(2, 3)
 })
 
+it('steps on from the frame asked for, not from the neighbour the video settled on', async () => {
+  mount()
+  const v = find('video')
+  Object.defineProperty(v, 'duration', { value: 8 })
+  dispatch(v, 'loadedmetadata')
+  const rail = find('input[type=range]')
+  rail.value = '0'
+  dispatch(rail, 'input')
+  let at = 1 / 30
+  Object.defineProperties(v, { seeking: { get: () => false }, currentTime: { get: () => at, set: () => {} } })
+  dispatch(v, 'timeupdate')
+  expect(Number(rail.value)).toBe(0)
+  // Playing on, the rail follows the video again, from the first moment.
+  await act(async () => { find('.iv-film-play').click() })
+  at = 0.05
+  dispatch(v, 'timeupdate')
+  expect(Number(rail.value)).toBeGreaterThan(0)
+})
+
 it('tries a second credited encoding, keeps attribution matched, and offers retry on exhaustion', () => {
   const low = { ...video, f: 'files/small.mp4', author: 'Second author', w: 360, h: 640 }
   mount({ video, videos: [video, low], steps: [], sequences: [] })

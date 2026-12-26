@@ -62,6 +62,7 @@ test('the technique player waits for intent and supports slow playback, keyboard
   await click(film.getByRole('button', { name: 'Pause', exact: true }))
   await slider.press('Home')
   await slider.press('ArrowRight')
+  expect(Number(await slider.inputValue()), 'the slider moves one frame').toBeCloseTo(1 / 30, 2)
   expect(await video.evaluate(v => v.currentTime)).toBeCloseTo(1 / 30, 2)
   expect(await video.evaluate(v => v.paused)).toBe(true)
   await click(film.getByRole('button', { name: 'Restart' }))
