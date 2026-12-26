@@ -14,10 +14,12 @@ tests have all passed, in any order. The written go comes after them. What each 
 
 - The import preview counts in words that agree: "1 day already here" and "1 routine · 1 exercise" instead of "1 days" and "1 routines · 1 exercises",
   in 25 languages. The new phrases had a second automated review, not a native speaker.
-- A Community title is shown to its last word, in the list and under "Share one of yours". The server keeps titles to 60 characters.
+- A Community title is shown to its last word, in the list and under "Share one of yours", where a long one also pushed the
+  Share button off a small phone. The server keeps titles to 60 characters.
 - Two release documents were behind: the number of open marks in the legal text (12 and 2), and that the hosted legal pages exist.
 
-No frontend item is left that an agent can finish without the owner.
+**Left:** on a server whose library offers no exercises, Community opens with no kind selected until one is tapped. The hosted server has no library.
+No other frontend item is left that an agent can finish without the owner.
 
 ### 2026-12-25 · Large text, the keyboard and the light theme
 
