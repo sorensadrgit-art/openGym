@@ -8,6 +8,17 @@ The owner decided: `f12f432d`, or the commit that replaces it, goes live only af
 tests have all passed, in any order. The written go comes after them. What each one waits for is on the
 [owner page](../release/OWNER_DECISIONS.md#on-hold-for-the-owner-2026-12-25).
 
+### 2026-12-25 · Three small leftovers
+
+**Not in the next release, `f12f432d`:**
+
+- The import preview counts in words that agree: "1 day already here" and "1 routine · 1 exercise" instead of "1 days" and "1 routines · 1 exercises",
+  in 25 languages. The new phrases had a second automated review, not a native speaker.
+- A Community title is shown to its last word, in the list and under "Share one of yours". The server keeps titles to 60 characters.
+- Two release documents were behind: the number of open marks in the legal text (12 and 2), and that the hosted legal pages exist.
+
+No frontend item is left that an agent can finish without the owner.
+
 ### 2026-12-25 · Large text, the keyboard and the light theme
 
 Two more read-only reviews, each finding reproduced before it was fixed. **Not in the next release, `f12f432d`:**
@@ -20,7 +31,6 @@ Two more read-only reviews, each finding reproduced before it was fixed. **Not i
 - **Fourteen screens nobody had measured** ran off a small phone or split words: Community, the trainer pages, the muscle map, the session
   builder, the exercise note, Integrations, Admin and the import list. The wrapping rules for narrow phones now also apply to large text.
 
-**Left:** the import summary says "1 days" (a new sentence in 25 languages), and a long Community title can end in "…" (the full one is a tap away).
 Not measured: Safari, larger screens, and some sheets behind Home, Progress and History. Details: [a11y.md](a11y.md).
 
 ### 2026-12-25 · Six reviews side by side

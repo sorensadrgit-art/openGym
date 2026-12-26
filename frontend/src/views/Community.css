@@ -21,7 +21,7 @@
 .com-card:has(.com-main:active){background:var(--press-fill)}
 .com-main{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1;min-width:0;text-align:start;background:none;border:0;padding:0;color:inherit;font:inherit}
 .com-main .tt{font-size:var(--fs-body);font-weight:600;letter-spacing:var(--ls-body);line-height:var(--lh-tight);
-  overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  overflow-wrap:anywhere} /* whole: the server keeps titles to 60 characters */
 .com-main .ss{color:var(--label-2);font-size:var(--fs-footnote);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .com-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;position:relative;z-index:1}
 .com-count{font-variant-numeric:tabular-nums}
@@ -97,7 +97,7 @@
 .com-reasons{display:flex;flex-wrap:wrap;gap:6px}
 .com-own{display:grid;gap:6px;max-height:50vh;overflow:auto}
 .com-own-row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface-2);border-radius:var(--r-sm)}
-.com-own-row .tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.com-own-row .tt{min-width:0;overflow-wrap:anywhere}
 .com-own-empty{padding:8px 2px}
 .com-server{display:flex;align-items:center;gap:6px;margin:-4px 0 0;color:var(--label-2);font-weight:600}
 /* Title and "a few words" (TestFlight 11-08: "title and description input need space"): the

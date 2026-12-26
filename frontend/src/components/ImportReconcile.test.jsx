@@ -100,7 +100,7 @@ describe('workouts in a file from another app', () => {
     seed(s => { s.workouts = [clone(MINE)] })
     const { host } = await ask(FILE)
     expect(tile(host, 'Workouts')).toBe('2')                                   // what the file holds
-    expect(lines(host)).toContain('1 days already have data here and will be left alone.')
+    expect(lines(host)).toContain('1 day already has data here and will be left alone.')
     expect(find(host, 'Import').disabled).toBe(false)
     // No way to choose "replace" here: the sheet offers Import, Cancel and the exercise choices only.
     expect(host.textContent).not.toMatch(/replace|overwrit/i)
@@ -254,7 +254,7 @@ describe('the Hevy import, when something from an earlier import is already here
     account({ routines: [ROUTINE] })
     const { host } = await preview()
     expect(lines(host)).toContain(NOTE)
-    expect(host.textContent).not.toContain('added as new plans')
+    expect(host.textContent).not.toMatch(/added as (a )?new plan/)
     press(host, 'Import')
     expect(S().routines).toHaveLength(1)                                         // replaced in place, not added again
     expect(S().routines[0]).toMatchObject({ id: 'mine-r', hevyId: 'r1', name: 'Pull day (Hevy)' })
@@ -268,7 +268,7 @@ describe('the Hevy import, when something from an earlier import is already here
     const { host } = await preview()
     expect(lines(host)).toContain('1 new of 2 · 2 exercises')
     expect(lines(host)).toContain(NOTE)
-    expect(host.textContent).not.toContain('added as new plans')
+    expect(host.textContent).not.toMatch(/added as (a )?new plan/)
     press(host, 'Import')
     expect(S().routines.map(r => r.name)).toEqual(['Pull day (Hevy)', 'New day'])
     expect(toastMsg()).toBe('2 routines imported')
@@ -301,7 +301,7 @@ describe('the Hevy import, when something from an earlier import is already here
     account({ routines: [ROUTINE] })
     const { host } = await preview()
     expect(lines(host)).not.toContain(NOTE)
-    expect(lines(host)).toContain('1 routines · 1 exercises, added as new plans')
+    expect(lines(host)).toContain('1 routine · 1 exercise, added as a new plan')
     press(host, 'Import')
     expect(S().routines.map(r => r.name)).toEqual(['Mine', 'Pull day (Hevy)'])
     expect(toastMsg()).toBe('1 routine imported')
@@ -315,7 +315,7 @@ describe('the Hevy import, when something from an earlier import is already here
     account({ routines: [ROUTINE, AGAIN] })
     const { host } = await preview()
     expect(tile(host, 'Routines')).toBe('1')
-    expect(lines(host)).toContain('1 routines · 1 exercises, added as new plans')
+    expect(lines(host)).toContain('1 routine · 1 exercise, added as a new plan')
     expect(lines(host)).not.toContain(NOTE)
     press(host, 'Import')
     expect(S().routines.map(r => r.name)).toEqual(['Pull day (Hevy), edited'])    // the last copy
@@ -367,7 +367,7 @@ describe('the Hevy import, when something from an earlier import is already here
     account({ workouts: [WORKOUT], body: [{ date: '2026-08-25', weight_kg: 80 }] })
     const { host } = await preview()
     // both rows say it: the workouts row and the weigh-ins row
-    expect(lines(host).filter(x => x === '0 new · 1 days already here')).toHaveLength(2)
+    expect(lines(host).filter(x => x === '0 new · 1 day already here')).toHaveLength(2)
     expect(find(host, 'Nothing new to import').disabled).toBe(true)
     expect(S().workouts).toHaveLength(1)
     expect(S().bodyweight[0].w).toBe(79)

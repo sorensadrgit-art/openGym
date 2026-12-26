@@ -64,7 +64,7 @@ PENDING CI on this branch.
 - [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md): no physical device here; emulated coverage listed; owner checklist.
 - [BACKUP-RESTORE-VERIFICATION.md](BACKUP-RESTORE-VERIFICATION.md) and [ROLLBACK-RUNBOOK.md](ROLLBACK-RUNBOOK.md):
   synthetic restores and the staging rehearsal passed; current hosted backups unrestored; the way back re-read today.
-- Legal and media rights: 13 `[LAWYER:` and 3 `[CONFIRM:` marks open; pages hidden until `VITE_LEGAL_EFFECTIVE`;
+- Legal and media rights: 12 `[LAWYER:` and 2 `[CONFIRM:` marks open (13 and 3 counted a code comment); pages hidden until `VITE_LEGAL_EFFECTIVE`;
   exercise guides marked drafts; licence checks green on the baseline. No legal conclusion is asserted.
 
 ## 6. What stays blocked, and who clears it
