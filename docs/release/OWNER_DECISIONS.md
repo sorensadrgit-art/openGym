@@ -21,7 +21,7 @@ The server code is the same, so items 3 and 4 do not change.
 
 | Condition | Passed when | Now |
 |---|---|---|
-| Lawyer's review (2) | The lawyer has answered the questions, and no answer needs a change in the app before `ef5a8da2` goes live. The hidden legal pages may still wait for a later release. This is an agent's wording, for the owner to confirm | No word yet that it was sent |
+| Lawyer's review (2) | The lawyer has replied, and the reply needs no changes. If it asks for changes, they are made first and the lawyer replies again. It is never marked as passed in advance. Decided for the owner on 2026-12-26 | Not passed. No word yet that it was sent |
 | Accounts restore test (3) | Every point under ["Pass, all of these"](../deployment/restore-tests/README.md#a-accounts) | The copy is not made |
 | Training restore test (4) | [Both commands](../deployment/restore-tests/README.md#b-training) print `PASS` on real data | Not run |
 | Backups on the day | A Supabase backup and a training copy, both less than a day old when the deploy starts. After an early restore test, only the copy of 4 and the look at the backup date are repeated | On the day |

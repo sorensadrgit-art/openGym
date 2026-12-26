@@ -111,6 +111,20 @@ export function sessionEnd(active, now = Date.now(), gap = FORGOTTEN_GAP_MS) {
 // disagree about what counts.
 export const isWeightPr = (H, exId, w, as = 'as') => beatsWeight(exId, Number(w) || 0, bestWeightFor(H, exId, as))
 
+/**
+ * The load an entry stakes on a record: the best of its ticked work rows, timed ones included. A
+ * missed attempt (N15) is none: the weight was tried, not lifted. A per-side row is read side by
+ * side, as bestWeightForEntry reads it: its aggregate carries the heavier side's weight and both
+ * sides' reps, so a missed side would otherwise pass as lifted. Records read back later
+ * (lib/workout-date.js) ask here too, so they cannot disagree with the finish.
+ */
+export function recordLoad(e) {
+  const loads = (e?.sets || []).filter(s => s.done && !isWarmupRow(s))
+    .flatMap(s => (isSideSet(s) ? [s.sides.L, s.sides.R].filter(side => side?.done === true) : [s]))
+    .filter(s => !isMissedAttempt(s, e.target)).map(s => s.w).filter(w => w > 0)
+  return loads.length ? loads.reduce((a, b) => betterWeight(e.id, a, b)) : 0
+}
+
 // `prs`: the exercises whose top load is a PR. `e1prs`: a heavier estimate without a heavier top
 // set (same weight, more reps), reported apart so it can't be read as a load PR.
 export function sessionPrs(H, entries, { formula } = {}) {
@@ -121,14 +135,7 @@ export function sessionPrs(H, entries, { formula } = {}) {
     if (isRecoveryBlockEntry(e)) return
     // Nor does an exercise left out of statistics and records (R10, lib/stats-exclude.js).
     if (isStatsExcluded(H, e.id)) return
-    // A missed attempt (N15) is no load record: the weight was tried, not lifted. A per-side row
-    // is read side by side, as bestWeightForEntry reads it: its aggregate carries the heavier
-    // side's weight and both sides' reps, so a missed side would otherwise pass as lifted.
-    const loads = (e.sets || []).filter(s => s.done && !isWarmupRow(s))
-      .flatMap(s => (isSideSet(s) ? [s.sides.L, s.sides.R].filter(side => side?.done === true) : [s]))
-      .filter(s => !isMissedAttempt(s, e.target)).map(s => s.w).filter(w => w > 0)
-    const mx = loads.length ? loads.reduce((a, b) => betterWeight(e.id, a, b)) : 0
-    if (isWeightPr(H, e.id, mx, entryDbLoad(e))) prs.push(e.id)
+    if (isWeightPr(H, e.id, recordLoad(e), entryDbLoad(e))) prs.push(e.id)
     const rec = formula ? is1RMRecord(H, e.id, e, formula) : is1RMRecord(H, e.id, e)
     if (rec && !prs.includes(e.id)) e1prs.push({ id: e.id, ...rec })
   })

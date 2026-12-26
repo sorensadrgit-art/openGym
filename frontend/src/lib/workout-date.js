@@ -9,8 +9,11 @@
 // existed) so the date arithmetic and the badge surgery are testable without the UI.
 import { insertChronological, backfillStart } from './backfill.js'
 import { bestWeightForEntry } from './history.js'
+import { recordLoad } from './finish-workout.js'
 import { beatsWeight } from './exercises.js'
 import { stampWorkout } from './sync-merge.js'
+import { isBellEx, entryDbLoad, entryAs } from './dumbbells.js'
+import { isRecoveryBlockEntry, isSideSet } from './workout-model.js'
 
 // Before ids existed a workout was keyed for sync by its day and start time
 // (`workoutKey` in sync-merge.js). That is exactly what this edit changes, so moving such a
@@ -48,6 +51,36 @@ export function retimeWorkout(w, iso, time) {
   return moved
 }
 
+// Walks an exercise's history oldest first and says of each entry whether its load is a record, the
+// finish sheet's own test (isWeightPr, finish-workout.js): on an assistance machine the least help
+// leads (issue #232); a mobility or cool-down block sets no record; and a dumbbell weight is held
+// against the history read in its own meaning, so 25 kg each (50) is not beaten by 40 kg in total.
+// "As entered" is taken at face value both ways, which is why there is a best per meaning.
+const MEANINGS = ['as', 'each', 'total']
+// What an entry stakes is the finish's own reading (recordLoad). An old record without a load on its
+// rows has only its topW to go by, unless a row was left half ticked: that was no record then.
+function stakedLoad(e) {
+  const half = (Array.isArray(e.sets) ? e.sets : []).some(s => isSideSet(s) && s.done !== true)
+  return recordLoad(e) || (half ? 0 : bestWeightForEntry(e))
+}
+// Takes the entries of one workout at a time and answers for each. An exercise done twice in a
+// workout is held against the workouts before it both times, never against itself.
+function runningBest() {
+  const best = new Map()
+  const barOf = (m, id) => best.get(m + '|' + id) || 0
+  return entries => {
+    const counted = entries.map(e => !isRecoveryBlockEntry(e))
+    const leads = entries.map((e, i) => counted[i] && beatsWeight(e.id, stakedLoad(e), barOf(entryDbLoad(e), e.id)))
+    entries.forEach((e, i) => {
+      if (counted[i]) for (const m of MEANINGS) {
+        const top = bestWeightForEntry(entryAs(e, m))
+        if (beatsWeight(e.id, top, barOf(m, e.id))) best.set(m + '|' + e.id, top)
+      }
+    })
+    return leads
+  }
+}
+
 // `prs` is written once, at finish, against the all-time best (bestWeightFor) — which reads as
 // chronological only because history normally grows forwards. Once a session moves, a badge it
 // was given may no longer be true.
@@ -63,28 +96,66 @@ export function retimeWorkout(w, iso, time) {
 export function rebuildPrHistory(workouts, exerciseIds, moved = null) {
   const ids = new Set(exerciseIds || [])
   if (!ids.size) return workouts
-  const best = new Map()
+  const leadsIn = runningBest()
   return workouts.map(w => {
     const had = w.prs || []
-    const kept = []
-    let trains = false
-    for (const e of w.entries || []) {
-      if (!ids.has(e.id)) continue
-      trains = true
-      const top = bestWeightForEntry(e)
-      // Leads everything dated before it. The running best grows whether or not a badge is
-      // written, so a session that cannot gain one still raises the bar for the next. "Leads"
-      // is the finish sheet's own test (beatsWeight): on an assistance machine the record is the
-      // least help, so there a lighter load leads (issue #232).
-      const leads = beatsWeight(e.id, top, best.get(e.id) || 0)
-      if (leads) best.set(e.id, top)
-      if (leads && (w === moved || had.includes(e.id))) kept.push(e.id)
-    }
-    if (!trains) return w
+    const mine = (w.entries || []).filter(e => ids.has(e.id))
+    if (!mine.length) return w
+    // Leads everything dated before it. The running best grows whether or not a badge is
+    // written, so a session that cannot gain one still raises the bar for the next.
+    const leads = leadsIn(mine)
+    const kept = mine.filter((e, i) => leads[i] && (w === moved || had.includes(e.id))).map(e => e.id)
     const prs = [...new Set([...had.filter(id => !ids.has(id)), ...kept])]
     if (prs.length === had.length && prs.every((id, i) => id === had[i])) return w
     return { ...w, prs }
   })
+}
+
+// The dumbbell and kettlebell records a history holds, put right. Until 2026-12-26 rebuildPrHistory
+// compared their numbers as they stood, so correcting or moving an old session could take the badge
+// from 25 kg each because of 40 kg in total, or leave one on the 40.
+//
+// Only an exercise done with two bells and logged both ways ('each' and 'total') can have been
+// wrong, and only on the entries that say which they are: everything else keeps its badges exactly.
+// That leaves imported history alone too, which never says. Unlike a rebuild this can give a badge
+// back, because the fault took them away without a trace. It cannot tell those from a badge a
+// session never had (one filed after the fact), so it is asked once per profile, not at every start
+// (useStore correctRecords).
+//
+// `skip(id)`: an exercise left out of statistics and records (lib/stats-exclude.js) is passed over.
+//
+// Returns the same array when nothing is wrong. The workouts it corrects keep their edit stamp: this
+// is not an edit, and must not win a sync over one made on another device.
+export function recalcBellRecords(workouts, skip = () => false) {
+  if (!Array.isArray(workouts)) return workouts
+  const ways = new Map(), pairs = new Set()
+  for (const w of workouts) for (const e of Array.isArray(w?.entries) ? w.entries : []) {
+    const m = entryDbLoad(e)
+    if (m !== 'as' && isBellEx(e.id) && !skip(e.id)) ways.set(e.id, (ways.get(e.id) || new Set()).add(m))
+    // On one bell each and total are the same number (meaningFactor), so nothing could go wrong.
+    if (m !== 'as' && entryAs(e, m === 'each' ? 'total' : 'each') !== e) pairs.add(e.id)
+  }
+  const ids = new Set([...ways].filter(([id, m]) => m.size > 1 && pairs.has(id)).map(([id]) => id))
+  if (!ids.size) return workouts
+  const leadsIn = runningBest()
+  const fixed = new Map()
+  const byTime = workouts.filter(w => Array.isArray(w?.entries))
+    .sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : (Number(a.start) || 0) - (Number(b.start) || 0)))
+  for (const w of byTime) {
+    const had = Array.isArray(w.prs) ? w.prs : []
+    const judged = new Set(), leads = new Set(), other = new Set()
+    const mine = w.entries.filter(e => ids.has(e?.id))
+    const led = leadsIn(mine)
+    mine.forEach((e, i) => {
+      if (entryDbLoad(e) === 'as') { other.add(e.id); return }
+      judged.add(e.id)
+      if (led[i]) leads.add(e.id)
+    })
+    const prs = had.filter(id => !judged.has(id) || leads.has(id) || other.has(id))
+    for (const id of leads) if (!prs.includes(id)) prs.push(id)
+    if (prs.length !== had.length || prs.some((id, i) => id !== had[i])) fixed.set(w, { ...w, prs })
+  }
+  return fixed.size ? workouts.map(w => fixed.get(w) || w) : workouts
 }
 
 // The history after a workout has been moved: the old copy is gone, the moved one sits where

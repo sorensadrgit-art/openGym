@@ -1170,6 +1170,9 @@ export function mergeStates(a0, b0, { prefer, adopt = false } = {}) {
   if (!prefer && ra === rb) for (const k of Object.keys(o)) {
     if (!(k in out) && !OWN_MERGE.has(k) && !PER_KEY.has(k) && !Object.hasOwn(n.edited || {}, k)) out[k] = clone(o[k])
   }
+  // "The dumbbell records were put right" (useStore correctRecords) holds for the merged copy only if
+  // it did for both: the kept workouts can carry badges from the one that was not.
+  if (a0.bellRecords !== 1 || b0.bellRecords !== 1) delete out.bellRecords
   // The unit is the lead's by now; so is the record of choosing it.
   const unitBy = lead || (unitStamp(a) >= unitStamp(b) ? a : b)
   if (unitBy.unitSet) out.unitSet = clone(unitBy.unitSet)

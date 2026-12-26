@@ -16,6 +16,10 @@ tag. Write it for the people using the app: what changed for them, short, no em 
 - New profiles start in Ironvane orange. Yours keeps the colour it has.
 - Weight and reps are larger on the set you are doing, and accent text is easier to read in the light theme.
 
+**Dumbbell records, recalculated**
+- Correcting or moving a past workout could take a dumbbell or kettlebell record away, or leave a wrong one: 40 kg in total was read as more than 25 kg each. They are now compared as the same thing.
+- Records already saved are recalculated once after this update. Only exercises you logged both ways, "each" and "in total", can change: the record goes to each workout that was the heaviest up to its day. Your sets, weights and dates stay as they are.
+
 **Workout history and routine sharing**
 - Review two versions of the same workout side by side and keep the one you trained. Your choice follows the workout across open tabs.
 - Oversized routine links download a plan file that respects your choice to include or hide weights.
