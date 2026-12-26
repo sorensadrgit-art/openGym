@@ -13,6 +13,10 @@ function currentProfile() {
 const profile = currentProfile()
 export const studioKey = name => 'iv-motion:' + profile + ':' + name
 
+// "Reset everything" (src/lib/studio-recordings.js) sets this: an open studio closes, so a recording
+// made before the reset is not saved after it.
+const RESET_KEY = studioKey('kinelab_reset')
+
 let expired = false
 function current() {
   return !expired && currentProfile() === profile
@@ -26,6 +30,11 @@ export function requireProfile() {
 // profile changed in another tab, so the download path also checks synchronously.
 if (typeof window !== 'undefined') {
   function checkProfile(event) {
+    if (event.type === 'storage' && event.key === RESET_KEY) {
+      expired = true
+      location.replace('../#/addons')
+      return
+    }
     if (event.type === 'storage' && event.key !== null && !['gym_owner', 'gym_user', 'gym_guest'].includes(event.key)) return
     if (current() && event.key !== null) return
     expired = true

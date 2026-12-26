@@ -16,6 +16,8 @@ const mocks = vi.hoisted(() => {
   state.confirmSheet = vi.fn()
   state.api = vi.fn(() => Promise.resolve({ ok: true }))
   state.toast = vi.fn()
+  state.forgetDevice = vi.fn(() => Promise.resolve(true))
+  state.foreign = false
   state.snapshot = () => ({
     S: state.S,
     user: state.user,
@@ -46,6 +48,7 @@ vi.mock('../lib/api.js', () => ({
 }))
 vi.mock('../lib/push.js', () => ({ pushSupported: () => false, enablePush: vi.fn(), disablePush: vi.fn(), sendTestPush: vi.fn() }))
 vi.mock('../lib/wakelock.js', () => ({ wakeLockSupported: () => false }))
+vi.mock('../lib/reset-device.js', () => ({ forgetDeviceData: () => mocks.forgetDevice(), webdavIsForeign: () => mocks.foreign }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), confirmSheet: (...a) => mocks.confirmSheet(...a), importFromApp: vi.fn(),
   importFromHevy: vi.fn(), equipmentProfileSheet: vi.fn(), menuSheet: vi.fn(),
@@ -65,6 +68,8 @@ beforeEach(() => {
   mocks.confirmSheet.mockClear()
   mocks.api.mockClear()
   mocks.toast.mockClear()
+  mocks.forgetDevice.mockClear()
+  mocks.foreign = false
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -84,12 +89,31 @@ const openDialog = () => {
 // Any request naming the AI Coach (its routes are gone from the server): there must be none.
 const coachCalls = () => mocks.api.mock.calls.filter(([path]) => /coach/i.test(String(path)))
 
+const PROFILE = ['Your plan, your own exercises, your gyms and your settings', 'Workouts and their records, dumbbell records included', 'Body weight, measurements and health readings', 'Photos and videos']
+const DEVICE = ['The WebDAV backup link and its password', 'The openNutrition link and the days it read', 'KineLab recordings']
+
 describe('Settings — reset everything', () => {
+  it('forgets what this device keeps beside the profile, and says when it could not', async () => {
+    mocks.forgetDevice.mockResolvedValueOnce(false)
+    mount()
+    await act(async () => { openDialog().onConfirm() })
+    expect(mocks.forgetDevice).toHaveBeenCalledTimes(1)
+    expect(mocks.toast).toHaveBeenLastCalledWith('Some KineLab recordings or saved links could not be deleted. Try again.')
+  })
+
+  it('does not promise to delete a WebDAV link another account made here', () => {
+    mocks.foreign = true
+    mount()
+    expect(openDialog().details[0].items).toEqual([...PROFILE, ...DEVICE.slice(1)])
+  })
+
   it('guest: says the wipe is local, resets to the defaults', () => {
     mount()
     const dialog = openDialog()
     expect(dialog.title).toBe('Reset everything?')
-    expect(dialog.message).toBe('Deletes your plan, workouts, body weight, photos and videos on this device. This cannot be undone.')
+    expect(dialog.details).toEqual([{ title: 'Deleted on this device:', items: [...PROFILE, ...DEVICE] }])
+    expect(dialog.message).toBe('Your language, age range and display settings on this device stay, and so does what other profiles saved here. Backups already on your WebDAV server stay too. This cannot be undone.')
+    expect(mocks.forgetDevice).not.toHaveBeenCalled()
     act(() => { dialog.onConfirm() })
     // the store's reset: the empty copy, stamped (useStore resetEverything)
     expect(mocks.resetEverything).toHaveBeenCalledTimes(1)
@@ -101,7 +125,10 @@ describe('Settings — reset everything', () => {
     mocks.user = { uid: 'u1', name: 'Ana' }
     mount()
     const dialog = openDialog()
-    expect(dialog.message).toBe('Deletes your plan, workouts, body weight, photos and videos from your profile on this server and on every signed-in device. This cannot be undone.')
+    expect(dialog.details).toEqual([
+      { title: 'Deleted from your profile on this server and on every signed-in device:', items: PROFILE },
+      { title: 'Deleted on this device only:', items: ['Health readings kept only here', 'Photos for the body picker', ...DEVICE] },
+    ])
     act(() => { dialog.onConfirm() })
     expect(coachCalls()).toHaveLength(0)   // the AI Coach is gone; nothing of it to forget
     expect(mocks.resetEverything).toHaveBeenCalledTimes(1)

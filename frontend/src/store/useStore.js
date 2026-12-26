@@ -2420,7 +2420,8 @@ export const useStore = create((set, get) => {
         // behind a proxy answering for the server: keep the signed-in copy and say so from the
         // first screen, not only after the first failed push.
         else if (get().user) {
-          if (isNetworkError(e)) nutritionUserChanged(get().user.id, serverBase(), true)
+          // A server answering with an error leaves the signed-in copy on screen just the same.
+          nutritionUserChanged(get().user.id, serverBase(), true)
           failed(e, { pending: owes() })
         }
       }

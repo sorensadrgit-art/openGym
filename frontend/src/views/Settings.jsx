@@ -60,6 +60,7 @@ import { getMediaStatus, subscribeMediaStatus, pendingRefCount, localOnlyRefCoun
 import { fmtMB, MB } from '../lib/media-limits.js'
 import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '../lib/accent.js'
 import { forgetBodyFocus } from '../lib/body-photo.js'
+import { forgetDeviceData, webdavIsForeign } from '../lib/reset-device.js'
 import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration } from '../lib/duration.js'
 import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, barDefaultsSheet, sharedStacksSheet, menuSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
@@ -333,20 +334,39 @@ export default function Settings({ appHelp = false, page = null, find = null, vi
     onConfirm: () => leave('everywhere', t('Signed out on all devices')),
   })
   // Signed in, the empty state is pushed to the profile like any other change, so the wipe
-  // reaches the server and every device that syncs with it — the dialog has to say so.
-  const resetEverything = () => confirmSheet({
-    title: t('Reset everything?'),
-    message: user
-      ? t('Deletes your plan, workouts, body weight, photos and videos from your profile on this server and on every signed-in device. This cannot be undone.')
-      : t('Deletes your plan, workouts, body weight, photos and videos on this device. This cannot be undone.'),
-    confirmText: t('Delete everything'), danger: true,
-    onConfirm: () => {
-      resetAll()
-      nav('/home'); toast(t('All data reset'))
-      clearMediaAfterReset(!!user).catch(() => {})
-      forgetBodyFocus()   // Today's body picker: its photos and picks on this device
-    },
-  })
+  // reaches the server and every device that syncs with it — the dialog has to say so. What is kept
+  // on this device only (lib/reset-device.js) goes here and nowhere else, so it is listed apart.
+  const resetEverything = () => {
+    const profile = [
+      t('Your plan, your own exercises, your gyms and your settings'),
+      t('Workouts and their records, dumbbell records included'),
+      t('Body weight, measurements and health readings'),
+      t('Photos and videos'),
+    ]
+    const device = [
+      ...(webdavIsForeign() ? [] : [t('The WebDAV backup link and its password')]),
+      t('The openNutrition link and the days it read'),
+      t('KineLab recordings'),
+    ]
+    confirmSheet({
+      title: t('Reset everything?'),
+      details: user
+        ? [
+          { title: t('Deleted from your profile on this server and on every signed-in device:'), items: profile },
+          { title: t('Deleted on this device only:'), items: [t('Health readings kept only here'), t('Photos for the body picker'), ...device] },
+        ]
+        : [{ title: t('Deleted on this device:'), items: [...profile, ...device] }],
+      message: t('Your language, age range and display settings on this device stay, and so does what other profiles saved here. Backups already on your WebDAV server stay too. This cannot be undone.'),
+      confirmText: t('Delete everything'), danger: true,
+      onConfirm: () => {
+        resetAll()
+        nav('/home'); toast(t('All data reset'))
+        clearMediaAfterReset(!!user).catch(() => {})
+        forgetBodyFocus()   // Today's body picker: its photos and picks on this device
+        forgetDeviceData().then(ok => { if (!ok) toast(t('Some KineLab recordings or saved links could not be deleted. Try again.')) })
+      },
+    })
+  }
 
   /* ---------------- what the pages and the search need to know about this device ---------------- */
   const nfcOK = useNfcSupported()
