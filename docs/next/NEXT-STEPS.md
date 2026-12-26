@@ -2,15 +2,23 @@
 
 ## 0. Release takeover, 2026-12-12
 
+### 2026-12-25 · `ef5a8da2` is the next release
+
+It replaces `f12f432d` and is checked, on hold and not deployed: [release page](../release/RELEASE-CANDIDATE-ef5a8da2.md). Left for a later change, none of them urgent:
+
+- **The body photo with two tabs open:** a sign-out in one tab should also stop a photo the other tab is still reading (`store/useStore.js`, the `gym_owner` listener, does not call `forgetBodyFocus()`).
+- Four small display faults of #419, on the [release page](../release/RELEASE-CANDIDATE-ef5a8da2.md#known-faults-in-it): `lib/set-records.js` (slots by place, not by time), the plates' line wrap in `index.css`,
+  `PageTitle` in `components/ui.jsx` with Thai, and `recordLoad` in `lib/record-plates.js` with mixed set types.
+
 ### 2026-12-25 · Release rule: backups, lawyer and both restore tests
 
-The owner decided: `f12f432d`, or the commit that replaces it, goes live only after the backups, the lawyer's review and both restore
+The owner decided: `ef5a8da2`, or the commit that replaces it, goes live only after the backups, the lawyer's review and both restore
 tests have all passed, in any order. The written go comes after them. What each one waits for is on the
 [owner page](../release/OWNER_DECISIONS.md#on-hold-for-the-owner-2026-12-25).
 
 ### 2026-12-25 · Three small leftovers
 
-**Not in the next release, `f12f432d`:**
+**In the next release, `ef5a8da2`:**
 
 - The import preview counts in words that agree: "1 day already here" and "1 routine · 1 exercise" instead of "1 days" and "1 routines · 1 exercises",
   in 25 languages. The new phrases had a second automated review, not a native speaker.
@@ -26,7 +34,7 @@ No other frontend item is left that an agent can finish without the owner.
 
 ### 2026-12-25 · Large text, the keyboard and the light theme
 
-Two more read-only reviews, each finding reproduced before it was fixed. **Not in the next release, `f12f432d`:**
+Two more read-only reviews, each finding reproduced before it was fixed. **In the next release, `ef5a8da2`:**
 
 - **The keyboard keeps its place** (`lib/keep-focus.js`). Removing the control it was on dropped the focus on the page, and in a workout
   the next Enter then **ticked a set nobody had done**. The focus now goes to the closest heading or group, where Enter does
@@ -41,7 +49,7 @@ Not measured: Safari, larger screens, and some sheets behind Home, Progress and 
 ### 2026-12-25 · Six reviews side by side
 
 Six read-only reviews ran at once: CI and pull requests, this tracker and the release pages, small phones, accessibility, the new
-features, and the owner's deploy and phone checks. The documents were corrected in #416. **Fixed in the app (#419), and not in the next release, `f12f432d`:**
+features, and the owner's deploy and phone checks. The documents were corrected in #416. **Fixed in the app (#419), and in the next release, `ef5a8da2`:**
 
 - **Records:** an exercise that is in a workout twice no longer gives a second, false record; a hold that beats the best shows its banner
   when the timer ends it; a record on the last set shows in the window that opens over its banner.
@@ -71,7 +79,7 @@ and a fault on ordinary phones as well: a weight such as 102.5 was cut in an exe
 (#403), and on the current set (#404). Last, an Italian word in the warm-up rows. Captions
 that read one letter a line between 452 and 504 px, and long weights in the lists and at Largest text, are in #406.
 
-**Also fixed on 2026-12-25 (#413)**, and in the next release, `f12f432d`: in Focus, with left and right entered apart, the list of plates ran out of
+**Also fixed on 2026-12-25 (#413)**, and in the next release, `ef5a8da2`: in Focus, with left and right entered apart, the list of plates ran out of
 its pill and past the card (182.5 kg on a 390 px phone), a weight such as 1002.5 was cut at Largest text on a 440 px phone, and
 the Spanish word for workouts was split on Progress at 320 px. All three are whole now.
 
