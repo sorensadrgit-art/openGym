@@ -9,6 +9,7 @@
 // existed) so the date arithmetic and the badge surgery are testable without the UI.
 import { insertChronological, backfillStart } from './backfill.js'
 import { bestWeightForEntry } from './history.js'
+import { recordLoad } from './finish-workout.js'
 import { beatsWeight } from './exercises.js'
 import { stampWorkout } from './sync-merge.js'
 import { isBellEx, entryDbLoad, entryAs } from './dumbbells.js'
@@ -56,11 +57,11 @@ export function retimeWorkout(w, iso, time) {
 // against the history read in its own meaning, so 25 kg each (50) is not beaten by 40 kg in total.
 // "As entered" is taken at face value both ways, which is why there is a best per meaning.
 const MEANINGS = ['as', 'each', 'total']
-// A row with one side of two ticked raises the bar but was no record at the finish (sessionPrs).
-function finishedRows(e) {
-  const sets = Array.isArray(e.sets) ? e.sets : []
-  const whole = sets.filter(s => !isSideSet(s) || s.done === true)
-  return whole.length === sets.length ? e : { ...e, sets: whole, topW: null }
+// What an entry stakes is the finish's own reading (recordLoad). An old record without a load on its
+// rows has only its topW to go by, unless a row was left half ticked: that was no record then.
+function stakedLoad(e) {
+  const half = (Array.isArray(e.sets) ? e.sets : []).some(s => isSideSet(s) && s.done !== true)
+  return recordLoad(e) || (half ? 0 : bestWeightForEntry(e))
 }
 // Takes the entries of one workout at a time and answers for each. An exercise done twice in a
 // workout is held against the workouts before it both times, never against itself.
@@ -69,7 +70,7 @@ function runningBest() {
   const barOf = (m, id) => best.get(m + '|' + id) || 0
   return entries => {
     const counted = entries.map(e => !isRecoveryBlockEntry(e))
-    const leads = entries.map((e, i) => counted[i] && beatsWeight(e.id, bestWeightForEntry(finishedRows(e)), barOf(entryDbLoad(e), e.id)))
+    const leads = entries.map((e, i) => counted[i] && beatsWeight(e.id, stakedLoad(e), barOf(entryDbLoad(e), e.id)))
     entries.forEach((e, i) => {
       if (counted[i]) for (const m of MEANINGS) {
         const top = bestWeightForEntry(entryAs(e, m))

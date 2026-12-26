@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { legacySyncKey, startTimeOf, sameWorkout, retimeWorkout, rebuildPrHistory, recalcBellRecords, moveWorkout, durationMinOf, setWorkoutDuration } from './workout-date.js'
 import { backfillStart } from './backfill.js'
-import { sessionPrs } from './finish-workout.js'
+import { buildCompletedWorkout, sessionPrs } from './finish-workout.js'
 import { bellsIn } from './dumbbells.js'
 
 const set = w => ({ w, r: 5, done: true })
@@ -192,7 +192,7 @@ describe('rebuildPrHistory', () => {
 })
 
 // A dumbbell bench press, and what its number means: one bell ('each'), both ('total'), or as entered.
-const DB = '0289'
+const DB = '0289', ASSISTED = '0017'
 const bell = (kg, dbLoad, extra = {}) => ({ id: DB, sets: [set(kg)], target: { mode: 'reps', ...(dbLoad ? { dbLoad } : {}) }, ...extra })
 const prsOf = list => list.map(x => x.prs)
 
@@ -265,19 +265,15 @@ describe('recalcBellRecords', () => {
     expect(next.map(x => x.id)).toEqual(['c', 'a', 'b'])
     expect(prsOf(next)).toEqual([['squat', DB], [DB], []])
   })
-  it('changes nothing in a history whose every record was set at the finish', () => {
-    let seed = 7
-    const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n }
-    for (let run = 0; run < 150; run++) {
-      const workouts = []
-      for (let i = 0; i < 12; i++) {
-        const one = () => bell(10 + rnd(30), [undefined, 'each', 'total'][rnd(3)], rnd(8) ? {} : { block: 'cooldown' })
-        const entries = rnd(3) ? [one()] : [one(), one()]
-        const prs = [...new Set(sessionPrs({ workouts }, entries).prs)]
-        workouts.push(w('s' + i, `2026-01-${String(i + 10)}`, '18:00', 30, entries, prs))
-      }
-      expect(recalcBellRecords(workouts)).toBe(workouts)
-    }
+  it('keeps a badge set by a weighted hold beside lighter reps, as the finish gives it', () => {
+    const hold = { mode: 'time', sec: 30, w: 25, done: true }
+    const a = w('a', '2026-01-01', '18:00', 30, [bell(40, 'total')], [DB])
+    const entries = [{ ...bell(15, 'each'), sets: [set(15), hold] }]
+    const { prs } = sessionPrs({ workouts: [a] }, entries)
+    expect(prs).toEqual([DB])
+    const list = [a, w('b', '2026-01-08', '18:00', 30, entries, prs)]
+    expect(recalcBellRecords(list)).toBe(list)
+    expect(rebuildPrHistory(list, [DB])).toEqual(list)
   })
   it('leaves one-armed work alone: each and in total are the same number there', () => {
     const one = (kg, dbLoad) => ({ id: '0292', sets: [set(kg)], target: { mode: 'reps', dbLoad } })
@@ -306,6 +302,54 @@ describe('recalcBellRecords', () => {
   })
   it('takes no history, or a broken one, as it is', () => {
     for (const v of [undefined, null, [], [null, { id: 'q' }]]) expect(recalcBellRecords(v)).toBe(v)
+  })
+})
+
+// The finish decides what is a record. A rebuild and the recalculation read it back later, and must
+// agree with it for whatever a workout can hold: every kind of row, twice the same exercise, both
+// meanings of a dumbbell weight, one-armed work, a barbell, an assistance machine.
+describe('records read back agree with the finish', () => {
+  const histories = 400
+  it('over ' + histories + ' random histories', () => {
+    let seed = 7
+    const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n }
+    const row = kg => {
+      const base = { w: kg, r: 1 + rnd(9), done: true }
+      switch (rnd(9)) {
+        case 0: return { ...base, phase: 'warmup' }
+        case 1: return { ...base, r: 0 }                                              // a missed attempt
+        case 2: return { ...base, done: false }
+        case 3: return { mode: 'time', sec: 30, w: kg, done: true }
+        case 4: {
+          const L = { w: kg, r: 5, done: true }, R = { w: Math.max(1, kg - rnd(8)), r: rnd(6), done: rnd(3) > 0 }
+          return { side: true, sides: { L, R }, w: kg, r: L.r + R.r, done: R.done }
+        }
+        case 5: return { ...base, drops: [{ w: kg + 5, r: 3 }] }
+        default: return base
+      }
+    }
+    const entryOf = id => ({
+      id, sets: Array.from({ length: 1 + rnd(3) }, () => row(10 + rnd(30))),
+      target: { mode: 'reps', ...(id === DB || id === '0292' ? [{}, { dbLoad: 'each' }, { dbLoad: 'total' }][rnd(3)] : {}) },
+      ...(rnd(9) ? {} : { block: 'cooldown' }),
+    })
+    const IDS = [DB, '0292', '0043', ASSISTED]
+    let badges = 0
+    for (let run = 0; run < histories; run++) {
+      const workouts = []
+      for (let i = 0; i < 10; i++) {
+        const active = { entries: Array.from({ length: 1 + rnd(3) }, () => entryOf(IDS[rnd(3) ? 0 : rnd(4)])) }
+        const prs = [...new Set(sessionPrs({ workouts }, active.entries).prs)]
+        badges += prs.length
+        const { entries } = buildCompletedWorkout(active, { prs })
+        workouts.push(w('s' + i, `2026-01-${i + 10}`, '18:00', 30, entries, prs))
+      }
+      expect(recalcBellRecords(workouts), 'recalculated, run ' + run).toBe(workouts)
+      expect(rebuildPrHistory(workouts, IDS), 'rebuilt, run ' + run).toEqual(workouts)
+      const last = { ...workouts[9], prs: [] }
+      expect(new Set(rebuildPrHistory([...workouts.slice(0, 9), last], IDS, last)[9].prs), 'filed later, run ' + run).toEqual(new Set(workouts[9].prs))
+    }
+    expect(badges).toBeGreaterThan(histories)      // the histories do hold records
   })
 })
 
