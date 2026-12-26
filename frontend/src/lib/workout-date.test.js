@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { legacySyncKey, startTimeOf, sameWorkout, retimeWorkout, rebuildPrHistory, moveWorkout, durationMinOf, setWorkoutDuration } from './workout-date.js'
+import { legacySyncKey, startTimeOf, sameWorkout, retimeWorkout, rebuildPrHistory, recalcBellRecords, moveWorkout, durationMinOf, setWorkoutDuration } from './workout-date.js'
 import { backfillStart } from './backfill.js'
+import { sessionPrs } from './finish-workout.js'
+import { bellsIn } from './dumbbells.js'
 
 const set = w => ({ w, r: 5, done: true })
 const entry = (id, w) => ({ id, sets: [set(w)] })
@@ -186,6 +188,113 @@ describe('rebuildPrHistory', () => {
     const copy = JSON.parse(JSON.stringify(list))
     rebuildPrHistory(list, ['bench'], list[0])
     expect(list).toEqual(copy)
+  })
+})
+
+// A dumbbell bench press, and what its number means: one bell ('each'), both ('total'), or as entered.
+const DB = '0289'
+const bell = (kg, dbLoad, extra = {}) => ({ id: DB, sets: [set(kg)], target: { mode: 'reps', ...(dbLoad ? { dbLoad } : {}) }, ...extra })
+const prsOf = list => list.map(x => x.prs)
+
+describe('rebuildPrHistory on dumbbells', () => {
+  it('compares both bells with both bells: 40 in total does not take the record from 25 each', () => {
+    const a = w('a', '2026-01-01', '18:00', 30, [bell(25, 'each')], [DB])       // 50 kg
+    const b = w('b', '2026-01-08', '18:00', 30, [bell(40, 'total')], [])        // 40 kg
+    expect(prsOf(rebuildPrHistory([a, b], [DB], b))).toEqual([[DB], []])
+  })
+  it('keeps a true record that is the smaller number: 25 each after 40 in total', () => {
+    const a = w('a', '2026-01-01', '18:00', 30, [bell(40, 'total')], [DB])
+    const b = w('b', '2026-01-08', '18:00', 30, [bell(25, 'each')], [DB])
+    expect(prsOf(rebuildPrHistory([a, b], [DB], a))).toEqual([[DB], [DB]])
+  })
+  it('takes a weight as entered at face value, as the finish does', () => {
+    const a = w('a', '2026-01-01', '18:00', 30, [bell(30)], [DB])
+    const b = w('b', '2026-01-08', '18:00', 30, [bell(25, 'each')], [])
+    const c = w('c', '2026-01-15', '18:00', 30, [bell(32, 'each')], [DB])
+    expect(prsOf(rebuildPrHistory([a, b, c], [DB], b))).toEqual([[DB], [], [DB]])
+  })
+  it('a cool-down block neither sets a record nor raises the bar', () => {
+    const a = w('a', '2026-01-01', '18:00', 30, [bell(30, 'each', { block: 'cooldown' })], [])
+    const b = w('b', '2026-01-08', '18:00', 30, [bell(25, 'each')], [DB])
+    expect(prsOf(rebuildPrHistory([a, b], [DB], a))).toEqual([[], [DB]])
+  })
+})
+
+describe('recalcBellRecords', () => {
+  const mixed = () => [
+    w('a', '2026-01-01', '18:00', 30, [bell(25, 'each')], [DB]),               // 50: a record
+    w('b', '2026-01-08', '18:00', 30, [bell(40, 'total')], [DB]),              // 40: a false one
+    w('c', '2026-01-15', '18:00', 30, [bell(27, 'each'), entry('squat', 90)], ['squat']),   // 54: a lost one
+  ]
+  it('takes the false record away and gives the lost one back', () => {
+    expect(prsOf(recalcBellRecords(mixed()))).toEqual([[DB], [], ['squat', DB]])
+  })
+  it('gives the same answer again, and then the very same list', () => {
+    const once = recalcBellRecords(mixed())
+    expect(recalcBellRecords(once)).toBe(once)
+  })
+  it('changes the badges only: no set, no edit stamp, not the list it was given', () => {
+    const list = mixed().map((x, i) => (i === 1 ? { ...x, _ts: 7 } : x))
+    const before = JSON.stringify(list)
+    const next = recalcBellRecords(list)
+    expect(JSON.stringify(list)).toBe(before)
+    next.forEach((x, i) => {
+      expect(x.entries).toBe(list[i].entries)
+      expect(x._ts).toBe(list[i]._ts)
+    })
+  })
+  it('leaves an exercise alone that was only ever logged one way', () => {
+    const list = [
+      w('a', '2026-01-01', '18:00', 30, [bell(25, 'each')], []),
+      w('b', '2026-01-08', '18:00', 30, [bell(20, 'each')], [DB]),
+      w('c', '2026-01-15', '18:00', 30, [bell(60)], []),
+    ]
+    expect(recalcBellRecords(list)).toBe(list)
+  })
+  it('an imported session raises the bar but is given no badge', () => {
+    const list = [
+      w('x', '2026-01-01', '18:00', 30, [bell(30)], []),                       // an import: as entered
+      w('b', '2026-01-08', '18:00', 30, [bell(25, 'each')], [DB]),              // 25 < 30
+      w('c', '2026-01-15', '18:00', 30, [bell(62, 'total')], []),               // 62
+    ]
+    expect(prsOf(recalcBellRecords(list))).toEqual([[], [], [DB]])
+  })
+  it('reads the history by date, whatever order it is saved in, and keeps that order', () => {
+    const [a, b, c] = mixed()
+    const next = recalcBellRecords([c, a, b])
+    expect(next.map(x => x.id)).toEqual(['c', 'a', 'b'])
+    expect(prsOf(next)).toEqual([['squat', DB], [DB], []])
+  })
+  it('changes nothing in a history whose every record was set at the finish', () => {
+    let seed = 7
+    const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n }
+    for (let run = 0; run < 150; run++) {
+      const workouts = []
+      for (let i = 0; i < 12; i++) {
+        const entries = [bell(10 + rnd(30), [undefined, 'each', 'total'][rnd(3)], rnd(8) ? {} : { block: 'cooldown' })]
+        const { prs } = sessionPrs({ workouts }, entries)
+        workouts.push(w('s' + i, `2026-01-${String(i + 10)}`, '18:00', 30, entries, prs))
+      }
+      expect(recalcBellRecords(workouts)).toBe(workouts)
+    }
+  })
+  it('leaves one-armed work alone: each and in total are the same number there', () => {
+    const one = (kg, dbLoad) => ({ id: '0292', sets: [set(kg)], target: { mode: 'reps', dbLoad } })
+    const list = [w('a', '2026-01-01', '18:00', 30, [one(20, 'each')], []), w('b', '2026-01-08', '18:00', 30, [one(30, 'total')], [])]
+    expect(bellsIn({ id: '0292', dbLoad: 'each' })).toBe(1)
+    expect(recalcBellRecords(list)).toBe(list)
+  })
+  it('gives no badge for a row with only one side ticked, as the finish does not', () => {
+    const half = { side: true, sides: { L: { w: 40, r: 5, done: true }, R: { w: 40, r: 5, done: false } }, w: 40, r: 5, done: false }
+    const list = [
+      w('a', '2026-01-01', '18:00', 30, [bell(40, 'total')], [DB]),
+      w('b', '2026-01-08', '18:00', 30, [{ ...bell(25, 'each'), sets: [half] }], []),
+    ]
+    expect(sessionPrs({ workouts: [list[0]] }, list[1].entries).prs).toEqual([])
+    expect(recalcBellRecords(list)).toBe(list)
+  })
+  it('takes no history, or a broken one, as it is', () => {
+    for (const v of [undefined, null, [], [null, { id: 'q' }]]) expect(recalcBellRecords(v)).toBe(v)
   })
 })
 

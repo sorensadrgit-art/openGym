@@ -181,6 +181,9 @@ function Shell() {
   useActivityInbox(ready && inboxOn(serverConfig, user, DEMO))
   // A circuit's clock that was running before a reload carries on from where it is now.
   useEffect(() => { if (!ready) return; wireCircuit(); restoreCircuit() }, [ready])
+  // Dumbbell records an older version got wrong: once per profile (useStore correctRecords).
+  const recordsRight = useStore(s => s.S.bellRecords === 1)
+  useEffect(() => { if (ready && !recordsRight) useStore.getState().correctRecords() }, [ready, recordsRight])
   const isGuest = useStore(s => s.isGuest())
   // The age band (lib/age-policy.js): the account's while signed in, this device's otherwise.
   const ageBand = useAgeBand()

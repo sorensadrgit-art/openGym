@@ -61,8 +61,9 @@ features, and the owner's deploy and phone checks. The documents were corrected 
   programme first: they printed over each other from 366 to 480 px. Also in [a11y.md](a11y.md).
 - **CI:** every commit on `main` keeps its own test run, and the six browser jobs are weighted by measured time.
 
-**For the owner to decide:** correcting the reps of an old workout can remove a true dumbbell record or add a false one
-(`lib/workout-date.js`). The fix changes saved records, so it was not made.
+**Decided and fixed on 2026-12-26, not in `ef5a8da2`:** correcting the reps of an old workout could remove a true dumbbell record or add a
+false one (`lib/workout-date.js`). Records already saved are recalculated once per profile (`bellRecords` on the copy), on the person's own device, only for exercises logged
+both "each" and "in total". It is saved without a stamp or a push, so it never makes an offline copy the newest one; it goes up with the next change.
 
 ### 2026-12-25 · Less motion means less motion, and the last cut words
 

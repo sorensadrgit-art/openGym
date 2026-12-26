@@ -17,7 +17,8 @@ import { liftLegacy } from '../lib/sync-legacy.js'
 import { mergeStates, localExtras, stampChange, highestStamp, stampRestore, stampReplace, inUnitOf, keepReset, resetIdsOf, mergeResetIds, entryKey, repairReplacementLoads } from '../lib/sync-merge.js'
 import { insertChronological } from '../lib/backfill.js'
 import { workoutKeyOf, workoutTimeOf, materiallyDifferent, lineagePlan, choiceStands, withVolume } from '../lib/replacement-lineage.js'
-import { rebuildPrHistory } from '../lib/workout-date.js'
+import { rebuildPrHistory, recalcBellRecords } from '../lib/workout-date.js'
+import { isStatsExcluded } from '../lib/stats-exclude.js'
 import { convertStateUnit } from '../lib/units.js'
 import { pendingRefCount, settleMedia, loadPending } from '../lib/media-owed.js'
 import { keptHashes } from '../lib/media-refs.js'
@@ -1615,6 +1616,20 @@ export const useStore = create((set, get) => {
       }
       const saved = persist(S, push, true, checkSyncLimit)
       if (reportDeviceSave) return saved === true
+    },
+    // Dumbbell records an older version got wrong, put right once per profile (lib/workout-date.js
+    // recalcBellRecords); `bellRecords` on the copy says it was done. App.jsx asks whenever a copy
+    // without it is on screen: at the start, after a sign-in, after a pull from an older version.
+    //
+    // Saved without a stamp and without a push: this is not a change the person made. Stamped, a
+    // device that had been offline would pass for the newest copy, and its old badges and settings
+    // would win over what another device did meanwhile. It goes up with the next real change.
+    correctRecords() {
+      const cur = get().S
+      if (cur.bellRecords === 1) return false
+      const workouts = recalcBellRecords(cur.workouts, id => isStatsExcluded(cur, id))
+      persist({ ...cur, workouts, bellRecords: 1 }, false, false)
+      return workouts !== cur.workouts
     },
     // An edit of a saved workout (lib/session-edit.js) is saved or dropped like any other change:
     // the store's own sync takes it to the server, and a conflict on the way is settled by
