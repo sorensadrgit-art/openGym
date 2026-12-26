@@ -39,9 +39,21 @@ export function focusPlace(seen, doc = document, visible = onScreen) {
     || [...doc.querySelectorAll('#app .page:not(.under)')].find(usable) || null
 }
 
+// The browser scrolls to what Tab reaches. Safari's engine has been seen to leave it below the screen,
+// so two frames later, when the control is still wholly out of sight, the page goes to it. `nearest`
+// keeps clear of the tab bar and the rest timer (scroll-padding, kinetic/station.css).
+function reveal(el, doc) {
+  const win = doc.defaultView
+  win.requestAnimationFrame(() => win.requestAnimationFrame(() => {
+    if (doc.activeElement !== el) return
+    const r = el.getBoundingClientRect()
+    if (r.height && (r.bottom <= 0 || r.top >= win.innerHeight)) el.scrollIntoView?.({ block: 'nearest' })
+  }))
+}
+
 /** Starts watching. Returns the off switch. */
 export function keepFocus(doc = document, visible = onScreen) {
-  let seen = [], keyboard = false, timer = 0
+  let seen = [], keyboard = false, tabbing = false, timer = 0
   const lost = () => !doc.activeElement || doc.activeElement === doc.body
   const place = () => {
     timer = 0
@@ -60,24 +72,31 @@ export function keepFocus(doc = document, visible = onScreen) {
   const onFocus = e => {
     const el = e.target
     if (!el?.matches || el.hasAttribute(KEPT)) return
+    if (tabbing) reveal(el, doc)
     const trail = []
     for (let p = el.parentElement; p; p = p.parentElement) trail.push(p)
     seen = [{ el, trail }, ...seen.filter(x => x.el !== el)].slice(0, 8)
   }
   const onKey = e => {
-    if (e.key !== 'Tab' || keyboard) return
+    if (e.key !== 'Tab') return
+    tabbing = true
+    if (keyboard) return
     keyboard = true
     watcher.observe(doc.body, { childList: true, subtree: true })
   }
-  const onPointer = () => { keyboard = false; watcher.disconnect() }
+  // Only the focus Tab itself moves: a screen that places it on purpose may want the page to stay.
+  const onKeyUp = () => { tabbing = false }
+  const onPointer = () => { tabbing = false; keyboard = false; watcher.disconnect() }
   doc.addEventListener('focusin', onFocus)
   doc.addEventListener('keydown', onKey, true)
+  doc.addEventListener('keyup', onKeyUp, true)
   doc.addEventListener('pointerdown', onPointer, true)
   return () => {
     clearTimeout(timer)
     watcher.disconnect()
     doc.removeEventListener('focusin', onFocus)
     doc.removeEventListener('keydown', onKey, true)
+    doc.removeEventListener('keyup', onKeyUp, true)
     doc.removeEventListener('pointerdown', onPointer, true)
   }
 }
