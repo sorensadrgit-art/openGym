@@ -40,15 +40,21 @@ function clearVideos(name) {
   })
 }
 
-/** Deletes the active profile's KineLab recordings on this device. Rejects if a video could not go. */
+/** Deletes the active profile's KineLab recordings on this device. Rejects if a video could not go, or an open studio could not be told. */
 export async function forgetStudioRecordings() {
   const base = 'iv-motion:' + studioProfile() + ':'
   const mine = k => k === base + 'kinelab_sessions_index_v1' || k.startsWith(base + 'kinelab_session_data_')
-  // A studio open in another tab closes on this, rather than save what it is recording.
-  localStorage.setItem(base + 'kinelab_reset', String(Date.now()))
-  localStorage.removeItem(base + 'kinelab_reset')
-  const keys = []
-  for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i))
-  keys.filter(k => k && mine(k)).forEach(k => localStorage.removeItem(k))
+  const clear = () => {
+    const keys = []
+    for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i))
+    keys.filter(k => k && mine(k)).forEach(k => localStorage.removeItem(k))
+  }
+  clear()          // first: a full storage takes no mark until something has gone
+  // A studio open in another tab closes on this and saves nothing more, not even what it is recording.
+  // The mark stays: the studio compares it before each save, however late it hears of the reset.
+  let unmarked = null
+  try { localStorage.setItem(base + 'kinelab_reset', Date.now() + '-' + Math.random().toString(36).slice(2, 8)) } catch (e) { unmarked = e }
+  clear()          // what it saved between the two
   await clearVideos(base + 'kinelab_motion_media_v1')
+  if (unmarked) throw unmarked
 }

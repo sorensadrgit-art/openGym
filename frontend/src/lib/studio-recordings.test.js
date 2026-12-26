@@ -5,7 +5,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { forgetStudioRecordings, studioProfile } from './studio-recordings.js'
 
 const signedIn = id => { localStorage.setItem('gym_owner', id); localStorage.setItem('gym_user', JSON.stringify({ id })) }
-beforeEach(() => localStorage.clear())
+beforeEach(() => { vi.unstubAllGlobals(); localStorage.clear() })
+/** The same storage, refusing every write while `is()` says it is full. Reading and removing go on. */
+const fullWhile = is => {
+  const real = localStorage
+  vi.stubGlobal('localStorage', {
+    get length() { return real.length }, key: i => real.key(i), getItem: k => real.getItem(k), removeItem: k => real.removeItem(k),
+    setItem: (k, v) => { if (is()) throw new DOMException('full', 'QuotaExceededError'); real.setItem(k, v) },
+  })
+}
 
 describe('studioProfile', () => {
   it('names the same profile the studio does', async () => {
@@ -44,6 +52,37 @@ describe('forgetStudioRecordings', () => {
       'iv-motion:guest:kinelab_sessions_index_v1',
       'iv-motion:user:u10:kinelab_session_data_s1',
       'iv-motion:user:u1:kinelab_motion_settings_v2',
+      'iv-motion:user:u1:kinelab_reset',                 // the mark for a studio still open
     ])
+  })
+  it('makes room before it asks for any: a full storage does not keep the recordings', async () => {
+    localStorage.setItem('gym_guest', '1')
+    localStorage.setItem('iv-motion:guest:kinelab_session_data_s1', '{}')
+    localStorage.setItem('iv-motion:guest:kinelab_sessions_index_v1', '[{"id":"s1"}]')
+    fullWhile(() => localStorage.getItem('iv-motion:guest:kinelab_session_data_s1') !== null)
+    await forgetStudioRecordings()
+    vi.unstubAllGlobals()
+    expect(Object.keys(localStorage).filter(k => /session/.test(k))).toEqual([])
+  })
+  it('deletes them even when nothing at all can be written, and then says that a studio may still be open', async () => {
+    localStorage.setItem('gym_guest', '1')
+    localStorage.setItem('iv-motion:guest:kinelab_session_data_s1', '{}')
+    fullWhile(() => true)
+    await expect(forgetStudioRecordings()).rejects.toThrow('full')
+    vi.unstubAllGlobals()
+    expect(Object.keys(localStorage).filter(k => /session/.test(k))).toEqual([])
+  })
+  it('a studio that was open saves nothing afterwards; one opened later does', async () => {
+    localStorage.setItem('gym_guest', '1')
+    const session = { id: 's2', recordedAt: 1, exerciseId: 'squat', frameCount: 1 }
+    vi.resetModules()
+    const open = new (await import('../../kinelab/src/sessions/session-storage.mjs')).SessionStorage()
+    await forgetStudioRecordings()
+    expect(open.insertSession(session)).toBe('failed')
+    expect(open.saveSession(session)).toBe(false)
+    expect(Object.keys(localStorage).filter(k => /session/.test(k))).toEqual([])
+    vi.resetModules()
+    const later = new (await import('../../kinelab/src/sessions/session-storage.mjs')).SessionStorage()
+    expect(later.insertSession(session)).toBe('saved')
   })
 })
