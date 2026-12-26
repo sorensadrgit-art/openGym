@@ -120,9 +120,20 @@ export async function enterAsGuest(page, workouts) {
   }
 }
 
+/**
+ * Go to `route` and wait for what the screen itself needs: its code, with the boot screen gone, then
+ * the signed-in styles (--iv-target is one of theirs), the fonts and the words, as a language other
+ * than English arrives in its own file. Not 'networkidle': the app fetches every other screen in
+ * the background, and one slow file among those would hold up a test that never opens it.
+ */
 export async function openRoute(page, route) {
   await page.evaluate(r => { location.hash = '#' + r }, route)
-  await page.waitForLoadState('networkidle')
+  await page.locator(`body:not(:has(#boot)) .page[data-path="${route.split('?')[0]}"]:not(:has(.iv-route-loading))`).waitFor()
+  await page.waitForFunction(() => {
+    const label = document.querySelector('[data-tour="tab-stats"], [data-tour="finish"]')?.textContent.trim()
+    return getComputedStyle(document.body).getPropertyValue('--iv-target') && document.fonts.status === 'loaded'
+      && (document.documentElement.lang === 'en' || !['Progress', 'Finish'].includes(label))
+  })
   await skipTour(page)
 }
 

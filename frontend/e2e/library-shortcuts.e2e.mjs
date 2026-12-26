@@ -11,7 +11,8 @@ test.beforeEach(async ({ page, context }) => {
     await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': "media-src 'none'" } })
   })
   await page.addInitScript(() => localStorage.setItem('gym_tour_v1', JSON.stringify({ done: 1 })))
-  await enterAsGuest(page)
+  // Each test reloads next, and WebKit reports a boot fetch cut off by that as an error in the page.
+  await Promise.all([page.waitForResponse(r => new URL(r.url()).pathname === '/api/config'), enterAsGuest(page)])
 })
 
 async function setPreferences(page, preferences = {}) {
@@ -20,8 +21,6 @@ async function setPreferences(page, preferences = {}) {
     Object.assign(state, preferences, { langAuto: false, seasonal: { halloween: 'off', christmas: 'off' } })
     localStorage.setItem('gym_state_v1', JSON.stringify(state))
   }, preferences)
-  // Let guest boot requests settle before replacing the document (WebKit reports aborts).
-  await page.waitForLoadState('networkidle')
   await page.reload()
 }
 
