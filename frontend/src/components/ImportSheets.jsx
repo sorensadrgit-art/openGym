@@ -107,7 +107,7 @@ function ImportSummary({ parsed: initial, read, close, owner }) {
       {t('The file doesn’t say which unit it uses, so numbers are imported as they are.')}
     </div>}
     {have > 0 && <div className="small dim" style={{ marginBottom: 10 }}>
-      {t('{0} days already have data here and will be left alone.', have)}
+      {tn('{0} day already has data here and will be left alone.', '{0} days already have data here and will be left alone.', have)}
     </div>}
     {/* The file rated its sets. Say so: the column is off by default, so the ratings would
         otherwise arrive invisibly and look like they had been dropped. */}
@@ -390,7 +390,7 @@ function HevyImportSheet({ close, owner }) {
     {w.workouts.length > 0 && <div className="row between" style={{ padding: '10px 2px', borderTop: '1px solid var(--sep)', gap: 12 }}>
       <div>
         <div className="tt" style={{ fontSize: 'var(--fs-subhead)' }}>{t('Import workouts')}</div>
-        <div className="small dim">{t('{0} new · {1} days already here', freshW, haveW)}</div>
+        <div className="small dim">{tn('{1} new · {0} day already here', '{1} new · {0} days already here', haveW, freshW)}</div>
       </div>
       <Switch checked={wantWorkouts} onChange={setWantWorkouts} />
     </div>}
@@ -399,7 +399,8 @@ function HevyImportSheet({ close, owner }) {
         <div className="tt" style={{ fontSize: 'var(--fs-subhead)' }}>{t('Import routines')}</div>
         <div className="small dim">{replacedR > 0
           ? <>{t('{0} new of {1}', totalR - replacedR, totalR)} · {tn('{0} exercise', '{0} exercises', r.exerciseCount)}</>
-          : t('{0} routines · {1} exercises, added as new plans', totalR, r.exerciseCount)}</div>
+          : tn('{1} · {2}, added as a new plan', '{1} · {2}, added as new plans', totalR,
+            tn('{0} routine', '{0} routines', totalR), tn('{0} exercise', '{0} exercises', r.exerciseCount))}</div>
         {wantRoutines && replacedR > 0 && <div className="small" style={{ color: 'var(--gold-ink)' }}>
           {t('Routines you already imported from Hevy are replaced with Hevy’s version. Changes you made to them are lost.')}
         </div>}
@@ -409,7 +410,7 @@ function HevyImportSheet({ close, owner }) {
     {b.bodyweight.length > 0 && <div className="row between" style={{ padding: '10px 2px', borderTop: '1px solid var(--sep)', borderBottom: '1px solid var(--sep)', gap: 12, marginBottom: 8 }}>
       <div>
         <div className="tt" style={{ fontSize: 'var(--fs-subhead)' }}>{t('Import weigh-ins')}</div>
-        <div className="small dim">{t('{0} new · {1} days already here', freshB, haveB)}</div>
+        <div className="small dim">{tn('{1} new · {0} day already here', '{1} new · {0} days already here', haveB, freshB)}</div>
       </div>
       <Switch checked={wantBody} onChange={setWantBody} />
     </div>}

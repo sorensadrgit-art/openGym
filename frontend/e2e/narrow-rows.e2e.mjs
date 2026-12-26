@@ -177,3 +177,40 @@ test('a long name in a trainer\'s request leaves both buttons on the screen', as
   })
   expect(await faults(page.locator('.tr-req'))).toEqual([])
 })
+
+// Both are as long as the server lets a title be (60 characters, api/library/config.js).
+const TITLES = ['Four-day upper lower for busy weeks in a very small home gym', 'Rückenfreundliche Ganzkörpertrainingseinheiten für Schichtar']
+async function community(page, { items = [], ...extra }) {
+  const json = body => route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+  const state = { lang: 'en', langAuto: false, ageBand: 'adult', modules: { community: true }, routines: extra.routines || [] }
+  await page.route('**/api/**', json({}))
+  await page.route('**/api/me', json({ user: { id: 'u_ben', name: 'Ben' } }))
+  await page.route('**/api/config', json({ signed_in: true, shared: { types: ['exercise', 'tip', 'plan'], review: false, consent: { kind: 'library', v: 1, hash: 'h' } } }))
+  await page.route('**/api/shared?*', json({ items, next: null }))
+  await page.route('**/api/data', json({ rev: 1, state }))
+  await open(page, '/community', { ...state, ...extra })
+}
+for (const [width, text] of [[390, ''], [320, ''], [390, 'largest']]) {
+  test(`a Community title is there to its last word (${width} px, text ${text || 'normal'})`, async ({ page }) => {
+    const items = TITLES.map((title, i) => ({ id: 's_' + String(i).repeat(16), type: 'tip', title, desc: '', lang: 'en', status: 'live', version: 1, rev: 1, at, createdAt: at,
+      stats: { imports: 12 }, by: { id: 'u_mei', name: 'Mei Lin', avatar: null }, payload: { exId: EX.bench, exName: 'barbell bench press', text: 'Elbows in.' } }))
+    await community(page, { items, width, text })
+    const titles = page.locator('.com-card .tt')
+    await expect(titles).toHaveText(TITLES)
+    // A cut line is some 20 px; a tight line height alone can round to 1.
+    const hidden = await titles.evaluateAll(els => els.map(el => Math.max(el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth)))
+    expect(Math.max(...hidden)).toBeLessThanOrEqual(2)
+    expect(await page.locator('.com-card .btn').evaluateAll(els => els.every(b => b.getBoundingClientRect().right <= innerWidth))).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  })
+}
+
+test('Share stays on the screen beside a long name of your own', async ({ page }) => {
+  await community(page, { width: 320, routines: [{ id: 'r', name: TITLES[0], ex: [{ id: EX.bench, sets: 3, reps: 8 }] }] })
+  await page.getByRole('button', { name: 'Share yours' }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Plans' }).click()
+  const row = page.locator('.com-own-row').filter({ hasText: TITLES[0] })
+  await expect(row.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
+  expect(await row.getByRole('button').evaluate(b => b.getBoundingClientRect().right)).toBeLessThanOrEqual(320)
+  expect(await row.locator('.tt').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(2)
+})

@@ -107,3 +107,22 @@ describe('tn() — plural forms from the pack', () => {
     expect(tn('{0} day a week', '{0} days a week', 5)).toBe('5 днів на тиждень')
   })
 })
+
+// The import preview said "1 days already here" and "1 routines · 1 exercises".
+describe('the import preview counts in words that agree', () => {
+  afterEach(() => _setLangState('en', {}, null, null))
+  const here = (days, fresh) => tn('{1} new · {0} day already here', '{1} new · {0} days already here', days, fresh)
+  const plans = (routines, exercises) => tn('{1} · {2}, added as a new plan', '{1} · {2}, added as new plans', routines,
+    tn('{0} routine', '{0} routines', routines), tn('{0} exercise', '{0} exercises', exercises))
+
+  it('in English', () => {
+    expect([0, 1, 2].map(n => here(n, 3))).toEqual(['3 new · 0 days already here', '3 new · 1 day already here', '3 new · 2 days already here'])
+    expect(plans(1, 1)).toBe('1 routine · 1 exercise, added as a new plan')
+    expect(plans(2, 1)).toBe('2 routines · 1 exercise, added as new plans')
+  })
+
+  it('in Russian, with its three forms', () => {
+    _setLangState('ru', ru, null, null)
+    expect([1, 2, 5, 21].map(n => here(n, 3))).toEqual(['день', 'дня', 'дней', 'день'].map((w, i) => `новых: 3 · ${[1, 2, 5, 21][i]} ${w} уже есть`))
+  })
+})

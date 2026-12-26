@@ -166,6 +166,11 @@ export async function detectPose(source, {
   }
 }
 
+// How often the photos were taken off this device. Reading a photo takes seconds: one that was picked
+// before the last time must not be kept after it (components/BodyFocus.jsx).
+let forgotten = 0
+export const timesForgotten = () => forgotten
+
 /**
  * Everything the body picker keeps on this device, gone: the photos' database and the picked areas.
  * Reset everything and every sign-out call it (views/Settings.jsx, store/useStore.js), since both
@@ -173,6 +178,7 @@ export async function detectPose(source, {
  * Resolves true once the database is deleted; never rejects.
  */
 export function forgetBodyFocus({ idb = globalThis.indexedDB, storage = globalThis.localStorage } = {}) {
+  forgotten++
   try { storage?.removeItem(FOCUS_KEY) } catch { /* private window */ }
   shared?.forgetMemory()
   return new Promise(resolve => {

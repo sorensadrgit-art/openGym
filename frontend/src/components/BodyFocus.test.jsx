@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useStore } from '../store/useStore.js'
 import { FOCUS_KEY } from '../lib/body-focus.js'
+import { forgetBodyFocus } from '../lib/body-photo.js'
 import BodyFocus, { __test } from './BodyFocus.jsx'
 
 const mocks = vi.hoisted(() => ({ nav: vi.fn() }))
@@ -160,6 +161,43 @@ describe('BodyFocus', () => {
     await act(async () => button('Remove photo').click())
     expect(document.activeElement?.textContent).toBe('Add your photo')
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo')
+  })
+
+  // Reading a photo takes seconds: the card can be gone, or another one there, when it is done.
+  const slowPhoto = () => {
+    let finish
+    __test.prepare = vi.fn(async () => ({ canvas: 'c', w: 600, h: 1000, data: new Uint8Array([1]).buffer, mime: 'image/jpeg' }))
+    __test.detect = vi.fn(() => new Promise(resolve => { finish = () => resolve(standing()) }))
+    return { pick: async () => {
+      const input = host.querySelector('input[type=file]')
+      Object.defineProperty(input, 'files', { value: [new File(['x'], 'me.jpg', { type: 'image/jpeg' })], configurable: true })
+      await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })) })
+      await vi.waitFor(() => expect(finish).toBeTruthy())
+    }, finish: () => act(async () => { finish(); await new Promise(r => setTimeout(r, 0)) }) }
+  }
+
+  it('shows a photo that was still being read when you left Today and came back', async () => {
+    const photo = slowPhoto()
+    await mount()
+    await photo.pick()
+    await act(async () => root.render(null))
+    await mount()
+    expect(host.querySelector('.bf-photo')).toBeNull()
+    await photo.finish()
+    await vi.waitFor(() => expect(host.querySelector('.bf-photo img')).toBeTruthy())
+    expect(store.m.has('front')).toBe(true)
+  })
+
+  it('neither keeps nor shows a photo still being read when its owner signs out or resets', async () => {
+    const photo = slowPhoto()
+    await mount()
+    await photo.pick()
+    await forgetBodyFocus({ idb: undefined })
+    await act(async () => root.render(null))
+    await mount()
+    await photo.finish()
+    expect(store.m.size).toBe(0)
+    expect(host.querySelector('.bf-photo')).toBeNull()
   })
 
   it('says so when the photo has no whole body in it, and keeps the drawn body', async () => {
