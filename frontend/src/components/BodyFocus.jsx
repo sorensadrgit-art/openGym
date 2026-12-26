@@ -119,7 +119,7 @@ export default function BodyFocus() {
       if (timesForgotten() !== before) return   // signed out or reset meanwhile: nothing of it stays
       const rec = { view, data: p.data, mime: p.mime, w: p.w, h: p.h, lm, at: Date.now() }
       const kept = await store().put(rec).then(() => store().open(), () => false)
-      if (timesForgotten() !== before) return
+      if (timesForgotten() !== before) { await store().remove(view).catch(() => {}); return }   // while it was being saved
       for (const card of cards) card(rec)
       if (!kept && mounted.current) setNote(t('This browser can’t keep your photo, so it’s gone when you close the app.'))
     } finally { if (mounted.current) setBusy(false) }

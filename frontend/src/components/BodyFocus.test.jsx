@@ -199,6 +199,18 @@ describe('BodyFocus', () => {
     expect(store.m.size).toBe(0)
     expect(host.querySelector('.bf-photo')).toBeNull()
   })
+  it('a reset in another tab counts too: a photo still being read here is not kept', async () => {
+    const photo = slowPhoto()
+    await mount()
+    await photo.pick()
+    vi.resetModules()                         // the other tab: its own copy of the module, the same storage
+    await (await import('../lib/body-photo.js')).forgetBodyFocus({ idb: undefined })
+    await act(async () => root.render(null))
+    await mount()
+    await photo.finish()
+    expect(store.m.size).toBe(0)
+    expect(host.querySelector('.bf-photo')).toBeNull()
+  })
 
   it('says so when the photo has no whole body in it, and keeps the drawn body', async () => {
     __test.prepare = vi.fn(async () => ({ canvas: 'c', w: 600, h: 1000, data: new Uint8Array([1]).buffer, mime: 'image/jpeg' }))

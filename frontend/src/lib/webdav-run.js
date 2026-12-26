@@ -4,7 +4,7 @@
 // every hour while it is open); Back up now and Restore from the sheet (components/WebDavBackup.jsx).
 import { useStore } from '../store/useStore.js'
 import { secureGet, secureSet, secureRemove } from './device-secrets.js'
-import { davClient, backupTo, readBackup, loadConfig, saveConfig, isDue, ownership, DavError, SECRET_KEY } from './webdav.js'
+import { davClient, backupTo, readBackup, loadConfig, saveConfig, isDue, ownership, DavError, CONFIG_KEY, SECRET_KEY } from './webdav.js'
 
 let running = null
 
@@ -44,8 +44,38 @@ const guard = cfg => {
 export const getPassword = () => secureGet(SECRET_KEY)
 export const setPassword = v => secureSet(SECRET_KEY, v)
 
+// The connection being tried, by a mark in storage: every tab sees it go.
+const ATTEMPT_KEY = CONFIG_KEY + '.attempt'
+
+/**
+ * Tries the folder and keeps the settings and the password once it has answered: reading its list
+ * proves the address and the login. Forgetting the link meanwhile (Disconnect or Reset everything,
+ * in any tab) or a newer try wins over a late answer. Throws a DavError, 'cancelled' for that.
+ */
+export async function connectWebdav(next, typed = '') {
+  const attempt = Date.now() + '-' + Math.random().toString(36).slice(2)
+  const mark = () => { try { return localStorage.getItem(ATTEMPT_KEY) } catch { return null } }
+  try { localStorage.setItem(ATTEMPT_KEY, attempt) } catch { throw new DavError('http') }
+  const check = () => { if (mark() !== attempt) throw new DavError('cancelled') }
+  try {
+    const password = typed || await getPassword()
+    if (!password) throw new DavError('no-password')
+    const client = await clientFor(next, password)
+    await client.index()
+    check()
+    await setPassword(password)
+    // Forgotten during that write: the password goes again. A newer try has put its own there.
+    if (mark() === null) await secureRemove(SECRET_KEY)
+    check()
+    saveConfig(next)
+  } finally {
+    if (mark() === attempt) try { localStorage.removeItem(ATTEMPT_KEY) } catch { /* inaccessible storage */ }
+  }
+}
+
 /** Forget this device's WebDAV settings and password (the backups on the server stay). */
 export async function forgetWebdav() {
+  try { localStorage.removeItem(ATTEMPT_KEY) } catch { /* inaccessible storage */ }
   saveConfig(null)
   await secureRemove(SECRET_KEY)
 }

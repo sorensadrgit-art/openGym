@@ -155,6 +155,7 @@ export function errorText(e) {
     case 'not-backup': return 'That file is not an openGym backup.'
     case 'empty': return 'Nothing to back up yet: log a workout first.'
     case 'foreign': return 'This backup belongs to another account'
+    case 'cancelled': return 'Disconnected'
     default: return 'The server answered with an error.'
   }
 }
