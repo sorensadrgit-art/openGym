@@ -62,19 +62,20 @@ function finishedRows(e) {
   const whole = sets.filter(s => !isSideSet(s) || s.done === true)
   return whole.length === sets.length ? e : { ...e, sets: whole, topW: null }
 }
+// Takes the entries of one workout at a time and answers for each. An exercise done twice in a
+// workout is held against the workouts before it both times, never against itself.
 function runningBest() {
   const best = new Map()
-  return e => {
-    if (isRecoveryBlockEntry(e)) return false
-    const own = entryDbLoad(e)
-    let leads = false
-    for (const m of MEANINGS) {
-      const key = m + '|' + e.id
-      const bar = best.get(key) || 0
-      if (m === own) leads = beatsWeight(e.id, bestWeightForEntry(finishedRows(e)), bar)
-      const top = bestWeightForEntry(entryAs(e, m))
-      if (beatsWeight(e.id, top, bar)) best.set(key, top)
-    }
+  const barOf = (m, id) => best.get(m + '|' + id) || 0
+  return entries => {
+    const counted = entries.map(e => !isRecoveryBlockEntry(e))
+    const leads = entries.map((e, i) => counted[i] && beatsWeight(e.id, bestWeightForEntry(finishedRows(e)), barOf(entryDbLoad(e), e.id)))
+    entries.forEach((e, i) => {
+      if (counted[i]) for (const m of MEANINGS) {
+        const top = bestWeightForEntry(entryAs(e, m))
+        if (beatsWeight(e.id, top, barOf(m, e.id))) best.set(m + '|' + e.id, top)
+      }
+    })
     return leads
   }
 }
@@ -94,20 +95,15 @@ function runningBest() {
 export function rebuildPrHistory(workouts, exerciseIds, moved = null) {
   const ids = new Set(exerciseIds || [])
   if (!ids.size) return workouts
-  const leadsAt = runningBest()
+  const leadsIn = runningBest()
   return workouts.map(w => {
     const had = w.prs || []
-    const kept = []
-    let trains = false
-    for (const e of w.entries || []) {
-      if (!ids.has(e.id)) continue
-      trains = true
-      // Leads everything dated before it. The running best grows whether or not a badge is
-      // written, so a session that cannot gain one still raises the bar for the next.
-      const leads = leadsAt(e)
-      if (leads && (w === moved || had.includes(e.id))) kept.push(e.id)
-    }
-    if (!trains) return w
+    const mine = (w.entries || []).filter(e => ids.has(e.id))
+    if (!mine.length) return w
+    // Leads everything dated before it. The running best grows whether or not a badge is
+    // written, so a session that cannot gain one still raises the bar for the next.
+    const leads = leadsIn(mine)
+    const kept = mine.filter((e, i) => leads[i] && (w === moved || had.includes(e.id))).map(e => e.id)
     const prs = [...new Set([...had.filter(id => !ids.has(id)), ...kept])]
     if (prs.length === had.length && prs.every((id, i) => id === had[i])) return w
     return { ...w, prs }
@@ -127,8 +123,8 @@ export function rebuildPrHistory(workouts, exerciseIds, moved = null) {
 //
 // `skip(id)`: an exercise left out of statistics and records (lib/stats-exclude.js) is passed over.
 //
-// Returns the same array when nothing is wrong. The workouts it corrects keep their edit stamp: this is not an edit, and must not win a sync over one made on
-// another device.
+// Returns the same array when nothing is wrong. The workouts it corrects keep their edit stamp: this
+// is not an edit, and must not win a sync over one made on another device.
 export function recalcBellRecords(workouts, skip = () => false) {
   if (!Array.isArray(workouts)) return workouts
   const ways = new Map(), pairs = new Set()
@@ -140,20 +136,20 @@ export function recalcBellRecords(workouts, skip = () => false) {
   }
   const ids = new Set([...ways].filter(([id, m]) => m.size > 1 && pairs.has(id)).map(([id]) => id))
   if (!ids.size) return workouts
-  const leadsAt = runningBest()
+  const leadsIn = runningBest()
   const fixed = new Map()
   const byTime = workouts.filter(w => Array.isArray(w?.entries))
     .sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : (Number(a.start) || 0) - (Number(b.start) || 0)))
   for (const w of byTime) {
     const had = Array.isArray(w.prs) ? w.prs : []
     const judged = new Set(), leads = new Set(), other = new Set()
-    for (const e of w.entries) {
-      if (!ids.has(e?.id)) continue
-      const led = leadsAt(e)
-      if (entryDbLoad(e) === 'as') { other.add(e.id); continue }
+    const mine = w.entries.filter(e => ids.has(e?.id))
+    const led = leadsIn(mine)
+    mine.forEach((e, i) => {
+      if (entryDbLoad(e) === 'as') { other.add(e.id); return }
       judged.add(e.id)
-      if (led) leads.add(e.id)
-    }
+      if (led[i]) leads.add(e.id)
+    })
     const prs = had.filter(id => !judged.has(id) || leads.has(id) || other.has(id))
     for (const id of leads) if (!prs.includes(id)) prs.push(id)
     if (prs.length !== had.length || prs.some((id, i) => id !== had[i])) fixed.set(w, { ...w, prs })

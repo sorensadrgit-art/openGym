@@ -55,6 +55,20 @@ describe('correctRecords', () => {
     expect(prs(mergeStates(clone(useStore.getState().S), there)).x).toEqual([])
   })
 
+  it('is asked again after a merge that kept badges from a copy not put right yet', () => {
+    const there = { ...clone(useStore.getState().S), _ts: 200 }      // newer, from a version without this
+    useStore.getState().correctRecords()
+    const here = clone(useStore.getState().S)
+    for (const merged of [mergeStates(here, there), mergeStates(there, here)]) {
+      expect(merged.bellRecords).toBeUndefined()
+      useStore.setState({ S: merged })
+      expect(useStore.getState().correctRecords()).toBe(true)
+      expect(prs(useStore.getState().S)).toEqual({ a: [DB], b: [] })
+    }
+    // Two copies that are both right stay marked.
+    expect(mergeStates(here, { ...clone(here), _ts: 200 }).bellRecords).toBe(1)
+  })
+
   it('passes over an exercise left out of statistics and records', () => {
     useStore.setState(s => ({ S: { ...s.S, exStatsOff: { [DB]: { off: true, _ts: 5 } } } }))
     expect(useStore.getState().correctRecords()).toBe(false)

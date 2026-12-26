@@ -271,8 +271,9 @@ describe('recalcBellRecords', () => {
     for (let run = 0; run < 150; run++) {
       const workouts = []
       for (let i = 0; i < 12; i++) {
-        const entries = [bell(10 + rnd(30), [undefined, 'each', 'total'][rnd(3)], rnd(8) ? {} : { block: 'cooldown' })]
-        const { prs } = sessionPrs({ workouts }, entries)
+        const one = () => bell(10 + rnd(30), [undefined, 'each', 'total'][rnd(3)], rnd(8) ? {} : { block: 'cooldown' })
+        const entries = rnd(3) ? [one()] : [one(), one()]
+        const prs = [...new Set(sessionPrs({ workouts }, entries).prs)]
         workouts.push(w('s' + i, `2026-01-${String(i + 10)}`, '18:00', 30, entries, prs))
       }
       expect(recalcBellRecords(workouts)).toBe(workouts)
@@ -292,6 +293,16 @@ describe('recalcBellRecords', () => {
     ]
     expect(sessionPrs({ workouts: [list[0]] }, list[1].entries).prs).toEqual([])
     expect(recalcBellRecords(list)).toBe(list)
+  })
+  it('holds an exercise done twice in one workout against the workouts before it, not against itself', () => {
+    const half = { side: true, sides: { L: { w: 30, r: 5, done: true }, R: { w: 30, r: 5, done: false } }, w: 30, r: 5, done: false }
+    const a = w('a', '2026-01-01', '18:00', 30, [bell(40, 'total')], [DB])
+    const entries = [{ ...bell(30, 'each'), sets: [half] }, bell(25, 'each')]      // 25 each beats 40 in total
+    const { prs } = sessionPrs({ workouts: [a] }, entries)
+    expect(prs).toEqual([DB])
+    const list = [a, w('b', '2026-01-08', '18:00', 30, entries, prs)]
+    expect(recalcBellRecords(list)).toBe(list)
+    expect(rebuildPrHistory(list, [DB])).toEqual(list)
   })
   it('takes no history, or a broken one, as it is', () => {
     for (const v of [undefined, null, [], [null, { id: 'q' }]]) expect(recalcBellRecords(v)).toBe(v)
