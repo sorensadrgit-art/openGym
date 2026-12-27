@@ -31,9 +31,10 @@ env:
   # The images are node:26-alpine (web/Dockerfile, api/Dockerfile): CI matches production.
   NODE_VERSION: 26
   FORCE_COLOR: '1'
-  # A code download that hangs is given up after a minute under 1 kB/s, so that actions/checkout's own
-  # retry (three tries in all) can start. Without this, git waits until the job's time limit.
-  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  # A code download that hangs or crawls is given up after a minute under 1 MB/s, so that actions/checkout's
+  # own retry (three tries in all) can start. Without this, git waits until the job's time limit. The
+  # download is about 290 MB: normally over 10 MB/s, about 270 kB/s when it crawls (16 to 18 minutes).
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
   GIT_HTTP_LOW_SPEED_TIME: '60'
 
 jobs:
