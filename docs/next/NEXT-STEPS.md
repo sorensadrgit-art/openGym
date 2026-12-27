@@ -69,7 +69,7 @@ both "each" and "in total". It is saved without a stamp or a push, so it never m
 days, and KineLab recordings too (`lib/reset-device.js`), and its dialog lists each kind of data before you confirm. **Left:** links and
 recordings made as a guest or by another profile on the device stay, and so do KineLab's own settings; the dialog's new words need a
 native check; a second device keeps its own links and recordings. **For the lawyer pack:** its draft says a reset leaves recordings and
-saved connections. That is right for `ef5a8da2` and must change with the release that carries this.
+saved connections. That is right for `ef5a8da2` and must change with the release that carries this. Merged as `2bceccd9` (#428).
 
 ### 2026-12-25 · Less motion means less motion, and the last cut words
 
@@ -118,6 +118,10 @@ this, the live version does not. The new sentence in the 24 other languages was 
 On #389 one browser job spent its whole 25 minutes in `actions/checkout`, waiting for git, and ran no test. `test.yml` now tells
 git to stop after 60 seconds under 1 kB/s, and the action then tries again, three times in all. A download that hangs every
 time still fails the job.
+
+Since 2026-12-26 the limit is 1 MB/s, because a download that crawls never fell under 1 kB/s. Of about 430 downloads in 40 runs
+nearly all took 2 to 27 seconds; two crawled for 16 and 18 minutes, and two more were cut off after 6 and 10. If all three tries
+crawl, the job now fails after about four minutes instead of running on.
 
 **The browsers' Ubuntu packages are kept between runs.** The install takes about 34 seconds, but now and then the package server
 sends its 140 MB at 120 to 160 kB/s. That took 15 to 20 minutes three times on 2026-12-25 and cost #382 and #419 a run each. The
