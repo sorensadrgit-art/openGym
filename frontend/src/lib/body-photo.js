@@ -166,10 +166,13 @@ export async function detectPose(source, {
   }
 }
 
-// How often the photos were taken off this device. Reading a photo takes seconds: one that was picked
-// before the last time must not be kept after it (components/BodyFocus.jsx).
+// Changes each time the photos are taken off this device, in this tab or another. Reading a photo takes
+// seconds: one that was picked before the last time must not be kept after it (components/BodyFocus.jsx).
+const FORGOTTEN_KEY = 'iv_body_forgotten'
 let forgotten = 0
-export const timesForgotten = () => forgotten
+export const timesForgotten = () => {
+  try { return forgotten + ':' + (globalThis.localStorage?.getItem(FORGOTTEN_KEY) || '') } catch { return forgotten + ':' }
+}
 
 /**
  * Everything the body picker keeps on this device, gone: the photos' database and the picked areas.
@@ -179,7 +182,10 @@ export const timesForgotten = () => forgotten
  */
 export function forgetBodyFocus({ idb = globalThis.indexedDB, storage = globalThis.localStorage } = {}) {
   forgotten++
-  try { storage?.removeItem(FOCUS_KEY) } catch { /* private window */ }
+  try {
+    storage?.removeItem(FOCUS_KEY)
+    storage?.setItem?.(FORGOTTEN_KEY, Date.now() + '-' + Math.random().toString(36).slice(2, 8))
+  } catch { /* private window, or full */ }
   shared?.forgetMemory()
   return new Promise(resolve => {
     if (!idb) return resolve(false)

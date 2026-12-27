@@ -20,6 +20,10 @@ tag. Write it for the people using the app: what changed for them, short, no em 
 - Correcting or moving a past workout could take a dumbbell or kettlebell record away, or leave a wrong one: 40 kg in total was read as more than 25 kg each. They are now compared as the same thing.
 - Records already saved are recalculated once after this update. Only exercises you logged both ways, "each" and "in total", can change: the record goes to each workout that was the heaviest up to its day. Your sets, weights and dates stay as they are.
 
+**Reset everything clears the rest too**
+- Reset everything now also deletes the WebDAV backup link and its password, the openNutrition link and the days it read, and your KineLab recordings on this device.
+- Before you confirm, it lists every kind of data it deletes. Signed in, it says apart what goes from every device and what goes from this one only. It also says what stays: backups already on your WebDAV server, and what other profiles saved on this device.
+
 **Workout history and routine sharing**
 - Review two versions of the same workout side by side and keep the one you trained. Your choice follows the workout across open tabs.
 - Oversized routine links download a plan file that respects your choice to include or hide weights.

@@ -1,4 +1,4 @@
-import { studioKey } from '../ironvane-profile.mjs';
+import { studioKey, wasReset } from '../ironvane-profile.mjs';
 /**
  * VideoStore: IndexedDB-backed local storage for session video recordings.
  * Allows persisting large binary video blobs (WebM/MP4) without hitting
@@ -89,7 +89,8 @@ export class VideoStore {
   async saveImportedVideo(sessionId, blob) {
     if (!sessionId || !blob || this.useMemoryFallback) return false;
     const db = await this._getDB();
-    if (!db || this.memoryStore.has(sessionId)) return false;
+    // Asked last: opening the database takes a moment, and a reset empties it (ironvane-profile.mjs).
+    if (!db || this.memoryStore.has(sessionId) || wasReset()) return false;
 
     return new Promise((resolve) => {
       try {

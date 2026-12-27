@@ -1,4 +1,4 @@
-import { studioKey } from '../ironvane-profile.mjs';
+import { studioKey, wasReset } from '../ironvane-profile.mjs';
 /**
  * Local session storage and index management.
  */
@@ -65,7 +65,7 @@ export class SessionStorage {
 
   /** Import only: recheck the recording and change only its existing video flags. */
   markImportedVideo(id, matchesRecording) {
-    if (!this.storage || !id) return 'failed';
+    if (!this.storage || !id || wasReset()) return 'failed';
     const dataKey = `${SESSION_DATA_PREFIX}${id}`;
     try {
       const raw = this.storage.getItem(dataKey);
@@ -95,7 +95,7 @@ export class SessionStorage {
   }
 
   _save(session, { onEvict, evictForSpace, evictAtLimit = true }) {
-    if (!this.storage || !session || !session.id) return false;
+    if (!this.storage || !session || !session.id || wasReset()) return false;
 
     const summary = {
       id: session.id,

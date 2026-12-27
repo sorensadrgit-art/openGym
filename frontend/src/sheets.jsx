@@ -165,7 +165,7 @@ const toast = m => ui().toast(m)
 /* ============================ custom confirm dialog ============================ */
 // `noCancel`: one button only, for an explainer that must lead straight to the phone's own
 // permission dialog (App Review 5.1.1(iv)); pass `locked` with it so the sheet can't be swiped away.
-function ConfirmDialog({ title, message, confirmText, cancelText, danger, noCancel, onConfirm, onCancel, close, choices }) {
+function ConfirmDialog({ title, message, details, confirmText, cancelText, danger, noCancel, onConfirm, onCancel, close, choices }) {
   // `choices` ([{ key, label }]): what the confirmation would change, a switch each and all on, so
   // the user keeps only the ones they want (N8, Update routine). onConfirm gets the keys left on;
   // with every switch off there is nothing to confirm.
@@ -174,6 +174,13 @@ function ConfirmDialog({ title, message, confirmText, cancelText, danger, noCanc
   const picked = list ? list.map(c => c.key).filter(k => on.includes(k)) : null
   return <div style={{ textAlign: 'center', padding: '4px 0' }}>
     {title && <h3 style={{ marginBottom: 8 }}>{title}</h3>}
+    {/* `details` ([{ title, items }]): what the confirmation covers, item by item (Reset everything). */}
+    {details && <div style={{ textAlign: 'start', marginBottom: 14, lineHeight: 1.45 }}>
+      {details.map(d => <div key={d.title} style={{ marginBottom: 10 }}>
+        <div>{d.title}</div>
+        <ul aria-label={d.title} style={{ margin: '4px 0 0', paddingInlineStart: 20 }}>{d.items.map(x => <li key={x}>{x}</li>)}</ul>
+      </div>)}
+    </div>}
     <div className="muted" style={{ marginBottom: 18, lineHeight: 1.5 }}>{message}</div>
     {list && <div className="list confirm-choices" style={{ textAlign: 'start', marginBottom: 14 }}>
       {list.map(c => <Row key={c.key} title={c.label}>

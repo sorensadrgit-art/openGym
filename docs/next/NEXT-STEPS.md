@@ -63,7 +63,13 @@ features, and the owner's deploy and phone checks. The documents were corrected 
 
 **Decided and fixed on 2026-12-26, not in `ef5a8da2`:** correcting the reps of an old workout could remove a true dumbbell record or add a
 false one (`lib/workout-date.js`). Records already saved are recalculated once per profile (`bellRecords` on the copy), on the person's own device, only for exercises logged
-both "each" and "in total". It is saved without a stamp or a push, so it never makes an offline copy the newest one; it goes up with the next change.
+both "each" and "in total". It is saved without a stamp or a push, so it never makes an offline copy the newest one; it goes up with the next change. Merged as `e54a11db` (#427).
+
+**Also decided on 2026-12-26, not in `ef5a8da2`:** "Reset everything" clears the WebDAV link and password, the openNutrition link and its
+days, and KineLab recordings too (`lib/reset-device.js`), and its dialog lists each kind of data before you confirm. **Left:** links and
+recordings made as a guest or by another profile on the device stay, and so do KineLab's own settings; the dialog's new words need a
+native check; a second device keeps its own links and recordings. **For the lawyer pack:** its draft says a reset leaves recordings and
+saved connections. That is right for `ef5a8da2` and must change with the release that carries this.
 
 ### 2026-12-25 · Less motion means less motion, and the last cut words
 

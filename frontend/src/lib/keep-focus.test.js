@@ -69,6 +69,24 @@ describe('keepFocus', () => {
     expect($('sets').hasAttribute(KEPT)).toBe(false)
     expect($('sets').hasAttribute('tabindex')).toBe(false)
   })
+  it('brings what Tab reached into view when the browser did not', async () => {
+    const seenAt = (id, top) => {
+      $(id).getBoundingClientRect = () => ({ top, bottom: top + 40, height: 40 })
+      $(id).scrollIntoView = vi.fn()
+    }
+    seenAt('a', innerHeight + 300); seenAt('b', 100)
+    press('Tab', document.body); $('a').focus()
+    await vi.advanceTimersByTimeAsync(60)
+    expect($('a').scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+    press('Tab'); $('b').focus()                     // in view already
+    await vi.advanceTimersByTimeAsync(60)
+    expect($('b').scrollIntoView).not.toHaveBeenCalled()
+    // The key is up: a screen that places the focus itself decides about its own scrolling.
+    document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab' }))
+    $('a').scrollIntoView.mockClear(); $('a').focus({ preventScroll: true })
+    await vi.advanceTimersByTimeAsync(60)
+    expect($('a').scrollIntoView).not.toHaveBeenCalled()
+  })
   it('leaves a finger or a mouse alone', async () => {
     press('Tab', document.body)
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))

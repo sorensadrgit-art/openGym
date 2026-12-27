@@ -4,7 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { t, tn } from '../lib/i18n.js'
 import { fmtAgo } from '../lib/format.js'
 import { loadConfig, saveConfig, onConfigChange, urlProblem, folderUrl, errorText, DavError } from '../lib/webdav.js'
-import { runBackup, listBackups, fetchBackup, forgetWebdav, getPassword, setPassword, clientFor, currentOwner, claimWebdav, webdavView } from '../lib/webdav-run.js'
+import { runBackup, listBackups, fetchBackup, forgetWebdav, connectWebdav, currentOwner, claimWebdav, webdavView } from '../lib/webdav-run.js'
 import { confirmBackupImport } from './backup-restore.js'
 import { confirmSheet } from '../sheets.jsx'
 import { Section, Row, Switch, Button, TextField } from './ui.jsx'
@@ -83,13 +83,7 @@ export function WebDavSetup({ close, cfg = null }) {
     // Bound to whoever sets it up: another account on this device never backs up into it.
     const next = { ...(cfg || {}), url: folderUrl(url), user: user.trim(), daily: cfg ? cfg.daily : true, owner: currentOwner() || cfg?.owner || undefined }
     try {
-      const password = pass || await getPassword()
-      if (!password) throw new DavError('no-password')
-      // Tried before anything is kept: reading the folder's list proves the address and the login.
-      const client = await clientFor(next, password)
-      await client.index()
-      await setPassword(password)
-      saveConfig(next)
+      await connectWebdav(next, pass)
       toast(t('Connected. Your first backup goes up now.'))
       runBackup({ manual: true }).then(r => { if (!r.ok && r.error) toast(t(errorText(r.error))) })
       if (cfg) close()
@@ -147,7 +141,7 @@ function WebDavManage({ cfg, close }) {
     <p className={'intg-note' + (st.tone === 'attention' ? ' warn' : '')} role="status">{st.text}</p>
     <Section>
       <Row icon="calendar" iconTint="var(--blue)" title={t('Back up every day')} subtitle={t('When the app is open, at most once a day, on this device.')}>
-        <Switch aria-label={t('Back up every day')} checked={cfg.daily} onChange={v => saveConfig({ ...cfg, daily: v })} />
+        <Switch aria-label={t('Back up every day')} checked={cfg.daily} onChange={v => { const now = loadConfig(); if (now) saveConfig({ ...now, daily: v }) }} />
       </Row>
     </Section>
     <div className="sect-b">

@@ -36,6 +36,7 @@ export default function TechniquePlayer({ ex, src, poster, w, h, fps, stock = fa
   const [expanded, setExpanded] = useState(false)
   const [size, setSize] = useState({ w, h })
   const intent = useRef(0)
+  const held = useRef(null)      // where the last seek asked to be, until the video plays on
   const playButton = useRef(null)
   const triggered = useRef(false)
   const fail = () => onError(triggered.current && stage.current?.contains(document.activeElement))
@@ -88,6 +89,7 @@ export default function TechniquePlayer({ ex, src, poster, w, h, fps, stock = fa
     const el = player.current
     const attempt = ++intent.current
     triggered.current = true
+    held.current = null
     setBlocked(false)
     setPending(true)
     try {
@@ -106,6 +108,7 @@ export default function TechniquePlayer({ ex, src, poster, w, h, fps, stock = fa
   function seek(value) {
     pause()
     const to = Math.max(0, Math.min(duration, value))
+    held.current = to
     player.current.currentTime = to
     setTime(to)
   }
@@ -133,11 +136,17 @@ export default function TechniquePlayer({ ex, src, poster, w, h, fps, stock = fa
             el.playbackRate = rate
           }}
           onDurationChange={({ currentTarget: el }) => setDuration(Number.isFinite(el.duration) ? el.duration : 0)}
-          // During a seek the old position can still be reported: the next key press would step from there.
-          onTimeUpdate={({ currentTarget: el }) => { if (!el.seeking) setTime(el.currentTime) }}
+          // During a seek the old position can still be reported, and after it a frame beside the one asked
+          // for: the next key press would step from there.
+          onTimeUpdate={({ currentTarget: el }) => {
+            if (el.seeking || (held.current != null && Math.abs(el.currentTime - held.current) < 0.1)) return
+            held.current = null
+            setTime(el.currentTime)
+          }}
           onWaiting={() => { if (player.current && !player.current.paused) setPending(true) }}
           onPlaying={({ currentTarget: el }) => {
             if (el.paused) return
+            held.current = null
             setPlaying(true); setPending(false); setBlocked(false)
           }}
           onPause={({ currentTarget: el }) => {

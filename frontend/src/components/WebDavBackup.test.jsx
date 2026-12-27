@@ -9,11 +9,11 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const mocks = vi.hoisted(() => ({ confirm: vi.fn(), sheets: [] }))
 vi.mock('./backup-restore.js', () => ({ confirmBackupImport: (...a) => mocks.confirm(...a) }))
 
-const { WebDavSheet } = await import('./WebDavBackup.jsx')
+const { WebDavSheet, WebDavSetup } = await import('./WebDavBackup.jsx')
 const { useUI } = await import('../store/useUI.js')
 const { useStore } = await import('../store/useStore.js')
 const { loadConfig, saveConfig, basicAuth, CONFIG_KEY } = await import('../lib/webdav.js')
-const { setPassword } = await import('../lib/webdav-run.js')
+const { setPassword, getPassword, forgetWebdav } = await import('../lib/webdav-run.js')
 
 let root, host, files
 const typeInto = (input, v) => act(() => {
@@ -67,6 +67,27 @@ describe('WebDAV backup sheet', () => {
     expect([...files.keys()].some(n => /^opengym-backup-\d{4}-\d{2}-\d{2}\.json$/.test(n))).toBe(true)
     expect(host.textContent).toContain('Back up now')
   })
+  it.each([['a new link', null], ['an edited one', { url: 'https://dav.example.com/me/old/', user: 'me', daily: false }]])(
+    'a reset while the server is still answering wins: %s is not saved afterwards', async (_, before) => {
+      if (before) { saveConfig(before); await setPassword('app-pw') }
+      let answer
+      const server = globalThis.fetch
+      globalThis.fetch = vi.fn((...a) => new Promise(resolve => { answer = () => resolve(server(...a)) }))
+      act(() => root.render(before ? <WebDavSetup cfg={loadConfig()} close={() => {}} /> : <WebDavSheet close={() => {}} />))
+      typeInto(host.querySelector('#dav-url'), 'dav.example.com/me/openGym')
+      typeInto(host.querySelector('#dav-user'), 'me')
+      typeInto(host.querySelector('#dav-pass'), 'app-pw')
+      act(() => btn('Connect').click())
+      await vi.waitFor(() => expect(answer).toBeTruthy(), { timeout: 3000 })
+      await forgetWebdav()                     // what Reset everything does, in this tab or another
+      globalThis.fetch = server
+      await act(async () => { answer() })
+      await vi.waitFor(() => expect(btn('Connect').disabled).toBe(false), { timeout: 3000 })
+      expect(loadConfig()).toBeNull()
+      expect(await getPassword()).toBeNull()
+      expect(files.size).toBe(0)
+      expect(host.querySelector('[role="alert"]').textContent).toBe('Disconnected')
+    })
   it('restore lists the folder’s backups and hands the chosen one to the import', async () => {
     saveConfig({ url: 'https://dav.example.com/me/openGym/', user: 'me', daily: true, lastOk: Date.now() })
     await setPassword('app-pw')

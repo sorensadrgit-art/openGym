@@ -13,9 +13,16 @@ function currentProfile() {
 const profile = currentProfile()
 export const studioKey = name => 'iv-motion:' + profile + ':' + name
 
+// "Reset everything" (src/lib/studio-recordings.js) leaves the time here. A studio opened before it
+// closes, and saves nothing more: closing finishes the recording in progress, which would come back.
+const RESET_KEY = studioKey('kinelab_reset')
+const lastReset = () => { try { return localStorage.getItem(RESET_KEY) } catch { return null } }
+const resetAtStart = lastReset()
+export const wasReset = () => lastReset() !== resetAtStart
+
 let expired = false
 function current() {
-  return !expired && currentProfile() === profile
+  return !expired && currentProfile() === profile && !wasReset()
 }
 
 export function requireProfile() {
@@ -26,7 +33,7 @@ export function requireProfile() {
 // profile changed in another tab, so the download path also checks synchronously.
 if (typeof window !== 'undefined') {
   function checkProfile(event) {
-    if (event.type === 'storage' && event.key !== null && !['gym_owner', 'gym_user', 'gym_guest'].includes(event.key)) return
+    if (event.type === 'storage' && event.key !== null && !['gym_owner', 'gym_user', 'gym_guest', RESET_KEY].includes(event.key)) return
     if (current() && event.key !== null) return
     expired = true
     location.replace('../#/addons')

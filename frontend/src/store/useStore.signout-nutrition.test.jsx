@@ -11,7 +11,8 @@ vi.mock('../sheets.jsx', () => ({ askAddDeviceData: async () => true }))
 
 import { api } from '../lib/api.js'
 import { DEF, useStore } from './useStore.js'
-import { NUTRITION_KEY, TOKEN_KEY, link, loadLink, onNutritionChange, refresh, unlink } from '../lib/sister-nutrition.js'
+import { NUTRITION_KEY, TOKEN_KEY, link, loadLink, nutritionUserChanged, onNutritionChange, refresh, unlink } from '../lib/sister-nutrition.js'
+import { forgetDeviceData } from '../lib/reset-device.js'
 import { secureGet, secureSet } from '../lib/device-secrets.js'
 
 const clone = v => JSON.parse(JSON.stringify(v))
@@ -172,6 +173,21 @@ describe('nutrition stays private across account transitions', () => {
     api.mockImplementation(async () => ({ user: first }))
     expect((await refresh({ force: true, fetchFn })).days[day].kcal).toBe(2310)
     expect(fetchFn).toHaveBeenCalledTimes(1)
+  })
+
+  it('Reset everything reaches the link after a start the server answered with an error', async () => {
+    useStore.getState().setUser(first)
+    await pair()
+    nutritionUserChanged(null)      // a fresh page: nothing opens until the start knows who is here
+    api.mockImplementation(async path => {
+      if (path === '/api/me') throw Object.assign(new Error('down'), { status: 503 })
+      return {}
+    })
+    await useStore.getState().boot()
+    expect(useStore.getState().user?.id).toBe(first.id)
+    expect(await forgetDeviceData()).toBe(true)
+    expect(Object.keys(localStorage).filter(k => k.includes('sister_nutrition'))).toEqual([])
+    await verifyUnpaired()
   })
 
   it('a delayed account logout leaves the newly signed-in profile and pairing alone', async () => {

@@ -88,7 +88,13 @@ export function saveConfig(c) {
   return v
 }
 const listeners = new Set()
-export const onConfigChange = fn => { listeners.add(fn); return () => listeners.delete(fn) }
+export function onConfigChange(fn) {
+  listeners.add(fn)
+  // Another tab changed or deleted them (Reset everything): this one must not write its copy back.
+  const other = e => { if (e.key === CONFIG_KEY || e.key === null) fn(loadConfig()) }
+  globalThis.window?.addEventListener?.('storage', other)
+  return () => { listeners.delete(fn); globalThis.window?.removeEventListener?.('storage', other) }
+}
 
 /**
  * Whose the settings are, for the account or local profile `owner` that is active now:
@@ -149,6 +155,7 @@ export function errorText(e) {
     case 'not-backup': return 'That file is not an openGym backup.'
     case 'empty': return 'Nothing to back up yet: log a workout first.'
     case 'foreign': return 'This backup belongs to another account'
+    case 'cancelled': return 'Disconnected'
     default: return 'The server answered with an error.'
   }
 }

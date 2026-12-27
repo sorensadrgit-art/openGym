@@ -110,7 +110,8 @@ test('the rest timer above the tab bar never covers the focus either', async ({ 
       const el = document.activeElement
       if (!el.closest('#app')) return 0
       return el.getBoundingClientRect().bottom - document.querySelector('#timer').getBoundingClientRect().top
-    }), { message: `stop ${i + 1} above the rest timer` }).toBeLessThanOrEqual(1)
+    }), { message: `stop ${i + 1} above the rest timer: ` + await page.evaluate(() =>
+      `${document.activeElement.textContent.trim().slice(0, 40)}, scrolled ${scrollY} of ${document.documentElement.scrollHeight - innerHeight}`) }).toBeLessThanOrEqual(1)
   }
 })
 
