@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { hashPassword } from '../password.js';
 import { hashLinkCode } from '../device-link.js';
 import { MAX_PASSKEYS } from '../passkeys-store.js';
-import { boundPort, softPasskey as makeSoftPasskey } from './helpers.mjs';
+import { boundPort, fixtureProcessEnv, softPasskey as makeSoftPasskey } from './helpers.mjs';
 
 const API = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SECRET = crypto.randomBytes(32).toString('hex');
@@ -24,9 +24,9 @@ const ORIGIN = 'http://localhost:8080';
 const b64u = b => Buffer.from(b).toString('base64url');
 const sha = b => crypto.createHash('sha256').update(b).digest();
 
-const mintSession = (uid, sv = 0) => {
+const mintSession = (uid, sv = 0, secret = SECRET) => {
   const payload = `${uid}:${Date.now() + 86400000}:${sv}`;
-  return 'gymsid=' + payload + '.' + crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
+  return 'gymsid=' + payload + '.' + crypto.createHmac('sha256', secret).update(payload).digest('base64url');
 };
 
 const softPasskey = () => makeSoftPasskey(ORIGIN);
@@ -37,15 +37,15 @@ let pwHash;
 // still being built, so a test run on its own would otherwise give its user no hash at all.
 before(async () => { pwHash ??= await hashPassword(GOOD); });
 
-async function startServer(t, { env = {}, users = [], creds = [], deviceLinks } = {}) {
+async function startServer(t, { env = {}, users = [], creds = [], deviceLinks, isolated = false, secret = SECRET } = {}) {
   pwHash ??= await hashPassword(GOOD);
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-pk-'));
-  fs.writeFileSync(path.join(dataDir, 'secret'), SECRET, { mode: 0o600 });
+  fs.writeFileSync(path.join(dataDir, 'secret'), secret, { mode: 0o600 });
   fs.writeFileSync(path.join(dataDir, 'db.json'), JSON.stringify({ users, creds, subs: [], invites: [], ...(deviceLinks ? { deviceLinks } : {}) }));
   const child = spawn(process.execPath, ['server.js'], {
     cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
     env: {
-      ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN, RP_ID: 'localhost',
+      ...(isolated ? fixtureProcessEnv() : process.env), PORT: '0', DATA_DIR: dataDir, ORIGIN, RP_ID: 'localhost',
       PASSWORD_LOGIN: '1', TRUST_PROXY: '1', INVITE_ONLY: '', ADMIN_UIDS: '', AUDIT_LOG: '1', ...env
     }
   });
@@ -418,8 +418,8 @@ test('a password-only profile keeps its password until a passkey is added, and t
 /* ------------------------------------------------------------------ device links ---------- */
 
 // Makes a link as Ana would in Settings: confirmed with her passkey.
-async function makeLink(h, key, uid, ip) {
-  return h.req('POST', '/api/account/device-link', { body: await h.stepUp(key, ip), cookie: mintSession(uid), ip });
+async function makeLink(h, key, uid, ip, cookie = mintSession(uid)) {
+  return h.req('POST', '/api/account/device-link', { body: await h.stepUp(key, ip), cookie, ip });
 }
 // Redeems it as the other device would: options, then the new passkey.
 async function redeem(h, code, fresh, ip, name) {
@@ -428,14 +428,32 @@ async function redeem(h, code, fresh, ip, name) {
   return h.req('POST', '/api/device-link/verify', { body: { code, cid: opt.body.cid, credential: fresh.attestation(opt.body.options.challenge), name }, ip });
 }
 
-test('a device link: made with proof, kept only as a hash, redeemed once by a new passkey that signs the device in', async t => {
+test('MCP off: a device link requires proof and same origin, then signs in the new passkey once', async t => {
   const key = softPasskey(), phone = softPasskey();
-  const h = await startServer(t, { users: [user('u1', 'Ana'), user('u2', 'Bea')], creds: [key.row('u1')] });
+  const secret = crypto.randomBytes(32).toString('hex');
+  const h = await startServer(t, {
+    isolated: true, secret, env: { MCP: 'off' },
+    users: [user('u1', 'Ana'), user('u2', 'Bea')], creds: [key.row('u1')]
+  });
   const ip = '198.51.100.40';
+  const owner = { cookie: mintSession('u1', 0, secret), ip };
+  const health = await h.req('GET', '/api/health');
+  assert.equal(health.status, 200);
+  assert.deepEqual(health.body, { ok: true, writable: true });
+  const me = await h.req('GET', '/api/me', owner);
+  assert.equal(me.status, 200);
+  assert.deepEqual(me.body.user, { id: 'u1', name: 'Ana', admin: false });
   assert.equal((await h.req('POST', '/api/account/device-link', { body: {} })).status, 401);
-  assert.equal((await h.req('POST', '/api/account/device-link', { body: {}, cookie: mintSession('u1'), ip })).body.code, 'passkey-required');
+  assert.equal((await h.req('POST', '/api/account/device-link', { ...owner, body: {} })).body.code, 'passkey-required');
 
-  const made = await makeLink(h, key, 'u1', ip);
+  const training = { workouts: [{ id: 'owner-workout', d: '2026-09-01' }], routines: [] };
+  const saved = await h.req('PUT', '/api/data', { ...owner, body: { state: training, baseRev: 0, stamped: true } });
+  assert.equal(saved.status, 200);
+  const startState = await h.req('GET', '/api/data', owner);
+  assert.equal(startState.status, 200);
+  assert.deepEqual(startState.body.state.workouts, training.workouts);
+
+  const made = await makeLink(h, key, 'u1', ip, owner.cookie);
   assert.equal(made.status, 200);
   const { code, expires } = made.body;
   assert.match(code, /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
@@ -447,18 +465,34 @@ test('a device link: made with proof, kept only as a hash, redeemed once by a ne
   assert.ok(h.audit().some(e => e.ev === 'auth.link.create' && e.uid === 'u1' && e.msg === 'passkey'));
 
   // The other device, signed in as nobody.
-  const opt = await h.req('POST', '/api/device-link/options', { body: { code: code.toLowerCase() }, ip: '198.51.100.41' });
+  const other = '198.51.100.41';
+  const opt = await h.req('POST', '/api/device-link/options', { body: { code: code.toLowerCase() }, ip: other });
   assert.equal(opt.status, 200);
   assert.equal(opt.body.name, 'Ana');
   assert.equal(opt.body.id, 'u1');   // what the other device tells profiles apart by, not the name
   assert.deepEqual(opt.body.options.excludeCredentials.map(c => c.id), [key.id]);
-  const done = await h.req('POST', '/api/device-link/verify', {
-    body: { code, cid: opt.body.cid, credential: phone.attestation(opt.body.options.challenge), name: 'Phone' }, ip: '198.51.100.41'
-  });
+  const body = { code, cid: opt.body.cid, credential: phone.attestation(opt.body.options.challenge), name: 'Phone' };
+  const linkSnapshot = () => {
+    const { creds, deviceLinks } = h.db();
+    return { creds, deviceLinks };
+  };
+  const before = linkSnapshot();
+  const denied = await h.req('POST', '/api/device-link/verify', { body, ip: other, headers: { 'Sec-Fetch-Site': 'cross-site' } });
+  assert.equal(denied.status, 403);
+  assert.deepEqual(denied.body, { error: 'cross-origin request refused', code: 'origin-mismatch', expected: ORIGIN });
+  assert.equal(denied.headers.has('set-cookie'), false);
+  assert.deepEqual(linkSnapshot(), before);
+  const afterDenial = await h.req('GET', '/api/data', owner);
+  assert.equal(afterDenial.status, 200);
+  assert.deepEqual(afterDenial.body, startState.body);
+
+  const done = await h.req('POST', '/api/device-link/verify', { body, ip: other });
   assert.equal(done.status, 200, JSON.stringify(done.body));
   assert.deepEqual(done.body.user, { id: 'u1', name: 'Ana', admin: false });
   assert.ok(done.cookie);
-  assert.equal((await h.req('GET', '/api/me', { cookie: done.cookie })).body.user.id, 'u1');
+  const paired = await h.req('GET', '/api/me', { cookie: done.cookie, ip: other });
+  assert.equal(paired.status, 200);
+  assert.deepEqual(paired.body.user, me.body.user);
   const row = h.db().creds.find(c => c.id === phone.id);
   assert.equal(row.userId, 'u1');
   assert.equal(row.name, 'Phone');

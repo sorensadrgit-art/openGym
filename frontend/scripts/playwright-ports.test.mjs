@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 
 afterEach(() => {
@@ -10,7 +13,19 @@ async function config(offset) {
   vi.stubEnv('E2E_BASE_URL', '')
   vi.stubEnv('E2E_CLOUD_BASE_URL', '')
   vi.stubEnv('E2E_PORT_OFFSET', offset)
-  return (await import('../playwright.config.mjs')).default
+  // Claim the parent before importing so cleanup does not depend on the config exporting DATA_DIR.
+  const scratch = mkdtempSync(join(tmpdir(), 'og-playwright-ports-'))
+  const tempEnv = ['TMPDIR', 'TMP', 'TEMP'].map(key => [key, process.env[key]])
+  try {
+    for (const [key] of tempEnv) process.env[key] = scratch
+    return (await import('../playwright.config.mjs')).default
+  } finally {
+    for (const [key, previous] of tempEnv) {
+      if (previous === undefined) delete process.env[key]
+      else process.env[key] = previous
+    }
+    rmSync(scratch, { recursive: true, force: true })
+  }
 }
 
 it.each(['0', '24000'])('keeps every local project on its own servers with offset %s', async value => {

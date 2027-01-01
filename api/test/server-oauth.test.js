@@ -12,13 +12,14 @@ import { boundPort } from './helpers.mjs';
 
 const API = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SECRET = crypto.randomBytes(32).toString('hex');
-const session = uid => { const p = `${uid}:${Date.now() + 86400000}:0`; return p + '.' + crypto.createHmac('sha256', SECRET).update(p).digest('base64url'); };
+const ORIGIN = 'https://gym.example';
+const session = (uid, secret = SECRET) => { const p = `${uid}:${Date.now() + 86400000}:0`; return p + '.' + crypto.createHmac('sha256', secret).update(p).digest('base64url'); };
 
-async function start(t, env = {}) {
+async function start(t, env = {}, { secret = SECRET, parentEnv = process.env } = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-oauth-'));
-  fs.writeFileSync(path.join(dataDir, 'secret'), SECRET, { mode: 0o600 });
+  fs.writeFileSync(path.join(dataDir, 'secret'), secret, { mode: 0o600 });
   fs.writeFileSync(path.join(dataDir, 'db.json'), JSON.stringify({ users: [{ id: 'u1', name: 'One', created: new Date().toISOString() }], creds: [], subs: [], invites: [] }));
-  const child = spawn(process.execPath, ['server.js'], { cwd: API, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN: 'https://gym.example', RP_ID: 'gym.example', ...env } });
+  const child = spawn(process.execPath, ['server.js'], { cwd: API, stdio: ['ignore', 'pipe', 'pipe'], env: { ...parentEnv, PORT: '0', DATA_DIR: dataDir, ORIGIN, RP_ID: 'gym.example', ...env } });
   let log = '';
   child.stdout.on('data', d => log += d); child.stderr.on('data', d => log += d);
   t.after(() => { child.kill('SIGKILL'); fs.rmSync(dataDir, { recursive: true, force: true }); });
@@ -30,6 +31,123 @@ test('without MCP=on there is no authorization server at all', async t => {
   const api = await start(t);
   assert.equal((await fetch(api + '/.well-known/oauth-authorization-server')).status, 404);
   assert.equal((await fetch(api + '/api/oauth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, 404);
+});
+
+async function consentFixture(t, mcp) {
+  // Keep the runner's loopback preload and bind log, but not inherited app settings.
+  const allowed = new Set(['PATH', 'SYSTEMROOT', 'TEMP', 'TMP', 'TMPDIR', 'NODE_OPTIONS', 'IV_BACKEND_BIND_LOG']);
+  const parentEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => allowed.has(key.toUpperCase())));
+  const secret = crypto.randomBytes(32).toString('hex');
+  const api = await start(t, { MCP: mcp, API_TOKENS: 'on' }, { secret, parentEnv });
+  const headers = { Cookie: `gymsid=${session('u1', secret)}`, Origin: ORIGIN, 'Sec-Fetch-Site': 'same-origin' };
+  const get = pathname => fetch(api + pathname, { headers, redirect: 'manual' });
+  const post = (route, body, requestHeaders = headers) => fetch(api + '/api/oauth/' + route, {
+    method: 'POST', headers: { ...requestHeaders, 'content-type': 'application/json' }, body: JSON.stringify(body), redirect: 'manual',
+  });
+  const health = await get('/api/health');
+  assert.equal(health.status, 200);
+  assert.deepEqual(await health.json(), { ok: true, writable: true });
+  const me = await get('/api/me');
+  assert.equal(me.status, 200);
+  assert.deepEqual((await me.json()).user, { id: 'u1', name: 'One', admin: false });
+  const tokens = async () => {
+    const response = await get('/api/tokens');
+    assert.equal(response.status, 200);
+    return (await response.json()).tokens;
+  };
+  return { api, get, post, tokens };
+}
+
+test('MCP off leaves both consent POST routes absent for a signed-in profile', async t => {
+  const { get, post, tokens } = await consentFixture(t, 'off');
+  assert.equal((await get('/.well-known/oauth-authorization-server')).status, 404);
+  const id = 'synthetic-pending-id';
+  for (const [route, body] of [['approve', { id, scopes: { workouts: 'view' }, days: 30 }], ['deny', { id }]]) {
+    await t.test(route, async () => {
+      const before = await tokens();
+      const response = await post(route, body);
+      assert.equal(response.status, 404);
+      assert.deepEqual(await response.json(), { error: 'not found' });
+      assert.equal(response.headers.has('location'), false);
+      assert.equal(response.headers.has('set-cookie'), false);
+      assert.deepEqual(await tokens(), before);
+    });
+  }
+});
+
+test('MCP on approves and denies distinct pending requests for the same profile', async t => {
+  const { api, get, post, tokens } = await consentFixture(t, 'on');
+  const callback = 'http://127.0.0.1:3001/callback';
+  const clientName = 'Local consent test';
+  const reg = await post('register', { client_name: clientName, redirect_uris: [callback] }, {});
+  assert.equal(reg.status, 201);
+  const { client_id } = await reg.json();
+
+  const beginConsent = async state => {
+    const verifier = crypto.randomBytes(32).toString('base64url');
+    const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+    const query = new URLSearchParams({ client_id, redirect_uri: callback, response_type: 'code', code_challenge: challenge, code_challenge_method: 'S256', state, scope: 'workouts:view' });
+    const authorization = await fetch(api + '/api/oauth/authorize?' + query, { redirect: 'manual' });
+    assert.equal(authorization.status, 302);
+    const consent = new URL(authorization.headers.get('location'));
+    assert.equal(consent.origin, ORIGIN);
+    assert.ok(consent.hash.startsWith('#/connect/'));
+    const id = consent.hash.slice('#/connect/'.length);
+    assert.ok(id);
+    const request = await get('/api/oauth/request?' + new URLSearchParams({ id }));
+    assert.equal(request.status, 200);
+    const shown = await request.json();
+    assert.equal(shown.client, clientName);
+    assert.deepEqual(Object.fromEntries(Object.entries(shown.scopes).filter(([, level]) => level !== 'off')), { workouts: 'view' });
+    return { id, verifier };
+  };
+  const assertCallback = async (response, state) => {
+    assert.equal(response.status, 200);
+    const { redirect } = await response.json();
+    const back = new URL(redirect);
+    assert.equal(back.origin + back.pathname, callback);
+    assert.equal(back.searchParams.get('state'), state);
+    return back.searchParams;
+  };
+
+  await t.test('approve records a scoped token and returns a one-time code', async () => {
+    const state = 'approve-state';
+    const { id, verifier } = await beginConsent(state);
+    const before = await tokens();
+    const back = await assertCallback(await post('approve', { id, scopes: { workouts: 'view' }, days: 30 }), state);
+    const code = back.get('code');
+    assert.ok(code);
+    assert.equal(back.has('error'), false);
+    const after = await tokens();
+    assert.equal(after.length, before.length + 1);
+    const added = after.find(row => !before.some(previous => previous.id === row.id));
+    assert.equal(added?.connector?.client, clientName);
+    const grants = Object.fromEntries(Object.entries(added.scopes).filter(([, level]) => level !== 'off'));
+    assert.deepEqual(grants, { workouts: 'view' });
+    const exchange = () => fetch(api + '/api/oauth/token', {
+      method: 'POST', redirect: 'manual',
+      body: new URLSearchParams({ grant_type: 'authorization_code', code, code_verifier: verifier, client_id, redirect_uri: callback }),
+    });
+    const issued = await exchange();
+    assert.equal(issued.status, 200);
+    assert.equal((await issued.json()).scope, 'workouts:view');
+    const used = await exchange();
+    assert.equal(used.status, 400);
+    assert.equal((await used.json()).error, 'invalid_grant');
+  });
+
+  await t.test('deny consumes its pending request without issuing a code or token', async () => {
+    const state = 'deny-state';
+    const { id } = await beginConsent(state);
+    const before = await tokens();
+    const back = await assertCallback(await post('deny', { id }), state);
+    assert.equal(back.get('error'), 'access_denied');
+    assert.equal(back.has('code'), false);
+    assert.deepEqual(await tokens(), before);
+    const request = await get('/api/oauth/request?' + new URLSearchParams({ id }));
+    assert.equal(request.status, 404);
+    assert.equal((await request.json()).code, 'expired');
+  });
 });
 
 test('OAuth token errors are actionable and revoke does not disclose whether a token exists', async t => {

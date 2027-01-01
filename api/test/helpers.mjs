@@ -43,6 +43,12 @@ export function boundPort(child, tail = () => '') {
   });
 }
 
+export function fixtureProcessEnv() {
+  // Preserve the runner's loopback preload and bind log without passing app configuration.
+  const allowed = new Set(['PATH', 'SYSTEMROOT', 'TEMP', 'TMP', 'TMPDIR', 'NODE_OPTIONS', 'IV_BACKEND_BIND_LOG']);
+  return Object.fromEntries(Object.entries(process.env).filter(([key]) => allowed.has(key.toUpperCase())));
+}
+
 export function tempData() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-test-'));
   fs.writeFileSync(path.join(dir, 'secret'), 'a'.repeat(64), { mode: 0o600 });
